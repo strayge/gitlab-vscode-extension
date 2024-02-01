@@ -6,6 +6,7 @@ import {
 import { AI_ASSISTED_CODE_SUGGESTIONS_LANGUAGES } from './constants';
 import { GitLabPlatformManager } from '../platform/gitlab_platform';
 import { GitLabPlatformManagerForCodeSuggestions } from './gitlab_platform_manager_for_code_suggestions';
+import { diffEmitter } from './diff_emitter';
 
 type ValueOf<T> = T[keyof T];
 
@@ -50,11 +51,11 @@ export class CodeSuggestionsStateManager {
 
   #gitlabPlatformManager: GitLabPlatformManager;
 
-  #changeVisibleStateEmitter = new vscode.EventEmitter<VisibleCodeSuggestionsState>();
+  #changeVisibleStateEmitter = diffEmitter(new vscode.EventEmitter<VisibleCodeSuggestionsState>());
 
   onDidChangeVisibleState = this.#changeVisibleStateEmitter.event;
 
-  #changeDisabledByUserStateEmitter = new vscode.EventEmitter<boolean>();
+  #changeDisabledByUserStateEmitter = diffEmitter(new vscode.EventEmitter<boolean>());
 
   onDidChangeDisabledByUserState = this.#changeDisabledByUserStateEmitter.event;
 
@@ -62,14 +63,16 @@ export class CodeSuggestionsStateManager {
     this.#gitlabPlatformManager = gitlabPlatformManager;
     this.#disabledInSettings = !getAiAssistedCodeSuggestionsConfiguration().enabled;
     const checkIfLanguageSupported = (te?: vscode.TextEditor) => {
-      this.#setIsUnsupportedLanguage(te ? !isSupportedLanguage(te) : false);
+      this.#isUnsupportedLanguage = te ? !isSupportedLanguage(te) : false;
+      this.#fireChange();
     };
     checkIfLanguageSupported(vscode.window.activeTextEditor);
 
     this.#subscriptions.push(
       vscode.workspace.onDidChangeConfiguration(e => {
         if (e.affectsConfiguration(AI_ASSISTED_CODE_SUGGESTIONS_MODE)) {
-          this.#setIsDisabledInSettings(!getAiAssistedCodeSuggestionsConfiguration().enabled);
+          this.#disabledInSettings = !getAiAssistedCodeSuggestionsConfiguration().enabled;
+          this.#fireChange();
         }
       }),
       vscode.window.onDidChangeActiveTextEditor(checkIfLanguageSupported),
@@ -80,7 +83,8 @@ export class CodeSuggestionsStateManager {
     const checkIfAccountPresent = async () => {
       const manager = new GitLabPlatformManagerForCodeSuggestions(this.#gitlabPlatformManager);
       const platform = await manager.getGitLabPlatform();
-      this.#setIsMissingAccount(!platform);
+      this.#isMissingAccount = !platform;
+      this.#fireChange();
     };
     await checkIfAccountPresent();
 
@@ -143,49 +147,29 @@ export class CodeSuggestionsStateManager {
     }
   }
 
-  #updateStateWrapper = (handler: (v: boolean) => void) => (value: boolean) => {
-    const previousVisibleState = this.getVisibleState();
-    const previousDisabledByUser = this.isDisabledByUser();
-    handler(value);
-    const newVisibleState = this.getVisibleState();
-    const newDisabledByUser = this.isDisabledByUser();
-
-    if (previousVisibleState !== newVisibleState) {
-      this.#changeVisibleStateEmitter.fire(newVisibleState);
-    }
-
-    if (previousDisabledByUser !== newDisabledByUser) {
-      this.#changeDisabledByUserStateEmitter.fire(newDisabledByUser);
-    }
+  #fireChange = () => {
+    this.#changeVisibleStateEmitter.fire(this.getVisibleState());
+    this.#changeDisabledByUserStateEmitter.fire(this.isDisabledByUser());
   };
 
-  #setIsMissingAccount = this.#updateStateWrapper(isMissing => {
-    this.#isMissingAccount = isMissing;
-  });
-
-  #setIsDisabledInSettings = this.#updateStateWrapper(isDisabled => {
-    this.#disabledInSettings = isDisabled;
-  });
-
-  #setIsUnsupportedLanguage = this.#updateStateWrapper(isUnsupportedLanguage => {
-    this.#isUnsupportedLanguage = isUnsupportedLanguage;
-  });
-
-  setError = this.#updateStateWrapper(isError => {
+  setError = (isError: boolean) => {
     this.#isInErrorState = isError;
-  });
+    this.#fireChange();
+  };
 
-  setLoading = this.#updateStateWrapper(isLoading => {
+  setLoading = (isLoading: boolean) => {
     if (isLoading) {
       this.#loadingCounter += 1;
     } else {
       this.#loadingCounter = Math.max(0, this.#loadingCounter - 1);
     }
-  });
+    this.#fireChange();
+  };
 
-  setTemporaryDisabled = this.#updateStateWrapper(isDisabled => {
+  setTemporaryDisabled = (isDisabled: boolean) => {
     this.#isDisabledByUserForSession = isDisabled;
-  });
+    this.#fireChange();
+  };
 
   dispose() {
     this.#subscriptions.forEach(s => s.dispose());
