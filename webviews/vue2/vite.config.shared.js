@@ -1,4 +1,4 @@
-import fs from 'fs';
+import fs from 'node:fs';
 import { fileURLToPath, URL } from 'node:url';
 
 import vue2 from '@vitejs/plugin-vue2';
