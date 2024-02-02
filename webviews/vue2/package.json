@@ -10,35 +10,30 @@
     "security-watch": "vite --config security_finding/vite.config.js build --watch",
     "build": "rm -rf dist/ && concurrently 'npm:chat' 'npm:security'",
     "watch": "rm -rf dist/ && concurrently 'npm:chat-watch' 'npm:security-watch'",
-    "test": "",
+    "test": "jest --config jest.config.js",
     "preview": "vite preview --port 4173",
     "lint": "eslint . --ext .vue,.js,.jsx,.cjs,.mjs --fix --ignore-path .gitignore"
   },
   "dependencies": {
     "@gitlab/ui": "^72.1.0",
-    "concurrently": "^8.2.2",
     "dompurify": "^3.0.5",
-    "marked": "^7.0.4",
-    "marked-bidi": "^1.0.4",
     "v-tooltip": "^2.1.3",
     "vue": "^2.7.7"
   },
   "devDependencies": {
-    "@rushstack/eslint-patch": "^1.1.0",
-    "@vitejs/plugin-legacy": "^2.0.0",
+    "@babel/preset-env": "^7.23.8",
+    "@babel/core": "^7.23.9",
     "@vitejs/plugin-vue2": "^1.1.2",
     "@vue/eslint-config-prettier": "^7.0.0",
-    "@vue/test-utils": "^1.3.0",
-    "dayjs": "^1.11.9",
+    "@vue/test-utils": "^1.3.6",
+    "babel-jest": "^29.7.0",
+    "concurrently": "^8.2.2",
     "eslint": "^8.5.0",
     "eslint-plugin-vue": "^9.0.0",
-    "markdown-it": "^13.0.1",
-    "markdown-it-checkbox": "^1.1.0",
+    "jest": "^29.7.0",
+    "jest-environment-jsdom": "^29.7.0",
     "prettier": "^2.5.1",
-    "sass": "^1.66.1",
-    "sass-loader": "^13.3.2",
-    "terser": "^5.14.2",
     "vite": "^3.0.2",
-    "vitest": "^0.18.1"
+    "vue-jest": "^3.0.7"
   }
 }

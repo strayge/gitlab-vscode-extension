@@ -131,7 +131,12 @@ test-webview2:
   script:
     - cd webviews/vue2
     - npm ci
-    - npm run test
+    - npm run test -- --coverage
+  artifacts:
+    when: always
+    reports:
+      junit:
+        - reports/unit.xml
 
 test-browser-build:
   stage: test
