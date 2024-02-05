@@ -32,7 +32,7 @@ export async function buildExtension(args = [], signal) {
       '--outfile=dist-desktop/extension.js',
       '--external:vscode',
       '--platform=node',
-      '--target=node16.13',
+      '--target=node18.17',
       '--sourcemap',
       ...args,
     ],
