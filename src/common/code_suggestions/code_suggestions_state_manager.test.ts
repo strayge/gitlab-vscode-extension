@@ -12,8 +12,10 @@ import { createFakePartial } from '../test_utils/create_fake_partial';
 import { GitLabPlatformManager } from '../platform/gitlab_platform';
 import { GitLabPlatformManagerForCodeSuggestions } from './gitlab_platform_manager_for_code_suggestions';
 import { gitlabPlatformForProject } from '../test_utils/entities';
+import { ResponseError } from '../platform/web_ide';
 
 jest.mock('./gitlab_platform_manager_for_code_suggestions');
+jest.useFakeTimers();
 
 describe('Code suggestions state manager', () => {
   let triggerSettingsRefresh: () => void;
@@ -21,6 +23,7 @@ describe('Code suggestions state manager', () => {
   let stateManager: CodeSuggestionsStateManager;
   let platformManager: GitLabPlatformManager;
   let suggestionsPlatformManager: GitLabPlatformManagerForCodeSuggestions;
+  let projectEnabledResponse = true;
 
   beforeEach(async () => {
     vscode.window.activeTextEditor = undefined; // pretend that there is no active editor
@@ -37,6 +40,7 @@ describe('Code suggestions state manager', () => {
     platformManager = createFakePartial<GitLabPlatformManager>({
       onAccountChange: jest.fn(),
     });
+
     // pretend there is a GitLab account
     suggestionsPlatformManager = createFakePartial<GitLabPlatformManagerForCodeSuggestions>({
       getGitLabPlatform: jest.fn().mockResolvedValue(gitlabPlatformForProject),
@@ -45,8 +49,20 @@ describe('Code suggestions state manager', () => {
       .mocked(GitLabPlatformManagerForCodeSuggestions)
       .mockReturnValue(suggestionsPlatformManager);
 
+    jest.spyOn(gitlabPlatformForProject, 'fetchFromApi').mockImplementation(async () => {
+      if (!projectEnabledResponse) {
+        throw createFakePartial<ResponseError>({ status: 403 });
+      }
+
+      return { enabled: projectEnabledResponse };
+    });
+
     stateManager = new CodeSuggestionsStateManager(platformManager);
     await stateManager.init();
+  });
+
+  afterEach(() => {
+    stateManager.dispose();
   });
 
   const disableViaSettings = () => {
@@ -68,16 +84,6 @@ describe('Code suggestions state manager', () => {
         VisibleCodeSuggestionsState.DISABLED_VIA_SETTINGS,
       );
     });
-
-    it('reads active document language and checks if it is supported', async () => {
-      vscode.window.activeTextEditor = createFakePartial<vscode.TextEditor>({
-        document: { languageId: 'json' },
-      });
-
-      stateManager = new CodeSuggestionsStateManager(platformManager);
-
-      expect(stateManager.getVisibleState()).toBe(VisibleCodeSuggestionsState.UNSUPPORTED_LANGUAGE);
-    });
   });
 
   describe('init', () => {
@@ -88,6 +94,20 @@ describe('Code suggestions state manager', () => {
       await stateManager.init();
 
       expect(stateManager.getVisibleState()).toBe(VisibleCodeSuggestionsState.NO_ACCOUNT);
+    });
+
+    it('reads active document language and checks if it is supported', async () => {
+      vscode.window.activeTextEditor = createFakePartial<vscode.TextEditor>({
+        document: { languageId: 'json' },
+      });
+
+      stateManager = new CodeSuggestionsStateManager(platformManager);
+
+      await stateManager.init();
+
+      expect(stateManager.getVisibleState()).toBe(VisibleCodeSuggestionsState.UNSUPPORTED_LANGUAGE);
+
+      stateManager.dispose();
     });
   });
 
@@ -106,9 +126,20 @@ describe('Code suggestions state manager', () => {
         expectedState: VisibleCodeSuggestionsState.ERROR,
       },
       {
-        mutation: () => {
+        mutation: async () => {
+          projectEnabledResponse = false;
+          // refresh project enabled check
+          await triggerActiveTextEditorChange(
+            createFakePartial<vscode.TextEditor>({ document: { languageId: 'javascript' } }),
+          );
+        },
+        expectedState: VisibleCodeSuggestionsState.DISABLED_BY_PROJECT,
+      },
+      {
+        mutation: async () => {
+          projectEnabledResponse = true;
           // sets unsupported language
-          triggerActiveTextEditorChange(
+          await triggerActiveTextEditorChange(
             createFakePartial<vscode.TextEditor>({ document: { languageId: 'json' } }),
           );
         },

@@ -81,9 +81,11 @@ export type ApiRequest<TReturnType> =
   | GraphQLRequest<TReturnType>;
 
 // The interface of the VSCode mediator command COMMAND_FETCH_FROM_API
+// Will throw ResponseError if HTTP response status isn't 200
 export type fetchFromApi = <TReturnType>(request: ApiRequest<TReturnType>) => Promise<TReturnType>;
 
 // The interface of the VSCode mediator command COMMAND_FETCH_BUFFER_FROM_API
+// Will throw ResponseError if HTTP response status isn't 200
 export type fetchBufferFromApi = (request: GetBufferRequest) => Promise<VSCodeBuffer>;
 
 /* API exposed by the Web IDE extension
@@ -91,4 +93,9 @@ export type fetchBufferFromApi = (request: GetBufferRequest) => Promise<VSCodeBu
  */
 export interface WebIDEExtension {
   isTelemetryEnabled: () => boolean;
+}
+
+export interface ResponseError extends Error {
+  status: number;
+  body?: unknown;
 }

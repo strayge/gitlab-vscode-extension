@@ -35,6 +35,10 @@ export const CODE_SUGGESTIONS_STATUSES: Record<VisibleCodeSuggestionsState, ISta
     text: '$(gitlab-code-suggestions-disabled)',
     tooltip: 'Code suggestions are disabled because there is no user account',
   },
+  [VisibleCodeSuggestionsState.DISABLED_BY_PROJECT]: {
+    text: '$(gitlab-code-suggestions-disabled)',
+    tooltip: 'Code suggestions are disabled for this project',
+  },
 };
 
 export class CodeSuggestionsStatusBarItem {
