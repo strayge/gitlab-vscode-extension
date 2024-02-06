@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 
-export interface IStatus {
+export interface StatusBarItemUI {
   text: string;
   tooltip: string;
 }
@@ -34,7 +34,7 @@ export const createStatusBarItem = ({
   return statusBarItem;
 };
 
-export function setStatusBar(item: vscode.StatusBarItem, { text, tooltip }: IStatus) {
+export function setStatusBar(item: vscode.StatusBarItem, { text, tooltip }: StatusBarItemUI) {
   /* eslint-disable no-param-reassign */
   item.text = text;
   item.tooltip = tooltip;
