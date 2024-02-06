@@ -6,6 +6,7 @@ import {
 import { AI_ASSISTED_CODE_SUGGESTIONS_LANGUAGES } from './constants';
 import { GitLabPlatformManager } from '../platform/gitlab_platform';
 import { GitLabPlatformManagerForCodeSuggestions } from './gitlab_platform_manager_for_code_suggestions';
+import { GitLabProjectDisabled } from './code_suggestions_project_disabled';
 import { diffEmitter } from './diff_emitter';
 
 type ValueOf<T> = T[keyof T];
@@ -17,6 +18,7 @@ export const VisibleCodeSuggestionsState = {
   DISABLED_BY_USER: 'code-suggestions-disabled-by-user',
   NO_ACCOUNT: 'code-suggestions-no-account',
   UNSUPPORTED_LANGUAGE: 'code-suggestions-document-unsupported-language',
+  DISABLED_BY_PROJECT: 'code-suggestions-disabled-by-project',
   ERROR: 'code-suggestions-error',
   LOADING: 'code-suggestions-loading',
 } as const;
@@ -34,7 +36,8 @@ export class CodeSuggestionsStateManager {
   #isMissingAccount = false;
 
   #isUnsupportedLanguage = false;
-  // //////////
+
+  #isDisabledGitLabProject = false;
 
   // //////////
   // boolean flags and counters indicating temporary states
@@ -59,9 +62,39 @@ export class CodeSuggestionsStateManager {
 
   onDidChangeDisabledByUserState = this.#changeDisabledByUserStateEmitter.event;
 
+  #gitlabProjectDisabled = new GitLabProjectDisabled();
+
   constructor(gitlabPlatformManager: GitLabPlatformManager) {
     this.#gitlabPlatformManager = gitlabPlatformManager;
     this.#disabledInSettings = !getAiAssistedCodeSuggestionsConfiguration().enabled;
+  }
+
+  async init() {
+    const checkIfAccountPresent = async () => {
+      const manager = new GitLabPlatformManagerForCodeSuggestions(this.#gitlabPlatformManager);
+      const platform = await manager.getGitLabPlatform();
+      this.#isMissingAccount = !platform;
+      this.#fireChange();
+    };
+    await checkIfAccountPresent();
+
+    this.#gitlabPlatformManager.onAccountChange(async () => {
+      await checkIfAccountPresent();
+      this.#isDisabledGitLabProject =
+        await this.#gitlabProjectDisabled.checkIfGitLabProjectDisabled(
+          await this.getPlatform(),
+          vscode.window.activeTextEditor,
+        );
+      this.#fireChange();
+    });
+
+    this.#isDisabledGitLabProject = await this.#gitlabProjectDisabled.checkIfGitLabProjectDisabled(
+      await this.getPlatform(),
+      vscode.window.activeTextEditor,
+    );
+
+    this.#fireChange();
+
     const checkIfLanguageSupported = (te?: vscode.TextEditor) => {
       this.#isUnsupportedLanguage = te ? !isSupportedLanguage(te) : false;
       this.#fireChange();
@@ -75,20 +108,21 @@ export class CodeSuggestionsStateManager {
           this.#fireChange();
         }
       }),
-      vscode.window.onDidChangeActiveTextEditor(checkIfLanguageSupported),
+      vscode.window.onDidChangeActiveTextEditor(async te => {
+        checkIfLanguageSupported(te);
+        this.#isDisabledGitLabProject =
+          await this.#gitlabProjectDisabled.checkIfGitLabProjectDisabled(
+            await this.getPlatform(),
+            te,
+          );
+        this.#fireChange();
+      }),
     );
   }
 
-  async init() {
-    const checkIfAccountPresent = async () => {
-      const manager = new GitLabPlatformManagerForCodeSuggestions(this.#gitlabPlatformManager);
-      const platform = await manager.getGitLabPlatform();
-      this.#isMissingAccount = !platform;
-      this.#fireChange();
-    };
-    await checkIfAccountPresent();
-
-    this.#gitlabPlatformManager.onAccountChange(checkIfAccountPresent);
+  async getPlatform() {
+    const manager = new GitLabPlatformManagerForCodeSuggestions(this.#gitlabPlatformManager);
+    return manager.getGitLabPlatform();
   }
 
   isDisabledByUser() {
@@ -101,7 +135,8 @@ export class CodeSuggestionsStateManager {
       this.#disabledInSettings ||
       this.#isDisabledByUserForSession ||
       this.#isMissingAccount ||
-      this.#isUnsupportedLanguage
+      this.#isUnsupportedLanguage ||
+      this.#isDisabledGitLabProject
     );
   }
 
@@ -120,6 +155,10 @@ export class CodeSuggestionsStateManager {
 
     if (this.#isUnsupportedLanguage) {
       return VisibleCodeSuggestionsState.UNSUPPORTED_LANGUAGE;
+    }
+
+    if (this.#isDisabledGitLabProject) {
+      return VisibleCodeSuggestionsState.DISABLED_BY_PROJECT;
     }
 
     if (this.#isInErrorState) {
@@ -168,6 +207,11 @@ export class CodeSuggestionsStateManager {
 
   setTemporaryDisabled = (isDisabled: boolean) => {
     this.#isDisabledByUserForSession = isDisabled;
+    this.#fireChange();
+  };
+
+  setProjectDisabled = (isDisabled: boolean) => {
+    this.#isDisabledGitLabProject = isDisabled;
     this.#fireChange();
   };
 

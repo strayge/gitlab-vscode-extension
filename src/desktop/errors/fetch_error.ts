@@ -1,4 +1,5 @@
 import { stackToArray, DetailedError } from '../../common/errors/common';
+import { ResponseError } from '../../common/platform/web_ide';
 
 const getErrorType = (body: string): string | unknown => {
   try {
@@ -15,7 +16,7 @@ const isInvalidTokenError = (response: Response, body?: string) =>
 const isInvalidRefresh = (response: Response, body?: string) =>
   Boolean(response.status === 400 && body && getErrorType(body) === 'invalid_grant');
 
-export class FetchError extends Error implements DetailedError {
+export class FetchError extends Error implements ResponseError, DetailedError {
   response: Response;
 
   #body?: string;
