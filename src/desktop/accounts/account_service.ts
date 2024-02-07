@@ -4,7 +4,7 @@ import { EventEmitter, ExtensionContext, Event } from 'vscode';
 import { UserFriendlyError } from '../errors/user_friendly_error';
 import { log } from '../../common/log';
 import { hasPresentKey } from '../utils/has_present_key';
-import { notNullOrUndefined } from '../utils/not_null_or_undefined';
+import { notNullOrUndefined } from '../../common/utils/not_null_or_undefined';
 import { removeTrailingSlash } from '../utils/remove_trailing_slash';
 import { uniq } from '../utils/uniq';
 import {

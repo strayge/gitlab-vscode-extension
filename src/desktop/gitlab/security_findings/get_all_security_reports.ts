@@ -1,6 +1,6 @@
 import { GitLabProject } from '../../../common/platform/gitlab_project';
 import { UserFriendlyError } from '../../errors/user_friendly_error';
-import { notNullOrUndefined } from '../../utils/not_null_or_undefined';
+import { notNullOrUndefined } from '../../../common/utils/not_null_or_undefined';
 import { GitLabService } from '../gitlab_service';
 import { log } from '../../../common/log';
 import {

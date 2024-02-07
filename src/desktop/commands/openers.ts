@@ -6,7 +6,7 @@ import {
   ProjectFileCommand,
   ProjectInRepositoryAndFile,
 } from './run_with_valid_project';
-import { ifVersionGte } from '../utils/if_version_gte';
+import { ifVersionGte } from '../../common/utils/if_version_gte';
 import { GitLabProject } from '../../common/platform/gitlab_project';
 import { ProjectInRepository } from '../gitlab/new_project';
 import { getGitLabService } from '../gitlab/get_gitlab_service';

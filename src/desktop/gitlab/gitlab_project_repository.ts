@@ -4,7 +4,7 @@ import { ExistingProject, ProjectInRepository, SelectedProjectSetting } from './
 import { accountService, AccountService } from '../accounts/account_service';
 import { cartesianProduct } from '../utils/cartesian_product';
 import { hasPresentKey } from '../utils/has_present_key';
-import { notNullOrUndefined } from '../utils/not_null_or_undefined';
+import { notNullOrUndefined } from '../../common/utils/not_null_or_undefined';
 import { uniq } from '../utils/uniq';
 import { GitExtensionWrapper, gitExtensionWrapper } from '../git/git_extension_wrapper';
 import { parseGitLabRemote } from '../git/git_remote_parser';

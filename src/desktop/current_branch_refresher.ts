@@ -3,7 +3,7 @@ import dayjs from 'dayjs';
 import { log } from '../common/log';
 import { extensionState } from './extension_state';
 import { UserFriendlyError } from './errors/user_friendly_error';
-import { notNullOrUndefined } from './utils/not_null_or_undefined';
+import { notNullOrUndefined } from '../common/utils/not_null_or_undefined';
 import { getActiveProject } from './commands/run_with_valid_project';
 import { ProjectInRepository } from './gitlab/new_project';
 import { getGitLabService } from './gitlab/get_gitlab_service';

@@ -1,4 +1,4 @@
-import { notNullOrUndefined } from './not_null_or_undefined';
+import { notNullOrUndefined } from '../../common/utils/not_null_or_undefined';
 
 export type QueryValue = string | boolean | string[] | number | undefined | null;
 

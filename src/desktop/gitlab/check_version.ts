@@ -1,21 +1,22 @@
 import * as vscode from 'vscode';
 import { DO_NOT_SHOW_VERSION_WARNING, MINIMUM_VERSION } from '../constants';
 import { log } from '../../common/log';
-import { ifVersionGte } from '../utils/if_version_gte';
+import { ifVersionGte } from '../../common/utils/if_version_gte';
 import { ProjectInRepository } from './new_project';
 import { getGitLabService } from './get_gitlab_service';
 import { gitlabProjectRepository } from './gitlab_project_repository';
 import { groupBy } from '../utils/group_by';
-import { notNullOrUndefined } from '../utils/not_null_or_undefined';
+import { notNullOrUndefined } from '../../common/utils/not_null_or_undefined';
 
 const instanceUrlsWithShownWarnings: Record<string, boolean> = {};
+
+const DO_NOT_SHOW_AGAIN_TEXT = 'Do not show again';
 
 const checkVersion = async (
   projectInRepository: ProjectInRepository,
   version: string,
   context: vscode.ExtensionContext,
 ): Promise<void> => {
-  const DO_NOT_SHOW_AGAIN_TEXT = 'Do not show again';
   const { instanceUrl } = projectInRepository.account;
   if (instanceUrl in instanceUrlsWithShownWarnings) return;
   await ifVersionGte(

@@ -21,6 +21,7 @@ export const VisibleCodeSuggestionsState = {
   DISABLED_BY_PROJECT: 'code-suggestions-disabled-by-project',
   ERROR: 'code-suggestions-error',
   LOADING: 'code-suggestions-loading',
+  UNSUPPORTED_GITLAB_VERSION: 'code-suggestions-unsupported-gitlab-version',
 } as const;
 
 const isSupportedLanguage = (editor: vscode.TextEditor) =>
@@ -42,6 +43,8 @@ export class CodeSuggestionsStateManager {
   // //////////
   // boolean flags and counters indicating temporary states
   #isInErrorState = false;
+
+  #isGitLabVersionUnsupported = false;
 
   #loadingResources = new WeakSet();
 
@@ -132,6 +135,7 @@ export class CodeSuggestionsStateManager {
   /** isActive indicates whether the suggestions are on and suggestion requests are being sent to the API */
   isActive() {
     return !(
+      this.#isGitLabVersionUnsupported ||
       this.#disabledInSettings ||
       this.#isDisabledByUserForSession ||
       this.#isMissingAccount ||
@@ -153,12 +157,16 @@ export class CodeSuggestionsStateManager {
       return VisibleCodeSuggestionsState.NO_ACCOUNT;
     }
 
-    if (this.#isUnsupportedLanguage) {
-      return VisibleCodeSuggestionsState.UNSUPPORTED_LANGUAGE;
+    if (this.#isGitLabVersionUnsupported) {
+      return VisibleCodeSuggestionsState.UNSUPPORTED_GITLAB_VERSION;
     }
 
     if (this.#isDisabledGitLabProject) {
       return VisibleCodeSuggestionsState.DISABLED_BY_PROJECT;
+    }
+
+    if (this.#isUnsupportedLanguage) {
+      return VisibleCodeSuggestionsState.UNSUPPORTED_LANGUAGE;
     }
 
     if (this.#isInErrorState) {
@@ -212,6 +220,11 @@ export class CodeSuggestionsStateManager {
 
   setProjectDisabled = (isDisabled: boolean) => {
     this.#isDisabledGitLabProject = isDisabled;
+    this.#fireChange();
+  };
+
+  setDisabled = (isUnsupported: boolean) => {
+    this.#isGitLabVersionUnsupported = isUnsupported;
     this.#fireChange();
   };
 

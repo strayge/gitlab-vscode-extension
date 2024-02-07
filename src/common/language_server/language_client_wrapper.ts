@@ -8,7 +8,6 @@ import {
   TokenCheckResponse,
 } from '@gitlab-org/gitlab-lsp';
 import { BaseLanguageClient, DidChangeConfigurationNotification } from 'vscode-languageclient';
-import { GitLabPlatformManager } from '../platform/gitlab_platform';
 import { GitLabPlatformManagerForCodeSuggestions } from '../code_suggestions/gitlab_platform_manager_for_code_suggestions';
 import { CodeSuggestionsStateManager } from '../code_suggestions/code_suggestions_state_manager';
 import {
@@ -21,7 +20,7 @@ import { FeatureFlag, isEnabled } from '../feature_flags';
 export class LanguageClientWrapper {
   #client: BaseLanguageClient;
 
-  #gitlabPlatformManager: GitLabPlatformManager;
+  #suggestionsManager: GitLabPlatformManagerForCodeSuggestions;
 
   #stateManager: CodeSuggestionsStateManager;
 
@@ -29,11 +28,11 @@ export class LanguageClientWrapper {
 
   constructor(
     client: BaseLanguageClient,
-    platformManager: GitLabPlatformManager,
+    suggestionsManager: GitLabPlatformManagerForCodeSuggestions,
     stateManager: CodeSuggestionsStateManager,
   ) {
     this.#client = client;
-    this.#gitlabPlatformManager = platformManager;
+    this.#suggestionsManager = suggestionsManager;
     this.#stateManager = stateManager;
   }
 
@@ -61,10 +60,7 @@ export class LanguageClientWrapper {
   }
 
   syncConfig = async () => {
-    const suggestionManager = new GitLabPlatformManagerForCodeSuggestions(
-      this.#gitlabPlatformManager,
-    );
-    const platform = await suggestionManager.getGitLabPlatform();
+    const platform = await this.#suggestionsManager.getGitLabPlatform();
     if (!platform) {
       log.warn('There is no GitLab account available with access to suggestions');
       return;

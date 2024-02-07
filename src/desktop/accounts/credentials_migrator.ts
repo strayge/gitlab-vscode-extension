@@ -1,6 +1,6 @@
 import { ExtensionContext } from 'vscode';
 import { log } from '../../common/log';
-import { notNullOrUndefined } from '../utils/not_null_or_undefined';
+import { notNullOrUndefined } from '../../common/utils/not_null_or_undefined';
 import { removeTrailingSlash } from '../utils/remove_trailing_slash';
 import { makeAccountId } from '../../common/platform/gitlab_account';
 import { AccountService } from './account_service';
