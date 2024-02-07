@@ -3,6 +3,7 @@ import {
   setAiAssistedCodeSuggestionsConfiguration,
 } from '../../utils/extension_configuration';
 import { CodeSuggestionsStateManager } from '../code_suggestions_state_manager';
+import { disabledForSessionPolicy } from '../state_policy/disabled_for_session_policy';
 
 export const COMMAND_TOGGLE_CODE_SUGGESTIONS = 'gl.toggleCodeSuggestions';
 export const toggleCodeSuggestions = async ({
@@ -16,6 +17,6 @@ export const toggleCodeSuggestions = async ({
     await setAiAssistedCodeSuggestionsConfiguration({ enabled: true });
   } else {
     // Disable/enable extension only per session
-    stateManager.setTemporaryDisabled(!stateManager.isDisabledByUser());
+    disabledForSessionPolicy.setTemporaryDisabled(!stateManager.isDisabledByUser());
   }
 };

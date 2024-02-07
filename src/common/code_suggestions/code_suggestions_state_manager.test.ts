@@ -12,6 +12,7 @@ import { createFakePartial } from '../test_utils/create_fake_partial';
 import { GitLabPlatformManager } from '../platform/gitlab_platform';
 import { GitLabPlatformManagerForCodeSuggestions } from './gitlab_platform_manager_for_code_suggestions';
 import { gitlabPlatformForProject } from '../test_utils/entities';
+import { disabledForSessionPolicy } from './state_policy/disabled_for_session_policy';
 
 jest.mock('./gitlab_platform_manager_for_code_suggestions');
 jest.useFakeTimers();
@@ -62,6 +63,7 @@ describe('Code suggestions state manager', () => {
       .mockReturnValue(suggestionsPlatformManager);
 
     stateManager = new CodeSuggestionsStateManager(platformManager);
+    disabledForSessionPolicy.setTemporaryDisabled(false);
     await stateManager.init();
   });
 
@@ -159,7 +161,7 @@ describe('Code suggestions state manager', () => {
         expectedState: VisibleCodeSuggestionsState.NO_ACCOUNT,
       },
       {
-        mutation: () => stateManager.setTemporaryDisabled(true),
+        mutation: () => disabledForSessionPolicy.setTemporaryDisabled(true),
         expectedState: VisibleCodeSuggestionsState.DISABLED_BY_USER,
       },
       {
@@ -264,7 +266,7 @@ describe('Code suggestions state manager', () => {
     });
 
     it('changes to disabled and inactive when disabling temporarily for session', () => {
-      stateManager.setTemporaryDisabled(true);
+      disabledForSessionPolicy.setTemporaryDisabled(true);
 
       expect(stateManager.isDisabledByUser()).toBe(true);
       expect(disabledByUserListener).toHaveBeenCalledWith(true);

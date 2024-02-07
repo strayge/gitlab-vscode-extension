@@ -1,21 +1,26 @@
 import * as vscode from 'vscode';
-import {
-  AI_ASSISTED_CODE_SUGGESTIONS_MODE,
-  getAiAssistedCodeSuggestionsConfiguration,
-} from '../utils/extension_configuration';
 import { AI_ASSISTED_CODE_SUGGESTIONS_LANGUAGES } from './constants';
 import { GitLabPlatformManager } from '../platform/gitlab_platform';
 import { GitLabPlatformManagerForCodeSuggestions } from './gitlab_platform_manager_for_code_suggestions';
 import { GitLabProjectDisabled } from './code_suggestions_project_disabled';
 import { diffEmitter } from './diff_emitter';
+import { StatePolicy } from './state_policy/state_policy';
+import {
+  DISABLED_VIA_SETTINGS,
+  DisabledInSettingsPolicy,
+} from './state_policy/disabled_in_settings_policy';
+import {
+  DISABLED_BY_USER,
+  disabledForSessionPolicy,
+} from './state_policy/disabled_for_session_policy';
 
 type ValueOf<T> = T[keyof T];
 
 export type VisibleCodeSuggestionsState = ValueOf<typeof VisibleCodeSuggestionsState>;
 export const VisibleCodeSuggestionsState = {
-  DISABLED_VIA_SETTINGS: 'code-suggestions-global-disabled-via-settings',
+  DISABLED_VIA_SETTINGS,
+  DISABLED_BY_USER,
   READY: 'code-suggestions-global-ready',
-  DISABLED_BY_USER: 'code-suggestions-disabled-by-user',
   NO_ACCOUNT: 'code-suggestions-no-account',
   UNSUPPORTED_LANGUAGE: 'code-suggestions-document-unsupported-language',
   DISABLED_BY_PROJECT: 'code-suggestions-disabled-by-project',
@@ -28,11 +33,10 @@ const isSupportedLanguage = (editor: vscode.TextEditor) =>
   AI_ASSISTED_CODE_SUGGESTIONS_LANGUAGES.includes(editor.document.languageId);
 
 export class CodeSuggestionsStateManager {
+  #policies: StatePolicy[] = [];
+
   // //////////
   // boolean flags that indicate code suggestions are not on
-  #disabledInSettings: boolean;
-
-  #isDisabledByUserForSession = false;
 
   #isMissingAccount = false;
 
@@ -68,8 +72,8 @@ export class CodeSuggestionsStateManager {
   #gitlabProjectDisabled = new GitLabProjectDisabled();
 
   constructor(gitlabPlatformManager: GitLabPlatformManager) {
+    this.#policies.push(new DisabledInSettingsPolicy(), disabledForSessionPolicy);
     this.#gitlabPlatformManager = gitlabPlatformManager;
-    this.#disabledInSettings = !getAiAssistedCodeSuggestionsConfiguration().enabled;
   }
 
   async init() {
@@ -105,12 +109,9 @@ export class CodeSuggestionsStateManager {
     checkIfLanguageSupported(vscode.window.activeTextEditor);
 
     this.#subscriptions.push(
-      vscode.workspace.onDidChangeConfiguration(e => {
-        if (e.affectsConfiguration(AI_ASSISTED_CODE_SUGGESTIONS_MODE)) {
-          this.#disabledInSettings = !getAiAssistedCodeSuggestionsConfiguration().enabled;
-          this.#fireChange();
-        }
-      }),
+      ...this.#policies.map(p => p.onEngagedChange(() => this.#fireChange())),
+    );
+    this.#subscriptions.push(
       vscode.window.onDidChangeActiveTextEditor(async te => {
         checkIfLanguageSupported(te);
         this.#isDisabledGitLabProject =
@@ -129,28 +130,27 @@ export class CodeSuggestionsStateManager {
   }
 
   isDisabledByUser() {
-    return this.#disabledInSettings || this.#isDisabledByUserForSession;
+    return this.#policies.some(p => p.engaged && p.userControlled);
   }
 
   /** isActive indicates whether the suggestions are on and suggestion requests are being sent to the API */
   isActive() {
-    return !(
-      this.#isGitLabVersionUnsupported ||
-      this.#disabledInSettings ||
-      this.#isDisabledByUserForSession ||
-      this.#isMissingAccount ||
-      this.#isUnsupportedLanguage ||
-      this.#isDisabledGitLabProject
+    const noPoliciesEngaged = this.#policies.every(p => !p.engaged);
+    return (
+      noPoliciesEngaged &&
+      !(
+        this.#isMissingAccount ||
+        this.#isGitLabVersionUnsupported ||
+        this.#isUnsupportedLanguage ||
+        this.#isDisabledGitLabProject
+      )
     );
   }
 
   getVisibleState(): VisibleCodeSuggestionsState {
-    if (this.#disabledInSettings) {
-      return VisibleCodeSuggestionsState.DISABLED_VIA_SETTINGS;
-    }
-
-    if (this.#isDisabledByUserForSession) {
-      return VisibleCodeSuggestionsState.DISABLED_BY_USER;
+    const activePolicy = this.#policies.find(p => p.engaged);
+    if (activePolicy) {
+      return activePolicy.state!;
     }
 
     if (this.#isMissingAccount) {
@@ -210,11 +210,6 @@ export class CodeSuggestionsStateManager {
     } else {
       this.#loadingCounter = Math.max(0, this.#loadingCounter - 1);
     }
-    this.#fireChange();
-  };
-
-  setTemporaryDisabled = (isDisabled: boolean) => {
-    this.#isDisabledByUserForSession = isDisabled;
     this.#fireChange();
   };
 
