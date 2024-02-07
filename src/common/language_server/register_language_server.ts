@@ -19,6 +19,8 @@ import {
   COMMAND_CODE_SUGGESTION_STREAM_ACCEPTED,
   codeSuggestionStreamAccepted,
 } from '../code_suggestions/commands/code_suggestion_stream_accepted';
+import { MinimumGitLabVersionPolicy } from '../gitlab/minimal_gitlab_version_policy';
+import { GitLabPlatformManagerForCodeSuggestions } from '../code_suggestions/gitlab_platform_manager_for_code_suggestions';
 
 const LANGUAGE_CLIENT_OPTIONS: LanguageClientOptions = {
   documentSelector: AI_ASSISTED_CODE_SUGGESTIONS_LANGUAGES.map(language => ({ language })),
@@ -48,8 +50,11 @@ export const registerLanguageServer = async (
     middleware,
   });
   middleware.client = client;
-  const wrapper = new LanguageClientWrapper(client, gitlabPlatformManager, stateManager);
+  const suggestionsManager = new GitLabPlatformManagerForCodeSuggestions(gitlabPlatformManager);
+  const wrapper = new LanguageClientWrapper(client, suggestionsManager, stateManager);
   await wrapper.initAndStart();
+  // eslint-disable-next-line no-new
+  new MinimumGitLabVersionPolicy(gitlabPlatformManager, suggestionsManager, context, stateManager);
   context.subscriptions.push(
     wrapper,
     vscode.commands.registerCommand(
@@ -70,6 +75,7 @@ export const registerLanguageServer = async (
 
       await wrapper.syncConfig();
     }),
+    gitlabPlatformManager.onAccountChange(wrapper.syncConfig),
     gitlabPlatformManager.onAccountChange(wrapper.syncConfig),
     statusBarItem,
     gutterIcon,

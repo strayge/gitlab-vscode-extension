@@ -39,6 +39,10 @@ export const CODE_SUGGESTIONS_STATUSES: Record<VisibleCodeSuggestionsState, Stat
     text: '$(gitlab-code-suggestions-disabled)',
     tooltip: 'Code suggestions are disabled for this project',
   },
+  [VisibleCodeSuggestionsState.UNSUPPORTED_GITLAB_VERSION]: {
+    text: '$(gitlab-code-suggestions-disabled)',
+    tooltip: 'GitLab Duo Code Suggestions requires GitLab version 16.8 or later.',
+  },
 };
 
 export class CodeSuggestionsStatusBarItem {

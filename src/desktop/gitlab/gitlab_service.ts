@@ -34,7 +34,7 @@ import { createDiffNoteMutation, GqlDiffPositionInput } from './graphql/create_d
 import { removeLeadingSlash } from '../utils/remove_leading_slash';
 import { log } from '../../common/log';
 import { isMr } from '../utils/is_mr';
-import { ifVersionGte } from '../utils/if_version_gte';
+import { ifVersionGte } from '../../common/utils/if_version_gte';
 import {
   getSnippetContentQuery,
   GetSnippetContentQueryOptions,

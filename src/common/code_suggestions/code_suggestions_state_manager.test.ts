@@ -12,10 +12,20 @@ import { createFakePartial } from '../test_utils/create_fake_partial';
 import { GitLabPlatformManager } from '../platform/gitlab_platform';
 import { GitLabPlatformManagerForCodeSuggestions } from './gitlab_platform_manager_for_code_suggestions';
 import { gitlabPlatformForProject } from '../test_utils/entities';
-import { ResponseError } from '../platform/web_ide';
 
 jest.mock('./gitlab_platform_manager_for_code_suggestions');
 jest.useFakeTimers();
+
+const mockCheckProjectDisabled = jest.fn();
+
+jest.mock(
+  './code_suggestions_project_disabled.ts',
+  jest.fn().mockImplementation(() => ({
+    GitLabProjectDisabled: jest.fn().mockImplementation(() => ({
+      checkIfGitLabProjectDisabled: mockCheckProjectDisabled,
+    })),
+  })),
+);
 
 describe('Code suggestions state manager', () => {
   let triggerSettingsRefresh: () => void;
@@ -23,7 +33,7 @@ describe('Code suggestions state manager', () => {
   let stateManager: CodeSuggestionsStateManager;
   let platformManager: GitLabPlatformManager;
   let suggestionsPlatformManager: GitLabPlatformManagerForCodeSuggestions;
-  let projectEnabledResponse = true;
+  let onAccountChangeCallback: () => any;
 
   beforeEach(async () => {
     vscode.window.activeTextEditor = undefined; // pretend that there is no active editor
@@ -38,7 +48,9 @@ describe('Code suggestions state manager', () => {
       .mockReturnValue(createFakeWorkspaceConfiguration({ enabled: true }));
 
     platformManager = createFakePartial<GitLabPlatformManager>({
-      onAccountChange: jest.fn(),
+      onAccountChange: jest.fn().mockImplementation(callback => {
+        onAccountChangeCallback = callback;
+      }),
     });
 
     // pretend there is a GitLab account
@@ -48,14 +60,6 @@ describe('Code suggestions state manager', () => {
     jest
       .mocked(GitLabPlatformManagerForCodeSuggestions)
       .mockReturnValue(suggestionsPlatformManager);
-
-    jest.spyOn(gitlabPlatformForProject, 'fetchFromApi').mockImplementation(async () => {
-      if (!projectEnabledResponse) {
-        throw createFakePartial<ResponseError>({ status: 403 });
-      }
-
-      return { enabled: projectEnabledResponse };
-    });
 
     stateManager = new CodeSuggestionsStateManager(platformManager);
     await stateManager.init();
@@ -127,17 +131,6 @@ describe('Code suggestions state manager', () => {
       },
       {
         mutation: async () => {
-          projectEnabledResponse = false;
-          // refresh project enabled check
-          await triggerActiveTextEditorChange(
-            createFakePartial<vscode.TextEditor>({ document: { languageId: 'javascript' } }),
-          );
-        },
-        expectedState: VisibleCodeSuggestionsState.DISABLED_BY_PROJECT,
-      },
-      {
-        mutation: async () => {
-          projectEnabledResponse = true;
           // sets unsupported language
           await triggerActiveTextEditorChange(
             createFakePartial<vscode.TextEditor>({ document: { languageId: 'json' } }),
@@ -147,8 +140,21 @@ describe('Code suggestions state manager', () => {
       },
       {
         mutation: async () => {
+          mockCheckProjectDisabled.mockResolvedValue(true);
+          // refresh project enabled check
+          await onAccountChangeCallback();
+          mockCheckProjectDisabled.mockReset();
+        },
+        expectedState: VisibleCodeSuggestionsState.DISABLED_BY_PROJECT,
+      },
+      {
+        mutation: () => stateManager.setDisabled(true),
+        expectedState: VisibleCodeSuggestionsState.UNSUPPORTED_GITLAB_VERSION,
+      },
+      {
+        mutation: async () => {
           jest.mocked(suggestionsPlatformManager.getGitLabPlatform).mockResolvedValue(undefined);
-          await jest.mocked(platformManager.onAccountChange).mock.calls[0][0]();
+          await onAccountChangeCallback();
         },
         expectedState: VisibleCodeSuggestionsState.NO_ACCOUNT,
       },
@@ -277,6 +283,14 @@ describe('Code suggestions state manager', () => {
     it('changes to inactive when there is no account', async () => {
       jest.mocked(suggestionsPlatformManager.getGitLabPlatform).mockResolvedValue(undefined);
       await jest.mocked(platformManager.onAccountChange).mock.calls[0][0]();
+
+      expect(stateManager.isActive()).toBe(false);
+    });
+
+    it('changes to inactive when instance version is too low', () => {
+      stateManager.setDisabled(true);
+
+      expect(stateManager.isDisabledByUser()).toBe(false);
 
       expect(stateManager.isActive()).toBe(false);
     });

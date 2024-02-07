@@ -1,6 +1,5 @@
-import assert from 'assert';
 import { coerce, gte, valid } from 'semver';
-import { log } from '../../common/log';
+import { log } from '../log';
 
 /**
  * This method runs different code for different versions (VS Code, GitLab API, ...).
@@ -20,10 +19,10 @@ export function ifVersionGte<T>(
   then: () => T,
   otherwise: () => T,
 ): T {
-  assert(
-    valid(minimumRequiredVersion),
-    `minimumRequiredVersion argument ${minimumRequiredVersion} isn't valid`,
-  );
+  if (!valid(minimumRequiredVersion)) {
+    throw new Error(`minimumRequiredVersion argument ${minimumRequiredVersion} isn't valid`);
+  }
+
   const parsedCurrent = coerce(current);
   if (!parsedCurrent) {
     log.warn(

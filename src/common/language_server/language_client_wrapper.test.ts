@@ -11,7 +11,7 @@ import {
 import { LanguageClientWrapper } from './language_client_wrapper';
 import { createFakePartial } from '../test_utils/create_fake_partial';
 import { GitLabPlatformManagerForCodeSuggestions } from '../code_suggestions/gitlab_platform_manager_for_code_suggestions';
-import { GitLabPlatformForAccount, GitLabPlatformManager } from '../platform/gitlab_platform';
+import { GitLabPlatformForAccount } from '../platform/gitlab_platform';
 import { gitlabPlatformForAccount, gitlabPlatformForProject } from '../test_utils/entities';
 import { CodeSuggestionsStateManager } from '../code_suggestions/code_suggestions_state_manager';
 import { setFakeWorkspaceConfiguration } from '../test_utils/vscode_fakes';
@@ -21,21 +21,16 @@ jest.mock('../log'); // disable logging in tests
 
 describe('LanguageClientWrapper', () => {
   let client: BaseLanguageClient;
-
-  // this value is ignored and used only as an argument when constructing GitLabManagerForCodeSuggestions
-  const fakeManager = createFakePartial<GitLabPlatformManager>({});
+  const getGitLabPlatformMock = jest.fn();
+  const fakeManager = createFakePartial<GitLabPlatformManagerForCodeSuggestions>({
+    getGitLabPlatform: getGitLabPlatformMock,
+  });
 
   let stateManager: CodeSuggestionsStateManager;
 
-  let gitLabPlatform: GitLabPlatformForAccount;
-
   beforeEach(() => {
-    gitLabPlatform = gitlabPlatformForAccount;
-    jest.mocked(GitLabPlatformManagerForCodeSuggestions).mockReturnValue(
-      createFakePartial<GitLabPlatformManagerForCodeSuggestions>({
-        getGitLabPlatform: async () => gitLabPlatform,
-      }),
-    );
+    const gitLabPlatform: GitLabPlatformForAccount = gitlabPlatformForAccount;
+    getGitLabPlatformMock.mockResolvedValue(gitLabPlatform);
     client = createFakePartial<BaseLanguageClient>({
       start: jest.fn(),
       stop: jest.fn(),
@@ -89,11 +84,8 @@ describe('LanguageClientWrapper', () => {
 
     describe('inside a GitLab project', () => {
       beforeEach(() => {
-        jest.mocked(GitLabPlatformManagerForCodeSuggestions).mockReturnValue(
-          createFakePartial<GitLabPlatformManagerForCodeSuggestions>({
-            getGitLabPlatform: async () => gitlabPlatformForProject,
-          }),
-        );
+        getGitLabPlatformMock.mockResolvedValue(gitlabPlatformForProject);
+
         client = createFakePartial<BaseLanguageClient>({
           start: jest.fn(),
           stop: jest.fn(),
