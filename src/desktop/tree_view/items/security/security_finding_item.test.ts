@@ -1,9 +1,9 @@
 import * as vscode from 'vscode';
 import { SecurityFindingItem } from './security_finding_item';
-import { securityReport, projectInRepository } from '../../../test_utils/entities';
+import { securityFindingFixed, projectInRepository } from '../../../test_utils/entities';
 import { severityToIcon, Severity } from './severity_to_icon';
 
-const TEST_FINDING = securityReport.fixed[0];
+const TEST_FINDING = securityFindingFixed[0];
 
 describe('SecurityFindingItem', () => {
   it.each<Severity>(['INFO', 'LOW', 'MEDIUM', 'HIGH', 'CRITICAL', 'UNKNOWN'])(

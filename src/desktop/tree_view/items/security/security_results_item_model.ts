@@ -4,8 +4,7 @@ import { ItemModel } from '../item_model';
 import { GqlSecurityFindingReport } from '../../../gitlab/security_findings/api/get_security_finding_report';
 import { SecurityFindingsGroupItem } from './security_findings_group_item';
 import { ProjectInRepository } from '../../../gitlab/new_project';
-
-export type SecurityResultsType = 'NO_SCANS_FOUND' | 'RUNNING' | 'COMPLETE';
+import { SecurityResultsType, securityResultsLabels } from './constants';
 
 export class SecurityResultsItemModel extends ItemModel {
   readonly #securityReport?: GqlSecurityFindingReport;
@@ -25,15 +24,27 @@ export class SecurityResultsItemModel extends ItemModel {
     this.#projectInRepository = projectInRepository;
   }
 
+  isCollapsible(): boolean {
+    return Boolean(
+      this.#securityReport &&
+        (this.#securityResultsType === 'COMPLETE' ||
+          this.#securityResultsType === 'PARSING' ||
+          this.#securityResultsType === 'PIPELINE_RUNNING'),
+    );
+  }
+
   getTreeItem(): vscode.TreeItem {
     if (this.#securityResultsType === 'NO_SCANS_FOUND') {
-      return new vscode.TreeItem('No security scans found');
+      return new vscode.TreeItem(securityResultsLabels.NO_SCANS_FOUND);
     }
 
-    const description = this.#securityResultsType === 'RUNNING' ? 'In progress' : 'Complete';
-
-    const item = new vscode.TreeItem('Security scanning', vscode.TreeItemCollapsibleState.Expanded);
-    item.description = description;
+    const item = new vscode.TreeItem(
+      'Security scanning',
+      this.isCollapsible()
+        ? vscode.TreeItemCollapsibleState.Expanded
+        : vscode.TreeItemCollapsibleState.None,
+    );
+    item.description = securityResultsLabels[this.#securityResultsType];
     item.iconPath = new vscode.ThemeIcon('shield');
     return item;
   }
@@ -41,15 +52,24 @@ export class SecurityResultsItemModel extends ItemModel {
   async getChildren(): Promise<ItemModel[]> {
     const securityFindingGroups: ItemModel[] = [];
 
-    if (this.#securityReport) {
-      const addedSecurityFindings = this.#securityReport.added;
-      const fixedSecurityFindings = this.#securityReport.fixed;
+    if (this.#securityReport && this.isCollapsible()) {
+      const status = this.#securityResultsType;
 
       securityFindingGroups.push(
-        new SecurityFindingsGroupItem('ADDED', addedSecurityFindings, this.#projectInRepository),
+        new SecurityFindingsGroupItem(
+          'ADDED',
+          status,
+          this.#securityReport.report?.added || [],
+          this.#projectInRepository,
+        ),
       );
       securityFindingGroups.push(
-        new SecurityFindingsGroupItem('FIXED', fixedSecurityFindings, this.#projectInRepository),
+        new SecurityFindingsGroupItem(
+          'FIXED',
+          status,
+          this.#securityReport.report?.fixed || [],
+          this.#projectInRepository,
+        ),
       );
     }
 

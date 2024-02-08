@@ -1,9 +1,9 @@
 import { SecurityFindingSeverityGroup } from './security_finding_severity_group_item';
-import { securityReport, projectInRepository } from '../../../test_utils/entities';
+import { securityFindingAdded, projectInRepository } from '../../../test_utils/entities';
 import { SecurityFindingItem } from './security_finding_item';
 import { Severity, severityToIcon } from './severity_to_icon';
 
-const TEST_FINDINGS = securityReport.added;
+const TEST_FINDINGS = securityFindingAdded;
 
 describe('SecurityFindingSeverityGroup', () => {
   let subject: SecurityFindingSeverityGroup;

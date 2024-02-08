@@ -1,6 +1,10 @@
 import * as vscode from 'vscode';
 import { asMock } from '../test_utils/as_mock';
-import { securityReport, projectInRepository, securityReportFinding } from '../test_utils/entities';
+import {
+  securityReportFinding,
+  projectInRepository,
+  securityFindingFixed,
+} from '../test_utils/entities';
 import { createFakeFetchFromApi } from '../../common/test_utils/create_fake_fetch_from_api';
 import { GitLabService } from '../gitlab/gitlab_service';
 import { getSecurityFinding } from '../gitlab/security_findings/api/get_security_finding';
@@ -15,7 +19,7 @@ jest.mock('../../common/utils/webviews/prepare_webview_source', () => ({
 }));
 jest.mock('../gitlab/get_gitlab_service');
 
-const finding = securityReport.fixed[0];
+const finding = securityFindingFixed[0];
 const mockAPIRequest = getSecurityFinding(
   projectInRepository.project,
   finding.foundByPipelineIid,

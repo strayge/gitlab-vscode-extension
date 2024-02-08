@@ -17,11 +17,22 @@ import { REQUIRED_VERSIONS } from '../../constants';
 const mergeReports = (
   target: GqlSecurityFindingReport,
   source: GqlSecurityFindingReport,
-): GqlSecurityFindingReport => ({
-  ...target,
-  fixed: [...target.fixed, ...source.fixed],
-  added: [...target.added, ...source.added],
-});
+): GqlSecurityFindingReport => {
+  if (target?.report && source?.report) {
+    return {
+      status: target.status,
+      report: {
+        ...target.report,
+        fixed: [...target.report.fixed, ...source.report.fixed],
+        added: [...target.report.added, ...source.report.added],
+      },
+    };
+  }
+
+  return {
+    status: target.status,
+  };
+};
 
 export const getAllSecurityReports = async (
   gitlabService: GitLabService,
@@ -40,11 +51,13 @@ export const getAllSecurityReports = async (
     const reports = await Promise.all(
       reportTypes.map(t => gitlabService.fetchFromApi(getSecurityFindingsReport(project, mr, t))),
     );
+
     const findings = reports
-      ?.map(r => r?.project.mergeRequest.findingReportsComparer?.report)
-      .filter(notNullOrUndefined);
+      ?.map(r => r?.project.mergeRequest.findingReportsComparer)
+      .filter(r => notNullOrUndefined(r));
 
     if (!findings?.length) return undefined;
+
     return findings.reduce((acc, report) => mergeReports(acc, report));
   } catch (e) {
     throw new UserFriendlyError(
