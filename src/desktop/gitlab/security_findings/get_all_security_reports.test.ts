@@ -1,5 +1,10 @@
 import { getAllSecurityReports } from './get_all_security_reports';
-import { securityReport, mr } from '../../test_utils/entities';
+import {
+  securityReport,
+  securityFindingFixed,
+  securityFindingAdded,
+  mr,
+} from '../../test_utils/entities';
 import { project } from '../../../common/test_utils/entities';
 import { GitLabService } from '../gitlab_service';
 import { log } from '../../../common/log';
@@ -7,6 +12,7 @@ import {
   GetSecurityFindingsReportQuery,
   reportTypes,
   querySecurityFindingReport,
+  GqlSecurityFindingReport,
 } from './api/get_security_finding_report';
 import { ApiRequest } from '../../../common/platform/web_ide';
 import { UserFriendlyError } from '../../errors/user_friendly_error';
@@ -26,9 +32,13 @@ const createMockGitLabService = (): jest.Mocked<GitLabService> => {
 const createTestResponse = (): GetSecurityFindingsReportQuery => ({
   project: {
     mergeRequest: {
-      findingReportsComparer: {
-        status: 'test',
-        report: securityReport,
+      findingReportsComparer: <GqlSecurityFindingReport>{
+        status: 'PARSED',
+        report: {
+          ...securityReport.report,
+          added: securityFindingAdded,
+          fixed: securityFindingFixed,
+        },
       },
     },
   },
@@ -60,10 +70,14 @@ describe('getAllSecurityReports', () => {
     const result = await getAllSecurityReports(service, project, mr);
 
     expect(service.fetchFromApi.mock.calls).toEqual(expectedCalls);
+
     expect(result).toEqual({
-      ...securityReport,
-      added: reportTypes.flatMap(() => securityReport.added),
-      fixed: reportTypes.flatMap(() => securityReport.fixed),
+      status: 'PARSED',
+      report: {
+        ...securityReport.report,
+        added: reportTypes.flatMap(() => securityFindingAdded),
+        fixed: reportTypes.flatMap(() => securityFindingFixed),
+      },
     });
   });
 

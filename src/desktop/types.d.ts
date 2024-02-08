@@ -69,6 +69,7 @@ interface RestPipeline {
     | 'canceled'
     | 'skipped'
     | 'waiting_for_resource'
+    | 'waiting_for_callback'
     | 'preparing';
   updated_at: string;
   id: number;

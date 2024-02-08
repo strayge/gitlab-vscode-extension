@@ -1,27 +1,34 @@
 import { SecurityFindingsGroupItem } from './security_findings_group_item';
-import { securityReport, projectInRepository } from '../../../test_utils/entities';
+import {
+  securityFindingAdded,
+  securityFindingFixed,
+  projectInRepository,
+} from '../../../test_utils/entities';
 
 describe('SecurityFindingsGroupItem', () => {
-  describe('types', () => {
-    it('has new findings', () => {
-      const item = new SecurityFindingsGroupItem(
-        'ADDED',
-        securityReport.added,
-        projectInRepository,
-      ).getTreeItem();
-      expect(item.label).toBe('New findings');
-      expect(item.description).toBe('6');
-    });
+  describe('tree item', () => {
+    it.each`
+      resultType            | groupType  | label               | description
+      ${'PIPELINE_RUNNING'} | ${'ADDED'} | ${'New findings'}   | ${'Results Pending...'}
+      ${'PARSING'}          | ${'ADDED'} | ${'New findings'}   | ${'Results Pending...'}
+      ${'COMPLETE'}         | ${'ADDED'} | ${'New findings'}   | ${'6'}
+      ${'PIPELINE_RUNNING'} | ${'FIXED'} | ${'Fixed findings'} | ${'Results Pending...'}
+      ${'PARSING'}          | ${'FIXED'} | ${'Fixed findings'} | ${'Results Pending...'}
+      ${'COMPLETE'}         | ${'FIXED'} | ${'Fixed findings'} | ${'6'}
+    `(
+      'with status "$resultType", with groupType "$groupType", with label "$label", with description "$description"',
+      ({ resultType, groupType, label, description }) => {
+        const item = new SecurityFindingsGroupItem(
+          groupType,
+          resultType,
+          securityFindingAdded,
+          projectInRepository,
+        ).getTreeItem();
 
-    it('has fixed findings', () => {
-      const item = new SecurityFindingsGroupItem(
-        'FIXED',
-        securityReport.fixed,
-        projectInRepository,
-      ).getTreeItem();
-      expect(item.label).toBe('Fixed findings');
-      expect(item.description).toBe('6');
-    });
+        expect(item.label).toBe(label);
+        expect(item.description).toBe(description);
+      },
+    );
   });
 
   describe('getChildren()', () => {
@@ -35,7 +42,8 @@ describe('SecurityFindingsGroupItem', () => {
     ])('renders %s severity dropdown', async (severity, count) => {
       const children = await new SecurityFindingsGroupItem(
         'FIXED',
-        securityReport.fixed,
+        'COMPLETE',
+        securityFindingFixed,
         projectInRepository,
       ).getChildren();
 

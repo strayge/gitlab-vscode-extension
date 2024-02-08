@@ -14,41 +14,34 @@ export const reportTypes = [
 ] as const;
 
 export type SecurityReportType = (typeof reportTypes)[number];
+export type SecurityReportStatus = 'PARSED' | 'PARSING' | 'ERROR';
 
-export type GetSecurityFindingsReportQuery = {
+export interface GqlSecurityFinding {
+  uuid: string;
+  title: string;
+  description: string;
+  severity: GqlVulnerbilitySeverity;
+  foundByPipelineIid: string;
+}
+
+export interface GqlSecurityFindingReport {
+  status: SecurityReportStatus;
+  report?: {
+    baseReportCreatedAt: string;
+    baseReportOutOfDate: string;
+    headReportCreatedAt: string;
+    added: GqlSecurityFinding[];
+    fixed: GqlSecurityFinding[];
+  };
+}
+
+export interface GetSecurityFindingsReportQuery {
   project: {
     mergeRequest: {
-      findingReportsComparer: {
-        status: string;
-        report: {
-          baseReportCreatedAt: string;
-          baseReportOutOfDate: string;
-          headReportCreatedAt: string;
-          added: {
-            uuid: string;
-            title: string;
-            description: string;
-            severity: string;
-            foundByPipelineIid: string;
-          }[];
-          fixed: {
-            uuid: string;
-            title: string;
-            description: string;
-            severity: GqlVulnerbilitySeverity;
-            foundByPipelineIid: string;
-          }[];
-        };
-      };
+      findingReportsComparer: GqlSecurityFindingReport;
     };
   };
-};
-
-export type GqlSecurityFinding =
-  GetSecurityFindingsReportQuery['project']['mergeRequest']['findingReportsComparer']['report']['added'][number];
-
-export type GqlSecurityFindingReport =
-  GetSecurityFindingsReportQuery['project']['mergeRequest']['findingReportsComparer']['report'];
+}
 
 export const querySecurityFindingReport = gql`
   query getMRSecurityReport(

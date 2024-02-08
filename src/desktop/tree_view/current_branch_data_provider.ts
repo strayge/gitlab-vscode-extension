@@ -6,10 +6,9 @@ import { IssueItem } from './items/issue_item';
 import { PipelineRootItemModel } from './items/pipeline_root_item_model';
 import { isEnabled, FeatureFlag } from '../../common/feature_flags';
 
-import {
-  SecurityResultsItemModel,
-  SecurityResultsType,
-} from './items/security/security_results_item_model';
+import { SecurityResultsItemModel } from './items/security/security_results_item_model';
+
+import { SecurityResultsType } from './items/security/constants';
 
 import {
   TreeState,
@@ -58,13 +57,41 @@ export class CurrentBranchDataProvider
   }
 
   static getSecurityReportType(state: BranchState): SecurityResultsType {
-    if (!state.mr || !state.securityFindings) {
+    if (state.pipeline?.status === 'failed') {
+      return 'PIPELINE_FAILED';
+    }
+    if (state.pipeline?.status === 'canceled') {
+      return 'PIPELINE_CANCELED';
+    }
+    if (state.pipeline?.status === 'preparing') {
+      return 'PIPELINE_PREPARING';
+    }
+    if (state.pipeline?.status === 'waiting_for_callback') {
+      return 'PIPELINE_WAITING_FOR_CALLBACK';
+    }
+    if (state.pipeline?.status === 'waiting_for_resource') {
+      return 'PIPELINE_WAITING_FOR_RESOURCE';
+    }
+    if (state.pipeline?.status === 'running') {
+      return 'PIPELINE_RUNNING';
+    }
+    if (state.pipeline?.status === 'skipped') {
+      return 'PIPELINE_SKIPPED';
+    }
+    if (state.securityFindings?.status === 'PARSING') {
+      return 'PARSING';
+    }
+    if (state.securityFindings?.status === 'PARSED') {
+      return 'COMPLETE';
+    }
+    if (!state.mr || !state.securityFindings?.report) {
       return 'NO_SCANS_FOUND';
     }
-    if (state.securityFindings && state.pipeline?.status === 'running') {
-      return 'RUNNING';
+    if (state.securityFindings?.status === 'ERROR') {
+      return 'PARSE_ERROR';
     }
-    return 'COMPLETE';
+
+    return 'ERROR';
   }
 
   static createSecurityFindingsItem(state: BranchState): ItemModel {

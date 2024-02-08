@@ -25,9 +25,12 @@ export class SecurityFindingSeverityGroup extends ItemModel {
   }
 
   getTreeItem(): vscode.TreeItem {
-    const title = `${this.#findings.length} ${this.#severity.toLowerCase()} severity`;
-
-    const item = new vscode.TreeItem(title, vscode.TreeItemCollapsibleState.Collapsed);
+    const count = this.#findings.length;
+    const title = `${count} ${this.#severity.toLowerCase()} severity`;
+    const item = new vscode.TreeItem(
+      title,
+      count ? vscode.TreeItemCollapsibleState.Collapsed : vscode.TreeItemCollapsibleState.None,
+    );
     item.iconPath = severityToIcon(this.#severity);
 
     return item;
