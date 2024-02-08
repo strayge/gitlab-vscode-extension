@@ -83,7 +83,7 @@ export const createGitLabPlatformManagerBrowser: () => Promise<GitLabPlatformMan
       getForActiveAccount: async () => accountPlatform,
       // the browser has only one account and it doesn't change in one session
       // once we have OAuth in WebIDE, we'll have to trigger this event when we refresh the token
-      onAccountChange: new vscode.EventEmitter<void>().event,
+      onAccountChange: () => ({ dispose: () => {} }),
       getForAllAccounts: async () => [accountPlatform],
       getForSaaSAccount: async () => {
         if (config.gitlabUrl.startsWith(GITLAB_COM_URL)) {

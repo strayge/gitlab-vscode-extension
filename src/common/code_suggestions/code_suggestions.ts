@@ -11,6 +11,8 @@ import { GitLabPlatformManagerForCodeSuggestions } from './gitlab_platform_manag
 import { CodeSuggestionsGutterIcon } from './code_suggestions_gutter_icon';
 
 export class CodeSuggestions {
+  #subscriptions: vscode.Disposable[] = [];
+
   stateManager: CodeSuggestionsStateManager;
 
   statusBarItem: CodeSuggestionsStatusBarItem;
@@ -33,6 +35,7 @@ export class CodeSuggestions {
     );
 
     const platformManagerForCodeSuggestions = new GitLabPlatformManagerForCodeSuggestions(manager);
+    this.#subscriptions.push(platformManagerForCodeSuggestions);
 
     this.statusBarItem = new CodeSuggestionsStatusBarItem(this.stateManager);
     this.#gutterIcon = new CodeSuggestionsGutterIcon(context, this.stateManager);
@@ -89,5 +92,6 @@ export class CodeSuggestions {
     this.activeTextEditorChangeDisposable?.dispose();
     this.toggleSuggestionsCommand?.dispose();
     this.stateManager.dispose();
+    this.#subscriptions.forEach(d => d.dispose());
   }
 }

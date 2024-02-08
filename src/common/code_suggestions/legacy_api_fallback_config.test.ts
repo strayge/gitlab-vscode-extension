@@ -2,15 +2,20 @@ import { LegacyApiFallbackConfig } from './legacy_api_fallback_config';
 import { GitLabPlatformManagerForCodeSuggestions } from './gitlab_platform_manager_for_code_suggestions';
 import { GitLabPlatformManager } from '../platform/gitlab_platform';
 import { gitlabPlatformForAccount } from '../test_utils/entities';
+import { createFakePartial } from '../test_utils/create_fake_partial';
 
 const fetchFromApiMock = jest.fn();
 
-const manager = new GitLabPlatformManagerForCodeSuggestions({} as unknown as GitLabPlatformManager);
-
 describe('LegacyApiFallbackConfig', () => {
   let config: LegacyApiFallbackConfig;
+  let manager: GitLabPlatformManagerForCodeSuggestions;
 
   beforeEach(() => {
+    manager = new GitLabPlatformManagerForCodeSuggestions(
+      createFakePartial<GitLabPlatformManager>({
+        onAccountChange: jest.fn().mockReturnValue({ dispose: () => {} }),
+      }),
+    );
     jest.spyOn(manager, 'getGitLabPlatform').mockResolvedValue({
       ...gitlabPlatformForAccount,
       fetchFromApi: fetchFromApiMock,

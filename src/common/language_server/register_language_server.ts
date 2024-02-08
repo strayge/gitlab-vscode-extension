@@ -56,6 +56,7 @@ export const registerLanguageServer = async (
   // eslint-disable-next-line no-new
   new MinimumGitLabVersionPolicy(gitlabPlatformManager, suggestionsManager, context, stateManager);
   context.subscriptions.push(
+    suggestionsManager,
     wrapper,
     vscode.commands.registerCommand(
       SUGGESTION_ACCEPTED_COMMAND,

@@ -28,6 +28,8 @@ export interface GitLabPlatformForProject extends GitLabPlatformBase {
   project: GitLabProject;
 }
 
+export type GitLabPlatform = GitLabPlatformForProject | GitLabPlatformForAccount;
+
 export interface GitLabPlatformManager {
   /**
    * Returns GitLabPlatform for the active project

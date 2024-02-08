@@ -1,13 +1,11 @@
-import vscode from 'vscode';
-import { createFakePartial } from '../test_utils/create_fake_partial';
 import { EventEmitter, diffEmitter } from './diff_emitter';
 
 describe('diffEmitter', () => {
-  let fakeEmitter: EventEmitter<string>;
-  let testDiffEmitter: EventEmitter<string>;
+  let fakeEmitter: EventEmitter<string | number>;
+  let testDiffEmitter: EventEmitter<string | number>;
   beforeEach(() => {
     fakeEmitter = {
-      event: createFakePartial<vscode.Event<string>>({}),
+      event: jest.fn(),
       fire: jest.fn(),
       dispose: jest.fn(),
     };
@@ -16,8 +14,11 @@ describe('diffEmitter', () => {
   });
 
   it('exposes event and dispose from the original emitter', () => {
-    expect(testDiffEmitter.event).toBe(fakeEmitter.event);
-    expect(testDiffEmitter.dispose).toBe(fakeEmitter.dispose);
+    const listener = jest.fn();
+    testDiffEmitter.event(listener);
+    expect(fakeEmitter.event).toHaveBeenCalledWith(listener);
+    testDiffEmitter.dispose();
+    expect(fakeEmitter.dispose).toHaveBeenCalled();
   });
 
   it('fires when the data is different', () => {
@@ -38,6 +39,20 @@ describe('diffEmitter', () => {
     jest.mocked(fakeEmitter.fire).mockClear();
 
     testDiffEmitter.fire('a');
+
+    expect(fakeEmitter.fire).not.toHaveBeenCalled();
+  });
+
+  it('uses provided equalFn to check data equality', () => {
+    // eslint-disable-next-line eqeqeq
+    testDiffEmitter = diffEmitter(fakeEmitter, (a, b) => a == b);
+
+    testDiffEmitter.fire(1);
+
+    expect(fakeEmitter.fire).toHaveBeenCalled();
+    jest.mocked(fakeEmitter.fire).mockClear();
+
+    testDiffEmitter.fire('1'); // we use double equal so '1' coalesces to 1
 
     expect(fakeEmitter.fire).not.toHaveBeenCalled();
   });

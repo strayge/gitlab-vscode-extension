@@ -40,6 +40,7 @@ const manager: GitLabPlatformManager = createFakePartial<GitLabPlatformManager>(
     fetchFromApi: apiClientMock,
   })),
   getForAllAccounts: jest.fn(),
+  onAccountChange: jest.fn().mockImplementation(() => ({ dispose: () => {} })),
 });
 
 const context = createFakePartial<vscode.ExtensionContext>({});
