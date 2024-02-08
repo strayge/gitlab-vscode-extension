@@ -32,7 +32,7 @@ A temporary workspace for integration tests is created once before running the t
 
 ## Two environments for integration tests
 
-> This section can be confusing. Read it carefully.
+**NOTE:** This section can be confusing. Read it carefully.
 
 We use `esbuild` to bundle all production code into one file `out/extension.js`. This file **is** the extension. That works great for production, but it's a _nightmare_ for integration testing.
 
