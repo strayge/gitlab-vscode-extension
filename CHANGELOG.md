@@ -1,3 +1,20 @@
+# [4.0.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v3.101.1...v4.0.0) (2024-02-08)
+
+This is a breaking change because the GitLab Duo Code Suggestions feature will now only work with GitLab instances 16.8 and higher.
+
+### Bug Fixes
+
+* show comments on MR diff (and remove decorations) ([95b92be](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/95b92be3b321d038b705f500d1d0f4d68b735284))
+
+
+### Features
+
+* **desktop:** stop code suggestions for gitlab projects if disabled ([8bbda54](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/8bbda545047503f903443e52db0b99b4b431cf7b))
+* Minimum GitLab version warning ([5985c26](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/5985c2698739958a85f7f886073e017e873e7815))
+* Show progress status and pipeline error states ([7f352f5](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/7f352f5b06b386a454f525e226ddd454da61e961))
+
+
+
 ## [3.101.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v3.101.0...v3.101.1) (2024-02-01)
 
 
