@@ -93,7 +93,6 @@ describe('ChangedFileItem', () => {
         toReviewUri({
           path: diffFile.old_path,
           exists: true,
-          change: 'renamed',
           commit: mrVersion.base_commit_sha,
           repositoryRoot: '/repository/fsPath',
           projectId: mr.project_id,
@@ -104,7 +103,6 @@ describe('ChangedFileItem', () => {
         toReviewUri({
           path: diffFile.new_path,
           exists: true,
-          change: 'renamed',
           commit: mrVersion.head_commit_sha,
           repositoryRoot: '/repository/fsPath',
           projectId: mr.project_id,
