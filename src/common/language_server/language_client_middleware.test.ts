@@ -23,7 +23,11 @@ describe('LanguageClientMiddleware', () => {
   beforeEach(() => {
     jest.useFakeTimers();
 
-    stateManager = new CodeSuggestionsStateManager(createFakePartial<GitLabPlatformManager>({}));
+    stateManager = new CodeSuggestionsStateManager(
+      createFakePartial<GitLabPlatformManager>({
+        onAccountChange: jest.fn().mockReturnValue({ dispose: () => {} }),
+      }),
+    );
     jest.spyOn(stateManager, 'setLoading');
     jest.spyOn(stateManager, 'isActive').mockReturnValue(true);
   });

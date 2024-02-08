@@ -1,13 +1,15 @@
+import vscode from 'vscode';
 import {
   GitLabPlatformManager,
   GitLabPlatformForAccount,
-  GitLabPlatformForProject,
+  GitLabPlatform,
 } from '../platform/gitlab_platform';
 import {
   getAiAssistedCodeSuggestionsConfiguration,
   setAiAssistedCodeSuggestionsConfiguration,
 } from '../utils/extension_configuration';
 import { getCodeSuggestionsSupport } from './api/get_code_suggestions_support';
+import { diffEmitter } from './diff_emitter';
 
 const supportsCodeSuggestions = async (platform: GitLabPlatformForAccount) => {
   let codeSuggestionsEnabled;
@@ -23,11 +25,30 @@ const supportsCodeSuggestions = async (platform: GitLabPlatformForAccount) => {
   return { platform, codeSuggestionsEnabled };
 };
 
+const arePlatformsEqual = (p1: GitLabPlatform | undefined, p2: GitLabPlatform | undefined) => {
+  if (p1?.account.id !== p2?.account.id) return false;
+  if (p1?.project?.restId !== p2?.project?.restId) return false;
+  return true;
+};
+
 export class GitLabPlatformManagerForCodeSuggestions {
   readonly #platformManager: GitLabPlatformManager;
 
+  #subscriptions: vscode.Disposable[] = [];
+
+  #onPlatformChangeEmitter = diffEmitter(
+    new vscode.EventEmitter<GitLabPlatform | undefined>(),
+    arePlatformsEqual,
+  );
+
   constructor(platformManager: GitLabPlatformManager) {
     this.#platformManager = platformManager;
+    this.#subscriptions.push(
+      this.#onPlatformChangeEmitter,
+      this.#platformManager.onAccountChange(async () => {
+        this.#onPlatformChangeEmitter.fire(await this.getGitLabPlatform());
+      }),
+    );
   }
 
   /**
@@ -42,9 +63,7 @@ export class GitLabPlatformManagerForCodeSuggestions {
    *  you can specify you preferred account using the "preferredAccount" key.
    * - Otherwise, it returns undefined
    */
-  async getGitLabPlatform(): Promise<
-    GitLabPlatformForProject | GitLabPlatformForAccount | undefined
-  > {
+  async getGitLabPlatform(): Promise<GitLabPlatform | undefined> {
     const projectPlatform = await this.#platformManager.getForActiveProject(false);
     const codeSuggestionsConfig = getAiAssistedCodeSuggestionsConfiguration();
 
@@ -87,5 +106,11 @@ export class GitLabPlatformManagerForCodeSuggestions {
     }
 
     return preferredPlatform;
+  }
+
+  onPlatformChange = this.#onPlatformChangeEmitter.event;
+
+  dispose() {
+    this.#subscriptions.forEach(s => s.dispose());
   }
 }

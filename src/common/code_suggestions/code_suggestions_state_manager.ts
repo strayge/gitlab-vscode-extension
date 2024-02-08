@@ -13,6 +13,7 @@ import {
   DISABLED_BY_USER,
   disabledForSessionPolicy,
 } from './state_policy/disabled_for_session_policy';
+import { MissingAccountPolicy, NO_ACCOUNT } from './state_policy/missing_account_policy';
 
 type ValueOf<T> = T[keyof T];
 
@@ -20,8 +21,8 @@ export type VisibleCodeSuggestionsState = ValueOf<typeof VisibleCodeSuggestionsS
 export const VisibleCodeSuggestionsState = {
   DISABLED_VIA_SETTINGS,
   DISABLED_BY_USER,
+  NO_ACCOUNT,
   READY: 'code-suggestions-global-ready',
-  NO_ACCOUNT: 'code-suggestions-no-account',
   UNSUPPORTED_LANGUAGE: 'code-suggestions-document-unsupported-language',
   DISABLED_BY_PROJECT: 'code-suggestions-disabled-by-project',
   ERROR: 'code-suggestions-error',
@@ -37,8 +38,6 @@ export class CodeSuggestionsStateManager {
 
   // //////////
   // boolean flags that indicate code suggestions are not on
-
-  #isMissingAccount = false;
 
   #isUnsupportedLanguage = false;
 
@@ -71,22 +70,23 @@ export class CodeSuggestionsStateManager {
 
   #gitlabProjectDisabled = new GitLabProjectDisabled();
 
+  #manager: GitLabPlatformManagerForCodeSuggestions;
+
   constructor(gitlabPlatformManager: GitLabPlatformManager) {
-    this.#policies.push(new DisabledInSettingsPolicy(), disabledForSessionPolicy);
     this.#gitlabPlatformManager = gitlabPlatformManager;
+    this.#manager = new GitLabPlatformManagerForCodeSuggestions(this.#gitlabPlatformManager);
+    this.#policies.push(
+      new DisabledInSettingsPolicy(),
+      disabledForSessionPolicy,
+      new MissingAccountPolicy(this.#manager),
+    );
+    this.#subscriptions.push(this.#manager);
   }
 
   async init() {
-    const checkIfAccountPresent = async () => {
-      const manager = new GitLabPlatformManagerForCodeSuggestions(this.#gitlabPlatformManager);
-      const platform = await manager.getGitLabPlatform();
-      this.#isMissingAccount = !platform;
-      this.#fireChange();
-    };
-    await checkIfAccountPresent();
+    await Promise.all(this.#policies.filter(p => !!p.init).map(p => p.init?.()));
 
     this.#gitlabPlatformManager.onAccountChange(async () => {
-      await checkIfAccountPresent();
       this.#isDisabledGitLabProject =
         await this.#gitlabProjectDisabled.checkIfGitLabProjectDisabled(
           await this.getPlatform(),
@@ -125,8 +125,7 @@ export class CodeSuggestionsStateManager {
   }
 
   async getPlatform() {
-    const manager = new GitLabPlatformManagerForCodeSuggestions(this.#gitlabPlatformManager);
-    return manager.getGitLabPlatform();
+    return this.#manager.getGitLabPlatform();
   }
 
   isDisabledByUser() {
@@ -139,7 +138,6 @@ export class CodeSuggestionsStateManager {
     return (
       noPoliciesEngaged &&
       !(
-        this.#isMissingAccount ||
         this.#isGitLabVersionUnsupported ||
         this.#isUnsupportedLanguage ||
         this.#isDisabledGitLabProject
@@ -151,10 +149,6 @@ export class CodeSuggestionsStateManager {
     const activePolicy = this.#policies.find(p => p.engaged);
     if (activePolicy) {
       return activePolicy.state!;
-    }
-
-    if (this.#isMissingAccount) {
-      return VisibleCodeSuggestionsState.NO_ACCOUNT;
     }
 
     if (this.#isGitLabVersionUnsupported) {

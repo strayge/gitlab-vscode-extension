@@ -123,7 +123,9 @@ function createManager(
   fetchFromApiMock = jest.fn().mockResolvedValue(token),
 ): GitLabPlatformManagerForCodeSuggestions {
   const manager = new GitLabPlatformManagerForCodeSuggestions(
-    {} as unknown as GitLabPlatformManager,
+    createFakePartial<GitLabPlatformManager>({
+      onAccountChange: jest.fn(),
+    }),
   );
 
   jest.spyOn(manager, 'getGitLabPlatform').mockResolvedValue(
@@ -194,7 +196,7 @@ describe('CodeSuggestionsProvider', () => {
     character: mockPrompt.length,
   } as vscode.Position;
 
-  const platformManager = createFakePartial<GitLabPlatformManager>({});
+  const platformManager = createFakePartial<GitLabPlatformManager>({ onAccountChange: jest.fn() });
 
   beforeEach(() => {
     stateManager = new CodeSuggestionsStateManager(platformManager);

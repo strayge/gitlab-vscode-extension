@@ -51,12 +51,15 @@ describe('Code suggestions state manager', () => {
     platformManager = createFakePartial<GitLabPlatformManager>({
       onAccountChange: jest.fn().mockImplementation(callback => {
         onAccountChangeCallback = callback;
+        return { dispose: () => {} };
       }),
     });
 
     // pretend there is a GitLab account
     suggestionsPlatformManager = createFakePartial<GitLabPlatformManagerForCodeSuggestions>({
       getGitLabPlatform: jest.fn().mockResolvedValue(gitlabPlatformForProject),
+      onPlatformChange: jest.fn().mockReturnValue({ dispose: () => {} }),
+      dispose: () => {},
     });
     jest
       .mocked(GitLabPlatformManagerForCodeSuggestions)
@@ -155,7 +158,7 @@ describe('Code suggestions state manager', () => {
       },
       {
         mutation: async () => {
-          jest.mocked(suggestionsPlatformManager.getGitLabPlatform).mockResolvedValue(undefined);
+          jest.mocked(suggestionsPlatformManager.onPlatformChange).mock.calls[0][0](undefined);
           await onAccountChangeCallback();
         },
         expectedState: VisibleCodeSuggestionsState.NO_ACCOUNT,
@@ -283,8 +286,7 @@ describe('Code suggestions state manager', () => {
     });
 
     it('changes to inactive when there is no account', async () => {
-      jest.mocked(suggestionsPlatformManager.getGitLabPlatform).mockResolvedValue(undefined);
-      await jest.mocked(platformManager.onAccountChange).mock.calls[0][0]();
+      jest.mocked(suggestionsPlatformManager.onPlatformChange).mock.calls[0][0](undefined);
 
       expect(stateManager.isActive()).toBe(false);
     });

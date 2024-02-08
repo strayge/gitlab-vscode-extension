@@ -23,7 +23,7 @@ export class DisabledInSettingsPolicy implements StatePolicy {
       vscode.workspace.onDidChangeConfiguration(e => {
         if (e.affectsConfiguration(AI_ASSISTED_CODE_SUGGESTIONS_MODE)) {
           this.#disabledInSettings = !getAiAssistedCodeSuggestionsConfiguration().enabled;
-          this.#eventEmitter.fire(this.#disabledInSettings);
+          this.#eventEmitter.fire(this.engaged);
         }
       }),
     );

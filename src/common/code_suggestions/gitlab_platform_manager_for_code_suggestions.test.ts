@@ -37,6 +37,7 @@ describe('code_suggestions/GitLabPlatformForCodeSuggestions', () => {
       getForActiveAccount: jest.fn(),
       getForAllAccounts: jest.fn(),
       getForSaaSAccount: jest.fn(),
+      onAccountChange: jest.fn().mockReturnValue({ dispose: () => {} }),
     });
 
     platformManagerForCodeSuggestions = new GitLabPlatformManagerForCodeSuggestions(
