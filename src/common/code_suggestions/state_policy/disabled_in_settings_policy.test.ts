@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import { getAiAssistedCodeSuggestionsConfiguration } from '../../utils/extension_configuration';
-import { DisabledInSettingsPolicy } from './disabled_in_settings_policy';
+import { DISABLED_VIA_SETTINGS, DisabledInSettingsPolicy } from './disabled_in_settings_policy';
 import {
   createConfigurationChangeTrigger,
   createFakeWorkspaceConfiguration,
@@ -21,6 +21,10 @@ describe('DisabledInSettingsPolicy', () => {
 
   it('is userControlled', () => {
     expect(policy.userControlled).toBe(true);
+  });
+
+  it('has DISABLED_VIA_SETTINGS state', () => {
+    expect(policy.state).toBe(DISABLED_VIA_SETTINGS);
   });
 
   it('is not engaged when the setting is enabled', () => {

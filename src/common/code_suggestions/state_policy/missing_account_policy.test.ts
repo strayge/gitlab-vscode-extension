@@ -23,6 +23,10 @@ describe('MissingAccountPolicy', () => {
     expect(policy.userControlled).toBe(false);
   });
 
+  it('has NO_ACCOUNT state', () => {
+    expect(policy.state).toBe(NO_ACCOUNT);
+  });
+
   it('is not engaged when there is a platform(account)', async () => {
     gitlabPlatform = gitlabPlatformForAccount;
 
@@ -37,7 +41,6 @@ describe('MissingAccountPolicy', () => {
     await policy.init();
 
     expect(policy.engaged).toBe(true);
-    expect(policy.state).toBe(NO_ACCOUNT);
   });
 
   it('fires onEngagedChange event when the engaged changes', async () => {

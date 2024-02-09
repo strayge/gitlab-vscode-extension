@@ -35,12 +35,7 @@ export class MissingAccountPolicy implements StatePolicy {
     return this.#isMissingAccount;
   }
 
-  get state() {
-    if (this.#isMissingAccount) {
-      return NO_ACCOUNT;
-    }
-    return undefined;
-  }
+  state = NO_ACCOUNT;
 
   userControlled = false;
 
