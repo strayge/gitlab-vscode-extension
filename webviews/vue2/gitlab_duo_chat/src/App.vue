@@ -18,14 +18,6 @@ export default {
   components: {
     GlDuoChat,
   },
-  provide() {
-    return {
-      renderMarkdown: content => content,
-      renderGFM: element => {
-        element.classList.add('gl-markdown', 'gl-compact-markdown');
-      },
-    };
-  },
   data() {
     return {
       chatMessages: [],
