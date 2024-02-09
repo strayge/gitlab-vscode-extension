@@ -35,12 +35,7 @@ export class DisabledInSettingsPolicy implements StatePolicy {
 
   userControlled = true;
 
-  get state() {
-    if (this.#disabledInSettings) {
-      return DISABLED_VIA_SETTINGS;
-    }
-    return undefined;
-  }
+  state = DISABLED_VIA_SETTINGS;
 
   onEngagedChange = this.#eventEmitter.event;
 

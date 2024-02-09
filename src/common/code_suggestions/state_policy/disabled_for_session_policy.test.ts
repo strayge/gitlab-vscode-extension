@@ -11,15 +11,17 @@ describe('DisabledForSessionPolicy', () => {
     expect(policy.userControlled).toBe(true);
   });
 
+  it('has DISABLED_BY_USER state', () => {
+    expect(policy.state).toBe(DISABLED_BY_USER);
+  });
+
   it('is not engaged by default', () => {
     expect(policy.engaged).toBe(false);
-    expect(policy.state).toBe(undefined);
   });
 
   it('can be toggled', () => {
     policy.setTemporaryDisabled(true);
     expect(policy.engaged).toBe(true);
-    expect(policy.state).toBe(DISABLED_BY_USER);
   });
 
   it('triggers change', () => {
