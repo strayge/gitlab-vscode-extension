@@ -3,6 +3,8 @@ import { GitLabChatRecord } from './gitlab_chat_record';
 import { waitForWebview } from '../utils/webviews/wait_for_webview';
 import { log } from '../log';
 import { prepareWebviewSource } from '../utils/webviews/prepare_webview_source';
+import { defaultSlashCommands } from './gitlab_chat_slash_commands';
+import type { GitlabChatSlashCommand } from './gitlab_chat_slash_commands';
 
 export const CHAT_SIDEBAR_VIEW_ID = 'gl.chatView';
 
@@ -40,6 +42,10 @@ interface FeedbackMessage {
   };
 }
 
+interface WebViewInitialStateInterface {
+  slashCommands: GitlabChatSlashCommand[];
+}
+
 export type ViewEmittedMessage = NewPromptMessage | FeedbackMessage | CleanChatMessage;
 
 export class GitLabChatView {
@@ -66,10 +72,15 @@ export class GitLabChatView {
       enableScripts: true,
     };
 
+    const initialState: WebViewInitialStateInterface = {
+      slashCommands: defaultSlashCommands,
+    };
+
     this.#chatView.webview.html = await prepareWebviewSource(
       this.#chatView.webview,
       this.#context,
       'gitlab_duo_chat',
+      initialState,
     );
 
     await waitForWebview(this.#chatView.webview);

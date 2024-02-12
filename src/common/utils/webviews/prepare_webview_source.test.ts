@@ -18,7 +18,7 @@ describe('prepareWebViewSource', () => {
       <link rel="stylesheet" href="/gitlab_duo_chat/assets/index.css">
     </head>
     <body>
-      <div id="app"></div>
+      <div id="app" data-initial-state='{{initialState}}'></div>
     </body>
   </html>
   `;
@@ -35,12 +35,16 @@ describe('prepareWebViewSource', () => {
       <link rel="stylesheet" href="file:///foo/bar/webviews/gitlab_duo_chat/assets/index.css">
     </head>
     <body>
-      <div id="app"></div>
+      <div id="app" data-initial-state=''></div>
     </body>
   </html>
   `;
   let context: vscode.ExtensionContext;
   let webview: vscode.Webview;
+
+  const setHTMLFixture = (htmlContent: string) => {
+    document.body.innerHTML = htmlContent;
+  };
 
   beforeEach(() => {
     context = {
@@ -59,7 +63,18 @@ describe('prepareWebViewSource', () => {
 
   it('returns WebView source with inserted nonce and assets', async () => {
     const result = await prepareWebviewSource(webview, context, 'gitlab_duo_chat');
-
     expect(result).toStrictEqual(expectedHTML);
+  });
+
+  it('returns WebView source with initial app state set', async () => {
+    const initState = {
+      foo: 'bar',
+    };
+    const result = await prepareWebviewSource(webview, context, 'gitlab_duo_chat', initState);
+    const expectedHtmlString = expectedHTML.replace(
+      "data-initial-state=''",
+      `data-initial-state='${JSON.stringify(initState)}'`,
+    );
+    expect(result).toStrictEqual(expectedHtmlString);
   });
 });

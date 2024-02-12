@@ -33,6 +33,7 @@ export const prepareWebviewSource = async (
   webview: vscode.Webview,
   context: vscode.ExtensionContext,
   webviewKey: string,
+  initialState?: object,
 ): Promise<string> => {
   const nonce = generateSecret();
 
@@ -40,10 +41,12 @@ export const prepareWebviewSource = async (
   const fileUri = vscode.Uri.joinPath(context.extensionUri, 'webviews', webviewKey, 'index.html');
   const contentArray = await vscode.workspace.fs.readFile(fileUri);
   const fileContent = new TextDecoder().decode(contentArray);
+  const initialStateString = initialState ? JSON.stringify(initialState) : '';
 
   return fileContent
     .replace(/{{nonce}}/gm, nonce)
     .replace(/<script /g, `<script nonce="${nonce}" `)
     .replace(`/${webviewKey}/${webviewResourcePaths.styleUri}`, styleUri.toString())
-    .replace(`/${webviewKey}/${webviewResourcePaths.appScriptUri}`, appScriptUri.toString());
+    .replace(`/${webviewKey}/${webviewResourcePaths.appScriptUri}`, appScriptUri.toString())
+    .replace(/{{initialState}}/gm, initialStateString);
 };

@@ -18,6 +18,13 @@ export default {
   components: {
     GlDuoChat,
   },
+  props: {
+    slashCommands: {
+      type: Array,
+      required: false,
+      default: () => [],
+    },
+  },
   data() {
     return {
       chatMessages: [],
@@ -130,7 +137,7 @@ export default {
     error=""
     :is-loading="isLoading"
     :predefined-prompts="$options.i18n.predefinedPrompts"
-    with-slash-commands
+    :slash-commands="slashCommands"
     @send-chat-prompt="onSendChatPrompt"
     @track-feedback="onTrackFeedback"
   />
