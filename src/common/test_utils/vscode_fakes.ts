@@ -17,18 +17,27 @@ export const setFakeWorkspaceConfiguration = (config: Record<string, unknown>) =
   });
 };
 
+type VoidFunction = () => void;
+
 export const createConfigurationChangeTrigger = () => {
-  let triggerSettingsRefresh: (() => void) | undefined;
+  const settingsRefreshTriggers: VoidFunction[] = [];
 
   jest.mocked(vscode.workspace.onDidChangeConfiguration).mockImplementation(listener => {
-    triggerSettingsRefresh = () => listener({ affectsConfiguration: () => true });
+    settingsRefreshTriggers.push(() => listener({ affectsConfiguration: () => true }));
+
     return { dispose: () => {} };
   });
-  return () => {
-    if (!triggerSettingsRefresh) {
+
+  return async () => {
+    if (!settingsRefreshTriggers.length) {
       throw new Error('no setting change listeners were registered');
     }
-    triggerSettingsRefresh();
+
+    await Promise.all(
+      settingsRefreshTriggers.map(async trigger => {
+        await trigger();
+      }),
+    );
   };
 };
 

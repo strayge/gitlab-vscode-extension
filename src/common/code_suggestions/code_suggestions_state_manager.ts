@@ -14,6 +14,11 @@ import {
   disabledForSessionPolicy,
 } from './state_policy/disabled_for_session_policy';
 import { MissingAccountPolicy, NO_ACCOUNT } from './state_policy/missing_account_policy';
+import {
+  MinimumGitLabVersionPolicy,
+  UNSUPPORTED_GITLAB_VERSION,
+} from './state_policy/minimal_gitlab_version_policy';
+import { CombinedPolicy } from './state_policy/combined_policy';
 
 type ValueOf<T> = T[keyof T];
 
@@ -27,7 +32,7 @@ export const VisibleCodeSuggestionsState = {
   DISABLED_BY_PROJECT: 'code-suggestions-disabled-by-project',
   ERROR: 'code-suggestions-error',
   LOADING: 'code-suggestions-loading',
-  UNSUPPORTED_GITLAB_VERSION: 'code-suggestions-unsupported-gitlab-version',
+  UNSUPPORTED_GITLAB_VERSION,
 } as const;
 
 const isSupportedLanguage = (editor: vscode.TextEditor) =>
@@ -46,8 +51,6 @@ export class CodeSuggestionsStateManager {
   // //////////
   // boolean flags and counters indicating temporary states
   #isInErrorState = false;
-
-  #isGitLabVersionUnsupported = false;
 
   #loadingResources = new WeakSet();
 
@@ -72,13 +75,19 @@ export class CodeSuggestionsStateManager {
 
   #manager: GitLabPlatformManagerForCodeSuggestions;
 
-  constructor(gitlabPlatformManager: GitLabPlatformManager) {
+  constructor(gitlabPlatformManager: GitLabPlatformManager, context: vscode.ExtensionContext) {
     this.#gitlabPlatformManager = gitlabPlatformManager;
     this.#manager = new GitLabPlatformManagerForCodeSuggestions(this.#gitlabPlatformManager);
+    const missingAccountPolicy = new MissingAccountPolicy(this.#manager);
     this.#policies.push(
       new DisabledInSettingsPolicy(),
       disabledForSessionPolicy,
-      new MissingAccountPolicy(this.#manager),
+      missingAccountPolicy,
+      new MinimumGitLabVersionPolicy(
+        this.#manager,
+        context,
+        new CombinedPolicy(disabledForSessionPolicy, missingAccountPolicy),
+      ),
     );
     this.#subscriptions.push(this.#manager);
   }
@@ -135,24 +144,13 @@ export class CodeSuggestionsStateManager {
   /** isActive indicates whether the suggestions are on and suggestion requests are being sent to the API */
   isActive() {
     const noPoliciesEngaged = this.#policies.every(p => !p.engaged);
-    return (
-      noPoliciesEngaged &&
-      !(
-        this.#isGitLabVersionUnsupported ||
-        this.#isUnsupportedLanguage ||
-        this.#isDisabledGitLabProject
-      )
-    );
+    return noPoliciesEngaged && !(this.#isUnsupportedLanguage || this.#isDisabledGitLabProject);
   }
 
   getVisibleState(): VisibleCodeSuggestionsState {
     const activePolicy = this.#policies.find(p => p.engaged);
     if (activePolicy) {
       return activePolicy.state!;
-    }
-
-    if (this.#isGitLabVersionUnsupported) {
-      return VisibleCodeSuggestionsState.UNSUPPORTED_GITLAB_VERSION;
     }
 
     if (this.#isDisabledGitLabProject) {
@@ -209,11 +207,6 @@ export class CodeSuggestionsStateManager {
 
   setProjectDisabled = (isDisabled: boolean) => {
     this.#isDisabledGitLabProject = isDisabled;
-    this.#fireChange();
-  };
-
-  setDisabled = (isUnsupported: boolean) => {
-    this.#isGitLabVersionUnsupported = isUnsupported;
     this.#fireChange();
   };
 

@@ -19,7 +19,6 @@ import {
   COMMAND_CODE_SUGGESTION_STREAM_ACCEPTED,
   codeSuggestionStreamAccepted,
 } from '../code_suggestions/commands/code_suggestion_stream_accepted';
-import { MinimumGitLabVersionPolicy } from '../gitlab/minimal_gitlab_version_policy';
 import { GitLabPlatformManagerForCodeSuggestions } from '../code_suggestions/gitlab_platform_manager_for_code_suggestions';
 
 const LANGUAGE_CLIENT_OPTIONS: LanguageClientOptions = {
@@ -31,7 +30,7 @@ export const registerLanguageServer = async (
   clientFactory: LanguageClientFactory,
   gitlabPlatformManager: GitLabPlatformManager,
 ) => {
-  const stateManager = new CodeSuggestionsStateManager(gitlabPlatformManager);
+  const stateManager = new CodeSuggestionsStateManager(gitlabPlatformManager, context);
   await stateManager.init();
   const statusBarItem = new CodeSuggestionsStatusBarItem(stateManager);
   const gutterIcon = new CodeSuggestionsGutterIcon(context, stateManager);
@@ -53,8 +52,6 @@ export const registerLanguageServer = async (
   const suggestionsManager = new GitLabPlatformManagerForCodeSuggestions(gitlabPlatformManager);
   const wrapper = new LanguageClientWrapper(client, suggestionsManager, stateManager);
   await wrapper.initAndStart();
-  // eslint-disable-next-line no-new
-  new MinimumGitLabVersionPolicy(gitlabPlatformManager, suggestionsManager, context, stateManager);
   context.subscriptions.push(
     suggestionsManager,
     wrapper,
