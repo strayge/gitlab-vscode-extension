@@ -28,7 +28,7 @@ export class CodeSuggestions {
   legacyApiFallbackConfig: LegacyApiFallbackConfig;
 
   constructor(context: vscode.ExtensionContext, manager: GitLabPlatformManager) {
-    this.stateManager = new CodeSuggestionsStateManager(manager);
+    this.stateManager = new CodeSuggestionsStateManager(manager, context);
     this.toggleSuggestionsCommand = vscode.commands.registerCommand(
       COMMAND_TOGGLE_CODE_SUGGESTIONS,
       () => toggleCodeSuggestions({ stateManager: this.stateManager }),

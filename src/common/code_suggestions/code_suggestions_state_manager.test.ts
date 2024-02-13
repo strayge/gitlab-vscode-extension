@@ -11,8 +11,11 @@ import {
 import { createFakePartial } from '../test_utils/create_fake_partial';
 import { GitLabPlatformManager } from '../platform/gitlab_platform';
 import { GitLabPlatformManagerForCodeSuggestions } from './gitlab_platform_manager_for_code_suggestions';
-import { gitlabPlatformForProject } from '../test_utils/entities';
+import { createExtensionContext, gitlabPlatformForProject } from '../test_utils/entities';
 import { disabledForSessionPolicy } from './state_policy/disabled_for_session_policy';
+import { MINIMUM_CODE_SUGGESTIONS_VERSION } from '../constants';
+import { createFakeFetchFromApi } from '../test_utils/create_fake_fetch_from_api';
+import { versionRequest } from './state_policy/minimal_gitlab_version_policy';
 
 jest.mock('./gitlab_platform_manager_for_code_suggestions');
 jest.useFakeTimers();
@@ -35,6 +38,7 @@ describe('Code suggestions state manager', () => {
   let platformManager: GitLabPlatformManager;
   let suggestionsPlatformManager: GitLabPlatformManagerForCodeSuggestions;
   let onAccountChangeCallback: () => any;
+  const context = createExtensionContext();
 
   beforeEach(async () => {
     vscode.window.activeTextEditor = undefined; // pretend that there is no active editor
@@ -65,7 +69,12 @@ describe('Code suggestions state manager', () => {
       .mocked(GitLabPlatformManagerForCodeSuggestions)
       .mockReturnValue(suggestionsPlatformManager);
 
-    stateManager = new CodeSuggestionsStateManager(platformManager);
+    gitlabPlatformForProject.fetchFromApi = createFakeFetchFromApi({
+      request: versionRequest,
+      response: { version: MINIMUM_CODE_SUGGESTIONS_VERSION },
+    });
+
+    stateManager = new CodeSuggestionsStateManager(platformManager, context);
     disabledForSessionPolicy.setTemporaryDisabled(false);
     await stateManager.init();
   });
@@ -87,7 +96,7 @@ describe('Code suggestions state manager', () => {
         .mocked(vscode.workspace.getConfiguration)
         .mockReturnValue(createFakeWorkspaceConfiguration({ enabled: false }));
 
-      stateManager = new CodeSuggestionsStateManager(platformManager);
+      stateManager = new CodeSuggestionsStateManager(platformManager, context);
 
       expect(stateManager.getVisibleState()).toBe(
         VisibleCodeSuggestionsState.DISABLED_VIA_SETTINGS,
@@ -99,7 +108,7 @@ describe('Code suggestions state manager', () => {
     it('it checks if there is an account for suggestions', async () => {
       jest.mocked(suggestionsPlatformManager.getGitLabPlatform).mockResolvedValue(undefined);
 
-      stateManager = new CodeSuggestionsStateManager(platformManager);
+      stateManager = new CodeSuggestionsStateManager(platformManager, context);
       await stateManager.init();
 
       expect(stateManager.getVisibleState()).toBe(VisibleCodeSuggestionsState.NO_ACCOUNT);
@@ -110,7 +119,7 @@ describe('Code suggestions state manager', () => {
         document: { languageId: 'json' },
       });
 
-      stateManager = new CodeSuggestionsStateManager(platformManager);
+      stateManager = new CodeSuggestionsStateManager(platformManager, context);
 
       await stateManager.init();
 
@@ -153,7 +162,13 @@ describe('Code suggestions state manager', () => {
         expectedState: VisibleCodeSuggestionsState.DISABLED_BY_PROJECT,
       },
       {
-        mutation: () => stateManager.setDisabled(true),
+        mutation: async () => {
+          gitlabPlatformForProject.fetchFromApi = createFakeFetchFromApi({
+            request: versionRequest,
+            response: { version: '15.0.0' },
+          });
+          await triggerSettingsRefresh();
+        },
         expectedState: VisibleCodeSuggestionsState.UNSUPPORTED_GITLAB_VERSION,
       },
       {
@@ -287,14 +302,6 @@ describe('Code suggestions state manager', () => {
 
     it('changes to inactive when there is no account', async () => {
       jest.mocked(suggestionsPlatformManager.onPlatformChange).mock.calls[0][0](undefined);
-
-      expect(stateManager.isActive()).toBe(false);
-    });
-
-    it('changes to inactive when instance version is too low', () => {
-      stateManager.setDisabled(true);
-
-      expect(stateManager.isDisabledByUser()).toBe(false);
 
       expect(stateManager.isActive()).toBe(false);
     });

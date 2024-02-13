@@ -5,6 +5,7 @@ import { codeSuggestionsTelemetry, Experiment } from './code_suggestions_telemet
 
 import { GitLabPlatformManager } from '../platform/gitlab_platform';
 import {
+  createExtensionContext,
   gitlabPlatformForAccount,
   gitlabPlatformForProject,
   project,
@@ -178,6 +179,7 @@ const codeSuggestionMonolithCalls = (mocked: jest.Mock) =>
 
 describe('CodeSuggestionsProvider', () => {
   let stateManager: CodeSuggestionsStateManager;
+  const context = createExtensionContext();
 
   const testDocument = {
     getText(range: vscode.Range): string {
@@ -199,7 +201,7 @@ describe('CodeSuggestionsProvider', () => {
   const platformManager = createFakePartial<GitLabPlatformManager>({ onAccountChange: jest.fn() });
 
   beforeEach(() => {
-    stateManager = new CodeSuggestionsStateManager(platformManager);
+    stateManager = new CodeSuggestionsStateManager(platformManager, context);
   });
 
   describe('getCompletions', () => {
@@ -448,7 +450,7 @@ describe('CodeSuggestionsProvider', () => {
       jest.mocked(vscode.workspace.getConfiguration).mockReturnValue({
         enabled: true,
       } as unknown as vscode.WorkspaceConfiguration);
-      stateManager = new CodeSuggestionsStateManager(platformManager);
+      stateManager = new CodeSuggestionsStateManager(platformManager, context);
       manager = createManager(project);
       glcp = new CodeSuggestionsProvider({
         manager,

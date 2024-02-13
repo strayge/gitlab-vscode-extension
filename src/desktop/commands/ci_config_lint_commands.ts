@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { doNotAwait } from '../utils/do_not_await';
+import { doNotAwait } from '../../common/utils/do_not_await';
 import { ProjectCommand } from './run_with_valid_project';
 import { getGitLabService } from '../gitlab/get_gitlab_service';
 import { toMergedYamlUri } from '../ci/merged_yaml_uri';

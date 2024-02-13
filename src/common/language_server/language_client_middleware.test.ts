@@ -7,6 +7,7 @@ import { createFakePartial } from '../test_utils/create_fake_partial';
 import { LanguageClientMiddleware } from './language_client_middleware';
 import { GitLabPlatformManager } from '../platform/gitlab_platform';
 import { setFakeWorkspaceConfiguration } from '../test_utils/vscode_fakes';
+import { createExtensionContext } from '../test_utils/entities';
 
 jest.mock('lodash', () => {
   const allLodash = jest.requireActual('lodash');
@@ -25,8 +26,11 @@ describe('LanguageClientMiddleware', () => {
 
     stateManager = new CodeSuggestionsStateManager(
       createFakePartial<GitLabPlatformManager>({
-        onAccountChange: jest.fn().mockReturnValue({ dispose: () => {} }),
+        onAccountChange: jest.fn().mockReturnValue({
+          dispose: () => {},
+        }),
       }),
+      createExtensionContext(),
     );
     jest.spyOn(stateManager, 'setLoading');
     jest.spyOn(stateManager, 'isActive').mockReturnValue(true);

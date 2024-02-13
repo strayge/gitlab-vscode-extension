@@ -10,7 +10,7 @@ import assert from 'assert';
 import { JOB_LOG_URI_SCHEME } from '../constants';
 import { getGitLabService } from '../gitlab/get_gitlab_service';
 import { gitlabProjectRepository } from '../gitlab/gitlab_project_repository';
-import { doNotAwait } from '../utils/do_not_await';
+import { doNotAwait } from '../../common/utils/do_not_await';
 import { AnsiDecorationProvider } from './ansi_decoration_provider';
 import { jobLogCache } from './job_log_cache';
 import { fromJobLogUri } from './job_log_uri';

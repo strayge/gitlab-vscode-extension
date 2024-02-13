@@ -2,57 +2,79 @@ import * as vscode from 'vscode';
 import {
   DO_NOT_SHOW_CODE_SUGGESTIONS_VERSION_WARNING,
   MINIMUM_CODE_SUGGESTIONS_VERSION,
-} from '../constants';
-import { log } from '../log';
-import { ifVersionGte } from '../utils/if_version_gte';
-import { CodeSuggestionsStateManager } from '../code_suggestions/code_suggestions_state_manager';
-import { GitLabPlatformManager } from '../platform/gitlab_platform';
-import { GetRequest } from '../platform/web_ide';
-import { GitLabPlatformManagerForCodeSuggestions } from '../code_suggestions/gitlab_platform_manager_for_code_suggestions';
+} from '../../constants';
+import { log } from '../../log';
+import { ifVersionGte } from '../../utils/if_version_gte';
+import { GetRequest } from '../../platform/web_ide';
+import { GitLabPlatformManagerForCodeSuggestions } from '../gitlab_platform_manager_for_code_suggestions';
+import { StatePolicy, VisibleState } from './state_policy';
+import { diffEmitter } from '../diff_emitter';
+import { doNotAwait } from '../../utils/do_not_await';
 
-const versionRequest: GetRequest<{ version: string }> = {
+export const UNSUPPORTED_GITLAB_VERSION: VisibleState =
+  'code-suggestions-unsupported-gitlab-version';
+
+export const versionRequest: GetRequest<{ version: string }> = {
   type: 'rest',
   method: 'GET',
   path: '/version',
 };
 const DO_NOT_SHOW_AGAIN_TEXT = 'Do not show again';
 
-export class MinimumGitLabVersionPolicy {
+export class MinimumGitLabVersionPolicy implements StatePolicy {
   #subscriptions: vscode.Disposable[] = [];
 
-  #platformManager: GitLabPlatformManager;
-
   #codeSuggestionsPlatformManager: GitLabPlatformManagerForCodeSuggestions;
-
-  #stateManager: CodeSuggestionsStateManager;
 
   #context: vscode.ExtensionContext;
 
   #instanceUrlsWithShownWarnings: Record<string, boolean> = {};
 
+  #eventEmitter = diffEmitter(new vscode.EventEmitter<boolean>());
+
+  #isVersionDeprecated = false;
+
+  #userDisabledPolicy: StatePolicy;
+
   constructor(
-    platformManager: GitLabPlatformManager,
     codeSuggestionsPlatformManager: GitLabPlatformManagerForCodeSuggestions,
     context: vscode.ExtensionContext,
-    stateManager: CodeSuggestionsStateManager,
+    userDisabledPolicy: StatePolicy,
   ) {
-    this.#platformManager = platformManager;
     this.#codeSuggestionsPlatformManager = codeSuggestionsPlatformManager;
     this.#context = context;
-    this.#stateManager = stateManager;
+    this.#userDisabledPolicy = userDisabledPolicy;
 
     this.#subscriptions.push(
-      this.#platformManager.onAccountChange(() => this.#checkCodeSuggestionsVersion()),
-      vscode.workspace.onDidChangeConfiguration(() => this.#checkCodeSuggestionsVersion()),
+      this.#codeSuggestionsPlatformManager.onPlatformChange(() =>
+        doNotAwait(this.#checkCodeSuggestionsVersion()),
+      ),
+      vscode.workspace.onDidChangeConfiguration(async () =>
+        doNotAwait(this.#checkCodeSuggestionsVersion()),
+      ),
     );
   }
+
+  async init() {
+    doNotAwait(this.#checkCodeSuggestionsVersion());
+  }
+
+  get engaged() {
+    return this.#isVersionDeprecated;
+  }
+
+  state = UNSUPPORTED_GITLAB_VERSION;
+
+  userControlled = false;
+
+  onEngagedChange = this.#eventEmitter.event;
 
   dispose() {
     this.#subscriptions.forEach(s => s.dispose());
   }
 
   async #checkCodeSuggestionsVersion(): Promise<void> {
-    if (this.#stateManager.isDisabledByUser()) {
+    if (this.#userDisabledPolicy.engaged) {
       return;
     }
 
@@ -74,12 +96,19 @@ export class MinimumGitLabVersionPolicy {
     await ifVersionGte(
       version,
       MINIMUM_CODE_SUGGESTIONS_VERSION,
-      () => undefined,
-      () => this.#versionIsGreaterHandler(instanceUrl, version),
+      () => {
+        this.#isVersionDeprecated = false;
+        this.#eventEmitter.fire(this.engaged);
+      },
+      async () => {
+        this.#isVersionDeprecated = true;
+        this.#eventEmitter.fire(this.engaged);
+        await this.#deprecatedVersionHandler(instanceUrl, version);
+      },
     );
   }
 
-  async #versionIsGreaterHandler(instanceUrl: string, version: string) {
+  async #deprecatedVersionHandler(instanceUrl: string, version: string) {
     const warningMessage = new vscode.MarkdownString(`
         GitLab Duo Code Suggestions requires GitLab version 16.8 or later.
         GitLab instance located at: [${instanceUrl}](${instanceUrl}) is currently using ${version}.
@@ -87,8 +116,6 @@ export class MinimumGitLabVersionPolicy {
       `);
 
     log.warn(warningMessage.value);
-
-    this.#stateManager.setDisabled(true);
 
     if (instanceUrl in this.#instanceUrlsWithShownWarnings) return;
 
