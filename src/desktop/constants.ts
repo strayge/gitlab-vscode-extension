@@ -9,7 +9,6 @@ export const ADDED = 'added';
 export const DELETED = 'deleted';
 export const RENAMED = 'renamed';
 export const MODIFIED = 'modified';
-export const DO_NOT_SHOW_VERSION_WARNING = 'DO_NOT_SHOW_VERSION_WARNING';
 export const DO_NOT_SHOW_YAML_SUGGESTION = 'DO_NOT_SHOW_YAML_SUGGESTION';
 export const DISMISSED_CODE_SUGGESTIONS_PROMO = 'DISMISSED_CODE_SUGGESTIONS_PROMO';
 export const WEBVIEW_WORKFLOW = 'glWorkflow';
@@ -35,9 +34,6 @@ export const README_SECTIONS = {
   SETUP: 'setup',
   REMOTEFS: 'browse-a-repository-without-cloning',
 };
-
-// NOTE: This needs to _always_ be a 3 digits
-export const MINIMUM_VERSION = '13.6.0';
 
 export const REQUIRED_VERSIONS = {
   // NOTE: This needs to _always_ be a 3 digits

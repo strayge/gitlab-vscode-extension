@@ -1,0 +1,79 @@
+import * as vscode from 'vscode';
+import { DO_NOT_SHOW_VERSION_WARNING } from '../constants';
+import { setupVersionCheck, instanceUrlsWithShownWarnings } from './check_version';
+import { log } from '../log';
+import SpyInstance = jest.SpyInstance;
+import { createExtensionContext, gitlabPlatformForProject } from '../test_utils/entities';
+import { createFakePartial } from '../test_utils/create_fake_partial';
+import { GitLabPlatformManager } from '../platform/gitlab_platform';
+import { ApiRequest } from '../platform/web_ide';
+
+describe('Check GitLab instance version', () => {
+  let context: any;
+  let getVersionMock: SpyInstance<Promise<unknown>, [request: ApiRequest<unknown>], any>;
+  let accountChangeListener: () => void;
+
+  const platformManager = createFakePartial<GitLabPlatformManager>({
+    onAccountChange: jest.fn().mockImplementation(listener => {
+      accountChangeListener = listener;
+
+      return {
+        dispose: () => {},
+      };
+    }),
+    getForAllAccounts: jest.fn().mockReturnValue([gitlabPlatformForProject]),
+  });
+
+  beforeEach(async () => {
+    context = createExtensionContext();
+
+    getVersionMock = jest.spyOn(gitlabPlatformForProject, 'fetchFromApi').mockResolvedValue({});
+
+    jest.spyOn(log, 'warn');
+    vscode.window.showErrorMessage = jest.fn();
+    await setupVersionCheck(platformManager, context);
+  });
+
+  it.each`
+    version
+    ${'13.6.0'}
+    ${'13.7.3'}
+    ${'13.7.0-pre'}
+    ${'13.7.0-pre-1'}
+    ${'13.12.4'}
+    ${'14.0.0'}
+    ${'abc13.6def'}
+  `('does not show error notification when version is $version', async ({ version }) => {
+    getVersionMock.mockResolvedValue({ version });
+    await accountChangeListener();
+    expect(vscode.window.showErrorMessage).not.toHaveBeenCalled();
+  });
+
+  it(`shows error message when version is below 13.6`, async () => {
+    getVersionMock.mockResolvedValue({ version: '13.5.2' });
+    await accountChangeListener();
+    expect(vscode.window.showErrorMessage).toHaveBeenCalled();
+  });
+
+  it('stores user preference for not showing the warning', async () => {
+    delete instanceUrlsWithShownWarnings[gitlabPlatformForProject.account.instanceUrl];
+    getVersionMock.mockResolvedValue({ version: '13.4.0' });
+
+    (vscode.window.showErrorMessage as jest.Mock).mockResolvedValue('Do not show again');
+
+    await accountChangeListener();
+    expect(context.workspaceState.get(DO_NOT_SHOW_VERSION_WARNING)).toStrictEqual({
+      [gitlabPlatformForProject.account.instanceUrl]: true,
+    });
+  });
+
+  it('does not show warning if user said they do not want to see it', async () => {
+    delete instanceUrlsWithShownWarnings[gitlabPlatformForProject.account.instanceUrl];
+    getVersionMock.mockResolvedValue({ version: '13.4.0' });
+    await context.globalState.update(DO_NOT_SHOW_VERSION_WARNING, {
+      [gitlabPlatformForProject.account.instanceUrl]: true,
+    });
+    await accountChangeListener();
+    expect(vscode.window.showErrorMessage).not.toHaveBeenCalled();
+  });
+});
