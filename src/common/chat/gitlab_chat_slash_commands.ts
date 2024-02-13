@@ -12,7 +12,7 @@ const ResetCommand: GitlabChatSlashCommand = {
 
 const CleanCommand: GitlabChatSlashCommand = {
   name: '/clean',
-  description: 'Delet all messages in this conversation.',
+  description: 'Delete all messages in this conversation.',
 };
 
 const TestsCommand: GitlabChatSlashCommand = {
