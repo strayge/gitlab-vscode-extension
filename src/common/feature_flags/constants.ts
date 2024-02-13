@@ -8,6 +8,7 @@ export enum FeatureFlag {
   LanguageServerWebIDE = 'languageServerWebIDE',
   CodeSuggestionsClientDirectToGateway = 'codeSuggestionsClientDirectToGateway',
   StreamCodeGenerations = 'streamCodeGenerations',
+  CodeSuggestionsLicensePolicy = 'codeSuggestionsLicensePolicy',
 }
 
 // Set the feature flag default value here
@@ -19,4 +20,5 @@ export const FEATURE_FLAGS_DEFAULT_VALUES = {
   [FeatureFlag.CodeSuggestionsClientDirectToGateway]: false,
   [FeatureFlag.LanguageServerWebIDE]: false,
   [FeatureFlag.StreamCodeGenerations]: true,
+  [FeatureFlag.CodeSuggestionsLicensePolicy]: false,
 };

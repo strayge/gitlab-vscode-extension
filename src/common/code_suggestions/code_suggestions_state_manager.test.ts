@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import * as featureFlags from '../feature_flags';
 import {
   CodeSuggestionsStateManager,
   VisibleCodeSuggestionsState,
@@ -16,8 +17,13 @@ import { disabledForSessionPolicy } from './state_policy/disabled_for_session_po
 import { MINIMUM_CODE_SUGGESTIONS_VERSION } from '../constants';
 import { createFakeFetchFromApi } from '../test_utils/create_fake_fetch_from_api';
 import { versionRequest } from './state_policy/minimal_gitlab_version_policy';
+import { StatePolicy } from './state_policy/state_policy';
+import { createFakePolicy } from './state_policy/test_utils/create_fake_policy';
+import { LicenseStatusPolicy } from './state_policy/license_status_policy';
 
 jest.mock('./gitlab_platform_manager_for_code_suggestions');
+jest.mock('../feature_flags');
+jest.mock('./state_policy/license_status_policy');
 jest.useFakeTimers();
 
 const mockCheckProjectDisabled = jest.fn();
@@ -38,9 +44,16 @@ describe('Code suggestions state manager', () => {
   let platformManager: GitLabPlatformManager;
   let suggestionsPlatformManager: GitLabPlatformManagerForCodeSuggestions;
   let onAccountChangeCallback: () => any;
+  let licensePolicyMock: StatePolicy;
   const context = createExtensionContext();
 
   beforeEach(async () => {
+    licensePolicyMock = createFakePolicy(
+      jest.requireActual('./state_policy/license_status_policy').NO_LICENSE,
+    );
+    jest.mocked(LicenseStatusPolicy).mockReturnValue(licensePolicyMock as LicenseStatusPolicy);
+
+    jest.mocked(featureFlags.isEnabled).mockReturnValue(true);
     vscode.window.activeTextEditor = undefined; // pretend that there is no active editor
 
     // these triggers need to be created BEFORE state manager adds listeners to VS Code API
@@ -160,6 +173,13 @@ describe('Code suggestions state manager', () => {
           mockCheckProjectDisabled.mockReset();
         },
         expectedState: VisibleCodeSuggestionsState.DISABLED_BY_PROJECT,
+      },
+      {
+        mutation: async () => {
+          licensePolicyMock.engaged = true;
+          jest.mocked(licensePolicyMock.onEngagedChange).mock.calls[0][0](true);
+        },
+        expectedState: VisibleCodeSuggestionsState.NO_LICENSE,
       },
       {
         mutation: async () => {

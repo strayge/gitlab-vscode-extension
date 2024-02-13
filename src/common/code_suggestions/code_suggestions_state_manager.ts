@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import * as featureFlags from '../feature_flags';
 import { AI_ASSISTED_CODE_SUGGESTIONS_LANGUAGES } from './constants';
 import { GitLabPlatformManager } from '../platform/gitlab_platform';
 import { GitLabPlatformManagerForCodeSuggestions } from './gitlab_platform_manager_for_code_suggestions';
@@ -19,6 +20,7 @@ import {
   UNSUPPORTED_GITLAB_VERSION,
 } from './state_policy/minimal_gitlab_version_policy';
 import { CombinedPolicy } from './state_policy/combined_policy';
+import { LicenseStatusPolicy, NO_LICENSE } from './state_policy/license_status_policy';
 
 type ValueOf<T> = T[keyof T];
 
@@ -27,6 +29,7 @@ export const VisibleCodeSuggestionsState = {
   DISABLED_VIA_SETTINGS,
   DISABLED_BY_USER,
   NO_ACCOUNT,
+  NO_LICENSE,
   READY: 'code-suggestions-global-ready',
   UNSUPPORTED_LANGUAGE: 'code-suggestions-document-unsupported-language',
   DISABLED_BY_PROJECT: 'code-suggestions-disabled-by-project',
@@ -78,17 +81,29 @@ export class CodeSuggestionsStateManager {
   constructor(gitlabPlatformManager: GitLabPlatformManager, context: vscode.ExtensionContext) {
     this.#gitlabPlatformManager = gitlabPlatformManager;
     this.#manager = new GitLabPlatformManagerForCodeSuggestions(this.#gitlabPlatformManager);
+    const disabledInSettingsPolicy = new DisabledInSettingsPolicy();
+    const userDisabledPolicy = new CombinedPolicy(
+      disabledForSessionPolicy,
+      disabledInSettingsPolicy,
+    );
     const missingAccountPolicy = new MissingAccountPolicy(this.#manager);
+    const minimumGitLabVersionPolicy = new MinimumGitLabVersionPolicy(
+      this.#manager,
+      context,
+      new CombinedPolicy(userDisabledPolicy, missingAccountPolicy),
+    );
+
     this.#policies.push(
-      new DisabledInSettingsPolicy(),
+      disabledInSettingsPolicy,
       disabledForSessionPolicy,
       missingAccountPolicy,
-      new MinimumGitLabVersionPolicy(
-        this.#manager,
-        context,
-        new CombinedPolicy(disabledForSessionPolicy, missingAccountPolicy),
-      ),
+      minimumGitLabVersionPolicy,
     );
+    if (featureFlags.isEnabled(featureFlags.FeatureFlag.CodeSuggestionsLicensePolicy)) {
+      this.#policies.push(
+        new LicenseStatusPolicy(this.#manager, [userDisabledPolicy, minimumGitLabVersionPolicy]),
+      );
+    }
     this.#subscriptions.push(this.#manager);
   }
 
