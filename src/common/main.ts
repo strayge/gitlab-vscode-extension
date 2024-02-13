@@ -8,6 +8,7 @@ import { COMMAND_SHOW_OUTPUT, createShowOutputCommand } from './show_output_comm
 import { activateChat } from './chat/gitlab_chat';
 import { setupTelemetry } from './snowplow/setup_telemetry';
 import { DependencyContainer } from './dependency_container';
+import { setupVersionCheck } from './gilab/check_version';
 
 export const activateCommon = async (
   context: vscode.ExtensionContext,
@@ -16,7 +17,10 @@ export const activateCommon = async (
 ) => {
   setupTelemetry(container.gitLabTelemetryEnvironment);
 
-  context.subscriptions.push(initializeFeatureFlagContext());
+  context.subscriptions.push(
+    setupVersionCheck(container.gitLabPlatformManager, context),
+    initializeFeatureFlagContext(),
+  );
 
   const commands = {
     [COMMAND_SHOW_OUTPUT]: createShowOutputCommand(outputChannel),

@@ -80,7 +80,6 @@ import {
   GITLAB_DEBUG_MODE,
 } from '../common/utils/extension_configuration';
 import * as featureFlags from '../common/feature_flags';
-import { setupVersionCheck } from './gitlab/check_version';
 import { setupYamlSupport } from './yaml_support';
 import { cancelJob, executeJob, retryJob } from './commands/job_actions';
 import { MergedYamlContentProvider } from './ci/merged_yaml_content_provider';
@@ -296,7 +295,6 @@ export const activate = async (context: vscode.ExtensionContext) => {
   doNotAwait(
     Promise.all([
       vscode.commands.executeCommand(USER_COMMANDS.VALIDATE_ACCOUNTS, true),
-      setupVersionCheck(context),
       setSidebarViewState(SidebarViewState.ListView),
       gitExtensionWrapper.init(),
       gitlabProjectRepository.init(),
