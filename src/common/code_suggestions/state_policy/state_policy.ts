@@ -13,5 +13,6 @@ export interface StatePolicy {
   userControlled: boolean;
   /** triggers an event every time the engaged attribute changes */
   onEngagedChange: vscode.Event<boolean>;
+
   dispose(): void;
 }

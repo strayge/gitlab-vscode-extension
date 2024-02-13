@@ -35,6 +35,11 @@ export const CODE_SUGGESTIONS_STATUSES: Record<VisibleCodeSuggestionsState, Stat
     text: '$(gitlab-code-suggestions-disabled)',
     tooltip: 'Code suggestions are disabled because there is no user account',
   },
+  [VisibleCodeSuggestionsState.NO_LICENSE]: {
+    text: '$(gitlab-code-suggestions-disabled)',
+    tooltip:
+      'Code Suggestions is now a paid feature, part of Duo Pro. Contact your GitLab administrator to upgrade',
+  },
   [VisibleCodeSuggestionsState.DISABLED_BY_PROJECT]: {
     text: '$(gitlab-code-suggestions-disabled)',
     tooltip: 'Code suggestions are disabled for this project',
