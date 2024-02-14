@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import { fileURLToPath, URL } from 'node:url';
+import * as NodeHtmlParser from 'node-html-parser';
 
 import vue2 from '@vitejs/plugin-vue2';
 
@@ -8,6 +9,30 @@ let svgSpriteContent = '';
 const imageToBase64 = imagePath => {
   const imageBuffer = fs.readFileSync(imagePath);
   return imageBuffer.toString('base64');
+};
+
+// This plugin removes `type="module"` and crossorigin from script tags.
+//
+// Using `type="module"` forces browsers to make a CORS request (see [relevant article][1]).
+// Since VSCode webviews must live in a separate origin, this puts a
+// burden on self-managed. Please see [relevant discussion][2].
+//
+// [1]: https://gitlab.com/gitlab-org/gitlab/-/issues/441105#note_1772250057
+// [2]: https://jakearchibald.com/2021/cors/#making-a-cors-request
+const SyncLoadScriptsPlugin = {
+  name: 'sync-load-scripts-plugin',
+  transformIndexHtml(html) {
+    const doc = NodeHtmlParser.parse(html);
+    const body = doc.querySelector('body');
+    doc.querySelectorAll('head script').forEach(script => {
+      script.removeAttribute('type');
+      script.removeAttribute('crossorigin');
+
+      body.appendChild(script);
+    });
+
+    return doc.toString();
+  },
 };
 
 const HtmlTransformPlugin = {
@@ -34,7 +59,7 @@ const InlineSvgPlugin = {
 
 export default function buildConfigForWebview(name) {
   return {
-    plugins: [vue2(), InlineSvgPlugin, HtmlTransformPlugin],
+    plugins: [vue2(), InlineSvgPlugin, SyncLoadScriptsPlugin, HtmlTransformPlugin],
     resolve: {
       alias: {
         '@': fileURLToPath(new URL('./src', import.meta.url)),
