@@ -1,3 +1,18 @@
+# [4.1.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v4.0.0...v4.1.0) (2024-02-14)
+
+
+### Bug Fixes
+
+* **chat:** Update to latest DuoChat ([ecd32e1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/ecd32e125e2bf0e8a3bc1c4157b54282fd87292b))
+* Sync load scripts in webviews to fix CORS ([e77140a](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/e77140a17ad15f50f2cfa76c37f2c205ee5cf458))
+
+
+### Features
+
+* **code suggestions:** show license status ([9958314](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/9958314a0472611d2b69ef81fb4b8005a97536d3))
+
+
+
 # [4.0.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v3.101.1...v4.0.0) (2024-02-08)
 
 This is a breaking change because the GitLab Duo Code Suggestions feature will now only work with GitLab instances 16.8 and higher.
