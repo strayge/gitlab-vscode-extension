@@ -1,3 +1,12 @@
+# [4.2.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v4.1.0...v4.2.0) (2024-02-15)
+
+
+### Features
+
+* **code suggestions:** enable license check feature flag ([30d0254](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/30d02549d5f4e2942e37d936d8727836cc98575c))
+
+
+
 # [4.1.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v4.0.0...v4.1.0) (2024-02-14)
 
 
