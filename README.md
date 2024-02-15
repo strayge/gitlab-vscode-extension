@@ -23,15 +23,12 @@ If you face an issue, check out our [list of known issues](https://gitlab.com/gi
 
 ## Minimum supported version
 
-### Minimum supported GitLab Version
-
-This extension supports GitLab versions 16.1 and later. While many extension features might work with earlier versions, they are unsupported. GitLab Duo Code Suggestions requires GitLab version 16.8 or later.
+- GitLab versions 16.1 and later. While many extension features might work with earlier versions, they are unsupported.
+- [GitLab Duo Code Suggestions](#code-suggestions) requires both:
+  1. GitLab version 16.8 or later.
+  1. VS Code 1.82.0 or later.
 
 To find your GitLab version, visit `/help` (like `https://gitlab.com/help`).
-
-### Minimum supported VS Code Version for Code Suggestions
-
-To use [Code Suggestions](#code-suggestions), VS Code 1.82.0 and later is required.
 
 ## Features
 
