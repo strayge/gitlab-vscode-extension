@@ -27,6 +27,7 @@ If you face an issue, check out our [list of known issues](https://gitlab.com/gi
 - [GitLab Duo Code Suggestions](#code-suggestions) requires both:
   1. GitLab version 16.8 or later.
   1. VS Code 1.82.0 or later.
+- [Security Findings](#security-findings) requires GitLab Workflow version 3.74.0 or later, and GitLab Ultimate.
 
 To find your GitLab version, visit `/help` (like `https://gitlab.com/help`).
 
@@ -224,7 +225,7 @@ To view the output of a job directly in VS Code, on the left sidebar, select the
 
 If your project includes [Secure](https://about.gitlab.com/features/?stage=secure) features, then security findings are displayed for the currently checked out branch after you've opened a merge request for that branch and scans have completed. Secure features must be [configured](https://docs.gitlab.com/ee/user/application_security/secure_your_application.html).
 
-![_security_findings.gif](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/raw/d2887f4b98821a32ae861b2b7f45d3edbcac614e/docs/assets/security_findings.gif)
+![_security_findings.gif](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/raw/8d4b5e106388511c05d098392a14a6b7e746ee29/docs/assets/security_findings.gif)
 
 ### Pipeline actions
 
