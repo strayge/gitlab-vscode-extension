@@ -31,9 +31,12 @@ import {
   CodeSuggestionTelemetryState,
 } from './code_suggestions_telemetry_manager';
 import { createFakePartial } from '../test_utils/create_fake_partial';
+import { LicenseStatusPolicy } from './state_policy/license_status_policy';
+import { createFakePolicy } from './state_policy/test_utils/create_fake_policy';
 
 jest.mock('../log');
 jest.mock('../fetch_logged');
+jest.mock('./state_policy/license_status_policy');
 
 jest.mock('./code_suggestions_telemetry_manager', () => ({
   CodeSuggestionsTelemetryManager: {
@@ -450,6 +453,7 @@ describe('CodeSuggestionsProvider', () => {
       jest.mocked(vscode.workspace.getConfiguration).mockReturnValue({
         enabled: true,
       } as unknown as vscode.WorkspaceConfiguration);
+      jest.mocked(LicenseStatusPolicy).mockReturnValue(createFakePolicy() as LicenseStatusPolicy);
       stateManager = new CodeSuggestionsStateManager(platformManager, context);
       manager = createManager(project);
       glcp = new CodeSuggestionsProvider({

@@ -20,5 +20,5 @@ export const FEATURE_FLAGS_DEFAULT_VALUES = {
   [FeatureFlag.CodeSuggestionsClientDirectToGateway]: false,
   [FeatureFlag.LanguageServerWebIDE]: false,
   [FeatureFlag.StreamCodeGenerations]: true,
-  [FeatureFlag.CodeSuggestionsLicensePolicy]: false,
+  [FeatureFlag.CodeSuggestionsLicensePolicy]: true,
 };
