@@ -3,7 +3,7 @@ import * as featureFlags from '../feature_flags';
 import { AI_ASSISTED_CODE_SUGGESTIONS_LANGUAGES } from './constants';
 import { GitLabPlatformManager } from '../platform/gitlab_platform';
 import { GitLabPlatformManagerForCodeSuggestions } from './gitlab_platform_manager_for_code_suggestions';
-import { GitLabProjectDisabled } from './code_suggestions_project_disabled';
+import { DISABLED_BY_PROJECT, ProjectDisabledPolicy } from './state_policy/project_disabled_policy';
 import { diffEmitter } from './diff_emitter';
 import { StatePolicy } from './state_policy/state_policy';
 import {
@@ -32,7 +32,7 @@ export const VisibleCodeSuggestionsState = {
   NO_LICENSE,
   READY: 'code-suggestions-global-ready',
   UNSUPPORTED_LANGUAGE: 'code-suggestions-document-unsupported-language',
-  DISABLED_BY_PROJECT: 'code-suggestions-disabled-by-project',
+  DISABLED_BY_PROJECT,
   ERROR: 'code-suggestions-error',
   LOADING: 'code-suggestions-loading',
   UNSUPPORTED_GITLAB_VERSION,
@@ -48,8 +48,6 @@ export class CodeSuggestionsStateManager {
   // boolean flags that indicate code suggestions are not on
 
   #isUnsupportedLanguage = false;
-
-  #isDisabledGitLabProject = false;
 
   // //////////
   // boolean flags and counters indicating temporary states
@@ -73,8 +71,6 @@ export class CodeSuggestionsStateManager {
   #changeDisabledByUserStateEmitter = diffEmitter(new vscode.EventEmitter<boolean>());
 
   onDidChangeDisabledByUserState = this.#changeDisabledByUserStateEmitter.event;
-
-  #gitlabProjectDisabled = new GitLabProjectDisabled();
 
   #manager: GitLabPlatformManagerForCodeSuggestions;
 
@@ -104,27 +100,12 @@ export class CodeSuggestionsStateManager {
         new LicenseStatusPolicy(this.#manager, [userDisabledPolicy, minimumGitLabVersionPolicy]),
       );
     }
+    this.#policies.push(new ProjectDisabledPolicy(this.#manager));
     this.#subscriptions.push(this.#manager);
   }
 
   async init() {
     await Promise.all(this.#policies.filter(p => !!p.init).map(p => p.init?.()));
-
-    this.#gitlabPlatformManager.onAccountChange(async () => {
-      this.#isDisabledGitLabProject =
-        await this.#gitlabProjectDisabled.checkIfGitLabProjectDisabled(
-          await this.getPlatform(),
-          vscode.window.activeTextEditor,
-        );
-      this.#fireChange();
-    });
-
-    this.#isDisabledGitLabProject = await this.#gitlabProjectDisabled.checkIfGitLabProjectDisabled(
-      await this.getPlatform(),
-      vscode.window.activeTextEditor,
-    );
-
-    this.#fireChange();
 
     const checkIfLanguageSupported = (te?: vscode.TextEditor) => {
       this.#isUnsupportedLanguage = te ? !isSupportedLanguage(te) : false;
@@ -138,11 +119,6 @@ export class CodeSuggestionsStateManager {
     this.#subscriptions.push(
       vscode.window.onDidChangeActiveTextEditor(async te => {
         checkIfLanguageSupported(te);
-        this.#isDisabledGitLabProject =
-          await this.#gitlabProjectDisabled.checkIfGitLabProjectDisabled(
-            await this.getPlatform(),
-            te,
-          );
         this.#fireChange();
       }),
     );
@@ -159,17 +135,13 @@ export class CodeSuggestionsStateManager {
   /** isActive indicates whether the suggestions are on and suggestion requests are being sent to the API */
   isActive() {
     const noPoliciesEngaged = this.#policies.every(p => !p.engaged);
-    return noPoliciesEngaged && !(this.#isUnsupportedLanguage || this.#isDisabledGitLabProject);
+    return noPoliciesEngaged && !this.#isUnsupportedLanguage;
   }
 
   getVisibleState(): VisibleCodeSuggestionsState {
     const activePolicy = this.#policies.find(p => p.engaged);
     if (activePolicy) {
       return activePolicy.state!;
-    }
-
-    if (this.#isDisabledGitLabProject) {
-      return VisibleCodeSuggestionsState.DISABLED_BY_PROJECT;
     }
 
     if (this.#isUnsupportedLanguage) {
@@ -217,11 +189,6 @@ export class CodeSuggestionsStateManager {
     } else {
       this.#loadingCounter = Math.max(0, this.#loadingCounter - 1);
     }
-    this.#fireChange();
-  };
-
-  setProjectDisabled = (isDisabled: boolean) => {
-    this.#isDisabledGitLabProject = isDisabled;
     this.#fireChange();
   };
 

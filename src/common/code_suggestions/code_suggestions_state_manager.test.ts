@@ -20,22 +20,13 @@ import { versionRequest } from './state_policy/minimal_gitlab_version_policy';
 import { StatePolicy } from './state_policy/state_policy';
 import { createFakePolicy } from './state_policy/test_utils/create_fake_policy';
 import { LicenseStatusPolicy } from './state_policy/license_status_policy';
+import { ProjectDisabledPolicy } from './state_policy/project_disabled_policy';
 
 jest.mock('./gitlab_platform_manager_for_code_suggestions');
 jest.mock('../feature_flags');
 jest.mock('./state_policy/license_status_policy');
+jest.mock('./state_policy/project_disabled_policy.ts');
 jest.useFakeTimers();
-
-const mockCheckProjectDisabled = jest.fn();
-
-jest.mock(
-  './code_suggestions_project_disabled.ts',
-  jest.fn().mockImplementation(() => ({
-    GitLabProjectDisabled: jest.fn().mockImplementation(() => ({
-      checkIfGitLabProjectDisabled: mockCheckProjectDisabled,
-    })),
-  })),
-);
 
 describe('Code suggestions state manager', () => {
   let triggerSettingsRefresh: () => void;
@@ -43,17 +34,24 @@ describe('Code suggestions state manager', () => {
   let stateManager: CodeSuggestionsStateManager;
   let platformManager: GitLabPlatformManager;
   let suggestionsPlatformManager: GitLabPlatformManagerForCodeSuggestions;
-  let onAccountChangeCallback: () => any;
   let licensePolicyMock: StatePolicy;
+  let projectDisabledPolicyMock: StatePolicy;
   const context = createExtensionContext();
 
   beforeEach(async () => {
     licensePolicyMock = createFakePolicy(
       jest.requireActual('./state_policy/license_status_policy').NO_LICENSE,
     );
+    projectDisabledPolicyMock = createFakePolicy(
+      jest.requireActual('./state_policy/project_disabled_policy').DISABLED_BY_PROJECT,
+    );
     jest.mocked(LicenseStatusPolicy).mockReturnValue(licensePolicyMock as LicenseStatusPolicy);
+    jest
+      .mocked(ProjectDisabledPolicy)
+      .mockReturnValue(projectDisabledPolicyMock as ProjectDisabledPolicy);
 
     jest.mocked(featureFlags.isEnabled).mockReturnValue(true);
+
     vscode.window.activeTextEditor = undefined; // pretend that there is no active editor
 
     // these triggers need to be created BEFORE state manager adds listeners to VS Code API
@@ -64,13 +62,6 @@ describe('Code suggestions state manager', () => {
     jest
       .mocked(vscode.workspace.getConfiguration)
       .mockReturnValue(createFakeWorkspaceConfiguration({ enabled: true }));
-
-    platformManager = createFakePartial<GitLabPlatformManager>({
-      onAccountChange: jest.fn().mockImplementation(callback => {
-        onAccountChangeCallback = callback;
-        return { dispose: () => {} };
-      }),
-    });
 
     // pretend there is a GitLab account
     suggestionsPlatformManager = createFakePartial<GitLabPlatformManagerForCodeSuggestions>({
@@ -167,10 +158,8 @@ describe('Code suggestions state manager', () => {
       },
       {
         mutation: async () => {
-          mockCheckProjectDisabled.mockResolvedValue(true);
-          // refresh project enabled check
-          await onAccountChangeCallback();
-          mockCheckProjectDisabled.mockReset();
+          projectDisabledPolicyMock.engaged = true;
+          jest.mocked(projectDisabledPolicyMock.onEngagedChange).mock.calls[0][0](true);
         },
         expectedState: VisibleCodeSuggestionsState.DISABLED_BY_PROJECT,
       },
@@ -194,7 +183,6 @@ describe('Code suggestions state manager', () => {
       {
         mutation: async () => {
           jest.mocked(suggestionsPlatformManager.onPlatformChange).mock.calls[0][0](undefined);
-          await onAccountChangeCallback();
         },
         expectedState: VisibleCodeSuggestionsState.NO_ACCOUNT,
       },
