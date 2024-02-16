@@ -46,8 +46,6 @@ export class ProjectDisabledPolicy implements StatePolicy {
     return this.#isDisabled;
   }
 
-  userControlled = false;
-
   state = DISABLED_BY_PROJECT;
 
   async #checkIfGitLabProjectDisabled(

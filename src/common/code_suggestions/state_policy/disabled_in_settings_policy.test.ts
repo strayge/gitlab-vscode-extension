@@ -19,10 +19,6 @@ describe('DisabledInSettingsPolicy', () => {
     policy = new DisabledInSettingsPolicy();
   });
 
-  it('is userControlled', () => {
-    expect(policy.userControlled).toBe(true);
-  });
-
   it('has DISABLED_VIA_SETTINGS state', () => {
     expect(policy.state).toBe(DISABLED_VIA_SETTINGS);
   });

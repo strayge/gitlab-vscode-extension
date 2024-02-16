@@ -130,10 +130,6 @@ describe('LicenseStatusPolicy', () => {
       expect(listener).toHaveBeenCalledWith(true);
     });
 
-    it('is not userControlled', () => {
-      expect(policy.userControlled).toBe(false);
-    });
-
     it('has correct visual state', () => {
       expect(policy.state).toBe(NO_LICENSE);
     });

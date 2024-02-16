@@ -69,8 +69,6 @@ export class LicenseStatusPolicy implements StatePolicy {
 
   state = NO_LICENSE;
 
-  userControlled = false;
-
   onEngagedChange = this.#eventEmitter.event;
 
   dispose(): void {

@@ -68,25 +68,26 @@ export class CodeSuggestionsStateManager {
 
   onDidChangeVisibleState = this.#changeVisibleStateEmitter.event;
 
-  #changeDisabledByUserStateEmitter = diffEmitter(new vscode.EventEmitter<boolean>());
-
-  onDidChangeDisabledByUserState = this.#changeDisabledByUserStateEmitter.event;
+  onDidChangeDisabledByUserState: vscode.Event<boolean>;
 
   #manager: GitLabPlatformManagerForCodeSuggestions;
+
+  #userDisabledPolicy: StatePolicy;
 
   constructor(gitlabPlatformManager: GitLabPlatformManager, context: vscode.ExtensionContext) {
     this.#gitlabPlatformManager = gitlabPlatformManager;
     this.#manager = new GitLabPlatformManagerForCodeSuggestions(this.#gitlabPlatformManager);
     const disabledInSettingsPolicy = new DisabledInSettingsPolicy();
-    const userDisabledPolicy = new CombinedPolicy(
+    this.#userDisabledPolicy = new CombinedPolicy(
       disabledForSessionPolicy,
       disabledInSettingsPolicy,
     );
+    this.onDidChangeDisabledByUserState = this.#userDisabledPolicy.onEngagedChange;
     const missingAccountPolicy = new MissingAccountPolicy(this.#manager);
     const minimumGitLabVersionPolicy = new MinimumGitLabVersionPolicy(
       this.#manager,
       context,
-      new CombinedPolicy(userDisabledPolicy, missingAccountPolicy),
+      new CombinedPolicy(this.#userDisabledPolicy, missingAccountPolicy),
     );
 
     this.#policies.push(
@@ -97,7 +98,10 @@ export class CodeSuggestionsStateManager {
     );
     if (featureFlags.isEnabled(featureFlags.FeatureFlag.CodeSuggestionsLicensePolicy)) {
       this.#policies.push(
-        new LicenseStatusPolicy(this.#manager, [userDisabledPolicy, minimumGitLabVersionPolicy]),
+        new LicenseStatusPolicy(this.#manager, [
+          this.#userDisabledPolicy,
+          minimumGitLabVersionPolicy,
+        ]),
       );
     }
     this.#policies.push(new ProjectDisabledPolicy(this.#manager));
@@ -129,7 +133,7 @@ export class CodeSuggestionsStateManager {
   }
 
   isDisabledByUser() {
-    return this.#policies.some(p => p.engaged && p.userControlled);
+    return this.#userDisabledPolicy.engaged;
   }
 
   /** isActive indicates whether the suggestions are on and suggestion requests are being sent to the API */
@@ -175,7 +179,6 @@ export class CodeSuggestionsStateManager {
 
   #fireChange = () => {
     this.#changeVisibleStateEmitter.fire(this.getVisibleState());
-    this.#changeDisabledByUserStateEmitter.fire(this.isDisabledByUser());
   };
 
   setError = (isError: boolean) => {

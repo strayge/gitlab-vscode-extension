@@ -9,8 +9,6 @@ export interface StatePolicy {
   engaged: boolean;
   /** what should show when you hover over the status icon */
   state: VisibleState;
-  /** if this policy is active, can user manually disable it. This is used for toggling user settings */
-  userControlled: boolean;
   /** triggers an event every time the engaged attribute changes */
   onEngagedChange: vscode.Event<boolean>;
 
