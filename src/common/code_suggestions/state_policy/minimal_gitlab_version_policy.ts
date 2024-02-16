@@ -10,6 +10,7 @@ import { GitLabPlatformManagerForCodeSuggestions } from '../gitlab_platform_mana
 import { StatePolicy, VisibleState } from './state_policy';
 import { diffEmitter } from '../diff_emitter';
 import { doNotAwait } from '../../utils/do_not_await';
+import { AI_ASSISTED_CODE_SUGGESTIONS_CONFIG_NAMESPACE } from '../constants';
 
 export const UNSUPPORTED_GITLAB_VERSION: VisibleState =
   'code-suggestions-unsupported-gitlab-version';
@@ -46,17 +47,19 @@ export class MinimumGitLabVersionPolicy implements StatePolicy {
     this.#userDisabledPolicy = userDisabledPolicy;
 
     this.#subscriptions.push(
-      this.#codeSuggestionsPlatformManager.onPlatformChange(() =>
-        doNotAwait(this.#checkCodeSuggestionsVersion()),
-      ),
-      vscode.workspace.onDidChangeConfiguration(async () =>
-        doNotAwait(this.#checkCodeSuggestionsVersion()),
-      ),
+      this.#codeSuggestionsPlatformManager.onPlatformChange(async () => {
+        await this.#checkCodeSuggestionsVersion();
+      }),
+      vscode.workspace.onDidChangeConfiguration(async e => {
+        if (e.affectsConfiguration(AI_ASSISTED_CODE_SUGGESTIONS_CONFIG_NAMESPACE)) {
+          await this.#checkCodeSuggestionsVersion();
+        }
+      }),
     );
   }
 
   async init() {
-    doNotAwait(this.#checkCodeSuggestionsVersion());
+    await this.#checkCodeSuggestionsVersion();
   }
 
   get engaged() {
@@ -64,8 +67,6 @@ export class MinimumGitLabVersionPolicy implements StatePolicy {
   }
 
   state = UNSUPPORTED_GITLAB_VERSION;
-
-  userControlled = false;
 
   onEngagedChange = this.#eventEmitter.event;
 
@@ -103,7 +104,7 @@ export class MinimumGitLabVersionPolicy implements StatePolicy {
       async () => {
         this.#isVersionDeprecated = true;
         this.#eventEmitter.fire(this.engaged);
-        await this.#deprecatedVersionHandler(instanceUrl, version);
+        doNotAwait(this.#deprecatedVersionHandler(instanceUrl, version));
       },
     );
   }

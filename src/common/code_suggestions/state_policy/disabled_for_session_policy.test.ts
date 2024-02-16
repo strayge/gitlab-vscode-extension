@@ -7,10 +7,6 @@ describe('DisabledForSessionPolicy', () => {
     policy = new DisabledForSessionPolicy();
   });
 
-  it('is userControlled', () => {
-    expect(policy.userControlled).toBe(true);
-  });
-
   it('has DISABLED_BY_USER state', () => {
     expect(policy.state).toBe(DISABLED_BY_USER);
   });

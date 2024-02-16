@@ -29,10 +29,6 @@ export class CombinedPolicy implements StatePolicy {
     return policy.state;
   }
 
-  get userControlled() {
-    return this.#policies.some(p => p.userControlled);
-  }
-
   onEngagedChange = this.#eventEmitter.event;
 
   dispose(): void {

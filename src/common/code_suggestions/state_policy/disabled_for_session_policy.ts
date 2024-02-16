@@ -15,8 +15,6 @@ export class DisabledForSessionPolicy implements StatePolicy {
     return this.#isDisabled;
   }
 
-  userControlled = true;
-
   state = DISABLED_BY_USER;
 
   onEngagedChange = this.#eventEmitter.event;

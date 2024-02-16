@@ -13,13 +13,11 @@ describe('CombinedPolicy', () => {
     policy1 = createFakePartial<StatePolicy>({
       onEngagedChange: jest.fn(),
       engaged: false,
-      userControlled: false,
       state: 'policy1',
     });
     policy2 = createFakePartial<StatePolicy>({
       onEngagedChange: jest.fn(),
       engaged: false,
-      userControlled: false,
       state: 'policy2',
     });
 
@@ -46,14 +44,6 @@ describe('CombinedPolicy', () => {
     policy2.engaged = true;
 
     expect(combined.state).toBe('policy2');
-  });
-
-  it('is user controlled if at least one policy is user controlled', () => {
-    expect(combined.userControlled).toBe(false);
-
-    policy1.userControlled = true;
-
-    expect(combined.userControlled).toBe(true);
   });
 
   it('notifies listeners if any dependency changes', () => {

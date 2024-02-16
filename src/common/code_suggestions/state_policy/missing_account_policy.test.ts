@@ -19,10 +19,6 @@ describe('MissingAccountPolicy', () => {
     policy = new MissingAccountPolicy(manager);
   });
 
-  it('is not user controlled', () => {
-    expect(policy.userControlled).toBe(false);
-  });
-
   it('has NO_ACCOUNT state', () => {
     expect(policy.state).toBe(NO_ACCOUNT);
   });

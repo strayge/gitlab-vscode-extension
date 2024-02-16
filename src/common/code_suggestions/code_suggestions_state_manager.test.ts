@@ -14,9 +14,7 @@ import { GitLabPlatformManager } from '../platform/gitlab_platform';
 import { GitLabPlatformManagerForCodeSuggestions } from './gitlab_platform_manager_for_code_suggestions';
 import { createExtensionContext, gitlabPlatformForProject } from '../test_utils/entities';
 import { disabledForSessionPolicy } from './state_policy/disabled_for_session_policy';
-import { MINIMUM_CODE_SUGGESTIONS_VERSION } from '../constants';
-import { createFakeFetchFromApi } from '../test_utils/create_fake_fetch_from_api';
-import { versionRequest } from './state_policy/minimal_gitlab_version_policy';
+import { MinimumGitLabVersionPolicy } from './state_policy/minimal_gitlab_version_policy';
 import { StatePolicy } from './state_policy/state_policy';
 import { createFakePolicy } from './state_policy/test_utils/create_fake_policy';
 import { LicenseStatusPolicy } from './state_policy/license_status_policy';
@@ -26,6 +24,7 @@ jest.mock('./gitlab_platform_manager_for_code_suggestions');
 jest.mock('../feature_flags');
 jest.mock('./state_policy/license_status_policy');
 jest.mock('./state_policy/project_disabled_policy.ts');
+jest.mock('./state_policy/minimal_gitlab_version_policy.ts');
 jest.useFakeTimers();
 
 describe('Code suggestions state manager', () => {
@@ -36,6 +35,7 @@ describe('Code suggestions state manager', () => {
   let suggestionsPlatformManager: GitLabPlatformManagerForCodeSuggestions;
   let licensePolicyMock: StatePolicy;
   let projectDisabledPolicyMock: StatePolicy;
+  let minimalGitLabVersionPolicyMock: StatePolicy;
   const context = createExtensionContext();
 
   beforeEach(async () => {
@@ -45,10 +45,17 @@ describe('Code suggestions state manager', () => {
     projectDisabledPolicyMock = createFakePolicy(
       jest.requireActual('./state_policy/project_disabled_policy').DISABLED_BY_PROJECT,
     );
+    minimalGitLabVersionPolicyMock = createFakePolicy(
+      jest.requireActual('./state_policy/minimal_gitlab_version_policy').UNSUPPORTED_GITLAB_VERSION,
+    );
     jest.mocked(LicenseStatusPolicy).mockReturnValue(licensePolicyMock as LicenseStatusPolicy);
     jest
       .mocked(ProjectDisabledPolicy)
       .mockReturnValue(projectDisabledPolicyMock as ProjectDisabledPolicy);
+
+    jest
+      .mocked(MinimumGitLabVersionPolicy)
+      .mockReturnValue(minimalGitLabVersionPolicyMock as MinimumGitLabVersionPolicy);
 
     jest.mocked(featureFlags.isEnabled).mockReturnValue(true);
 
@@ -72,11 +79,6 @@ describe('Code suggestions state manager', () => {
     jest
       .mocked(GitLabPlatformManagerForCodeSuggestions)
       .mockReturnValue(suggestionsPlatformManager);
-
-    gitlabPlatformForProject.fetchFromApi = createFakeFetchFromApi({
-      request: versionRequest,
-      response: { version: MINIMUM_CODE_SUGGESTIONS_VERSION },
-    });
 
     stateManager = new CodeSuggestionsStateManager(platformManager, context);
     disabledForSessionPolicy.setTemporaryDisabled(false);
@@ -172,11 +174,8 @@ describe('Code suggestions state manager', () => {
       },
       {
         mutation: async () => {
-          gitlabPlatformForProject.fetchFromApi = createFakeFetchFromApi({
-            request: versionRequest,
-            response: { version: '15.0.0' },
-          });
-          await triggerSettingsRefresh();
+          minimalGitLabVersionPolicyMock.engaged = true;
+          jest.mocked(minimalGitLabVersionPolicyMock.onEngagedChange).mock.calls[0][0](true);
         },
         expectedState: VisibleCodeSuggestionsState.UNSUPPORTED_GITLAB_VERSION,
       },

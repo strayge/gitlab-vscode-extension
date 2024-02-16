@@ -37,8 +37,6 @@ export class MissingAccountPolicy implements StatePolicy {
 
   state = NO_ACCOUNT;
 
-  userControlled = false;
-
   onEngagedChange = this.#eventEmitter.event;
 
   dispose(): void {
