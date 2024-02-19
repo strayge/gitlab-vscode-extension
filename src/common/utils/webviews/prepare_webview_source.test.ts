@@ -42,10 +42,6 @@ describe('prepareWebViewSource', () => {
   let context: vscode.ExtensionContext;
   let webview: vscode.Webview;
 
-  const setHTMLFixture = (htmlContent: string) => {
-    document.body.innerHTML = htmlContent;
-  };
-
   beforeEach(() => {
     context = {
       extensionUri: vscode.Uri.file('/foo/bar'),
