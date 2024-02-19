@@ -2,6 +2,7 @@ import * as vscode from 'vscode';
 import { GitLabChatView } from './gitlab_chat_view';
 import { GitLabChatRecord } from './gitlab_chat_record';
 import { prepareWebviewSource } from '../utils/webviews/prepare_webview_source';
+import { defaultSlashCommands } from './gitlab_chat_slash_commands';
 
 jest.mock('../utils/webviews/wait_for_webview');
 jest.mock('../utils/webviews/prepare_webview_source', () => ({
@@ -56,6 +57,9 @@ describe('GitLabChatView', () => {
         webview.webview,
         context,
         'gitlab_duo_chat',
+        {
+          slashCommands: defaultSlashCommands,
+        },
       );
     });
   });
