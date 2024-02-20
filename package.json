@@ -281,7 +281,7 @@
     "jest-mock-vscode": "^2.1.1",
     "mocha": "^10.3.0",
     "mocha-junit-reporter": "^2.2.1",
-    "msw": "^2.1.7",
+    "msw": "^2.2.1",
     "prettier": "^3.2.5",
     "simple-git": "^3.22.0",
     "sinon": "^17.0.1",
