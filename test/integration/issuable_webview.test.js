@@ -32,6 +32,14 @@ describe('GitLab Issuable webview', () => {
               },
             },
           });
+        if (issuableId === 'gid://gitlab/Issue/35284557' && body === '/assign @testuser')
+          return HttpResponse.json({
+            data: {
+              createNote: {
+                errors: ['Commands only Added @testuser as assignee'],
+              },
+            },
+          });
         return new HttpResponse(null, { status: 500 });
       }),
       createJsonEndpoint(
@@ -62,6 +70,16 @@ describe('GitLab Issuable webview', () => {
     webviewMock.postMessage({
       command: 'saveNote',
       note: 'Hello',
+    });
+    const sentMessage = await webviewMock.waitForMessage(m => m.type === 'noteSaved');
+    assert.strictEqual(sentMessage.type, 'noteSaved');
+    assert.strictEqual(sentMessage.status, undefined);
+  });
+
+  it('sends a message for slash-commands', async () => {
+    webviewMock.postMessage({
+      command: 'saveNote',
+      note: '/assign @testuser',
     });
     const sentMessage = await webviewMock.waitForMessage(m => m.type === 'noteSaved');
     assert.strictEqual(sentMessage.type, 'noteSaved');

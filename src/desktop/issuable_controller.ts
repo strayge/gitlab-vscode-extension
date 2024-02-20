@@ -93,7 +93,17 @@ class IssuableController implements RepositoryRootWebviewProvider {
       if (message.command === 'saveNote') {
         try {
           const gitlabService = getGitLabService(projectInRepository);
-          await gitlabService.createNote(issuable, message.note, message.replyId);
+          try {
+            await gitlabService.createNote(issuable, message.note, message.replyId);
+          } catch (error) {
+            // See https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/issues/357
+            const isCommentOnlyError = String(
+              error?.details?.errorMessage?.startsWith('Commands only'),
+            );
+            if (!isCommentOnlyError) {
+              throw error;
+            }
+          }
           const discussionsAndLabels = await gitlabService.getDiscussionsAndLabelEvents(issuable);
           await panel.webview.postMessage({
             type: 'issuableFetch',
