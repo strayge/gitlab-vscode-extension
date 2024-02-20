@@ -5,6 +5,7 @@
 
 * **chat:** Increase the timeout for Web View initialization ([735cae4](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/735cae4d37715453a96f8212c6654ddc1b3ec8f4))
 * commenting with just slash-commands shows error ([a8a762b](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/a8a762ba206dbaaf4093802c980d3bfeab4bc6bd))
+  * Implemented by [@KevSlashNull](https://gitlab.com/KevSlashNull) with [MR !1421](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/merge_requests/1421) 👍
 * error during status bar initialization breaks extension ([8c017f4](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/8c017f42a46246fedf30e2d3ffbc8c22648c1628))
 
 
