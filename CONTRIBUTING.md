@@ -39,7 +39,11 @@ Create a [new issue from the "Feature Proposal" template](https://gitlab.com/git
 
 ### Your First Code Contribution?
 
-Read about the extension architecture in [architecture.md](docs/developer/architecture.md). This document explains how we structure our code and will help you orientate yourself in the codebase.
+Read about the extension architecture in [`architecture.md`](docs/developer/architecture.md). This document explains how we structure our code, and helps you orient yourself in the codebase.
+
+If your merge request is trivial (fixing typos, fixing a bug with 20 lines of code), create a merge request.
+
+If your merge request is large, create an issue first. See [Reporting Issues](#reporting-issues) and [Proposing Features](#proposing-features). In the issue, the project maintainers can help you scope the work and make you more efficient.
 
 For newcomers to the project, you can take a look at issues labeled as `Accepting merge requests`
 as available [here](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/issues?label_name[]=Accepting%20merge%20requests).
