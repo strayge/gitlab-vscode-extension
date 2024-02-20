@@ -10,11 +10,11 @@ interface _DeepPartialArray<T> extends Array<_DeepPartial<T>> {}
 type _DeepPartial<T> = T extends Function
   ? T
   : T extends Array<infer U>
-  ? _DeepPartialArray<U>
-  : T extends object
-  ? // eslint-disable-next-line no-use-before-define
-    DeepPartial<T>
-  : T | undefined;
+    ? _DeepPartialArray<U>
+    : T extends object
+      ? // eslint-disable-next-line no-use-before-define
+        DeepPartial<T>
+      : T | undefined;
 
 type DeepPartial<T> = { [P in keyof T]?: _DeepPartial<T[P]> };
 

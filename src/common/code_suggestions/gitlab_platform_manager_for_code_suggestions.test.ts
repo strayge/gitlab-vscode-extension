@@ -125,13 +125,10 @@ describe('code_suggestions/GitLabPlatformForCodeSuggestions', () => {
         beforeEach(() => {
           gitlabPlatformForPreferredAccount = firstGitlabPlatformForAccount;
 
-          jest
-            .mocked(getAiAssistedCodeSuggestionsConfiguration)
-            .mockReset()
-            .mockReturnValueOnce({
-              enabled: true,
-              preferredAccount: gitlabPlatformForPreferredAccount.account?.username,
-            });
+          jest.mocked(getAiAssistedCodeSuggestionsConfiguration).mockReset().mockReturnValueOnce({
+            enabled: true,
+            preferredAccount: gitlabPlatformForPreferredAccount.account?.username,
+          });
         });
 
         it('returns the preferred account', async () => {
