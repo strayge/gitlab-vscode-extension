@@ -21,6 +21,7 @@ import {
 } from './state_policy/minimal_gitlab_version_policy';
 import { CombinedPolicy } from './state_policy/combined_policy';
 import { LicenseStatusPolicy, NO_LICENSE } from './state_policy/license_status_policy';
+import { log } from '../log';
 
 type ValueOf<T> = T[keyof T];
 
@@ -109,7 +110,11 @@ export class CodeSuggestionsStateManager {
   }
 
   async init() {
-    await Promise.all(this.#policies.filter(p => !!p.init).map(p => p.init?.()));
+    try {
+      await Promise.all(this.#policies.filter(p => !!p.init).map(p => p.init?.()));
+    } catch (e) {
+      log.error('Code suggestions status bar item failed to initialize due to an error: ', e);
+    }
 
     const checkIfLanguageSupported = (te?: vscode.TextEditor) => {
       this.#isUnsupportedLanguage = te ? !isSupportedLanguage(te) : false;

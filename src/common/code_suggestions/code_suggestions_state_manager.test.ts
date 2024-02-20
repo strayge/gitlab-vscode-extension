@@ -133,6 +133,14 @@ describe('Code suggestions state manager', () => {
 
       stateManager.dispose();
     });
+
+    it('if a policy initialization fails, the init does not crash', async () => {
+      licensePolicyMock.init = jest.fn().mockRejectedValue(new Error('init error'));
+
+      stateManager = new CodeSuggestionsStateManager(platformManager, context);
+
+      await expect(stateManager.init()).resolves.not.toThrow();
+    });
   });
 
   describe('visible state', () => {
