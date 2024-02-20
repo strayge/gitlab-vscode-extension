@@ -48,8 +48,9 @@ describe('SecurityFindingsGroupItem', () => {
       ).getChildren();
 
       const itemLabel = `${count} ${severity} severity`;
-      const item = children.find(child => child.getTreeItem().label === itemLabel)?.getTreeItem()
-        .label;
+      const item = children
+        .find(child => child.getTreeItem().label === itemLabel)
+        ?.getTreeItem().label;
       expect(item).toBe(itemLabel);
     });
   });
