@@ -1,3 +1,19 @@
+# [4.3.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v4.2.0...v4.3.0) (2024-02-20)
+
+
+### Bug Fixes
+
+* **chat:** Increase the timeout for Web View initialization ([735cae4](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/735cae4d37715453a96f8212c6654ddc1b3ec8f4))
+* commenting with just slash-commands shows error ([a8a762b](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/a8a762ba206dbaaf4093802c980d3bfeab4bc6bd))
+* error during status bar initialization breaks extension ([8c017f4](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/8c017f42a46246fedf30e2d3ffbc8c22648c1628))
+
+
+### Features
+
+* **chat:** set up Duo Chat WebView with initial state ([b2ea32c](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/b2ea32cb41dbcb2d3c7ed8ece5e68366e46c9cd4))
+
+
+
 # [4.2.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v4.1.0...v4.2.0) (2024-02-15)
 
 
