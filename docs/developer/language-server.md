@@ -31,9 +31,6 @@ than the extension.
 
 Prerequisite:
 
-- Check `.tool-versions` in your Workflow Extension project and the Language
-  Server project. Ensure the Node version is the same in both projects. The link
-  cannot be created if you have a version mismatch.
 - Install `yalc` globally running `npm i yalc -g`
 
 1. Go to a folder where you cloned the
