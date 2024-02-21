@@ -204,6 +204,6 @@ describe('getAllSecurityReports', () => {
     await getAllSecurityReports(service, project, mr);
     expect(getLoggedMessage()).toEqual(testError);
 
-    expect(service.validateVersion).toHaveBeenCalledWith('Security Findings', '16.1.0');
+    expect(service.validateVersion).toHaveBeenCalledWith('Security Findings', '16.1.0', true);
   });
 });

@@ -158,6 +158,11 @@ const getTotalPages = (response: Response): number =>
 const getCurrentPage = (query: Record<string, QueryValue>): number =>
   query.page && typeof query.page === 'number' ? query.page : 1;
 
+interface VersionResponse {
+  version: string;
+  enterprise?: boolean;
+}
+
 export interface ValidationResponse {
   valid?: boolean;
   merged_yaml?: string;
@@ -236,18 +241,22 @@ export class GitLabService {
     return result.json() as Promise<T[]>;
   }
 
-  async getVersion(): Promise<string | undefined> {
+  async getVersionAndEdition(): Promise<VersionResponse | undefined> {
     try {
-      const result = await this.#apiClient.fetch<{ version: string }>(
+      const result = await this.#apiClient.fetch<VersionResponse>(
         '/version',
         {},
         'instance version',
       );
-      return result.version;
+      return result;
     } catch (e) {
       log.error(e);
       return undefined;
     }
+  }
+
+  async getVersion(): Promise<string | undefined> {
+    return (await this.getVersionAndEdition())?.version;
   }
 
   // TODO: Remove this method and replace references to `GitLabService.fetchFromApi` with `ApiClient.fetchFromApi`
@@ -649,16 +658,25 @@ export class GitLabService {
     );
   }
 
-  async validateVersion(featureName: string, requiredVersion: string) {
-    const currentVersion = await this.getVersion();
-    await ifVersionGte(
-      currentVersion,
+  async validateVersion(
+    featureName: string,
+    requiredVersion: string,
+    requireEnterprise: boolean = false,
+  ) {
+    const currentVersion = (await this.getVersionAndEdition())!;
+
+    ifVersionGte(
+      currentVersion.version,
       requiredVersion,
       () => undefined,
       () => {
-        throw new UnsupportedVersionError(featureName, currentVersion!, requiredVersion);
+        throw new UnsupportedVersionError(featureName, currentVersion.version, requiredVersion);
       },
     );
+
+    if (requireEnterprise && currentVersion && !currentVersion.enterprise) {
+      throw new Error(`${featureName} requires GitLab Enterprise.`);
+    }
   }
 
   async getFirstUserByUsername(username: string): Promise<RestUser | undefined> {
