@@ -1,11 +1,10 @@
 import { GitLabProject } from '../../../common/platform/gitlab_project';
-import { UserFriendlyError } from '../../errors/user_friendly_error';
-import { notNullOrUndefined } from '../../../common/utils/not_null_or_undefined';
 import { GitLabService } from '../gitlab_service';
 import { log } from '../../../common/log';
 import {
   GqlSecurityFindingReport,
   getSecurityFindingsReport,
+  GetSecurityFindingsReportQuery,
   reportTypes,
 } from './api/get_security_finding_report';
 import { REQUIRED_VERSIONS } from '../../constants';
@@ -20,7 +19,7 @@ const mergeReports = (
 ): GqlSecurityFindingReport => {
   if (target?.report && source?.report) {
     return {
-      status: target.status,
+      ...target,
       report: {
         ...target.report,
         fixed: [...target.report.fixed, ...source.report.fixed],
@@ -30,9 +29,25 @@ const mergeReports = (
   }
 
   return {
-    status: target.status,
+    status: 'ERROR',
   };
 };
+
+const findingsReport = (reports: GetSecurityFindingsReportQuery[]): GqlSecurityFindingReport[] =>
+  reports?.map(r => r?.project.mergeRequest.findingReportsComparer);
+
+const validFindingReports = (
+  reports: GetSecurityFindingsReportQuery[],
+): GqlSecurityFindingReport[] => findingsReport(reports).filter(r => !hasEmptyReport(r));
+
+const hasEmptyReport = (report: GqlSecurityFindingReport): boolean =>
+  report.status === 'ERROR' &&
+  Boolean(report.statusReason?.match(/This merge request does not have .* reports/));
+
+const hasParsingReport = (report: GqlSecurityFindingReport): boolean => report.status === 'PARSING';
+
+const hasParsingReports = (reports: GetSecurityFindingsReportQuery[]): boolean =>
+  findingsReport(reports).some(r => hasParsingReport(r));
 
 export const getAllSecurityReports = async (
   gitlabService: GitLabService,
@@ -52,17 +67,19 @@ export const getAllSecurityReports = async (
       reportTypes.map(t => gitlabService.fetchFromApi(getSecurityFindingsReport(project, mr, t))),
     );
 
-    const findings = reports
-      ?.map(r => r?.project.mergeRequest.findingReportsComparer)
-      .filter(r => notNullOrUndefined(r));
+    // Filter out empty reports
+    const findings = validFindingReports(reports);
 
+    // Return if any reports currently parsing
+    if (hasParsingReports(reports)) return { status: 'PARSING' };
+
+    // Return if no successful reports found
     if (!findings?.length) return undefined;
 
+    // Merge successful reports, return initial value if only one report exists
     return findings.reduce((acc, report) => mergeReports(acc, report));
   } catch (e) {
-    throw new UserFriendlyError(
-      `Couldn't request Security Report. For more information, review the extension logs.`,
-      e,
-    );
+    log.error('Unable to merge security findings reports.', e);
+    return { status: 'ERROR' };
   }
 };
