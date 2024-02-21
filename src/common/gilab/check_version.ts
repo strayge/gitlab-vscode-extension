@@ -5,7 +5,7 @@ import { ifVersionGte } from '../utils/if_version_gte';
 import { GitLabPlatformForAccount, GitLabPlatformManager } from '../platform/gitlab_platform';
 import { GetRequest } from '../platform/web_ide';
 
-export const versionRequest: GetRequest<{ version: string }> = {
+export const versionRequest: GetRequest<{ version: string; enterprise?: boolean }> = {
   type: 'rest',
   method: 'GET',
   path: '/version',

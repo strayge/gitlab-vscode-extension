@@ -55,7 +55,11 @@ export const getAllSecurityReports = async (
   mr: RestMr,
 ): Promise<GqlSecurityFindingReport | undefined> => {
   try {
-    await gitlabService.validateVersion('Security Findings', REQUIRED_VERSIONS.SECURITY_FINDINGS);
+    await gitlabService.validateVersion(
+      'Security Findings',
+      REQUIRED_VERSIONS.SECURITY_FINDINGS,
+      true,
+    );
   } catch (e) {
     log.warn(e);
     return undefined;

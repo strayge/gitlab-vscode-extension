@@ -551,17 +551,15 @@ describe('gitlab_service', () => {
     const TEST_FEATURE_NAME = 'Test Feature Name';
     const TEST_NEXT_VERSION = '10.2.0';
     const TEST_PREV_VERSION = '10.1.1';
-    const mock = jest.spyOn(GitLabService.prototype, 'getVersion');
-
-    beforeAll(() => {
-      mock.mockImplementation(() => Promise.resolve(TEST_CURRENT_VERSION));
-    });
+    const mock = jest.spyOn(GitLabService.prototype, 'getVersionAndEdition');
 
     afterAll(() => {
       mock.mockRestore();
     });
 
     it('rejects when current version is less than feature version', async () => {
+      mock.mockImplementation(() => Promise.resolve({ version: TEST_CURRENT_VERSION }));
+
       const featureVersion = TEST_NEXT_VERSION;
 
       await expect(service.validateVersion(TEST_FEATURE_NAME, featureVersion)).rejects.toThrow(
@@ -569,11 +567,27 @@ describe('gitlab_service', () => {
       );
     });
 
-    it('resolves when current version is gte than feature version', async () => {
+    it('rejects when expecting Enterprise Edition', async () => {
+      mock.mockImplementation(() =>
+        Promise.resolve({ version: TEST_CURRENT_VERSION, enterprise: false }),
+      );
+
       const featureVersion = TEST_PREV_VERSION;
 
       await expect(
-        service.validateVersion(TEST_FEATURE_NAME, featureVersion),
+        service.validateVersion(TEST_FEATURE_NAME, featureVersion, true),
+      ).rejects.toThrow();
+    });
+
+    it('resolves when current version is gte than feature version', async () => {
+      mock.mockImplementation(() =>
+        Promise.resolve({ version: TEST_CURRENT_VERSION, enterprise: true }),
+      );
+
+      const featureVersion = TEST_PREV_VERSION;
+
+      await expect(
+        service.validateVersion(TEST_FEATURE_NAME, featureVersion, true),
       ).resolves.toBeUndefined();
     });
   });
