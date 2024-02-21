@@ -66,6 +66,17 @@ describe('ProjectDisabledPolicy', () => {
     expect(platform?.fetchFromApi).toHaveBeenCalledTimes(1);
   });
 
+  it('will not cache non-403 error', async () => {
+    statusCode = 400;
+
+    await policy.init();
+    await policy.init();
+    await policy.init();
+
+    // API was not called the second time
+    expect(platform?.fetchFromApi).toHaveBeenCalledTimes(3);
+  });
+
   it('fires event when changed', async () => {
     const listener = jest.fn();
     policy.onEngagedChange(listener);
