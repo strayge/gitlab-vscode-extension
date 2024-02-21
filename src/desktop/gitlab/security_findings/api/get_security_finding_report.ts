@@ -24,15 +24,18 @@ export interface GqlSecurityFinding {
   foundByPipelineIid: string;
 }
 
+export interface GqlSecurityReport {
+  baseReportCreatedAt: string;
+  baseReportOutOfDate: string;
+  headReportCreatedAt: string;
+  added: GqlSecurityFinding[];
+  fixed: GqlSecurityFinding[];
+}
+
 export interface GqlSecurityFindingReport {
   status: SecurityReportStatus;
-  report?: {
-    baseReportCreatedAt: string;
-    baseReportOutOfDate: string;
-    headReportCreatedAt: string;
-    added: GqlSecurityFinding[];
-    fixed: GqlSecurityFinding[];
-  };
+  statusReason?: string;
+  report?: GqlSecurityReport;
 }
 
 export interface GetSecurityFindingsReportQuery {
@@ -54,6 +57,7 @@ export const querySecurityFindingReport = gql`
         title
         findingReportsComparer(reportType: $reportType) {
           status
+          statusReason
           report {
             headReportCreatedAt
             baseReportCreatedAt

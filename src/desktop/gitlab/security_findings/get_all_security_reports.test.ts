@@ -13,9 +13,10 @@ import {
   reportTypes,
   querySecurityFindingReport,
   GqlSecurityFindingReport,
+  SecurityReportStatus,
+  GqlSecurityReport,
 } from './api/get_security_finding_report';
 import { ApiRequest } from '../../../common/platform/web_ide';
-import { UserFriendlyError } from '../../errors/user_friendly_error';
 
 jest.mock('../gitlab_service');
 jest.mock('../../../common/log');
@@ -29,16 +30,21 @@ const createMockGitLabService = (): jest.Mocked<GitLabService> => {
   return partialService as jest.Mocked<GitLabService>;
 };
 
-const createTestResponse = (): GetSecurityFindingsReportQuery => ({
+const createTestResponse = ({
+  status,
+  report,
+  statusReason,
+}: {
+  status: SecurityReportStatus;
+  report?: GqlSecurityReport;
+  statusReason?: string;
+}): GetSecurityFindingsReportQuery => ({
   project: {
     mergeRequest: {
       findingReportsComparer: <GqlSecurityFindingReport>{
-        status: 'PARSED',
-        report: {
-          ...securityReport.report,
-          added: securityFindingAdded,
-          fixed: securityFindingFixed,
-        },
+        status,
+        report,
+        statusReason,
       },
     },
   },
@@ -52,7 +58,18 @@ describe('getAllSecurityReports', () => {
   });
 
   it('returns merged reports of all the types', async () => {
-    service.fetchFromApi.mockImplementation(() => Promise.resolve(createTestResponse()));
+    service.fetchFromApi.mockImplementation(() =>
+      Promise.resolve(
+        createTestResponse({
+          status: 'PARSED',
+          report: {
+            ...securityReport.report,
+            added: securityFindingAdded,
+            fixed: securityFindingFixed,
+          } as GqlSecurityReport,
+        }),
+      ),
+    );
 
     expect(service.fetchFromApi).not.toHaveBeenCalled();
 
@@ -81,16 +98,101 @@ describe('getAllSecurityReports', () => {
     });
   });
 
-  it('throws when one of the fetches fails', async () => {
+  it('returns PARSING state when at least one report is parsing AND other reports have empty reports', async () => {
+    reportTypes.forEach(reportType => {
+      if (reportType === 'SAST') {
+        service.fetchFromApi.mockImplementationOnce(() =>
+          Promise.resolve(createTestResponse({ status: 'PARSING', report: undefined })),
+        );
+      } else {
+        service.fetchFromApi.mockImplementationOnce(() =>
+          Promise.resolve(
+            createTestResponse({
+              status: 'ERROR',
+              report: undefined,
+              statusReason: `This merge request does not have ${reportType} reports`,
+            }),
+          ),
+        );
+      }
+    });
+
+    const result = await getAllSecurityReports(service, project, mr);
+
+    expect(result).toEqual({
+      status: 'PARSING',
+    });
+  });
+
+  it('returns PARSING state when at least one report is parsing AND other reports are parsed', async () => {
+    reportTypes.forEach(reportType => {
+      if (reportType === 'SAST') {
+        service.fetchFromApi.mockImplementationOnce(() =>
+          Promise.resolve(createTestResponse({ status: 'PARSING', report: undefined })),
+        );
+      } else {
+        service.fetchFromApi.mockImplementationOnce(() =>
+          Promise.resolve(
+            createTestResponse({
+              status: 'PARSED',
+              report: {
+                ...securityReport.report,
+                added: securityFindingAdded,
+                fixed: securityFindingFixed,
+              } as GqlSecurityReport,
+            }),
+          ),
+        );
+      }
+    });
+
+    const result = await getAllSecurityReports(service, project, mr);
+
+    expect(result).toEqual({
+      status: 'PARSING',
+    });
+  });
+
+  it('returns non empty reports', async () => {
+    const mockedReport = {
+      ...securityReport.report,
+      added: securityFindingAdded,
+      fixed: securityFindingFixed,
+    } as GqlSecurityReport;
+
+    reportTypes.forEach(reportType => {
+      if (reportType === 'DAST') {
+        service.fetchFromApi.mockImplementationOnce(() =>
+          Promise.resolve(createTestResponse({ status: 'PARSED', report: mockedReport })),
+        );
+      } else {
+        service.fetchFromApi.mockImplementationOnce(() =>
+          Promise.resolve(
+            createTestResponse({
+              status: 'ERROR',
+              report: undefined,
+              statusReason: `This merge request does not have ${reportType} reports`,
+            }),
+          ),
+        );
+      }
+    });
+
+    const result = await getAllSecurityReports(service, project, mr);
+
+    expect(result).toEqual({
+      status: 'PARSED',
+      report: mockedReport,
+    });
+  });
+
+  it('returns ERROR state when one of the fetches fails', async () => {
     const testError = new Error('test');
     service.fetchFromApi.mockRejectedValue(testError);
 
-    await expect(getAllSecurityReports(service, project, mr)).rejects.toThrow(
-      new UserFriendlyError(
-        `Couldn't request Security Report. For more information, review the extension logs.`,
-        testError,
-      ),
-    );
+    const result = await getAllSecurityReports(service, project, mr);
+
+    expect(result).toEqual({ status: 'ERROR' });
   });
 
   it('checks minimum gitlab instance version', async () => {
