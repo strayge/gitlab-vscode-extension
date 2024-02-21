@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import { CS_DISABLED_PROJECT_CHECK_INTERVAL } from '../constants';
 import { getProjectCodeSuggestionsEnabled } from '../api/get_project_code_suggestions_enabled';
-import { GitLabPlatformForAccount, GitLabPlatformForProject } from '../../platform/gitlab_platform';
+import { GitLabPlatform, GitLabPlatformForProject } from '../../platform/gitlab_platform';
 import { log } from '../../log';
 import { PassiveCache } from './passive_cache';
 import { StatePolicy } from './state_policy';
@@ -9,6 +9,21 @@ import { GitLabPlatformManagerForCodeSuggestions } from '../gitlab_platform_mana
 import { diffEmitter } from '../diff_emitter';
 
 export const DISABLED_BY_PROJECT = 'code-suggestions-disabled-by-project';
+
+/** can return undefined if the API call failed with something other than 403 error */
+const isDisabledForProject = async (platform: GitLabPlatformForProject) => {
+  try {
+    await platform.fetchFromApi(
+      getProjectCodeSuggestionsEnabled(platform.project.namespaceWithPath),
+    );
+    return false;
+  } catch (e) {
+    if (e?.status === 403) {
+      return true;
+    }
+    throw e;
+  }
+};
 
 export class ProjectDisabledPolicy implements StatePolicy {
   #subscriptions: vscode.Disposable[] = [];
@@ -49,7 +64,7 @@ export class ProjectDisabledPolicy implements StatePolicy {
   state = DISABLED_BY_PROJECT;
 
   async #checkIfGitLabProjectDisabled(
-    platform: GitLabPlatformForProject | GitLabPlatformForAccount | undefined,
+    platform: GitLabPlatform | undefined,
     te?: vscode.TextEditor,
   ) {
     // abort if we don't have all the info
@@ -67,25 +82,18 @@ export class ProjectDisabledPolicy implements StatePolicy {
       return;
     }
 
-    // make API call
-    let disabledInApi = false;
     try {
-      await platform.fetchFromApi(
-        getProjectCodeSuggestionsEnabled(platform.project.namespaceWithPath),
-      );
+      const disabledInApi = await isDisabledForProject(platform);
+      this.#isProjectDisabledCache.set(platform.project.namespaceWithPath, disabledInApi);
+      this.#isDisabled = disabledInApi;
     } catch (e) {
-      if (e?.status === 403) {
-        disabledInApi = true;
-      } else {
-        log.debug(
-          `Checking if suggestions are disabled for the project ${platform?.project?.namespaceWithPath} failed with: `,
-          e,
-        );
-      }
+      log.debug(
+        `Checking if suggestions are disabled for the project ${platform?.project?.namespaceWithPath} failed with: `,
+        e,
+      );
+      this.#isDisabled = false;
     }
 
-    this.#isProjectDisabledCache.set(platform.project.namespaceWithPath, disabledInApi);
-    this.#isDisabled = disabledInApi;
     this.#eventEmitter.fire(this.engaged);
   }
 
