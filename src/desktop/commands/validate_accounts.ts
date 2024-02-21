@@ -4,7 +4,7 @@ import { accountService } from '../accounts/account_service';
 import { RefreshingGitLabService } from '../gitlab/refreshing_gitlab_service';
 import { Account } from '../../common/platform/gitlab_account';
 import { handleError } from '../../common/errors/handle_error';
-import { FetchError } from '../errors/fetch_error';
+import { FetchError } from '../../common/errors/fetch_error';
 
 const DELETE_ACCOUNT = 'Delete Account';
 const DELETE_AND_AUTH = 'Re-authenticate';

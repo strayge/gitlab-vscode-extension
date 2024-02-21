@@ -1,4 +1,4 @@
-import { createFakePartial } from '../../common/test_utils/create_fake_partial';
+import { createFakePartial } from '../test_utils/create_fake_partial';
 import { FetchError } from './fetch_error';
 
 describe('FetchError', () => {

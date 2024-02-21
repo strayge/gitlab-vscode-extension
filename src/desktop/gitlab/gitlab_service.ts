@@ -1,9 +1,7 @@
 import * as https from 'https';
-import { GraphQLClient, gql, Variables, RequestDocument } from 'graphql-request';
+import { gql } from 'graphql-request';
 import { HttpsProxyAgent } from 'https-proxy-agent';
 import assert from 'assert';
-import fetch from '../../common/fetch_logged';
-import { FetchError } from '../errors/fetch_error';
 import { getUserAgentHeader } from './http/get_user_agent_header';
 import { ensureAbsoluteAvatarUrl } from './ensure_absolute_avatar_url';
 import { CustomQueryType } from '../../common/gitlab/custom_query_type';
@@ -46,11 +44,12 @@ import { makeMarkdownLinksAbsolute } from '../utils/make_markdown_links_absolute
 import { makeHtmlLinksAbsolute } from '../utils/make_html_links_absolute';
 import { Credentials } from '../../common/platform/gitlab_account';
 import { newCreateNoteMutation, oldCreateNoteMutation } from './graphql/create_note';
-import { createQueryString, QueryValue } from '../utils/create_query_string';
-import { ApiRequest, fetchFromApi } from '../../common/platform/web_ide';
+import { createQueryString, QueryValue } from '../../common/utils/create_query_string';
 import { GqlSecurityReportFinding } from './graphql/get_security_finding';
 import { currentUserRequest } from '../../common/gitlab/api/get_current_user';
-import { connectToCable } from '../../common/gitlab/api/action_cable';
+import { DefaultApiClient, DefaultApiClientOptions } from '../../common/gitlab/api/api_client';
+import { handleFetchError } from '../../common/errors/handle_fetch_error';
+import { ApiRequest } from '../../common/platform/web_ide';
 
 interface CreateNoteResult {
   createNote: {
@@ -153,13 +152,6 @@ const getIssuableGqlId = (issuable: RestIssuable) =>
   `gid://gitlab/${isMr(issuable) ? 'MergeRequest' : 'Issue'}/${issuable.id}`;
 const getMrGqlId = (id: number) => `gid://gitlab/MergeRequest/${id}`;
 
-const handleFetchError = async (response: Response, resourceName: string) => {
-  if (!response.ok) {
-    const body = await response.text().catch(() => undefined);
-    throw new FetchError(response, resourceName, body);
-  }
-};
-
 const getTotalPages = (response: Response): number =>
   parseInt(response.headers.get('x-total-pages') || '1', 10);
 
@@ -181,83 +173,45 @@ type CreateSnippetOptions = {
   content: string;
 };
 
+const getHttpAgent = (instanceUrl: string) => {
+  const agentOptions = getHttpAgentOptions();
+  if (agentOptions.proxy) {
+    return new HttpsProxyAgent(agentOptions.proxy);
+  }
+  if (instanceUrl.startsWith('https://')) {
+    return new https.Agent(agentOptions);
+  }
+  return undefined;
+};
+
+const getDefaultApiClientOptions = (instanceUrl: string): DefaultApiClientOptions => ({
+  instanceUrl,
+  agent: getHttpAgent(instanceUrl),
+  headers: getUserAgentHeader(),
+});
+
 export class GitLabService {
   #credentials: Credentials;
 
+  #apiClient: DefaultApiClient;
+
   constructor(credentials: Credentials) {
     this.#credentials = credentials;
-  }
 
-  // FIXME: specify correct type
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  async graphqlRequest<T = any, V extends Variables = Variables>(
-    document: RequestDocument,
-    variables?: V,
-  ): Promise<T> {
-    const ensureEndsWithSlash = (url: string) => url.replace(/\/?$/, '/');
-    const endpoint = new URL(
-      './api/graphql',
-      ensureEndsWithSlash((await this.getCredentials()).instanceUrl),
-    ).href; // supports GitLab instances that are on a custom path, e.g. "https://example.com/gitlab"
-    const client = new GraphQLClient(endpoint, {
-      fetch: (input: URL | RequestInfo, init?: RequestInit) => this.crossFetch(input, init),
-    });
-    return client.request(document, variables);
-  }
-
-  async crossFetch(input: URL | RequestInfo, init: RequestInit = {}): Promise<Response> {
-    const fetchOptions = await this.#getFetchOptions();
-    return fetch(input, {
-      ...fetchOptions,
-      ...init,
-      headers: { ...fetchOptions.headers, ...init.headers },
+    this.#apiClient = new DefaultApiClient({
+      ...getDefaultApiClientOptions(credentials.instanceUrl),
+      authProvider: {
+        getAuthHeaders: () => this.#getAuthHeaders(),
+      },
     });
   }
 
   async connectToCable() {
-    const fetchOptions = await this.#getFetchOptions();
-    const websocketOptions = {
-      headers: { ...fetchOptions.headers, Origin: this.#credentials.instanceUrl },
-    };
-
-    return connectToCable(this.#credentials.instanceUrl, websocketOptions);
+    return this.#apiClient.connectToCable();
   }
 
   async getCredentials(): Promise<Credentials> {
     return this.#credentials;
-  }
-
-  private static getHttpAgent(instanceUrl: string) {
-    const agentOptions = getHttpAgentOptions();
-    if (agentOptions.proxy) {
-      return new HttpsProxyAgent(agentOptions.proxy);
-    }
-    if (instanceUrl.startsWith('https://')) {
-      return new https.Agent(agentOptions);
-    }
-    return undefined;
-  }
-
-  private static getFetchOptions(instanceUrl: string, token?: string) {
-    const authorizationHeader: Record<string, string> = token
-      ? { Authorization: `Bearer ${token}` }
-      : {};
-    return {
-      headers: {
-        // Setting this header normally isn't necessary if the HTTP agent has
-        // keepAlive: true set, but due to https://github.com/microsoft/vscode/issues/173861
-        // something is clobbering this header no matter how `http.proxySupport` is set.
-        Connection: 'keep-alive',
-        ...authorizationHeader,
-        ...getUserAgentHeader(),
-      },
-      agent: GitLabService.getHttpAgent(instanceUrl),
-    };
-  }
-
-  async #getFetchOptions() {
-    const { instanceUrl, token } = await this.getCredentials();
-    return GitLabService.getFetchOptions(instanceUrl, token);
   }
 
   async fetchAllPages<T>(
@@ -267,7 +221,7 @@ export class GitLabService {
   ): Promise<T[]> {
     const { instanceUrl } = await this.getCredentials();
     const url = `${instanceUrl}/api/v4${apiResourcePath}${createQueryString(query)}`;
-    const result = await this.crossFetch(url);
+    const result = await this.#apiClient.crossFetch(url);
     await handleFetchError(result, resourceName);
     // pagination
     if (getTotalPages(result) > getCurrentPage(query))
@@ -282,42 +236,13 @@ export class GitLabService {
     return result.json() as Promise<T[]>;
   }
 
-  async fetch<T>(
-    apiResourcePath: string,
-    query: Record<string, QueryValue> = {},
-    resourceName = 'resource',
-    headers?: Record<string, string>,
-  ): Promise<T> {
-    const { instanceUrl } = await this.getCredentials();
-
-    const url = `${instanceUrl}/api/v4${apiResourcePath}${createQueryString(query)}`;
-
-    const result = await this.crossFetch(url, { headers });
-    await handleFetchError(result, resourceName);
-    return result.json() as Promise<T>;
-  }
-
-  async postFetch<T>(
-    apiResourcePath: string,
-    resourceName = 'resource',
-    body?: unknown,
-    headers?: Record<string, string>,
-  ): Promise<T> {
-    const { instanceUrl } = await this.getCredentials();
-    const url = `${instanceUrl}/api/v4${apiResourcePath}`;
-
-    const response = await this.crossFetch(url, {
-      headers: { 'Content-Type': 'application/json', ...headers },
-      method: 'POST',
-      body: JSON.stringify(body),
-    });
-    await handleFetchError(response, resourceName);
-    return response.json() as Promise<T>;
-  }
-
   async getVersion(): Promise<string | undefined> {
     try {
-      const result = await this.fetch<{ version: string }>('/version', {}, 'instance version');
+      const result = await this.#apiClient.fetch<{ version: string }>(
+        '/version',
+        {},
+        'instance version',
+      );
       return result.version;
     } catch (e) {
       log.error(e);
@@ -325,27 +250,20 @@ export class GitLabService {
     }
   }
 
-  fetchFromApi: fetchFromApi = async request => {
-    if (request.type === 'graphql') {
-      return this.graphqlRequest(request.query, request.variables);
-    }
-    switch (request.method) {
-      case 'GET':
-        return this.fetch(request.path, request.searchParams, 'resource', request.headers);
-      case 'POST':
-        return this.postFetch(request.path, 'resource', request.body, request.headers);
-      default:
-        // the type assertion is necessary because TS doesn't expect any other types
-        throw new Error(`Unknown request type ${(request as ApiRequest<unknown>).type}`);
-    }
-  };
+  // TODO: Remove this method and replace references to `GitLabService.fetchFromApi` with `ApiClient.fetchFromApi`
+  fetchFromApi<T>(request: ApiRequest<T>): Promise<T> {
+    return this.#apiClient.fetchFromApi(request);
+  }
 
   async getSnippets(namespaceWithPath: string, afterCursor?: string): Promise<GqlSnippet[]> {
     const options: GetSnippetsQueryOptions = {
       namespaceWithPath,
       afterCursor,
     };
-    const result = await this.graphqlRequest<GetSnippetsQueryResult>(queryGetSnippets, options);
+    const result = await this.#apiClient.graphqlRequest<GetSnippetsQueryResult>(
+      queryGetSnippets,
+      options,
+    );
 
     const { project } = result;
     // this can mean three things: project doesn't exist, user doesn't have access, or user credentials are wrong
@@ -382,14 +300,14 @@ export class GitLabService {
     const branch = getBranch(blob.rawPath);
     const { instanceUrl } = await this.getCredentials();
     const url = `${instanceUrl}/api/v4/projects/${projectId}/snippets/${snippetId}/files/${branch}/${blob.path}/raw`;
-    const result = await this.crossFetch(url);
+    const result = await this.#apiClient.crossFetch(url);
     await handleFetchError(result, 'snippet');
     return result.text();
   }
 
   async getSnippetContentNew(snippet: GqlSnippet, blob: GqlBlob): Promise<string> {
     const options: GetSnippetContentQueryOptions = { snippetId: snippet.id };
-    const result = await this.graphqlRequest<{ snippets: Node<GqlContentSnippet> }>(
+    const result = await this.#apiClient.graphqlRequest<{ snippets: Node<GqlContentSnippet> }>(
       getSnippetContentQuery,
       options,
     );
@@ -412,10 +330,10 @@ export class GitLabService {
   // This method has to use REST API till https://gitlab.com/gitlab-org/gitlab/-/issues/280803 gets done
   async getMrDiff(mr: RestMr): Promise<RestMrVersion> {
     const versionsPath = `/projects/${mr.project_id}/merge_requests/${mr.iid}/versions`;
-    const versions = await this.fetch<RestMrVersion[]>(versionsPath, {}, 'MR versions');
+    const versions = await this.#apiClient.fetch<RestMrVersion[]>(versionsPath, {}, 'MR versions');
     const lastVersion = versions[0];
     const lastVersionPath = `/projects/${mr.project_id}/merge_requests/${mr.iid}/versions/${lastVersion.id}`;
-    return this.fetch(lastVersionPath, {}, 'MR diff');
+    return this.#apiClient.fetch(lastVersionPath, {}, 'MR diff');
   }
 
   async getFileContent(
@@ -428,7 +346,7 @@ export class GitLabService {
     const encodedProject = encodeURIComponent(projectId);
     const { instanceUrl } = await this.getCredentials();
     const fileUrl = `${instanceUrl}/api/v4/projects/${encodedProject}/repository/files/${encodedPath}/raw?ref=${encodedRef}`;
-    const fileResult = await this.crossFetch(fileUrl);
+    const fileResult = await this.#apiClient.crossFetch(fileUrl);
     await handleFetchError(fileResult, 'file');
     return fileResult.arrayBuffer();
   }
@@ -441,7 +359,7 @@ export class GitLabService {
     const encodedPath = encodeURIComponent(removeLeadingSlash(path));
     const encodedProject = encodeURIComponent(projectId);
     const fileApiPath = `/projects/${encodedProject}/repository/files/${encodedPath}`;
-    return this.fetch(fileApiPath, { ref }, 'file');
+    return this.#apiClient.fetch(fileApiPath, { ref }, 'file');
   }
 
   async getTree(
@@ -457,13 +375,13 @@ export class GitLabService {
   getBranches(project: number | string, search?: string): Promise<RestBranch[]> {
     const encodedProject = encodeURIComponent(project);
     const projectBranchesPath = `/projects/${encodedProject}/repository/branches`;
-    return this.fetch(projectBranchesPath, { search }, 'branches');
+    return this.#apiClient.fetch(projectBranchesPath, { search }, 'branches');
   }
 
   getTags(project: number | string, search?: string): Promise<RestTag[]> {
     const encodedProject = encodeURIComponent(project);
     const projectTagsPath = `/projects/${encodedProject}/repository/tags`;
-    return this.fetch(projectTagsPath, { search }, 'tags');
+    return this.#apiClient.fetch(projectTagsPath, { search }, 'tags');
   }
 
   /*
@@ -512,7 +430,7 @@ export class GitLabService {
       iid: String(issuable.iid),
       afterCursor: endCursor,
     };
-    const result = await this.graphqlRequest<GetDiscussionsQueryResult>(query, options);
+    const result = await this.#apiClient.graphqlRequest<GetDiscussionsQueryResult>(query, options);
     assert(result.project, `Project ${namespaceWithPath} was not found.`);
     const discussions =
       result.project.issue?.discussions || result.project.mergeRequest?.discussions;
@@ -539,7 +457,7 @@ export class GitLabService {
           namespaceWithPath,
           iid: String(mr.iid),
         };
-        const result = await this.graphqlRequest(getMrPermissionsQuery, queryOptions);
+        const result = await this.#apiClient.graphqlRequest(getMrPermissionsQuery, queryOptions);
         assert(result?.project?.mergeRequest, `MR ${mr.references.full} was not found.`);
         return Boolean(result.project.mergeRequest.userPermissions?.createNote);
       },
@@ -550,7 +468,7 @@ export class GitLabService {
   async setResolved(replyId: string, resolved: boolean): Promise<void> {
     await this.validateVersion('MR Discussions', REQUIRED_VERSIONS.MR_DISCUSSIONS);
     try {
-      return await this.graphqlRequest<void>(discussionSetResolved, {
+      return await this.#apiClient.graphqlRequest<void>(discussionSetResolved, {
         replyId,
         resolved,
       });
@@ -594,7 +512,7 @@ export class GitLabService {
         () => newCreateNoteMutation,
         () => oldCreateNoteMutation,
       );
-      const result = await this.graphqlRequest<CreateNoteResult>(createNoteMutation, {
+      const result = await this.#apiClient.graphqlRequest<CreateNoteResult>(createNoteMutation, {
         issuableId: getIssuableGqlId(issuable),
         body,
         replyId,
@@ -617,7 +535,7 @@ export class GitLabService {
   async deleteNote(noteId: string): Promise<void> {
     await this.validateVersion('MR Discussions', REQUIRED_VERSIONS.MR_DISCUSSIONS);
     try {
-      await this.graphqlRequest<void>(deleteNoteMutation, {
+      await this.#apiClient.graphqlRequest<void>(deleteNoteMutation, {
         noteId,
       });
     } catch (e) {
@@ -636,7 +554,7 @@ export class GitLabService {
   private async getMrNote(mr: RestMr, noteId: number): Promise<RestNote> {
     await this.validateVersion('MR Discussions', REQUIRED_VERSIONS.MR_DISCUSSIONS);
     const notePath = `/projects/${mr.project_id}/merge_requests/${mr.iid}/notes/${noteId}`;
-    return this.fetch(notePath, {}, 'latest note');
+    return this.#apiClient.fetch(notePath, {}, 'latest note');
   }
 
   async updateNoteBody(
@@ -661,7 +579,7 @@ export class GitLabService {
       );
     }
     try {
-      await this.graphqlRequest<void>(updateNoteBodyMutation, {
+      await this.#apiClient.graphqlRequest<void>(updateNoteBodyMutation, {
         noteId: noteGqlId,
         body,
       });
@@ -682,7 +600,7 @@ export class GitLabService {
   ): Promise<GqlTextDiffDiscussion> {
     await this.validateVersion('MR Discussions', REQUIRED_VERSIONS.MR_DISCUSSIONS);
     try {
-      const result = await this.graphqlRequest(createDiffNoteMutation, {
+      const result = await this.#apiClient.graphqlRequest(createDiffNoteMutation, {
         issuableId: getMrGqlId(mrId),
         body,
         position,
@@ -702,15 +620,21 @@ export class GitLabService {
 
   async validateCIConfig(project: GitLabProject, content: string): Promise<ValidationResponse> {
     await this.validateVersion('CI config validation', REQUIRED_VERSIONS.CI_CONFIG_VALIDATIONS);
-    return this.postFetch(`/projects/${project.restId}/ci/lint`, 'CI validation', { content });
+    return this.#apiClient.postFetch(`/projects/${project.restId}/ci/lint`, 'CI validation', {
+      content,
+    });
   }
 
   async renderMarkdown(markdown: string, project: GitLabProject) {
-    const responseBody = await this.postFetch<{ html: string }>('/markdown', 'rendered markdown', {
-      text: markdown,
-      project: project.namespaceWithPath,
-      gfm: 'true', // True needs to be a string for the API
-    });
+    const responseBody = await this.#apiClient.postFetch<{ html: string }>(
+      '/markdown',
+      'rendered markdown',
+      {
+        text: markdown,
+        project: project.namespaceWithPath,
+        gfm: 'true', // True needs to be a string for the API
+      },
+    );
     return responseBody.html;
   }
 
@@ -718,7 +642,11 @@ export class GitLabService {
     project: GitLabProject,
     data: CreateSnippetOptions,
   ): Promise<{ web_url: string }> {
-    return this.postFetch(`/projects/${project.restId}/snippets`, 'create snippet', data);
+    return this.#apiClient.postFetch(
+      `/projects/${project.restId}/snippets`,
+      'create snippet',
+      data,
+    );
   }
 
   async validateVersion(featureName: string, requiredVersion: string) {
@@ -734,7 +662,7 @@ export class GitLabService {
   }
 
   async getFirstUserByUsername(username: string): Promise<RestUser | undefined> {
-    const users = await this.fetch('/users', { username }, 'users');
+    const users = await this.#apiClient.fetch('/users', { username }, 'users');
     return (users as RestUser[])[0];
   }
 
@@ -869,7 +797,7 @@ export class GitLabService {
       ...issueQueryParams,
     };
 
-    const issuables = (await this.fetch(
+    const issuables = (await this.#apiClient.fetch(
       path,
       { ...Object.fromEntries(search), ...queryParams },
       'issuables',
@@ -880,7 +808,7 @@ export class GitLabService {
 
   async getMrClosingIssues(project: GitLabProject, mrId: number): Promise<MinimalRestIssuable[]> {
     try {
-      return await this.fetch(
+      return await this.#apiClient.fetch(
         `/projects/${project.restId}/merge_requests/${mrId}/closes_issues`,
         {},
         'MR closing issues',
@@ -896,7 +824,11 @@ export class GitLabService {
     issueIid: number,
   ): Promise<RestIssuable | undefined> {
     try {
-      return await this.fetch(`/projects/${project.restId}/issues/${issueIid}`, {}, 'Single Issue');
+      return await this.#apiClient.fetch(
+        `/projects/${project.restId}/issues/${issueIid}`,
+        {},
+        'Single Issue',
+      );
     } catch (e) {
       log.error(e);
       return undefined;
@@ -925,7 +857,7 @@ export class GitLabService {
     ref: string | null,
     projectId: number,
   ): Promise<RestJob[]> {
-    const statuses = await this.fetch<RestJob[]>(
+    const statuses = await this.#apiClient.fetch<RestJob[]>(
       `/projects/${projectId}/repository/commits/${sha}/statuses`,
       { stage: 'external', ref },
       'status for commit',
@@ -938,14 +870,14 @@ export class GitLabService {
     project: GitLabProject,
     pipeline: RestPipeline,
   ): Promise<RestPipeline> {
-    return this.postFetch(
+    return this.#apiClient.postFetch(
       `/projects/${project.restId}/pipelines/${pipeline.id}/${action}`,
       'cancel or retry pipeline',
     );
   }
 
   async createPipeline(branchName: string, project: GitLabProject) {
-    return this.postFetch(
+    return this.#apiClient.postFetch(
       `/projects/${project.restId}/pipeline?ref=${encodeURIComponent(branchName)}`,
       'create pipeline',
     );
@@ -956,7 +888,7 @@ export class GitLabService {
     project: GitLabProject,
     job: RestJob,
   ): Promise<RestJob> {
-    return this.postFetch(
+    return this.#apiClient.postFetch(
       `/projects/${project.restId}/jobs/${job.id}/${action}`,
       'cancel or retry job',
     );
@@ -972,7 +904,7 @@ export class GitLabService {
 
     const headers: HeadersInit = {};
     if (eTag) headers['If-None-Match'] = eTag;
-    const fileResult = await this.crossFetch(url, { headers });
+    const fileResult = await this.#apiClient.crossFetch(url, { headers });
 
     if (fileResult.status === 304) return null;
 
@@ -981,12 +913,13 @@ export class GitLabService {
   }
 
   async getSingleJob(project: GitLabProject, jobId: number): Promise<RestJob> {
-    return this.fetch(`/projects/${project.restId}/jobs/${jobId}`, {}, 'current job');
+    return this.#apiClient.fetch(`/projects/${project.restId}/jobs/${jobId}`, {}, 'current job');
   }
 
   /** This method exchanges code from GitLab OAuth endpoint for an access token. */
   static async exchangeToken(params: TokenExchangeUrlParams): Promise<ExchangeTokenResponse> {
-    const fetchOptions = GitLabService.getFetchOptions(params.instanceUrl);
+    const apiClient = new DefaultApiClient(getDefaultApiClientOptions(params.instanceUrl));
+
     const commonParams = [
       `client_id=${OAUTH_CLIENT_ID}`,
       `redirect_uri=${OAUTH_REDIRECT_URI}`,
@@ -996,11 +929,9 @@ export class GitLabService {
       params.grantType === 'authorization_code'
         ? [`code=${params.code}`, `code_verifier=${params.codeVerifier}`]
         : [`refresh_token=${params.refreshToken}`];
-    const response = await fetch(`${params.instanceUrl}/oauth/token`, {
-      ...fetchOptions,
+    const response = await apiClient.crossFetch(`${params.instanceUrl}/oauth/token`, {
       method: 'POST',
       headers: {
-        ...fetchOptions.headers,
         'Content-Type': 'application/x-www-form-urlencoded',
       },
       body: [...commonParams, ...grantTypeParams].join('&'),
@@ -1010,5 +941,15 @@ export class GitLabService {
     assert(result.access_token, 'Refresh token response is missing access token.');
     assert(result.refresh_token, 'Refresh token response is missing refresh token.');
     return result;
+  }
+
+  async #getAuthHeaders(): Promise<Record<string, string>> {
+    // note: We have to call getCredentials here because a subclass overwrites
+    //       this method to actually refresh the token.
+    const { token } = await this.getCredentials();
+
+    return {
+      Authorization: `Bearer ${token}`,
+    };
   }
 }

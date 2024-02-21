@@ -1,5 +1,5 @@
 import { currentUserRequest } from '../../common/gitlab/api/get_current_user';
-import { FetchError } from '../errors/fetch_error';
+import { FetchError } from '../../common/errors/fetch_error';
 import { InsufficientScopesError } from '../errors/insufficient_scopes_error';
 import { UserFriendlyError } from '../errors/user_friendly_error';
 import { personalAccessTokenDetailsRequest } from '../gitlab/api/get_personal_access_token_details';
