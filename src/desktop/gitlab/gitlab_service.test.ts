@@ -17,7 +17,7 @@ import { UnsupportedVersionError } from '../errors/unsupported_version_error';
 import { createFakeFetchFromApi } from '../../common/test_utils/create_fake_fetch_from_api';
 import { currentUserRequest } from '../../common/gitlab/api/get_current_user';
 import { connectToCable } from '../../common/gitlab/api/action_cable';
-import { FetchError } from '../errors/fetch_error';
+import { FetchError } from '../../common/errors/fetch_error';
 import { createFakePartial } from '../../common/test_utils/create_fake_partial';
 
 jest.mock('graphql-request');
@@ -455,73 +455,6 @@ describe('gitlab_service', () => {
           }),
         );
       });
-    });
-  });
-
-  describe('fetch', () => {
-    beforeEach(() => {
-      asMock(fetch).mockResolvedValue(crossFetchResponse());
-    });
-
-    it('handles an empty query', async () => {
-      await service.fetch('/project');
-      expect(fetch).toHaveBeenCalledWith(
-        'https://gitlab.example.com/api/v4/project',
-        expect.anything(),
-      );
-    });
-
-    it('handles a non-empty query', async () => {
-      await service.fetch('/project', { foo: 'bar' });
-      expect(fetch).toHaveBeenCalledWith(
-        'https://gitlab.example.com/api/v4/project?foo=bar',
-        expect.anything(),
-      );
-    });
-
-    it('escapes query parameters', async () => {
-      await service.fetch('/project', { foo: 'bar/123' });
-      expect(fetch).toHaveBeenCalledWith(
-        'https://gitlab.example.com/api/v4/project?foo=bar%2F123',
-        expect.anything(),
-      );
-    });
-
-    it('ignores an undefined query value', async () => {
-      await service.fetch('/project', { foo: undefined });
-      expect(fetch).toHaveBeenCalledWith(
-        'https://gitlab.example.com/api/v4/project',
-        expect.anything(),
-      );
-    });
-
-    it('ignores a null query value', async () => {
-      await service.fetch('/project', { foo: null });
-      expect(fetch).toHaveBeenCalledWith(
-        'https://gitlab.example.com/api/v4/project',
-        expect.anything(),
-      );
-    });
-
-    it('does not ignore a falsy value', async () => {
-      await service.fetch('/project', { foo: '' });
-      expect(fetch).toHaveBeenCalledWith(
-        'https://gitlab.example.com/api/v4/project?foo=',
-        expect.anything(),
-      );
-    });
-
-    it('throws a FetchError when API request fails', async () => {
-      const url = '/project';
-      jest.mocked(fetch).mockResolvedValue(
-        createFakePartial<Response>({
-          ok: false,
-          url: 'https://example.com/api/v4/project',
-          status: 500,
-          text: async () => '',
-        }),
-      );
-      await expect(service.fetch(url)).rejects.toBeInstanceOf(FetchError);
     });
   });
 

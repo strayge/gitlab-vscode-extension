@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import assert from 'assert';
 import { README_SECTIONS, REMOTE_URI_SCHEME } from '../constants';
-import { FetchError } from '../errors/fetch_error';
+import { FetchError } from '../../common/errors/fetch_error';
 import { GitLabService } from '../gitlab/gitlab_service';
 import { handleError } from '../../common/errors/handle_error';
 import { accountService } from '../accounts/account_service';

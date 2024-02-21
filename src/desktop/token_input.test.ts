@@ -1,9 +1,9 @@
 import vscode from 'vscode';
-import { FetchError } from './errors/fetch_error';
 import { GitLabService } from './gitlab/gitlab_service';
 import { accountService } from './accounts/account_service';
 import { asMock } from './test_utils/as_mock';
 import { addAccount } from './token_input';
+import { FetchError } from '../common/errors/fetch_error';
 import { createFakePartial } from '../common/test_utils/create_fake_partial';
 import { currentUserRequest } from '../common/gitlab/api/get_current_user';
 import {

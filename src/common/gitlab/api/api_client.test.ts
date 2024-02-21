@@ -1,0 +1,221 @@
+import type { HttpsProxyAgent } from 'https-proxy-agent';
+import type { Cable } from '@anycable/core';
+import { DefaultApiClient, AuthProvider } from './api_client';
+import { connectToCable } from './action_cable';
+import fetch from '../../fetch_logged';
+import { createFakePartial } from '../../test_utils/create_fake_partial';
+import { createFakeResponse } from '../../test_utils/create_fake_response';
+
+jest.mock('./action_cable');
+jest.mock('../../fetch_logged');
+
+const TEST_INSTANCE_URL = 'https://gdk.test:3443';
+const TEST_AUTH_PROVIDER: AuthProvider = {
+  getAuthHeaders: () =>
+    Promise.resolve({
+      Authorization: 'test 123456',
+    }),
+};
+const TEST_HEADERS = {
+  'User-Agent': 'test',
+};
+const TEST_AGENT = createFakePartial<HttpsProxyAgent<string>>({
+  proxy: {
+    host: 'test',
+    port: '1234',
+  },
+});
+const TEST_RESPONSE_JSON = [{ id: 1 }, { id: 2 }];
+
+describe('DefaultApiClient', () => {
+  let subject: DefaultApiClient;
+
+  beforeEach(() => {
+    jest.mocked(fetch).mockResolvedValue(
+      createFakeResponse({
+        text: Promise.resolve(JSON.stringify(TEST_RESPONSE_JSON)),
+      }),
+    );
+  });
+
+  describe('default', () => {
+    beforeEach(() => {
+      subject = new DefaultApiClient({
+        instanceUrl: TEST_INSTANCE_URL,
+        agent: TEST_AGENT,
+        headers: TEST_HEADERS,
+        authProvider: TEST_AUTH_PROVIDER,
+      });
+    });
+
+    describe('fetchFromApi', () => {
+      it('with successful GET request, returns parsed body from fetch', async () => {
+        expect(fetch).not.toHaveBeenCalled();
+
+        const actual = await subject.fetchFromApi<unknown>({
+          type: 'rest',
+          method: 'GET',
+          path: '/test',
+          searchParams: {
+            param: '123',
+            foo: 'bar',
+          },
+          headers: {
+            'X-Test': '123',
+          },
+        });
+
+        expect(actual).toEqual(TEST_RESPONSE_JSON);
+        expect(fetch).toHaveBeenCalledTimes(1);
+        expect(fetch).toHaveBeenCalledWith(`${TEST_INSTANCE_URL}/api/v4/test?param=123&foo=bar`, {
+          agent: TEST_AGENT,
+          headers: {
+            Authorization: 'test 123456',
+            Connection: 'keep-alive',
+            'User-Agent': 'test',
+            'X-Test': '123',
+          },
+        });
+      });
+
+      it('with successful POST request, returns parsed body from fetch', async () => {
+        expect(fetch).not.toHaveBeenCalled();
+
+        const body = { foo: 'bar' };
+        const actual = await subject.fetchFromApi<unknown>({
+          type: 'rest',
+          method: 'POST',
+          path: '/test',
+          body: { foo: 'bar' },
+          headers: {
+            'X-Test': '123',
+          },
+        });
+
+        expect(actual).toEqual(TEST_RESPONSE_JSON);
+        expect(fetch).toHaveBeenCalledTimes(1);
+        expect(fetch).toHaveBeenCalledWith(`${TEST_INSTANCE_URL}/api/v4/test`, {
+          agent: TEST_AGENT,
+          body: JSON.stringify(body),
+          headers: {
+            Authorization: 'test 123456',
+            Connection: 'keep-alive',
+            'Content-Type': 'application/json',
+            'User-Agent': 'test',
+            'X-Test': '123',
+          },
+          method: 'POST',
+        });
+      });
+
+      it.each<'GET' | 'POST'>(['GET', 'POST'])('with failed %s request, rejects', async method => {
+        jest
+          .mocked(fetch)
+          .mockResolvedValue(createFakeResponse({ url: 'response_url', status: 400 }));
+
+        const actual = subject.fetchFromApi<unknown>({
+          type: 'rest',
+          method,
+          path: '/test',
+        });
+
+        await expect(actual).rejects.toThrow('Fetching resource from response_url failed');
+      });
+
+      it('with successful graphql request, returns response', async () => {
+        const responseData = {
+          data: {
+            test: 'FOO',
+          },
+        };
+
+        jest.mocked(fetch).mockResolvedValue(
+          createFakeResponse({
+            text: Promise.resolve(JSON.stringify(responseData)),
+            headers: {
+              'Content-Type': 'application/json',
+            },
+          }),
+        );
+
+        const response = await subject.fetchFromApi({
+          type: 'graphql',
+          query: 'query { test }',
+          variables: {
+            foo: 'bar',
+          },
+        });
+
+        expect(response).toEqual(responseData.data);
+        expect(fetch).toHaveBeenCalledTimes(1);
+        expect(fetch).toHaveBeenCalledWith(`${TEST_INSTANCE_URL}/api/graphql`, {
+          agent: TEST_AGENT,
+          body: JSON.stringify({
+            query: 'query { test }',
+            variables: {
+              foo: 'bar',
+            },
+          }),
+          headers: {
+            Authorization: 'test 123456',
+            Connection: 'keep-alive',
+            'Content-Type': 'application/json',
+            'User-Agent': 'test',
+          },
+          method: 'POST',
+        });
+      });
+    });
+
+    describe('connectToCable', () => {
+      it('calls connectToCable with correct params', async () => {
+        const response = createFakePartial<Cable>({});
+        jest.mocked(connectToCable).mockResolvedValue(response);
+
+        const actual = await subject.connectToCable();
+
+        expect(actual).toBe(response);
+        expect(connectToCable).toHaveBeenCalledWith(TEST_INSTANCE_URL, {
+          headers: {
+            Authorization: 'test 123456',
+            Connection: 'keep-alive',
+            'User-Agent': 'test',
+            Origin: TEST_INSTANCE_URL,
+          },
+        });
+      });
+    });
+  });
+
+  describe('with no auth provider or agent', () => {
+    beforeEach(() => {
+      subject = new DefaultApiClient({
+        instanceUrl: TEST_INSTANCE_URL,
+        headers: TEST_HEADERS,
+      });
+    });
+
+    it('uses noop auth provider and no agent', async () => {
+      await subject.fetchFromApi<unknown>({
+        type: 'rest',
+        method: 'GET',
+        path: '/test',
+        searchParams: {
+          param: '123',
+          foo: 'bar',
+        },
+        headers: {
+          'X-Test': '123',
+        },
+      });
+
+      expect(fetch).toHaveBeenCalledWith(`${TEST_INSTANCE_URL}/api/v4/test?param=123&foo=bar`, {
+        headers: {
+          Connection: 'keep-alive',
+          'User-Agent': 'test',
+          'X-Test': '123',
+        },
+      });
+    });
+  });
+});

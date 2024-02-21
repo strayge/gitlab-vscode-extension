@@ -1,5 +1,5 @@
-import { stackToArray, DetailedError } from '../../common/errors/common';
-import { ResponseError } from '../../common/platform/web_ide';
+import { stackToArray, DetailedError } from './common';
+import { ResponseError } from '../platform/web_ide';
 
 const getErrorType = (body: string): string | unknown => {
   try {

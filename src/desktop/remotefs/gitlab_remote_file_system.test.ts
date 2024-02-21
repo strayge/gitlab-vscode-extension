@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { FetchError } from '../errors/fetch_error';
+import { FetchError } from '../../common/errors/fetch_error';
 import { GitLabService } from '../gitlab/gitlab_service';
 import { accountService } from '../accounts/account_service';
 import { asMock } from '../test_utils/as_mock';
