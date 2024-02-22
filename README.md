@@ -368,6 +368,16 @@ To open and browse a repository, either:
 
 Alternatively, run the **GitLab: Open Remote Repository** command and select `Enter gitlab-remote URL` option or manually add a `gitlab-remote` URL to your [workspace file](https://code.visualstudio.com/docs/editor/multi-root-workspaces#_workspace-file). For information about how to create GitLab remote URL, please see [GitLab remote URL format documentation](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/blob/main/docs/user/remote-fs-url-format.md)
 
+## Roadmap
+
+To learn more about this project's team, processes, and plans, see
+the [Create:Editor Extensions Group](https://handbook.gitlab.com/handbook/engineering/development/dev/create/editor-extensions/)
+page in the GitLab handbook.
+
+For a list of all open issues in this project, see the
+[issues page](https://gitlab.com/gitlab-org/editor-extensions/gitlab-vscode-extension/-/issues/)
+for this project.
+
 ---
 
 ## Contribution
