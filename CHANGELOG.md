@@ -1,3 +1,14 @@
+## [4.3.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v4.3.0...v4.3.1) (2024-02-22)
+
+
+### Bug Fixes
+
+* **security_scanning:** Hide reports for GitLab Community Edition ([2780116](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/2780116433842c9264063c80b32ebbb2d417af22))
+  * Implemented by [Lennard Sprong](https://gitlab.com/X_Sheep) with [MR !1417](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/merge_requests/1417) 👍
+* **security_scanning:** Improve fetching security report results ([0e843d0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/0e843d00b2c4c35fb6b4ca82df0419bff3c5864c))
+
+
+
 # [4.3.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v4.2.0...v4.3.0) (2024-02-20)
 
 
