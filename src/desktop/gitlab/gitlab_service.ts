@@ -675,7 +675,9 @@ export class GitLabService {
     );
 
     if (requireEnterprise && currentVersion && !currentVersion.enterprise) {
-      throw new Error(`${featureName} requires GitLab Enterprise.`);
+      throw new Error(
+        `${featureName} is unavailable on GitLab Community Edition (${currentVersion.version}).`,
+      );
     }
   }
 
