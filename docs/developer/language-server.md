@@ -40,6 +40,7 @@ Prerequisite:
 1. Run `yalc publish`
 1. Go to the folder with the Workflow Extension project
 1. Run `yalc add @gitlab-org/gitlab-lsp`
+1. Run `npm install`
 
 ## Run both projects
 
