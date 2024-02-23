@@ -8,6 +8,7 @@ describe('review_uri.ts', () => {
     projectId: 1234,
     mrId: 2345,
     repositoryRoot: 'path/to/workspace',
+    changeType: 'added' as const,
   };
 
   describe('toReviewUri', () => {
@@ -15,7 +16,7 @@ describe('review_uri.ts', () => {
       const result = toReviewUri(reviewUriParams);
 
       expect(result.toString()).toEqual(
-        'gl-review:///review?{"commit":"abcdef","exists":"1","mrId":2345,"projectId":1234,"repositoryRoot":"path/to/workspace"}',
+        'gl-review:///review?{"changeType":"added","commit":"abcdef","exists":"1","mrId":2345,"projectId":1234,"repositoryRoot":"path/to/workspace"}',
       );
     });
   });

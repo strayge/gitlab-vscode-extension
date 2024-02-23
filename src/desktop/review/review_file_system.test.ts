@@ -5,6 +5,7 @@ import { asMock } from '../test_utils/as_mock';
 import { gitlabProjectRepository } from '../gitlab/gitlab_project_repository';
 import { projectInRepository } from '../test_utils/entities';
 import { getGitLabService } from '../gitlab/get_gitlab_service';
+import { MODIFIED } from '../constants';
 
 jest.mock('../gitlab/get_gitlab_service');
 jest.mock('../git/get_file_content');
@@ -20,6 +21,7 @@ describe('ReviewFileSystem', () => {
     projectId: 1234,
     mrId: 2345,
     repositoryRoot: 'path/to/workspace',
+    changeType: MODIFIED,
   };
 
   beforeEach(() => {

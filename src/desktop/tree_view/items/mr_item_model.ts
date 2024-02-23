@@ -22,6 +22,8 @@ import { getSidebarViewState, SidebarViewState } from '../sidebar_view_state';
 import { ProjectInRepository } from '../../gitlab/new_project';
 import { getGitLabService } from '../../gitlab/get_gitlab_service';
 import { mrCache } from '../../gitlab/mr_cache';
+import { log } from '../../../common/log';
+import { MODIFIED } from '../../constants';
 
 const isTextDiffDiscussion = (discussion: GqlDiscussion): discussion is GqlTextDiffDiscussion => {
   const firstNote = discussion.notes.nodes[0];
@@ -44,7 +46,21 @@ const uriForDiscussion = (
   const path = pathFromPosition(position);
   const file = mrVersion.diffs.find(d => path === d.new_path || path === d.old_path);
 
-  const changeType = file && getChangeType(file);
+  let changeType;
+  if (file) {
+    changeType = getChangeType(file);
+  } else {
+    log.warn(
+      `Comment thread cannot be associated with any MR files.\nThread: ${JSON.stringify(
+        discussion,
+        undefined,
+        2,
+      )}`,
+    );
+    // TODO: Ideally, we wouldn't add this comment to VS Code at all, but that would require more serious refactoring
+    changeType = MODIFIED;
+  }
+
   return toReviewUri({
     path,
     commit: commitFromPosition(position),

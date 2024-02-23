@@ -5,10 +5,10 @@ export const MERGED_YAML_URI_SCHEME = 'gl-merged-ci-yaml';
 export const JOB_LOG_URI_SCHEME = 'gl-job-log';
 export const REMOTE_URI_SCHEME = 'gitlab-remote';
 
-export const ADDED = 'added';
-export const DELETED = 'deleted';
-export const RENAMED = 'renamed';
-export const MODIFIED = 'modified';
+export const ADDED = 'added' as const;
+export const DELETED = 'deleted' as const;
+export const RENAMED = 'renamed' as const;
+export const MODIFIED = 'modified' as const;
 export const DO_NOT_SHOW_YAML_SUGGESTION = 'DO_NOT_SHOW_YAML_SUGGESTION';
 export const DISMISSED_CODE_SUGGESTIONS_PROMO = 'DISMISSED_CODE_SUGGESTIONS_PROMO';
 export const WEBVIEW_WORKFLOW = 'glWorkflow';

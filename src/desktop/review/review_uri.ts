@@ -12,7 +12,7 @@ export interface ReviewParams {
   repositoryRoot: string;
   projectId: number;
   mrId: number;
-  changeType?: ChangeType;
+  changeType: ChangeType;
 }
 
 export function toReviewUri({
