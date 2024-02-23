@@ -85,17 +85,35 @@ describe('MrItemModel', () => {
   });
 
   it('should associate the thread with the correct URI', async () => {
+    const discussionPosition = discussionOnDiff.notes.nodes[0].position;
+
+    // used to determine the changeType in the comment URI
+    gitLabService.getMrDiff = jest.fn().mockResolvedValue({
+      diffs: [
+        {
+          old_path: discussionPosition.oldPath,
+          new_path: '',
+          a_mode: '100644',
+          b_mode: '0',
+          new_file: false,
+          renamed_file: false,
+          deleted_file: true,
+          diff: '',
+        },
+      ],
+    });
+
     await item.getChildren();
 
     const [uri] = createCommentThreadMock.mock.calls[0];
-    const { mrId, projectId, repositoryRoot, commit, path } = fromReviewUri(uri);
+    const { mrId, projectId, repositoryRoot, commit, path, changeType } = fromReviewUri(uri);
     expect(mrId).toBe(mr.id);
     expect(projectId).toBe(mr.project_id);
     expect(repositoryRoot).toBe(projectInRepository.pointer.repository.rootFsPath);
 
-    const discussionPosition = discussionOnDiff.notes.nodes[0].position;
     expect(commit).toBe(discussionPosition.diffRefs.baseSha);
     expect(path).toBe(discussionPosition.oldPath);
+    expect(changeType).toBe(DELETED);
   });
 
   it('should return changed file items as children', async () => {

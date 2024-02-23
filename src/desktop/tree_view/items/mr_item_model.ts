@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import assert from 'assert';
 import { PROGRAMMATIC_COMMANDS } from '../../command_names';
-import { ChangedFileItem, HasCommentsFn } from './changed_file_item';
+import { ChangedFileItem, HasCommentsFn, getChangeType } from './changed_file_item';
 import { ItemModel } from './item_model';
 import { GqlDiscussion, GqlTextDiffDiscussion } from '../../gitlab/graphql/get_discussions';
 import { handleError } from '../../../common/errors/handle_error';
@@ -38,15 +38,21 @@ const uriForDiscussion = (
   rootFsPath: string,
   mr: RestMr,
   discussion: GqlTextDiffDiscussion,
+  mrVersion: RestMrVersion,
 ): vscode.Uri => {
   const { position } = firstNoteFrom(discussion);
+  const path = pathFromPosition(position);
+  const file = mrVersion.diffs.find(d => path === d.new_path || path === d.old_path);
+
+  const changeType = file && getChangeType(file);
   return toReviewUri({
-    path: pathFromPosition(position),
+    path,
     commit: commitFromPosition(position),
     exists: true,
     repositoryRoot: rootFsPath,
     projectId: mr.project_id,
     mrId: mr.id,
+    changeType,
   });
 };
 
@@ -120,6 +126,7 @@ export class MrItemModel extends ItemModel {
           this.projectInRepository.pointer.repository.rootFsPath,
           this.mr,
           d,
+          mrVersion,
         ).toString(),
       );
     }
@@ -169,6 +176,7 @@ export class MrItemModel extends ItemModel {
           this.projectInRepository.pointer.repository.rootFsPath,
           this.mr,
           discussion,
+          mrVersion,
         ),
         commentRangeFromPosition(position),
         // the comments need to know about the thread, so we first

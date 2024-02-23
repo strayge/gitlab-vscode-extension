@@ -1,6 +1,8 @@
 import { Uri } from 'vscode';
-import { REVIEW_URI_SCHEME } from '../constants';
+import { ADDED, DELETED, RENAMED, MODIFIED, REVIEW_URI_SCHEME } from '../constants';
 import { jsonStringifyWithSortedKeys } from '../utils/json_stringify_with_sorted_keys';
+
+export type ChangeType = typeof ADDED | typeof DELETED | typeof RENAMED | typeof MODIFIED;
 
 export interface ReviewParams {
   path: string;
@@ -10,6 +12,7 @@ export interface ReviewParams {
   repositoryRoot: string;
   projectId: number;
   mrId: number;
+  changeType?: ChangeType;
 }
 
 export function toReviewUri({
@@ -19,8 +22,9 @@ export function toReviewUri({
   repositoryRoot,
   projectId,
   mrId,
+  changeType,
 }: ReviewParams): Uri {
-  const query = { commit, exists: exists ? '1' : '', repositoryRoot, projectId, mrId };
+  const query = { commit, exists: exists ? '1' : '', repositoryRoot, projectId, mrId, changeType };
   return Uri.file(path).with({
     scheme: REVIEW_URI_SCHEME,
     query: jsonStringifyWithSortedKeys(query),
@@ -28,7 +32,7 @@ export function toReviewUri({
 }
 
 export function fromReviewUri(uri: Uri): ReviewParams {
-  const { commit, exists, repositoryRoot, projectId, mrId } = JSON.parse(uri.query);
+  const { commit, exists, repositoryRoot, projectId, mrId, changeType } = JSON.parse(uri.query);
   return {
     path: uri.path,
     exists: !!exists,
@@ -36,6 +40,7 @@ export function fromReviewUri(uri: Uri): ReviewParams {
     repositoryRoot,
     projectId,
     mrId,
+    changeType,
   };
 }
 
