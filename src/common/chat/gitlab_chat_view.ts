@@ -8,10 +8,6 @@ import type { GitlabChatSlashCommand } from './gitlab_chat_slash_commands';
 
 export const CHAT_SIDEBAR_VIEW_ID = 'gl.chatView';
 
-interface FocusCommand {
-  eventType: 'focus';
-}
-
 interface RecordCommand {
   eventType: 'newRecord' | 'updateRecord';
   record: GitLabChatRecord;
@@ -21,7 +17,7 @@ interface CleanChatCommand {
   eventType: 'cleanChat';
 }
 
-export type ViewCommand = FocusCommand | RecordCommand | CleanChatCommand;
+export type ViewCommand = RecordCommand | CleanChatCommand;
 
 interface CleanChatMessage {
   eventType: 'cleanChat';
@@ -93,8 +89,6 @@ export class GitLabChatView {
     this.#chatView.onDidDispose(() => {
       this.#chatView = undefined;
     }, this);
-
-    await this.focusInput();
   }
 
   async show() {
@@ -106,8 +100,6 @@ export class GitLabChatView {
     } else {
       await vscode.commands.executeCommand(`${CHAT_SIDEBAR_VIEW_ID}.focus`);
     }
-
-    await this.focusInput();
   }
 
   async cleanChat() {
@@ -126,10 +118,6 @@ export class GitLabChatView {
       eventType: 'updateRecord',
       record,
     });
-  }
-
-  private async focusInput() {
-    await this.sendChatViewCommand({ eventType: 'focus' });
   }
 
   private async sendChatViewCommand(message: ViewCommand) {

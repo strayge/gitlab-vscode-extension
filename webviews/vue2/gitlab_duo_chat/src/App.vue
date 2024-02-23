@@ -66,9 +66,6 @@ export default {
           this.chatMessages = [];
           break;
         }
-        case 'focus': {
-          break;
-        }
         case 'newRecord': {
           this.newRecord(message.record);
 

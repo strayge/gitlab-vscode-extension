@@ -46,10 +46,6 @@ describe('GitLabChatView', () => {
       expect(webview.onDidDispose).toHaveBeenCalledWith(expect.any(Function), view);
     });
 
-    it('sends focus event', () => {
-      expect(webview.webview.postMessage).toHaveBeenCalledWith({ eventType: 'focus' });
-    });
-
     it('updates the view with correct html content', async () => {
       await view.resolveWebviewView(webview);
       expect(webview.webview.html).toBe('preparedWebviewSource');
@@ -65,13 +61,12 @@ describe('GitLabChatView', () => {
   });
 
   describe('show', () => {
-    it('shows the chatview with focus if it is present', async () => {
+    it('shows the chatview', async () => {
       await view.resolveWebviewView(webview);
 
       await view.show();
 
-      expect(webview.show).toBeCalled();
-      expect(webview.webview.postMessage).toHaveBeenCalledWith({ eventType: 'focus' });
+      expect(webview.show).toHaveBeenCalled();
     });
 
     it('executes vscode command if the view is not present', async () => {

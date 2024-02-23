@@ -1,6 +1,6 @@
 import { Disposable, Webview } from 'vscode';
 
-const WAIT_TIMEOUT_MS = 5000;
+const WAIT_TIMEOUT_MS = 10000;
 
 /**
  * waitForWebview is a function that should be used before you start communicating with the webview, it ensures that the webview app is initialized.
@@ -30,7 +30,7 @@ const WAIT_TIMEOUT_MS = 5000;
 export const waitForWebview = async (webview: Webview) => {
   let sub: Disposable;
   return new Promise<void>((resolve, reject) => {
-    sub = webview.onDidReceiveMessage(async message => {
+    sub = webview.onDidReceiveMessage(message => {
       if (message.command === 'appReady') {
         sub.dispose();
         resolve();
