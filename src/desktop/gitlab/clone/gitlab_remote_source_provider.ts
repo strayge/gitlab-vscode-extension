@@ -33,7 +33,7 @@ export function remoteForProject(project: GqlProjectWithRepoInfo): GitLabRemote 
 export class GitLabRemoteSourceProvider implements RemoteSourceProvider {
   name: string;
 
-  readonly icon = 'project';
+  readonly icon = 'gitlab-logo';
 
   readonly supportsQuery = true;
 
