@@ -17,7 +17,7 @@ describe('GitLabTelemetryEnvironmentBrowser', () => {
           exports: webIDEExtensionMock,
         }),
       );
-      subject = new GitLabTelemetryEnvironmentBrowser();
+      subject = new GitLabTelemetryEnvironmentBrowser(webIDEExtensionMock);
     });
 
     it.each`
