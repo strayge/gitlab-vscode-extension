@@ -9,6 +9,11 @@
 // why: `TReturnType` helps encapsulate the full request type when used with `fetchFromApi`
 /* eslint @typescript-eslint/no-unused-vars: ["error", { "varsIgnorePattern": "TReturnType" }] */
 
+// region: Shared constants --------------------------------------------
+export const WEB_IDE_EXTENSION_ID = 'gitlab.gitlab-web-ide';
+export const WEB_IDE_AUTH_PROVIDER_ID = 'gitlab-web-ide';
+export const WEB_IDE_AUTH_SCOPE = 'api';
+
 // region: Mediator commands -------------------------------------------
 export const COMMAND_FETCH_FROM_API = `gitlab-web-ide.mediator.fetch-from-api`;
 export const COMMAND_FETCH_BUFFER_FROM_API = `gitlab-web-ide.mediator.fetch-buffer-from-api`;
@@ -93,6 +98,8 @@ export type fetchBufferFromApi = (request: GetBufferRequest) => Promise<VSCodeBu
  */
 export interface WebIDEExtension {
   isTelemetryEnabled: () => boolean;
+  projectPath: string;
+  gitlabUrl: string;
 }
 
 export interface ResponseError extends Error {

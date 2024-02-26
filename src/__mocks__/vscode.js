@@ -31,6 +31,7 @@ module.exports = {
   Uri,
   authentication: {
     getSession: jest.fn(),
+    onDidChangeSessions: jest.fn(),
   },
   comments: {
     createCommentController: jest.fn(),

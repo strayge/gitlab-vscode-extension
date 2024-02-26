@@ -1,10 +1,10 @@
 import * as vscode from 'vscode';
 import {
   COMMAND_FETCH_FROM_API,
-  COMMAND_GET_CONFIG,
   COMMAND_MEDIATOR_TOKEN,
+  WebIDEExtension,
 } from '../common/platform/web_ide';
-import { gqlProject, project } from '../common/test_utils/entities';
+import { gqlProject } from '../common/test_utils/entities';
 import { createGitLabPlatformManagerBrowser } from './gitlab_platform_browser';
 import {
   GitLabPlatformForProject,
@@ -17,14 +17,18 @@ import { connectToCable } from '../common/gitlab/api/action_cable';
 jest.mock('../common/gitlab/api/action_cable');
 
 const FAKE_MEDIATOR_TOKEN = 'fake-mediator-token';
+const FAKE_WEB_IDE_EXTENSION_CONFIG: WebIDEExtension = {
+  isTelemetryEnabled() {
+    return true;
+  },
+  projectPath: 'gitlab-org/gitlab',
+  gitlabUrl: 'https://gitlab.com',
+};
 
 describe('createGitLabPlatformManagerBrowser', () => {
   const mockCommandsForInitialSetup = () => {
     jest.mocked(vscode.commands.executeCommand).mockImplementation(async (cmd, token, arg) => {
       // what: token arg isn't used in mock implementation, but we add assertion in the `it`
-      if (cmd === COMMAND_GET_CONFIG) {
-        return { projectPath: 'gitlab-org/gitlab', gitlabUrl: 'https://gitlab.com' };
-      }
       if (
         cmd === COMMAND_FETCH_FROM_API &&
         arg?.variables?.namespaceWithPath === 'gitlab-org/gitlab'
@@ -46,7 +50,7 @@ describe('createGitLabPlatformManagerBrowser', () => {
   beforeEach(async () => {
     mockCommandsForInitialSetup();
 
-    manager = await createGitLabPlatformManagerBrowser();
+    manager = await createGitLabPlatformManagerBrowser(FAKE_WEB_IDE_EXTENSION_CONFIG);
   });
 
   afterEach(() => {
@@ -115,15 +119,6 @@ describe('createGitLabPlatformManagerBrowser', () => {
 
       beforeEach(async () => {
         platform = await manager.getForActiveProject(false);
-      });
-
-      it('calls mediator commands to get config and project from WebIDE', async () => {
-        expect(platform).toBeDefined();
-        expect(platform?.project).toEqual(project);
-        expect(vscode.commands.executeCommand).toHaveBeenCalledWith(
-          COMMAND_GET_CONFIG,
-          FAKE_MEDIATOR_TOKEN,
-        );
       });
 
       it('forwards all calls to fetchFromApi to the mediator command', async () => {

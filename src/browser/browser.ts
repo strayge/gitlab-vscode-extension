@@ -6,10 +6,19 @@ import { registerLanguageServer } from '../common/language_server/register_langu
 import { CodeSuggestions } from '../common/code_suggestions/code_suggestions';
 import { browserLanguageClientFactory } from './language_server/browser_language_client_factory';
 import { createDependencyContainer } from './dependency_container_browser';
+import { WEB_IDE_EXTENSION_ID, WebIDEExtension } from '../common/platform/web_ide';
 
 export const activate = async (context: vscode.ExtensionContext) => {
+  const webIdeExtension =
+    vscode.extensions.getExtension<WebIDEExtension>(WEB_IDE_EXTENSION_ID)?.exports;
+
+  if (!webIdeExtension) {
+    throw new Error(`Failed to load extension export from ${WEB_IDE_EXTENSION_ID}.`);
+  }
+
+  const dependencyContainer = await createDependencyContainer(webIdeExtension);
+
   const outputChannel = vscode.window.createOutputChannel('GitLab Workflow');
-  const dependencyContainer = await createDependencyContainer();
   initializeLogging(line => outputChannel.appendLine(line));
 
   // browser always has account linked and repo opened.
