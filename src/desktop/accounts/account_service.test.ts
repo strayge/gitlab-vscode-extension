@@ -43,6 +43,23 @@ describe('AccountService', () => {
     expect(accountService.getAllAccounts()).toEqual([account]);
   });
 
+  it('refreshes token storage before adding an account', async () => {
+    const account = createTokenAccount();
+    await accountService.addAccount(account);
+    // this simulates a situation when a different extension removed account
+    // but the account service cache would still have secrets stored in cache
+    fakeContext.globalState.update(ACCOUNTS_KEY, {});
+    fakeContext.secrets = new SecretStorage();
+
+    // if the token was identical, the cache integrity check wouldn't fail
+    // and we wouldn't test that we refresh the cache beforehand
+    const accountWithDifferentToken = { ...account, token: 'xxx-test' };
+
+    await accountService.addAccount(accountWithDifferentToken);
+
+    expect(accountService.getAllAccounts()).toHaveLength(1);
+  });
+
   describe('when other VS Code window changes the secrets', () => {
     let account: Account;
     beforeEach(async () => {

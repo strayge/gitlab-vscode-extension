@@ -143,6 +143,9 @@ export class AccountService {
 
   async addAccount(account: Account) {
     assert(this.context);
+    // worst-case scenario we replace one set of valid credentials with another
+    // we can refresh the cache
+    await this.reloadCache();
     const { accountMap } = this;
 
     if (accountMap[account.id]) {
