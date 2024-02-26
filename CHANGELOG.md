@@ -1,3 +1,12 @@
+# [4.4.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v4.3.2...v4.4.0) (2024-02-26)
+
+
+### Features
+
+* **web-ide:** Use auth provider if available ([ba49bf7](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/ba49bf7c0f2f10ef509478ad1ca9593c939375d7))
+
+
+
 ## [4.3.2](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v4.3.1...v4.3.2) (2024-02-26)
 
 
