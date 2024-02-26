@@ -1,3 +1,12 @@
+## [4.3.2](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v4.3.1...v4.3.2) (2024-02-26)
+
+
+### Bug Fixes
+
+* **chat:** Increased timeout for Web View init ([35080e6](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/35080e6d3f1f45cb9ca665617e82b290f19bb5f6))
+
+
+
 ## [4.3.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v4.3.0...v4.3.1) (2024-02-22)
 
 
