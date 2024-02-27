@@ -24,6 +24,7 @@ import { getGitLabService } from '../../gitlab/get_gitlab_service';
 import { mrCache } from '../../gitlab/mr_cache';
 import { log } from '../../../common/log';
 import { MODIFIED } from '../../constants';
+import { findDiffWithPath } from '../../review/utils/find_diff_with_path';
 
 const isTextDiffDiscussion = (discussion: GqlDiscussion): discussion is GqlTextDiffDiscussion => {
   const firstNote = discussion.notes.nodes[0];
@@ -44,7 +45,7 @@ const uriForDiscussion = (
 ): vscode.Uri => {
   const { position } = firstNoteFrom(discussion);
   const path = pathFromPosition(position);
-  const file = mrVersion.diffs.find(d => path === d.new_path || path === d.old_path);
+  const file = findDiffWithPath(mrVersion.diffs, path);
 
   let changeType;
   if (file) {

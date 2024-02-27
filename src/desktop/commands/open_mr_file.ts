@@ -8,6 +8,7 @@ import { removeLeadingSlash } from '../utils/remove_leading_slash';
 import { gitlabProjectRepository } from '../gitlab/gitlab_project_repository';
 import { mrCache } from '../gitlab/mr_cache';
 import { ChangedFileItem } from '../tree_view/items/changed_file_item';
+import { findDiffWithPath } from '../review/utils/find_diff_with_path';
 
 /** returns true if file exists, false if it doesn't */
 const tryToOpen = async (filePath: string): Promise<boolean> => {
@@ -19,9 +20,6 @@ const tryToOpen = async (filePath: string): Promise<boolean> => {
   await vscode.commands.executeCommand(VS_COMMANDS.OPEN, vscode.Uri.file(filePath));
   return true;
 };
-
-const findDiffWithPath = (diffs: RestDiffFile[], relativePath: string): RestDiffFile | undefined =>
-  diffs.find(d => d.new_path === relativePath || d.old_path === relativePath);
 
 const openMrFileFromUri = async (uri: vscode.Uri): Promise<void> => {
   const params = fromReviewUri(uri);
