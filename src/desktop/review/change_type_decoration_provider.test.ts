@@ -1,6 +1,8 @@
 import * as vscode from 'vscode';
 import { changeTypeDecorationProvider, decorations } from './change_type_decoration_provider';
 import { ADDED, DELETED, RENAMED, MODIFIED, CHANGE_TYPE_QUERY_KEY } from '../constants';
+import { reviewUriParams } from '../test_utils/entities';
+import { ChangeType, toReviewUri } from './review_uri';
 
 describe('FileDecoratorProvider', () => {
   it.each`
@@ -15,5 +17,18 @@ describe('FileDecoratorProvider', () => {
     const returnValue = changeTypeDecorationProvider.provideFileDecoration(uri, token);
 
     expect(returnValue).toEqual(decoration);
+  });
+
+  describe('Merge requests', () => {
+    it.each([ADDED, DELETED, MODIFIED, RENAMED] as ChangeType[])(
+      'Correctly maps path to changeType %p',
+      changeType => {
+        const uri: vscode.Uri = toReviewUri({ ...reviewUriParams, changeType });
+        const { token } = new vscode.CancellationTokenSource();
+        const returnValue = changeTypeDecorationProvider.provideFileDecoration(uri, token);
+
+        expect(returnValue).toEqual(decorations[changeType]);
+      },
+    );
   });
 });

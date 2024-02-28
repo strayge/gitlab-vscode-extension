@@ -97,6 +97,7 @@ describe('ChangedFileItem', () => {
           repositoryRoot: '/repository/fsPath',
           projectId: mr.project_id,
           mrId: mr.id,
+          changeType: RENAMED,
         }),
       );
       expect(item.headFileUri).toEqual(
@@ -107,6 +108,7 @@ describe('ChangedFileItem', () => {
           repositoryRoot: '/repository/fsPath',
           projectId: mr.project_id,
           mrId: mr.id,
+          changeType: RENAMED,
         }),
       );
       expect(item.contextValue).toBe('changed-file-item');

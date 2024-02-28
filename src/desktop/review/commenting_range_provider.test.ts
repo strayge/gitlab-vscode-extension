@@ -2,6 +2,7 @@ import * as vscode from 'vscode';
 import { diffFile, mr, mrVersion } from '../test_utils/entities';
 import { CommentingRangeProvider } from './commenting_range_provider';
 import { toReviewUri } from './review_uri';
+import { MODIFIED } from '../constants';
 
 describe('CommentingRangeProvider', () => {
   let commentingRangeProvider: CommentingRangeProvider;
@@ -9,6 +10,7 @@ describe('CommentingRangeProvider', () => {
     mrId: mr.id,
     projectId: mr.project_id,
     repositoryRoot: '/',
+    changeType: MODIFIED,
   };
 
   const oldFileUrl = toReviewUri({

@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import { posix as path } from 'path';
-import { isEmptyFileUri, toReviewUri } from '../../review/review_uri';
+import { isEmptyFileUri, toReviewUri, ChangeType } from '../../review/review_uri';
 import { VS_COMMANDS } from '../../command_names';
 import {
   ADDED,
@@ -11,10 +11,9 @@ import {
   HAS_COMMENTS_QUERY_KEY,
 } from '../../constants';
 
-export type ChangeType = typeof ADDED | typeof DELETED | typeof RENAMED | typeof MODIFIED;
 export type HasCommentsFn = (reviewUri: vscode.Uri) => boolean;
 
-const getChangeType = (file: RestDiffFile): ChangeType => {
+export const getChangeType = (file: RestDiffFile): ChangeType => {
   if (file.new_file) return ADDED;
   if (file.deleted_file) return DELETED;
   if (file.renamed_file) return RENAMED;
@@ -51,7 +50,7 @@ const getBaseAndHeadUri = (
 ) => {
   const commonParams = {
     repositoryRoot: repositoryPath,
-    change: getChangeType(file),
+    changeType: getChangeType(file),
     projectId: mr.project_id,
     mrId: mr.id,
   };

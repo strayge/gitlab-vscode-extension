@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import assert from 'assert';
 import { PROGRAMMATIC_COMMANDS } from '../../command_names';
-import { ChangedFileItem, HasCommentsFn } from './changed_file_item';
+import { ChangedFileItem, HasCommentsFn, getChangeType } from './changed_file_item';
 import { ItemModel } from './item_model';
 import { GqlDiscussion, GqlTextDiffDiscussion } from '../../gitlab/graphql/get_discussions';
 import { handleError } from '../../../common/errors/handle_error';
@@ -22,6 +22,9 @@ import { getSidebarViewState, SidebarViewState } from '../sidebar_view_state';
 import { ProjectInRepository } from '../../gitlab/new_project';
 import { getGitLabService } from '../../gitlab/get_gitlab_service';
 import { mrCache } from '../../gitlab/mr_cache';
+import { log } from '../../../common/log';
+import { MODIFIED } from '../../constants';
+import { findDiffWithPath } from '../../review/utils/find_diff_with_path';
 
 const isTextDiffDiscussion = (discussion: GqlDiscussion): discussion is GqlTextDiffDiscussion => {
   const firstNote = discussion.notes.nodes[0];
@@ -38,15 +41,35 @@ const uriForDiscussion = (
   rootFsPath: string,
   mr: RestMr,
   discussion: GqlTextDiffDiscussion,
+  mrVersion: RestMrVersion,
 ): vscode.Uri => {
   const { position } = firstNoteFrom(discussion);
+  const path = pathFromPosition(position);
+  const file = findDiffWithPath(mrVersion.diffs, path);
+
+  let changeType;
+  if (file) {
+    changeType = getChangeType(file);
+  } else {
+    log.warn(
+      `Comment thread cannot be associated with any MR files.\nThread: ${JSON.stringify(
+        discussion,
+        undefined,
+        2,
+      )}`,
+    );
+    // TODO: Ideally, we wouldn't add this comment to VS Code at all, but that would require more serious refactoring
+    changeType = MODIFIED;
+  }
+
   return toReviewUri({
-    path: pathFromPosition(position),
+    path,
     commit: commitFromPosition(position),
     exists: true,
     repositoryRoot: rootFsPath,
     projectId: mr.project_id,
     mrId: mr.id,
+    changeType,
   });
 };
 
@@ -120,6 +143,7 @@ export class MrItemModel extends ItemModel {
           this.projectInRepository.pointer.repository.rootFsPath,
           this.mr,
           d,
+          mrVersion,
         ).toString(),
       );
     }
@@ -169,6 +193,7 @@ export class MrItemModel extends ItemModel {
           this.projectInRepository.pointer.repository.rootFsPath,
           this.mr,
           discussion,
+          mrVersion,
         ),
         commentRangeFromPosition(position),
         // the comments need to know about the thread, so we first

@@ -124,6 +124,7 @@ export const reviewUriParams: ReviewUriParams = {
   path: 'new_path.js',
   exists: true,
   commit: mr.sha,
+  changeType: 'modified',
 };
 
 export const projectWithRepositoryInfo: GqlProjectWithRepoInfo = {

@@ -126,6 +126,7 @@ describe('MR discussion commands', () => {
           repositoryRoot: 'root',
           projectId: mr.project_id,
           mrId: mr.id,
+          changeType: 'modified',
         });
         return {
           comments: [],
