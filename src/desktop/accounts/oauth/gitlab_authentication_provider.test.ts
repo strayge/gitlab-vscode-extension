@@ -11,6 +11,7 @@ import { TokenExchangeService } from '../../gitlab/token_exchange_service';
 import { createFakeFetchFromApi } from '../../../common/test_utils/create_fake_fetch_from_api';
 import { currentUserRequest } from '../../../common/gitlab/api/get_current_user';
 import { createExtensionContext } from '../../../common/test_utils/entities';
+import { doNotAwait } from '../../../common/utils/do_not_await';
 
 jest.mock('../../commands/openers');
 jest.mock('../../gitlab/gitlab_service');
@@ -76,52 +77,57 @@ describe('GitLabAuthenticationProvider', () => {
     });
   });
 
-  describe('when user authenticates the request', () => {
-    beforeEach(() => {
-      asMock(openUrl).mockImplementationOnce(async urlString => {
-        uriHandler.fire(vscode.Uri.parse(fakeOAuthService(urlString)));
+  describe('creating session', () => {
+    describe('when user authenticates the request', () => {
+      beforeEach(() => {
+        asMock(openUrl).mockImplementationOnce(async urlString => {
+          uriHandler.fire(vscode.Uri.parse(fakeOAuthService(urlString)));
+        });
+      });
+
+      it('authenticates', async () => {
+        const provider = new GitLabAuthenticationProvider(
+          accountService,
+          uriHandler,
+          tokenExchangeService,
+        );
+
+        const session = await provider.createSession(['api']);
+
+        expect(session.account.id).toEqual('https://gitlab.com|123');
+        expect(session.accessToken).toEqual('test_token');
+        expect(session.scopes).toEqual(['api']);
+        expect(accountService.getAllAccounts()).toHaveLength(1);
+        expect(vscode.window.withProgress).toHaveBeenCalledWith(
+          {
+            title: 'Waiting for OAuth redirect from GitLab.com.',
+            location: vscode.ProgressLocation.Notification,
+          },
+          expect.any(Function),
+        );
       });
     });
 
-    it('authenticates', async () => {
-      const provider = new GitLabAuthenticationProvider(
-        accountService,
-        uriHandler,
-        tokenExchangeService,
-      );
-
-      const session = await provider.createSession(['api']);
-
-      expect(session.account.id).toEqual('https://gitlab.com|123');
-      expect(session.accessToken).toEqual('test_token');
-      expect(session.scopes).toEqual(['api']);
-      expect(accountService.getAllAccounts()).toHaveLength(1);
-      expect(vscode.window.withProgress).toHaveBeenCalledWith(
-        {
-          title: 'Waiting for OAuth redirect from GitLab.com.',
-          location: vscode.ProgressLocation.Notification,
-        },
-        expect.any(Function),
-      );
-    });
-  });
-
-  describe('when user does not authenticate the request', () => {
-    beforeEach(() => {
-      asMock(openUrl).mockImplementation(async () => {
-        /* noop */
+    describe('when user does not authenticate the request', () => {
+      beforeEach(() => {
+        asMock(openUrl).mockImplementation(async () => {
+          /* noop */
+        });
       });
-    });
 
-    it('cancels OAuth login after 60s', async () => {
-      const provider = new GitLabAuthenticationProvider(accountService, uriHandler);
+      it('cancels OAuth login after 60s', async () => {
+        const provider = new GitLabAuthenticationProvider(accountService, uriHandler);
 
-      const result = provider.createSession(['api']);
+        const result = provider.createSession(['api']);
 
-      // When combining setTimeout with promises, we need to run jest.runAllTimers() asynchronously.
-      // https://stackoverflow.com/a/51132058/606571
-      await Promise.resolve().then(() => jest.advanceTimersByTime(61000));
-      await expect(result).rejects.toThrowError(/Cancelling the GitLab OAuth login after 60s/);
+        // if we await the result this function call, the rejected promise fails the test before we reach the assertion ¯\_(ツ)_/¯
+        // I do not know why that's happening, but after an hour of looking into fake timers implementation I give up
+        // I verified that the test fails if the production code timeout doesn't work.
+        // if you want to investigate for yourself, start here https://stackoverflow.com/a/51132058/606571
+        doNotAwait(jest.advanceTimersByTimeAsync(61000));
+
+        await expect(result).rejects.toThrow(/Cancelling the GitLab OAuth login after 60s/);
+      });
     });
   });
 });
