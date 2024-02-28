@@ -1,6 +1,8 @@
 @import '@gitlab/ui/src/scss/gitlab_ui';
 @import '@gitlab/ui/src/scss/utilities';
 
+@tailwind utilities;
+
 // Variables and root-level styles
 :root {
   --font-family: var(--vscode-font-family);
@@ -12,7 +14,7 @@
 
   --glDuoChat-background: var(--vscode-sideBar-background);
   --glDuoChat-background-alternative: var(--vscode-editor-background);
-  
+
   --glDuoChat-border-color: var(--vscode-widget-border, var(--vscode-editorWidget-border));
   --glDuoChat-shadow: var(--vscode-widget-shadow);
 
@@ -23,7 +25,7 @@
   --glDuoChat-border-radius: 2px;
 
   --glDuoChat-icon-foreground: var(--vscode-icon-foreground);
-  
+
   --glDuoChat-textLink-foreground: var(--vscode-textLink-foreground);
   --glDuoChat-textLink-foreground-active: var(--vscode-textLink-activeForeground);
   --glDuoChat-textPreformat-foreground: var(--vscode-textPreformat-foreground);
@@ -420,7 +422,7 @@ pre.code {
 .slash-commands {
   background-color: var(--glDuoChat-list-background);
   border-color: var(--glDuoChat-list-border);
-  
+
   small {
     // Will be gone once https://gitlab.com/gitlab-org/gitlab-ui/-/issues/2429 is addressed
     @include gl-text-right;
