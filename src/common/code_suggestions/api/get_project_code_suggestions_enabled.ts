@@ -1,8 +1,24 @@
-import { PostRequest } from '../../platform/web_ide';
+import { gql } from 'graphql-request';
+import { GraphQLRequest } from '../../platform/web_ide';
 
-export const getProjectCodeSuggestionsEnabled = (projectPath: string): PostRequest<void> => ({
-  type: 'rest',
-  method: 'POST',
-  path: '/code_suggestions/enabled',
-  body: { project_path: projectPath },
-});
+export interface GqlProjectWithDuoEnabledInfo {
+  duoFeaturesEnabled: boolean;
+}
+
+const queryGetProject = gql`
+  query GetProject($projectPath: ID!) {
+    project(fullPath: $projectPath) {
+      duoFeaturesEnabled
+    }
+  }
+`;
+
+export function getProjectCodeSuggestionsEnabled(
+  projectPath: string,
+): GraphQLRequest<{ project: GqlProjectWithDuoEnabledInfo }> {
+  return {
+    type: 'graphql',
+    query: queryGetProject,
+    variables: { projectPath },
+  };
+}

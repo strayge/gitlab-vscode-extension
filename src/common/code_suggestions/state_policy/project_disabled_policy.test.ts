@@ -2,26 +2,35 @@ import * as vscode from 'vscode';
 import { GitLabPlatformForProject } from '../../platform/gitlab_platform';
 import { createFakePartial } from '../../test_utils/create_fake_partial';
 import { ProjectDisabledPolicy } from './project_disabled_policy';
-import { ResponseError } from '../../platform/web_ide';
 import { GitLabPlatformManagerForCodeSuggestions } from '../gitlab_platform_manager_for_code_suggestions';
 import { CS_DISABLED_PROJECT_CHECK_INTERVAL } from '../constants';
+import { getProjectCodeSuggestionsEnabled } from '../api/get_project_code_suggestions_enabled';
+import { createFakeFetchFromApi } from '../../test_utils/create_fake_fetch_from_api';
 
 describe('ProjectDisabledPolicy', () => {
-  let statusCode: number;
   let manager: GitLabPlatformManagerForCodeSuggestions;
   let policy: ProjectDisabledPolicy;
   let platform: GitLabPlatformForProject | undefined;
   const te = createFakePartial<vscode.TextEditor>({ document: { languageId: 'javascript' } });
 
+  function stubDuoEnabled(enabled: boolean) {
+    if (platform) {
+      platform.fetchFromApi = jest.fn(
+        createFakeFetchFromApi({
+          request: getProjectCodeSuggestionsEnabled('test'),
+          response: { project: { duoFeaturesEnabled: enabled } },
+        }),
+      );
+    }
+  }
+
   beforeEach(() => {
     platform = createFakePartial<GitLabPlatformForProject>({
       project: { namespaceWithPath: 'test' },
-      fetchFromApi: jest.fn(() => {
-        throw createFakePartial<ResponseError>({ status: statusCode });
-      }),
     });
 
-    statusCode = 403;
+    stubDuoEnabled(false);
+
     manager = createFakePartial<GitLabPlatformManagerForCodeSuggestions>({
       getGitLabPlatform: async () => platform,
       onPlatformChange: jest.fn(),
@@ -46,7 +55,7 @@ describe('ProjectDisabledPolicy', () => {
     expect(policy.engaged).toBe(false);
   });
 
-  it('is engaged if the API responded 403', async () => {
+  it('is engaged if the API responded false', async () => {
     await policy.init();
 
     expect(policy.engaged).toBe(true);
@@ -55,7 +64,7 @@ describe('ProjectDisabledPolicy', () => {
   it('will cache the disabled status', async () => {
     await policy.init();
 
-    statusCode = 400;
+    stubDuoEnabled(true);
 
     await policy.init();
 
@@ -63,23 +72,14 @@ describe('ProjectDisabledPolicy', () => {
     expect(policy.engaged).toBe(true);
 
     // API was not called the second time
-    expect(platform?.fetchFromApi).toHaveBeenCalledTimes(1);
-  });
-
-  it('will not cache non-403 error', async () => {
-    statusCode = 400;
-
-    await policy.init();
-    await policy.init();
-    await policy.init();
-
-    // API was not called the second time
-    expect(platform?.fetchFromApi).toHaveBeenCalledTimes(3);
+    expect(platform?.fetchFromApi).toHaveBeenCalledTimes(0);
   });
 
   it('fires event when changed', async () => {
     const listener = jest.fn();
     policy.onEngagedChange(listener);
+
+    stubDuoEnabled(false);
 
     await policy.init();
 
@@ -91,8 +91,7 @@ describe('ProjectDisabledPolicy', () => {
 
     await policy.init();
 
-    // any other status code than 403 results in disengaging this policy
-    statusCode = 400;
+    stubDuoEnabled(true);
 
     // make sure the cache won't give us old value
     jest.advanceTimersByTime(CS_DISABLED_PROJECT_CHECK_INTERVAL + 1);
@@ -111,8 +110,7 @@ describe('ProjectDisabledPolicy', () => {
 
     await policy.init();
 
-    // any other status code than 403 results in disengaging this policy
-    statusCode = 400;
+    stubDuoEnabled(true);
 
     // make sure the cache won't give us old value
     jest.advanceTimersByTime(CS_DISABLED_PROJECT_CHECK_INTERVAL + 1);
@@ -124,5 +122,17 @@ describe('ProjectDisabledPolicy', () => {
     await jest.mocked(vscode.window.onDidChangeActiveTextEditor).mock.calls[0][0](te);
 
     expect(listener).toHaveBeenCalledWith(false);
+  });
+
+  it('handles GraphQL errors gracefully', async () => {
+    if (platform) {
+      platform.fetchFromApi = jest.fn(() => {
+        throw new Error('GraphQL error');
+      });
+    }
+
+    await policy.init();
+
+    expect(policy.engaged).toBe(false);
   });
 });
