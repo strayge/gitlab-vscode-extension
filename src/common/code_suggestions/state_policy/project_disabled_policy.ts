@@ -12,17 +12,10 @@ export const DISABLED_BY_PROJECT = 'code-suggestions-disabled-by-project';
 
 /** can return undefined if the API call failed with something other than 403 error */
 const isDisabledForProject = async (platform: GitLabPlatformForProject) => {
-  try {
-    await platform.fetchFromApi(
-      getProjectCodeSuggestionsEnabled(platform.project.namespaceWithPath),
-    );
-    return false;
-  } catch (e) {
-    if (e?.status === 403) {
-      return true;
-    }
-    throw e;
-  }
+  const result = await platform.fetchFromApi(
+    getProjectCodeSuggestionsEnabled(platform.project.namespaceWithPath),
+  );
+  return !result.project?.duoFeaturesEnabled;
 };
 
 export class ProjectDisabledPolicy implements StatePolicy {
