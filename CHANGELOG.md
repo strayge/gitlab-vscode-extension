@@ -1,3 +1,19 @@
+# [4.5.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v4.4.0...v4.5.0) (2024-02-29)
+
+
+### Bug Fixes
+
+* stale token cache prevents creating an account ([3adb30b](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/3adb30b20c4adbb220b9a6e590922b274755db38))
+
+
+### Features
+
+* **chat:** Update GitLab/UI and add tailwind support ([df5f738](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/df5f7386da1df5919dfd6f70843258f8060e76d1))
+* decorate MR files ([763b823](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/763b823d4b6a050c15e8646447071c0be920dbf3))
+* Use GitLab logo in Git Clone menu ([4290b5b](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/4290b5bc31946e89718ed49805ec67c94164982f))
+
+
+
 # [4.4.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v4.3.2...v4.4.0) (2024-02-26)
 
 
