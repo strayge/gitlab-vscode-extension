@@ -1,3 +1,12 @@
+## [4.5.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v4.5.0...v4.5.1) (2024-02-29)
+
+
+### Bug Fixes
+
+* Send HTTP Agent config to Language Server ([c544fe8](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/c544fe84307d4b9f6bad9f4df3586dd896f0f84d))
+
+
+
 # [4.5.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v4.4.0...v4.5.0) (2024-02-29)
 
 
