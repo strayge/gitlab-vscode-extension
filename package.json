@@ -226,6 +226,13 @@
           "fontPath": "./assets/gitlab_icons.woff",
           "fontCharacter": "\\eA04"
         }
+      },
+      "gitlab-logo": {
+        "description": "GitLab",
+        "default": {
+          "fontPath": "./assets/gitlab_icons.woff",
+          "fontCharacter": "\\eA05"
+        }
       }
     }
   },
