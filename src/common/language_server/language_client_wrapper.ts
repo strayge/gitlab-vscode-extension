@@ -13,6 +13,7 @@ import { CodeSuggestionsStateManager } from '../code_suggestions/code_suggestion
 import {
   getExtensionConfiguration,
   getAiAssistedCodeSuggestionsConfiguration,
+  getHttpAgentConfiguration,
 } from '../utils/extension_configuration';
 import { log } from '../log';
 import { FeatureFlag, isEnabled } from '../feature_flags';
@@ -66,6 +67,7 @@ export class LanguageClientWrapper {
       return;
     }
     const extensionConfiguration = getExtensionConfiguration();
+    const httpAgentConfiguration = getHttpAgentConfiguration();
     const settings: IConfig = {
       baseUrl: platform.account.instanceUrl,
       token: platform.account.token,
@@ -82,6 +84,9 @@ export class LanguageClientWrapper {
       logLevel: extensionConfiguration.debug ? 'debug' : 'info',
       projectPath: platform.project?.namespaceWithPath ?? '',
       ignoreCertificateErrors: extensionConfiguration.ignoreCertificateErrors,
+      httpAgentOptions: {
+        ...httpAgentConfiguration,
+      },
     };
 
     log.info(`Configuring Language Server - baseUrl: ${platform.account.instanceUrl}`);

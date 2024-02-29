@@ -68,6 +68,11 @@ describe('LanguageClientWrapper', () => {
             suggestionsCache: undefined,
             logLevel: 'info',
             ignoreCertificateErrors: false,
+            httpAgentOptions: {
+              ca: undefined,
+              cert: undefined,
+              certKey: undefined,
+            },
           },
         },
       );
@@ -204,6 +209,9 @@ describe('LanguageClientWrapper', () => {
       ${{ ignoreCertificateErrors: null }}      | ${{ ignoreCertificateErrors: false }}
       ${{ ignoreCertificateErrors: true }}      | ${{ ignoreCertificateErrors: true }}
       ${{ ignoreCertificateErrors: undefined }} | ${{ ignoreCertificateErrors: false }}
+      ${{ ca: 'test-ca' }}                      | ${{ httpAgentOptions: { ca: 'test-ca' } }}
+      ${{ cert: 'test-cert' }}                  | ${{ httpAgentOptions: { cert: 'test-cert' } }}
+      ${{ certKey: 'test-certKey' }}            | ${{ httpAgentOptions: { certKey: 'test-certKey' } }}
     `('$expected when workspace included $configured', ({ configured, expected }) => {
       it('should send a configuration changed notification', async () => {
         setFakeWorkspaceConfiguration(configured);
