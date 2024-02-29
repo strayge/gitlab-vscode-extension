@@ -24,6 +24,12 @@ export interface AiAssistedCodeSuggestionsConfiguration {
   suggestionsCache?: { enabled?: boolean };
 }
 
+export interface httpAgentConfiguration {
+  ca?: string;
+  cert?: string;
+  certKey?: string;
+}
+
 // VS Code returns a value or `null` but undefined is better for using default function arguments
 const turnNullToUndefined = <T>(val: T | null | undefined): T | undefined => val ?? undefined;
 
@@ -47,6 +53,15 @@ export function getAiAssistedCodeSuggestionsConfiguration(): AiAssistedCodeSugge
     enabled: aiAssistedCodeSuggestionsConfig.enabled,
     preferredAccount: aiAssistedCodeSuggestionsConfig.preferredAccount,
     suggestionsCache: aiAssistedCodeSuggestionsConfig.suggestionsCache,
+  };
+}
+
+export function getHttpAgentConfiguration(): httpAgentConfiguration {
+  const workspaceConfig = vscode.workspace.getConfiguration(CONFIG_NAMESPACE);
+  return {
+    ca: workspaceConfig.ca,
+    cert: workspaceConfig.cert,
+    certKey: workspaceConfig.certKey,
   };
 }
 
