@@ -6,6 +6,28 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 # Troubleshooting the GitLab extension
 
+## Enable debug logging
+
+Both the VS Code Extension and the GitLab Language Server provide logs that can help you troubleshoot. To enable debug logging:
+
+1. In VS Code, on the top bar, go to **Code > Preferences > Settings**.
+1. In the top right corner, select **Open Settings (JSON)** to edit your `settings.json` file.
+1. Add these lines, or edit them if they already exist:
+
+   ```json
+   "gitlab.debug": true,
+   "gitlab.ls.debug": true,
+   ```
+
+1. Save your changes.
+
+### View log files
+
+To view debug logs from either VS Code Extension or the GitLab Language Server:
+
+1. Use the command `GitLab: Show Extension Logs` to view the output panel.
+1. In the upper right corner of the output panel, select either **GitLab Workflow** or **GitLab Language Server** from the dropdown list.
+
 ## Settings for self-signed certificates
 
 To use self-signed certificates to connect to your GitLab instance, configure them using the following settings. These are community contributed because the GitLab team uses a public CA.
@@ -50,7 +72,8 @@ If you prefer to only see code generation results printed in their entirety, you
 Disabling streaming means that code generation requests may be _perceived_
 as taking longer to resolve. To disable streaming:
 
-1. Edit your `settings.json` file.
+1. In VS Code, on the top bar, go to **Code > Preferences > Settings**.
+1. In the top right corner, select **Open Settings (JSON)** to edit your `settings.json` file.
 1. Add this line, or edit it if it already exists, to disable code suggestions streaming:
 
    ```json
