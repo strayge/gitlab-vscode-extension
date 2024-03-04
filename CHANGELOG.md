@@ -1,3 +1,17 @@
+# [4.7.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v4.6.0...v4.7.0) (2024-03-04)
+
+
+### Bug Fixes
+
+* **chat:** Update to latest DuoChat ([f896ecc](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/f896eccf739d1cab89b2845ed0414a6126350a8d))
+* **code suggestions:** Fix for streaming logging in the Language Server ([c6bf2195](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/c6bf2195adef27da49cdd8d5b3a358b36bc0dcea))
+
+### Features
+
+* Introduce updated illustrations for Pending Jobs ([32e84ac](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/32e84ac7c2243c23c0dd4eb1d8e1ddbbd890ef47))
+
+
+
 # [4.6.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v4.5.1...v4.6.0) (2024-03-04)
 
 
