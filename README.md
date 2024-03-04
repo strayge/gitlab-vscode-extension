@@ -170,7 +170,7 @@ The name of the Git remote name corresponding to the GitLab repository with your
 
 **`gitlab.debug`** _(default: false)_
 
-Setting this option to `true` enables debug mode. Debug mode improves error stack trace because the extension will use source maps to understand minified code. Debug mode also shows debug log messages in the extension logs.
+Setting this option to `true` enables debug mode. Debug mode improves error stack trace because the extension will use source maps to understand minified code. Debug mode also shows debug log messages in the [extension logs](docs/user/troubleshooting.md#view-log-files).
 
 **`gitlab.customQueries`**
 
