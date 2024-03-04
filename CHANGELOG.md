@@ -1,3 +1,12 @@
+# [4.6.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v4.5.1...v4.6.0) (2024-03-04)
+
+
+### Features
+
+* **code suggestions:** improve HTTP error reporting in the Language Server ([da643976](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/commit/da643976f09bf79c868f160eadb2c53adc011c45))
+
+
+
 ## [4.5.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v4.5.0...v4.5.1) (2024-02-29)
 
 
