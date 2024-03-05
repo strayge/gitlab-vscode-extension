@@ -31,7 +31,7 @@ We want to create a welcoming environment for everyone who is interested in cont
 
 ### Reporting Issues
 
-Create a [new issue from the "Bug" template](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/issues/new?issuable_template=Bug) and follow the instructions in the template.
+Create a [new issue from the "Default"(bug) template](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/issues/new?issuable_template=Default) and follow the instructions in the template.
 
 ### Proposing Features
 

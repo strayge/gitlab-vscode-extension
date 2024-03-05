@@ -1,6 +1,8 @@
 <!---
 Please read this!
 
+If you want to request a new feature, choose the "Feature Proposal" template.
+
 Before opening a new issue, make sure to search for keywords in the issues
 filtered by the "bug" label:
 
