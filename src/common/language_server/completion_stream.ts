@@ -23,6 +23,7 @@ export class CompletionStream {
     document: vscode.TextDocument,
     position: vscode.Position,
     streamId: string,
+    onCancelDetached: (stream: CompletionStream) => void,
   ) {
     this.#id = streamId;
     this.#client = client;
@@ -31,6 +32,7 @@ export class CompletionStream {
       this.#client,
       this.#id,
       this.#cancellationTokenSource.token,
+      () => onCancelDetached(this),
     );
     log.debug(`Listening to stream ${this.#id}`);
   }

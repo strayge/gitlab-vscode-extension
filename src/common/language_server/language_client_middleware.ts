@@ -104,7 +104,9 @@ export class LanguageClientMiddleware implements Middleware {
       return;
     }
 
-    const stream = new CompletionStream(this.#client, document, position, streamId);
+    const stream = new CompletionStream(this.#client, document, position, streamId, _stream =>
+      this.#stateManager.setLoadingResource(_stream, false),
+    );
 
     try {
       this.#stateManager.setLoadingResource(stream, true);
