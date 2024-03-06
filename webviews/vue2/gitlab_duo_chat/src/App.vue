@@ -138,6 +138,7 @@ export default {
     :is-loading="isLoading"
     :predefined-prompts="$options.i18n.predefinedPrompts"
     :slash-commands="slashCommands"
+    :badge-title="null"
     @send-chat-prompt="onSendChatPrompt"
     @track-feedback="onTrackFeedback"
   />
