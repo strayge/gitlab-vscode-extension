@@ -9,16 +9,62 @@ interface CompletionPart {
   done: boolean;
 }
 
+/*
+ * Length of time to wait before timing-out a stream.
+ *
+ * Designates the maximum allowed amount of time in milliseconds from:
+ * a notification arriving from the LS with a CompletionPart, to:
+ * the client requesting that part from the queue.
+ *
+ * See https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/issues/1190 for more info
+ */
+export const STREAM_QUEUE_TIMEOUT_MS = 200;
+
 export const createStreamIterator = (
   client: BaseLanguageClient,
   streamId: string,
-  cancellationToken?: CancellationToken,
+  cancellationToken: CancellationToken,
+  onCancelDetached: () => void,
 ): AsyncIterator<{ completion: string }, { completion: string; canceled?: boolean }> => {
   let resolveWait: ((val: CompletionPart) => void) | null = null;
   let lastCompletion = '';
+  let detachedStreamCheck: ReturnType<typeof setTimeout> | undefined;
 
   const queue: CompletionPart[] = [];
   const subscriptions: Disposable[] = [];
+
+  const onComplete = () => {
+    subscriptions.forEach(x => x.dispose());
+  };
+
+  const resetCleanupCountdown = () => {
+    if (detachedStreamCheck) {
+      clearTimeout(detachedStreamCheck);
+    }
+    detachedStreamCheck = undefined;
+  };
+
+  const initiateCleanupCountdown = () => {
+    if (detachedStreamCheck) {
+      // Prevent concurrent countdowns
+      return;
+    }
+    log.debug(`Possible detached stream, initiating check`);
+    detachedStreamCheck = setTimeout(() => {
+      // Will only run if not cancelled by resetCleanupCountdown
+      log.debug(`Detached stream detected, performing cleanup`);
+
+      // Cancel the Language Server stream
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
+      client.sendNotification(CancelStreaming, { id: streamId });
+
+      // Unset the loading icon
+      onCancelDetached();
+
+      // Dispose of stream iterator listeners
+      onComplete();
+    }, STREAM_QUEUE_TIMEOUT_MS);
+  };
 
   const waitForNext = (): Promise<CompletionPart> => {
     if (queue.length) {
@@ -30,10 +76,6 @@ export const createStreamIterator = (
     });
   };
 
-  const onComplete = () => {
-    subscriptions.forEach(x => x.dispose());
-  };
-
   const onNext = (part: CompletionPart): void => {
     lastCompletion = part.completion;
 
@@ -42,6 +84,7 @@ export const createStreamIterator = (
       resolveWait = null;
     } else {
       queue.push(part);
+      initiateCleanupCountdown();
     }
   };
 
@@ -75,6 +118,8 @@ export const createStreamIterator = (
 
   return {
     async next() {
+      resetCleanupCountdown();
+
       const { completion, done, canceled = false } = await waitForNext();
 
       if (canceled) {
