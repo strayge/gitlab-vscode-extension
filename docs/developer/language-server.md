@@ -11,9 +11,16 @@ This document explains how to run the Workflow Extension and the
 side-by-side. It covers both debug mode, and how to see your changes in
 Language Server in the extension.
 
+## See all communication between VS Code and the LS
+
+1. Add this setting `"gitlab-lsp.trace.server": "verbose",` to your `settings.json`.
+1. See the messages in "GitLab Language Server" output panel.
+
+See the [official documentation](https://code.visualstudio.com/api/language-extensions/language-server-extension-guide#logging-support-for-language-server) for details.
+
 ## Update your VS Code settings
 
-To work with Language Server, add these properties to your VSCode's user or
+To work with Language Server, add these properties to your VS Code's user or
 workspace settings (`settings.json`):
 
 ```json
@@ -29,7 +36,7 @@ Use [`yalc`](https://github.com/wclr/yalc) to link to your local language server
 Avoid using `npm link` as it causes issues where the language server is using a different version of the npm dependency
 than the extension.
 
-Prerequisite:
+Prerequisites:
 
 - Install `yalc` globally running `npm i yalc -g`
 
@@ -55,4 +62,4 @@ Prerequisite:
      The command: `Preferences: Open Workspace Settings (JSON)`.
 1. [Connect debugger to the running Language server](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/-/blob/main/README.md#debugging-the-server)
 1. Profit!
-1. Once you're done with testing run `yalc remove @gitlab-org/gitlab-lsp`.
+1. After you're done with testing run `yalc remove @gitlab-org/gitlab-lsp`.
