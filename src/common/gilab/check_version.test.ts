@@ -36,21 +36,21 @@ describe('Check GitLab instance version', () => {
 
   it.each`
     version
-    ${'13.6.0'}
-    ${'13.7.3'}
-    ${'13.7.0-pre'}
-    ${'13.7.0-pre-1'}
-    ${'13.12.4'}
-    ${'14.0.0'}
-    ${'abc13.6def'}
+    ${'16.6.0'}
+    ${'16.7.3'}
+    ${'16.7.0-pre'}
+    ${'16.7.0-pre-1'}
+    ${'16.12.4'}
+    ${'17.0.0'}
+    ${'abc16.6def'}
   `('does not show error notification when version is $version', async ({ version }) => {
     getVersionMock.mockResolvedValue({ version });
     await accountChangeListener();
     expect(vscode.window.showErrorMessage).not.toHaveBeenCalled();
   });
 
-  it(`shows error message when version is below 13.6`, async () => {
-    getVersionMock.mockResolvedValue({ version: '13.5.2' });
+  it(`shows error message when version is below 16.1`, async () => {
+    getVersionMock.mockResolvedValue({ version: '15.5.2' });
     await accountChangeListener();
     expect(vscode.window.showErrorMessage).toHaveBeenCalled();
   });

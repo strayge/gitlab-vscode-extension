@@ -29,6 +29,13 @@ const copyLanguageServerAssets = env => {
   );
 };
 
+export const copyStaticProjectFiles = env => {
+  const files = ['.vscodeignore', 'README.md', 'LICENSE', 'CHANGELOG.md'];
+  files.forEach(file => {
+    fs.copyFileSync(path.join(root, file), path.join(root, `dist-${env}/${file}`));
+  });
+};
+
 export async function cleanBuild(env) {
   await run('rm', ['-rf', `dist-${env}`]);
 }

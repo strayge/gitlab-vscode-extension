@@ -3,61 +3,69 @@ import { DO_NOT_SHOW_VERSION_WARNING, MINIMUM_VERSION } from '../constants';
 import { log } from '../log';
 import { ifVersionGte } from '../utils/if_version_gte';
 import { GitLabPlatformForAccount, GitLabPlatformManager } from '../platform/gitlab_platform';
-import { GetRequest } from '../platform/web_ide';
+import { GetRequest, fetchFromApi } from '../platform/web_ide';
 
-export const versionRequest: GetRequest<{ version: string; enterprise?: boolean }> = {
+export type GitLabVersionResponse = {
+  version: string;
+  enterprise?: boolean;
+};
+export const versionRequest: GetRequest<GitLabVersionResponse> = {
   type: 'rest',
   method: 'GET',
   path: '/version',
 };
+
 export const instanceUrlsWithShownWarnings: Record<string, boolean> = {};
 
 const DO_NOT_SHOW_AGAIN_TEXT = 'Do not show again';
+
+type VersionValidationResult = { valid: true } | { valid: false; current: string; minimum: string };
+
+export const validateGitLabVersion = async (fetcher: {
+  fetchFromApi: fetchFromApi;
+}): Promise<VersionValidationResult> => {
+  const { version } = await fetcher.fetchFromApi(versionRequest);
+  return ifVersionGte<VersionValidationResult>(
+    version,
+    MINIMUM_VERSION,
+    () => ({ valid: true }),
+    () => ({ valid: false, current: version, minimum: MINIMUM_VERSION }),
+  );
+};
 
 const checkVersion = async (
   platform: GitLabPlatformForAccount,
   context: vscode.ExtensionContext,
 ): Promise<void> => {
-  const resp = await platform.fetchFromApi(versionRequest);
-  const version = resp?.version;
-
-  if (!version) {
-    return;
-  }
-
   const { instanceUrl } = platform.account;
 
   if (instanceUrl in instanceUrlsWithShownWarnings) return;
 
-  await ifVersionGte(
-    version,
-    MINIMUM_VERSION,
-    () => undefined,
-    async () => {
-      const warningMessage = `
-        This extension requires GitLab version ${MINIMUM_VERSION} or later.
-        GitLab instance located at: ${instanceUrl} is currently using ${version}.
+  const validationResult = await validateGitLabVersion(platform);
+  if (!validationResult.valid) {
+    const warningMessage = `
+        This extension requires GitLab version ${validationResult.minimum} or later.
+        GitLab instance located at: ${instanceUrl} is currently using ${validationResult.current}.
       `;
 
-      log.warn(warningMessage);
+    log.warn(warningMessage);
 
-      const versionWarningRecords = context.globalState.get<Record<string, boolean>>(
-        DO_NOT_SHOW_VERSION_WARNING,
-      );
+    const versionWarningRecords = context.globalState.get<Record<string, boolean>>(
+      DO_NOT_SHOW_VERSION_WARNING,
+    );
 
-      if (versionWarningRecords?.[instanceUrl]) return;
+    if (versionWarningRecords?.[instanceUrl]) return;
 
-      instanceUrlsWithShownWarnings[instanceUrl] = true;
+    instanceUrlsWithShownWarnings[instanceUrl] = true;
 
-      const action = await vscode.window.showErrorMessage(warningMessage, DO_NOT_SHOW_AGAIN_TEXT);
+    const action = await vscode.window.showErrorMessage(warningMessage, DO_NOT_SHOW_AGAIN_TEXT);
 
-      if (action === DO_NOT_SHOW_AGAIN_TEXT)
-        await context.workspaceState.update(DO_NOT_SHOW_VERSION_WARNING, {
-          ...versionWarningRecords,
-          [instanceUrl]: true,
-        });
-    },
-  );
+    if (action === DO_NOT_SHOW_AGAIN_TEXT)
+      await context.workspaceState.update(DO_NOT_SHOW_VERSION_WARNING, {
+        ...versionWarningRecords,
+        [instanceUrl]: true,
+      });
+  }
 };
 
 export const checkEveryVersion = async (

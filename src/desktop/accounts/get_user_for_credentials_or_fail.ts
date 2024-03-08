@@ -5,10 +5,26 @@ import { UserFriendlyError } from '../errors/user_friendly_error';
 import { personalAccessTokenDetailsRequest } from '../gitlab/api/get_personal_access_token_details';
 import { GitLabService } from '../gitlab/gitlab_service';
 import { Credentials } from './credentials';
+import { validateGitLabVersion } from '../../common/gilab/check_version';
+import { log } from '../../common/log';
+import { HelpError } from '../errors/help_error';
 
 export const getUserForCredentialsOrFail = async (credentials: Credentials): Promise<RestUser> => {
   const gitlabService = new GitLabService(credentials);
   try {
+    let validationResult;
+    try {
+      validationResult = await validateGitLabVersion(gitlabService);
+    } catch (e) {
+      log.debug(`GitLab version check during adding token failed:`, e);
+    }
+    if (validationResult && !validationResult.valid) {
+      throw new HelpError(
+        `Your GitLab instance version is unsupported. Your version is ${validationResult.current} and the minimum supported is ${validationResult.minimum}.`,
+        { section: 'minimum-supported-version' },
+      );
+    }
+
     const tokenInfo = await gitlabService.fetchFromApi(personalAccessTokenDetailsRequest);
 
     const REQUIRED_SCOPES = ['api'];
@@ -20,7 +36,7 @@ export const getUserForCredentialsOrFail = async (credentials: Credentials): Pro
 
     return await gitlabService.fetchFromApi(currentUserRequest);
   } catch (e) {
-    if (e instanceof InsufficientScopesError) {
+    if (e instanceof InsufficientScopesError || e instanceof HelpError) {
       // We already made this as nice one, rethrowing
       throw e;
     }
