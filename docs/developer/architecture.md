@@ -110,7 +110,7 @@ Commands are of two types:
 - Commands that run on GitLab project (such as **Create Snippet**, **Open Current Project on GitLab**). These commands implement the [`ProjectCommand`](../../src/desktop/commands/run_with_valid_project.ts) interface.
 - Commands that don't need a project (such as **Add Account to VS Code**, **Show Extension Logs**). These commands are functions with no arguments.
 
-### Status bar (`src/desktop/status_bar.js`) (desktop-ony)
+### Status bar (`src/desktop/status_bar.js`) (desktop-only)
 
 The status bar is the last row at the bottom of the editor. We add multiple [Status Bar Items](https://code.visualstudio.com/api/extension-capabilities/extending-workbench#status-bar-item) to it to show pipeline status, open MR and closing Issue for the current branch.
 
