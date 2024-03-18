@@ -30,5 +30,11 @@ describe('RepositoryItemModel', () => {
     it('should have project icon', () => {
       expect(item.getTreeItem().iconPath).toEqual(new vscode.ThemeIcon('project'));
     });
+
+    it('should have project folder as a tooltip', () => {
+      expect(item.getTreeItem().tooltip).toBe(
+        projectInRepository.pointer.repository.rawRepository.rootUri.path,
+      );
+    });
   });
 });

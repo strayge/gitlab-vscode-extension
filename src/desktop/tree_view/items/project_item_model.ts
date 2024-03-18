@@ -32,6 +32,9 @@ export class ProjectItemModel extends ItemModel {
       this.projectInRepository.initializationType === 'selected' ? 'selected-project' : '';
     const { Expanded, Collapsed } = vscode.TreeItemCollapsibleState;
     item.collapsibleState = this.#startExpanded ? Expanded : Collapsed;
+    const projectFolderPath =
+      this.projectInRepository.pointer.repository.rawRepository.rootUri.path;
+    item.tooltip = projectFolderPath;
     return item;
   }
 
