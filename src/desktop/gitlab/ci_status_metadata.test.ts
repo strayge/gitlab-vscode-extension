@@ -26,6 +26,16 @@ describe('CI Status Metadata', () => {
       expect(result.name).toBe('Status Unknown');
     });
 
+    it('returns fallback illustration for Failed status', () => {
+      const result = getJobMetadata({
+        ...job,
+        status: 'failed',
+      } as unknown as RestJob);
+
+      expect(result.name).toBe('Failed');
+      expect(result.illustration?.title).toBe('This job does not have a trace.');
+    });
+
     it('returns "Delayed" for a scheduled job', () => {
       const result = getJobMetadata({
         ...job,

@@ -145,6 +145,13 @@ const FAILED_ALLOWED: CiStatusMetadata = {
   contextAction: 'retryable',
 };
 
+const COMMON: Partial<CiStatusMetadata> = {
+  illustration: {
+    image: 'assets/images/empty-job-skipped-md.svg',
+    title: 'This job does not have a trace.',
+  },
+};
+
 const ERASED: Partial<CiStatusMetadata> = {
   illustration: {
     image: 'assets/images/empty-projects-deleted-md.svg',
@@ -164,7 +171,7 @@ export const getJobMetadata = (job: RestJob): CiStatusMetadata => {
   if (job.erased_at) {
     data = { ...data, ...ERASED };
   }
-  return data;
+  return { ...COMMON, ...data };
 };
 
 export const getPipelineMetadata = (pipeline: RestPipeline): CiStatusMetadata =>
