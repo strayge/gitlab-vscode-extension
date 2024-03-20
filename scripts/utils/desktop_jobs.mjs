@@ -3,7 +3,13 @@ import fs from 'node:fs';
 import { copyFile } from 'node:fs/promises';
 import { root, run } from './run_utils.mjs';
 import { createDesktopPackageJson } from './packages.mjs';
-import { prepareWebviews, generateAssets, writePackageJson, commonJobs } from './common_jobs.mjs';
+import {
+  prepareWebviews,
+  generateAssets,
+  writePackageJson,
+  commonJobs,
+  copyStaticProjectFiles,
+} from './common_jobs.mjs';
 import { ENVIRONMENTS } from '../constants.mjs';
 
 const desktopWebviews = {
@@ -45,11 +51,7 @@ export async function checkAndBuildExtension(args = []) {
   await buildExtension(args);
 }
 
-export async function preparePackageFiles() {
-  const files = ['.vscodeignore', 'README.md', 'LICENSE', 'CHANGELOG.md'];
-  files.forEach(file => {
-    fs.copyFileSync(path.join(root, file), path.join(root, `dist-desktop/${file}`));
-  });
+export async function copyNodeModules() {
   await run('cp', ['-R', path.join(root, 'node_modules'), path.join(root, 'dist-desktop')]);
 }
 
@@ -75,6 +77,7 @@ export async function buildDesktop() {
   await Promise.all([
     prepareWebviews(desktopWebviews, ENVIRONMENTS.DESKTOP),
     copyPendingJobAssets(),
+    copyStaticProjectFiles(ENVIRONMENTS.DESKTOP),
     checkAndBuildExtension(['--minify']),
     generateAssets(packageJson, ENVIRONMENTS.DESKTOP),
   ]);
@@ -87,6 +90,7 @@ export async function watchDesktop(signal) {
   const packageJson = createDesktopPackageJson();
   await compileSource();
   await writePackageJson(packageJson, ENVIRONMENTS.DESKTOP);
+  copyStaticProjectFiles(ENVIRONMENTS.DESKTOP);
   await buildExtension(['--watch'], signal);
 }
 

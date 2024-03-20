@@ -12,21 +12,31 @@ import {
 } from './gitlab/api/get_personal_access_token_details';
 import { createFakeFetchFromApi } from '../common/test_utils/create_fake_fetch_from_api';
 import { user } from './test_utils/entities';
+import {
+  GitLabVersionResponse as RestGitLabVersion,
+  versionRequest,
+} from '../common/gilab/check_version';
 
 jest.mock('./gitlab/gitlab_service');
 jest.mock('./accounts/account_service');
 
 describe('token input', () => {
   describe('addAccount', () => {
-    const mockResponses = (
-      currentUser: RestUser | Promise<RestUser>,
-      scopesResponse: PersonalAccessTokenDetails,
-    ) => {
+    const mockResponses = ({
+      currentUser,
+      scopesResponse,
+      versionResponse,
+    }: {
+      currentUser?: RestUser | Promise<RestUser>;
+      scopesResponse?: PersonalAccessTokenDetails;
+      versionResponse?: RestGitLabVersion;
+    }) => {
       jest.mocked(GitLabService).mockImplementation(() =>
         createFakePartial<GitLabService>({
           fetchFromApi: createFakeFetchFromApi(
             { request: currentUserRequest, response: currentUser },
             { request: personalAccessTokenDetailsRequest, response: scopesResponse },
+            { request: versionRequest, response: versionResponse },
           ),
         }),
       );
@@ -40,7 +50,7 @@ describe('token input', () => {
     });
     it('adds account', async () => {
       // simulate API returning user for the instance url and token
-      mockResponses(user, { scopes: ['api'] });
+      mockResponses({ currentUser: user, scopesResponse: { scopes: ['api'] } });
 
       await addAccount();
 
@@ -63,7 +73,7 @@ describe('token input', () => {
         options.password ? 'token' : 'https://gitlab.com/',
       );
       // simulate API returning user for the instance url and token
-      mockResponses(user, { scopes: ['api'] });
+      mockResponses({ currentUser: user, scopesResponse: { scopes: ['api'] } });
 
       await addAccount();
 
@@ -78,16 +88,22 @@ describe('token input', () => {
 
     it('handles Unauthorized error', async () => {
       // simulate API failing with Unauthorized
-      mockResponses(Promise.reject(new FetchError({ status: 401 } as Response, '')), {
-        scopes: ['api'],
+      mockResponses({
+        currentUser: Promise.reject(new FetchError({ status: 401 } as Response, '')),
+        scopesResponse: {
+          scopes: ['api'],
+        },
       });
 
       await expect(addAccount()).rejects.toThrowError(/.*Unauthorized.*/);
     });
     it('handles fetch error', async () => {
       // simulate API returning error response
-      mockResponses(Promise.reject(new FetchError({ status: 404 } as Response, '')), {
-        scopes: ['api'],
+      mockResponses({
+        currentUser: Promise.reject(new FetchError({ status: 404 } as Response, '')),
+        scopesResponse: {
+          scopes: ['api'],
+        },
       });
 
       await expect(addAccount()).rejects.toThrowError(/.*Request failed.*/);
@@ -95,9 +111,18 @@ describe('token input', () => {
 
     it('handles insufficient scopes error', async () => {
       // simulate token with missing scopes
-      mockResponses(user, { scopes: ['read_user', 'some_other_scope'] });
+      mockResponses({
+        currentUser: user,
+        scopesResponse: { scopes: ['read_user', 'some_other_scope'] },
+      });
 
-      await expect(addAccount()).rejects.toThrowError(/.*token is missing 'api' scope.*/);
+      await expect(addAccount()).rejects.toThrow(/token is missing 'api' scope/);
+    });
+
+    it('handles low GitLab version', async () => {
+      mockResponses({ versionResponse: { version: '12.0.0' } });
+
+      await expect(addAccount()).rejects.toThrow(/version is unsupported/);
     });
   });
 });

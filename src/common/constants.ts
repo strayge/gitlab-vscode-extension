@@ -8,4 +8,4 @@ export const MINIMUM_CODE_SUGGESTIONS_VERSION = '16.8.0';
 export const DO_NOT_SHOW_VERSION_WARNING = 'DO_NOT_SHOW_VERSION_WARNING';
 
 // NOTE: This needs to _always_ be a 3 digits
-export const MINIMUM_VERSION = '13.6.0';
+export const MINIMUM_VERSION = '16.1.0';
