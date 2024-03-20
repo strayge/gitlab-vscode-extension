@@ -5,7 +5,7 @@ import { CodeSuggestionsStateManager } from '../code_suggestions/code_suggestion
 import { waitForCancellationToken } from '../utils/wait_for_cancellation_token';
 import { waitForMs } from '../utils/wait_for_ms';
 import { log } from '../log';
-import { COMMAND_CODE_SUGGESTION_STREAM_ACCEPTED } from '../code_suggestions/commands/code_suggestion_stream_accepted';
+import { CODE_SUGGESTION_STREAM_ACCEPTED_COMMAND } from '../code_suggestions/commands/code_suggestion_stream_accepted';
 import { CompletionStream, getStreamContextId } from './completion_stream';
 import { serializeInlineCompletionContext } from './serialization_utils';
 import { isInlineCompletionList } from '../utils/code_suggestions';
@@ -76,9 +76,9 @@ export class LanguageClientMiddleware implements Middleware {
       if (isInlineCompletionList(response)) {
         const command = response.items?.[0]?.command?.command;
         if (command === START_STREAMING_COMMAND) {
-          const streamId = response.items?.[0]?.command?.arguments?.[0];
+          const [streamId, uniqueTrackingId] = response.items?.[0]?.command?.arguments ?? [];
 
-          await this.#listenToIncomingStream(document, position, streamId);
+          await this.#listenToIncomingStream(document, position, streamId, uniqueTrackingId);
           return [];
         }
       }
@@ -96,6 +96,7 @@ export class LanguageClientMiddleware implements Middleware {
     document: vscode.TextDocument,
     position: vscode.Position,
     streamId: string,
+    uniqueTrackingId: string,
   ) {
     if (!this.#client) {
       log.error(
@@ -104,9 +105,12 @@ export class LanguageClientMiddleware implements Middleware {
       return;
     }
 
-    const stream = new CompletionStream(this.#client, document, position, streamId, _stream =>
-      this.#stateManager.setLoadingResource(_stream, false),
-    );
+    const stream = new CompletionStream({
+      client: this.#client,
+      streamId,
+      uniqueTrackingId,
+      onCancelDetached: _stream => this.#stateManager.setLoadingResource(_stream, false),
+    });
 
     try {
       this.#stateManager.setLoadingResource(stream, true);
@@ -144,7 +148,7 @@ export class LanguageClientMiddleware implements Middleware {
 
     const acceptedCommand: vscode.Command = {
       title: 'Code Suggestion Stream Accepted',
-      command: COMMAND_CODE_SUGGESTION_STREAM_ACCEPTED,
+      command: CODE_SUGGESTION_STREAM_ACCEPTED_COMMAND,
       arguments: [stream],
     };
     const { completion } = streamResult.value;

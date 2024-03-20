@@ -16,7 +16,7 @@ import {
   toggleCodeSuggestions,
 } from '../code_suggestions/commands/toggle';
 import {
-  COMMAND_CODE_SUGGESTION_STREAM_ACCEPTED,
+  CODE_SUGGESTION_STREAM_ACCEPTED_COMMAND,
   codeSuggestionStreamAccepted,
 } from '../code_suggestions/commands/code_suggestion_stream_accepted';
 import { GitLabPlatformManagerForCodeSuggestions } from '../code_suggestions/gitlab_platform_manager_for_code_suggestions';
@@ -63,8 +63,8 @@ export const registerLanguageServer = async (
       toggleCodeSuggestions({ stateManager }),
     ),
     vscode.commands.registerCommand(
-      COMMAND_CODE_SUGGESTION_STREAM_ACCEPTED,
-      codeSuggestionStreamAccepted,
+      CODE_SUGGESTION_STREAM_ACCEPTED_COMMAND,
+      codeSuggestionStreamAccepted(client),
     ),
     vscode.workspace.onDidChangeConfiguration(async e => {
       if (!e.affectsConfiguration(CONFIG_NAMESPACE)) {
