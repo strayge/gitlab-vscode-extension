@@ -3,7 +3,15 @@ import { VS_COMMANDS } from '../command_names';
 import { contextUtils } from '../utils/context_utils';
 import { UiError } from '../../common/errors/ui_error';
 
-export type HelpOptions = { section?: string };
+/** The values are slugs used in the README.md URL fragment (#slug) to identify headings */
+export const README_SECTIONS = {
+  SETUP: 'setup',
+  REMOTEFS: 'browse-a-repository-without-cloning',
+  MINIMUM_VERSION: 'minimum-supported-version',
+} as const;
+
+export type ReadmeSection = (typeof README_SECTIONS)[keyof typeof README_SECTIONS];
+export type HelpOptions = { section?: ReadmeSection };
 
 const showMarkdownPreview = async (section?: string) => {
   const help = contextUtils.getEmbededFileUri('README.md').with({ fragment: section });

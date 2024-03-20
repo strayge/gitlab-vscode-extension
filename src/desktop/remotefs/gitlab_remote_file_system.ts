@@ -1,11 +1,11 @@
 import * as vscode from 'vscode';
 import assert from 'assert';
-import { README_SECTIONS, REMOTE_URI_SCHEME } from '../constants';
+import { REMOTE_URI_SCHEME } from '../constants';
 import { FetchError } from '../../common/errors/fetch_error';
 import { GitLabService } from '../gitlab/gitlab_service';
 import { handleError } from '../../common/errors/handle_error';
 import { accountService } from '../accounts/account_service';
-import { HelpError } from '../errors/help_error';
+import { HelpError, README_SECTIONS } from '../errors/help_error';
 import { removeTrailingSlash } from '../utils/remove_trailing_slash';
 import { ReadOnlyFileSystem } from './readonly_file_system';
 import { getGitLabServiceForAccount } from '../gitlab/get_gitlab_service';
