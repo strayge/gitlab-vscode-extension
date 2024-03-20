@@ -5,6 +5,13 @@ import { log } from '../log';
 
 type IteratorType = ReturnType<typeof createStreamIterator>;
 
+interface CompletionStreamOptions {
+  client: BaseLanguageClient;
+  streamId: string;
+  uniqueTrackingId: string;
+  onCancelDetached: (stream: CompletionStream) => void;
+}
+
 /** identifies the document and position for this stream */
 export const getStreamContextId = (document: vscode.TextDocument, position: vscode.Position) =>
   `${document.uri.toString()}|${position.line}|${position.character}`;
@@ -14,18 +21,15 @@ export class CompletionStream {
 
   #id: string;
 
+  #uniqueTrackingId: string;
+
   #cancellationTokenSource: vscode.CancellationTokenSource;
 
   #iterator: IteratorType;
 
-  constructor(
-    client: BaseLanguageClient,
-    document: vscode.TextDocument,
-    position: vscode.Position,
-    streamId: string,
-    onCancelDetached: (stream: CompletionStream) => void,
-  ) {
+  constructor({ client, streamId, uniqueTrackingId, onCancelDetached }: CompletionStreamOptions) {
     this.#id = streamId;
+    this.#uniqueTrackingId = uniqueTrackingId;
     this.#client = client;
     this.#cancellationTokenSource = new vscode.CancellationTokenSource();
     this.#iterator = createStreamIterator(
@@ -39,6 +43,10 @@ export class CompletionStream {
 
   get iterator() {
     return this.#iterator;
+  }
+
+  get trackingId() {
+    return this.#uniqueTrackingId;
   }
 
   cancel() {

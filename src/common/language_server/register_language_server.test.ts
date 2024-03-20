@@ -11,6 +11,7 @@ import { createConfigurationChangeTrigger } from '../test_utils/vscode_fakes';
 import { COMMAND_TOGGLE_CODE_SUGGESTIONS } from '../code_suggestions/commands/toggle';
 import { CodeSuggestionsStateManager } from '../code_suggestions/code_suggestions_state_manager';
 import { CodeSuggestionsGutterIcon } from '../code_suggestions/code_suggestions_gutter_icon';
+import { CODE_SUGGESTION_STREAM_ACCEPTED_COMMAND } from '../code_suggestions/commands/code_suggestion_stream_accepted';
 
 jest.mock('../code_suggestions/code_suggestions_gutter_icon');
 jest.mock('../code_suggestions/code_suggestions_status_bar_item');
@@ -76,7 +77,14 @@ describe('registerLanguageServer', () => {
     );
   });
 
-  it('registers the command to toggle code sugegestions on/off', () => {
+  it('registers streamed suggestion accepted command', () => {
+    expect(vscode.commands.registerCommand).toHaveBeenCalledWith(
+      CODE_SUGGESTION_STREAM_ACCEPTED_COMMAND,
+      expect.any(Function),
+    );
+  });
+
+  it('registers the command to toggle code suggestions on/off', () => {
     expect(vscode.commands.registerCommand).toHaveBeenCalledWith(
       COMMAND_TOGGLE_CODE_SUGGESTIONS,
       expect.any(Function),
