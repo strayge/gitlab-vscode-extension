@@ -33,7 +33,7 @@ To find your GitLab version, visit `/help` (like `https://gitlab.com/help`).
 
 ## Features
 
-_You need to set up your access token(s) to use these features, please see [Setup](#setup) section below._
+_You need to set up your access token to use these features, see [Setup](#setup) section below._
 
 ### Code Suggestions
 
@@ -48,9 +48,11 @@ Code Suggestions is a generative artificial intelligence (AI) model. GitLab sele
 No new additional data is collected to enable this feature. Private non-public GitLab customer data is not used as training data.
 Learn more about [Code Suggestion data usage](https://docs.gitlab.com/ee/user/project/repository/code_suggestions/#code-suggestions-data-usage).
 
-Users should read about the [known limitations](https://docs.gitlab.com/ee/user/project/repository/code_suggestions.html#known-limitations).
+Use the status bar icon to see if code suggestions are enabled.
 
-Report issues by [creating an issue](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/issues/new).
+| enabled                                                               | disabled                                                                | error                                                             | loading                                                               |
+| --------------------------------------------------------------------- | ----------------------------------------------------------------------- | ----------------------------------------------------------------- | --------------------------------------------------------------------- |
+| ![enabled icon](src/assets/icons/gitlab-code-suggestions-enabled.svg) | ![disabled icon](src/assets/icons/gitlab-code-suggestions-disabled.svg) | ![error icon](src/assets/icons/gitlab-code-suggestions-error.svg) | ![loading icon](src/assets/icons/gitlab-code-suggestions-loading.svg) |
 
 #### Set up Code Suggestions
 
