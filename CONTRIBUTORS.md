@@ -32,3 +32,4 @@
 - Ross Kippenbrock [@rosskipp](https://gitlab.com/rosskipp)
 - Mark Gardner [@mjgardner](https://gitlab.com/mjgardner)
 - Lennard Sprong [@X_Sheep](https://gitlab.com/X_Sheep)
+- Florian Dageförde [dagefoerde.florian](https://gitlab.com/dagefoerde.florian)

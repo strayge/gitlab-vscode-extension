@@ -9,9 +9,11 @@
 ### Features
 
 * Add fallback text if CI status does not have illustration ([270bc4f](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/270bc4f7b2757a6c19ac1939266e6321be3334d1))
+  * Implemented by [Lennard Sprong](https://gitlab.com/X_Sheep) with [MR !1466](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/merge_requests/1466) 👍
 * detect unsupported GitLab version when adding token ([5f89b78](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/5f89b784093c6506b02314536e2580659df54838))
 * Send telemetry event when suggestion stream is accepted ([40ce843](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/40ce8431bffb432bd52d3041fced6c835b49b608))
 * Show project folder as tooltip in Merge Request View ([0e1e365](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/0e1e365fc5f906a7d8207c8fdfa9552bd3d2bba8))
+  * Implemented by [Florian Dageförde](https://gitlab.com/dagefoerde.florian) with [MR !1474](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/merge_requests/1474) 👍
 
 
 
