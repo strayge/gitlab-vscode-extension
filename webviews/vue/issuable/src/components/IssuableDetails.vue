@@ -73,7 +73,7 @@ export default {
   <div class="issuable-details">
     <div class="header">
       <span :class="{ [issuable.state]: true }" class="state">{{ stateText }}</span>
-      <span class="capitalize"> opened</span>
+      <span class="capitalize"> opened </span>
       <date :date="issuable.created_at" />
       by
       <user-avatar :user="issuable.author" :show-handle="false" />
