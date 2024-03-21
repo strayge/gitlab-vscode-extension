@@ -1,3 +1,20 @@
+# [4.8.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v4.7.0...v4.8.0) (2024-03-21)
+
+
+### Bug Fixes
+
+* **code-suggestions:** detect and cleanup detached streams ([b68ab53](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/b68ab53329de8c2382ba063cbd50a8b8e375892e))
+
+
+### Features
+
+* Add fallback text if CI status does not have illustration ([270bc4f](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/270bc4f7b2757a6c19ac1939266e6321be3334d1))
+* detect unsupported GitLab version when adding token ([5f89b78](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/5f89b784093c6506b02314536e2580659df54838))
+* Send telemetry event when suggestion stream is accepted ([40ce843](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/40ce8431bffb432bd52d3041fced6c835b49b608))
+* Show project folder as tooltip in Merge Request View ([0e1e365](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/0e1e365fc5f906a7d8207c8fdfa9552bd3d2bba8))
+
+
+
 # [4.7.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v4.6.0...v4.7.0) (2024-03-04)
 
 
