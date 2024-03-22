@@ -13,4 +13,6 @@ dist-browser/
 test_workspace/
 .yalc
 yalc.lock
-
+test/e2e/.wdio-vscode-service/
+test/e2e/allure-report/
+test/e2e/allure-results/

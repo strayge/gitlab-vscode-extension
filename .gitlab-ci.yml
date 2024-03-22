@@ -144,6 +144,26 @@ test-browser-build:
     - npm ci
     - npm run build:browser
 
+test-e2e:
+  stage: test
+  script:
+    - apt-get update
+    - apt-get install -y xvfb libxtst6 libnss3 libgtk-3-0 libxss1 libasound2 libsecret-1-0 libgbm-dev git sudo default-jre
+    - npm ci
+    - npm run package
+    - cd test/e2e
+    - npm install
+    - sudo -u node TEST_GITLAB_TOKEN=$TEST_GITLAB_TOKEN xvfb-run -a npm run test:e2e
+  allow_failure: true
+  artifacts:
+    expire_in: 10 days
+    when: always
+    paths:
+      - '**/**/allure-report/*.html'
+  rules:
+    - if: '$TEST_GITLAB_TOKEN'
+      when: manual
+
 .package:
   stage: package
   script:
