@@ -121,24 +121,28 @@ F[VS Code displays the items in the Tree View]
 
 We are making a trade-off. Because we don't access the extension through the `extension.js`.`activate()` entry function, we'll have less confidence in the extension setup. After changing the configuration (e.g. the way we register commands), we'll have to test the change manually. In return, we get much simpler, reliable, and faster testing.
 
-### Quick side note on missing E2E tests
+### E2E tests
 
-The integration tests provide broad coverage of the functionality, and the preferred decision is to end our testing at the integration level. But the integration tests are not giving us confidence in two areas:
+The current set of E2E tests are designed to test a small subset of end to end user flows to detect regressions that the integration and unit tests would not pick-up. They require a valid access token so the extension can communicate with `gitlab.com`. These tests will ensure that extension functionality is "plugged in" to VS Code for key user workflows. They are not intended to test every possible user flow in the extension.
 
-#### The extension functionality is correctly "plugged in" to VS Code
+They are currently allowed to fail for two reasons:
 
-**A simple example**: We can have a well-implemented and tested command, but we didn't register it in the editor. All tests will pass, but the user can't use the command.
+- So non-project members (e.g. community contributors) can have a passing pipeline. (they will not have access to the token in CI)
+- To gauge reliability over time, to ensure the tests are reliable before blocking MRs
 
-VS Code project itself does have [a few smoke tests](https://github.com/microsoft/vscode/tree/c1f44f4e3e6410b53b74de904562cd507b96aa8c/test/smoke/src/areas) using their custom [driver](https://github.com/microsoft/vscode/blob/c1f44f4e3e6410b53b74de904562cd507b96aa8c/src/vs/platform/driver/node/driver.ts) for interacting with the editor.
+The E2E tests are part of a separate test job in CI and are invoked only when running `npm run test:e2e`
 
-If we find that we release bugs caused by incorrect extension configuration, we might implement a few smoke tests and use the node or chrome driver to run tests simulating the user behavior.
+To run locally, see [`test/e2e/README.md`](../../test/e2e/README.md).
 
-#### Tests don't call real GitLab API
-
-Using a real GitLab instance would have major disadvantages:
-
-- If we set up an E2E test project on `gitlab.com`, we could run E2E tests in the CI. Communication with the `gitlab.com` instance would require a real access token, and so contributors without the Maintainer role wouldn't be able to run the E2E tests suite.
-- The external dependency would severely increase testing time and decrease reliability thanks to network communication.
+```mermaid
+graph TD
+A[WDIO VS Code Extension Service] --> C
+subgraph VSCode
+C["gitlab-vscode-extension"]
+end
+C --> F
+F[GitLab.com]
+```
 
 ## What tests are we going to write
 

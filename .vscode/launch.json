@@ -38,6 +38,17 @@
       ],
       "outFiles": ["${workspaceFolder}/dist-desktop/**/*.js"],
       "preLaunchTask": "npm: prepare:test:integration"
+    },
+    {
+      "name": "E2E Tests",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceRoot}/test/e2e/node_modules/@wdio/cli/bin/wdio.js",
+      "cwd": "${workspaceRoot}/test/e2e",
+      "args": ["wdio.conf.js"],
+      "env": {
+        "TEST_GITLAB_TOKEN": "<token>"
+      }
     }
   ]
 }

@@ -16,5 +16,6 @@
     // TODO migrate catching to the unknown type
     "useUnknownInCatchVariables": false
   },
-  "include": ["src/**/*", "test/**/*"]
+  "include": ["src/**/*", "test/**/*"],
+  "exclude": ["test/e2e/**/*"]
 }
