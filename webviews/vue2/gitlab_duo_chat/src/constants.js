@@ -6,6 +6,7 @@ export const CHAT_MODEL_ROLES = {
 
 export const SPECIAL_MESSAGES = {
   CLEAN: '/clean',
+  CLEAR: '/clear',
   RESET: '/reset',
 };
 

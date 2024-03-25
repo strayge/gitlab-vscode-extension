@@ -101,7 +101,10 @@ export default {
       }
     },
     onSendChatPrompt(question) {
-      const eventType = question === SPECIAL_MESSAGES.CLEAN ? 'cleanChat' : 'newPrompt';
+      const eventType =
+        question === SPECIAL_MESSAGES.CLEAN || question === SPECIAL_MESSAGES.CLEAR
+          ? 'cleanChat'
+          : 'newPrompt';
 
       window.vsCodeApi.postMessage({
         eventType,
