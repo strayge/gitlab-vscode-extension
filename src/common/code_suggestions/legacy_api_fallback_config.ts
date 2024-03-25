@@ -5,23 +5,21 @@ import { log } from '../log';
 import { GitLabPlatformManagerForCodeSuggestions } from './gitlab_platform_manager_for_code_suggestions';
 
 export class LegacyApiFallbackConfig {
-  private tryAgainAfterTimestamp = 0;
+  #manager;
 
-  private manager;
-
-  private isLegacyVersion;
+  #isLegacyVersion;
 
   constructor(manager: GitLabPlatformManagerForCodeSuggestions) {
-    this.manager = manager;
-    this.isLegacyVersion = true;
+    this.#manager = manager;
+    this.#isLegacyVersion = true;
   }
 
   shouldUseModelGateway() {
-    return this.isLegacyVersion;
+    return this.#isLegacyVersion;
   }
 
   flagLegacyVersion() {
-    this.isLegacyVersion = true;
+    this.#isLegacyVersion = true;
   }
 
   async verifyGitLabVersion() {
@@ -33,7 +31,7 @@ export class LegacyApiFallbackConfig {
       return;
     }
 
-    const platform = await this.manager.getGitLabPlatform();
+    const platform = await this.#manager.getGitLabPlatform();
 
     if (!platform) {
       log.error(`Could not intialise API client, falling back to legacy code suggestions API`);
@@ -70,6 +68,6 @@ export class LegacyApiFallbackConfig {
       return;
     }
 
-    this.isLegacyVersion = false;
+    this.#isLegacyVersion = false;
   }
 }
