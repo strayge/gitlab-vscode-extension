@@ -106,12 +106,12 @@ const getIdeVersionContext = () => {
 
 export class CodeSuggestionsTelemetryManager {
   // eslint-disable-next-line no-use-before-define
-  private static instance: CodeSuggestionsTelemetryManager;
+  static #instance: CodeSuggestionsTelemetryManager;
 
-  private suggestions: Map<string, CodeSuggestion>;
+  #suggestions: Map<string, CodeSuggestion>;
 
   private constructor() {
-    this.suggestions = new Map<string, CodeSuggestion>();
+    this.#suggestions = new Map<string, CodeSuggestion>();
   }
 
   public static createSuggestion(language: string, gitlabRealm: GitlabRealm): string {
@@ -122,8 +122,8 @@ export class CodeSuggestionsTelemetryManager {
     const suggestionID = uuid();
     // Garbage collect after time
     setTimeout(() => {
-      if (this.getInstance().suggestions.has(suggestionID)) {
-        this.getInstance().suggestions.delete(suggestionID);
+      if (this.getInstance().#suggestions.has(suggestionID)) {
+        this.getInstance().#suggestions.delete(suggestionID);
       }
     }, GC_TIME);
 
@@ -136,7 +136,7 @@ export class CodeSuggestionsTelemetryManager {
       modelEngine: undefined,
       modelName: undefined,
     };
-    this.getInstance().suggestions.set(suggestionID, suggestion);
+    this.getInstance().#suggestions.set(suggestionID, suggestion);
     this.sendTelemetry(suggestionID).catch(e => log.warn('could not track telemetry', e));
 
     log.debug(`Telemetry: New suggestion ${suggestionID} has been requested`);
@@ -147,7 +147,7 @@ export class CodeSuggestionsTelemetryManager {
   static rejectOpenedSuggestions() {
     log.debug(`Telemetry: Reject all opened suggestions`);
 
-    this.getInstance().suggestions.forEach((suggestion, suggestionID) => {
+    this.getInstance().#suggestions.forEach((suggestion, suggestionID) => {
       if (endStates.includes(suggestion.state)) {
         return;
       }
@@ -159,24 +159,24 @@ export class CodeSuggestionsTelemetryManager {
   public static setSuggestionModel(suggestionID: string, modelName: string, modelEngine: string) {
     log.debug(`Telemetry: Received request to set model for suggestion ${suggestionID}`);
 
-    const suggestion = this.getInstance().suggestions.get(suggestionID);
+    const suggestion = this.getInstance().#suggestions.get(suggestionID);
     if (!suggestion) {
       log.debug(`Telemetry: The suggestion with ${suggestionID} can't be found`);
       return;
     }
 
-    this.getInstance().suggestions.set(suggestionID, { ...suggestion, modelName, modelEngine });
+    this.getInstance().#suggestions.set(suggestionID, { ...suggestion, modelName, modelEngine });
   }
 
   public static setSuggestionStatusCode(suggestionID: string, statusCode?: number): void {
     log.debug(`Telemetry: Received request to set error code for suggestion ${suggestionID}`);
 
-    const suggestion = this.getInstance().suggestions.get(suggestionID);
+    const suggestion = this.getInstance().#suggestions.get(suggestionID);
     if (!suggestion) {
       return;
     }
 
-    this.getInstance().suggestions.set(suggestionID, {
+    this.getInstance().#suggestions.set(suggestionID, {
       ...suggestion,
       statusCode,
     });
@@ -188,7 +188,7 @@ export class CodeSuggestionsTelemetryManager {
   ): void {
     log.debug(`Telemetry: Transist ${suggestionID} to ${newState}`);
 
-    const currentSuggestion = this.getInstance().suggestions.get(suggestionID);
+    const currentSuggestion = this.getInstance().#suggestions.get(suggestionID);
     if (!currentSuggestion) {
       log.debug(`Telemetry: The suggestion with ${suggestionID} can't be found`);
       return;
@@ -216,7 +216,7 @@ export class CodeSuggestionsTelemetryManager {
       );
     }
 
-    this.getInstance().suggestions.set(suggestionID, { ...currentSuggestion, state: newState });
+    this.getInstance().#suggestions.set(suggestionID, { ...currentSuggestion, state: newState });
     this.sendTelemetry(suggestionID).catch(e => log.warn('could not track telemetry', e));
 
     log.debug(`Telemetry: ${suggestionID} transisted from ${currentState} to ${newState}`);
@@ -226,12 +226,12 @@ export class CodeSuggestionsTelemetryManager {
    * this.instance is initialized and if not
    * initializes it.
    */
-  public static getInstance(): CodeSuggestionsTelemetryManager {
-    if (!this.instance) {
-      this.instance = new CodeSuggestionsTelemetryManager();
+  static getInstance(): CodeSuggestionsTelemetryManager {
+    if (!this.#instance) {
+      this.#instance = new CodeSuggestionsTelemetryManager();
     }
 
-    return this.instance;
+    return this.#instance;
   }
 
   public static async rejectSuggestionRequest(reason: RejectCodeSuggestionReason) {
@@ -247,10 +247,10 @@ export class CodeSuggestionsTelemetryManager {
     );
   }
 
-  private static async sendTelemetry(suggestionID: string) {
+  static async sendTelemetry(suggestionID: string) {
     log.debug(`Telemetry: Sending event for suggestion ${suggestionID}`);
 
-    const suggestion = this.getInstance().suggestions.get(suggestionID);
+    const suggestion = this.getInstance().#suggestions.get(suggestionID);
 
     if (!suggestion) {
       log.debug(`Telemetry: The suggestion with ${suggestionID} can't be found`);

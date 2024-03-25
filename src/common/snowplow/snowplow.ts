@@ -31,44 +31,44 @@ function preparePayload(payload: Payload): Record<string, string> {
 }
 
 export class Snowplow {
-  private emitter: Emitter;
+  #emitter: Emitter;
 
-  private options: SnowplowOptions;
+  #options: SnowplowOptions;
 
-  private tracker: TrackerCore;
+  #tracker: TrackerCore;
 
   // eslint-disable-next-line no-use-before-define
-  private static instance: Snowplow;
+  static #instance: Snowplow;
 
   private constructor(options: SnowplowOptions) {
-    this.options = options;
-    this.emitter = new Emitter(
-      this.options.timeInterval,
-      this.options.maxItems,
-      this.sendEvent.bind(this),
+    this.#options = options;
+    this.#emitter = new Emitter(
+      this.#options.timeInterval,
+      this.#options.maxItems,
+      this.#sendEvent.bind(this),
     );
-    this.emitter.start();
-    this.tracker = trackerCore({ callback: this.emitter.add.bind(this.emitter) });
+    this.#emitter.start();
+    this.#tracker = trackerCore({ callback: this.#emitter.add.bind(this.#emitter) });
   }
 
-  public static getInstance(options?: SnowplowOptions): Snowplow {
-    if (!this.instance) {
+  static getInstance(options?: SnowplowOptions): Snowplow {
+    if (!this.#instance) {
       if (!options) {
         throw new Error('Snowplow should be instantiated');
       }
       const sp = new Snowplow(options);
-      Snowplow.instance = sp;
+      Snowplow.#instance = sp;
     }
 
-    return Snowplow.instance;
+    return Snowplow.#instance;
   }
 
-  private async sendEvent(events: PayloadBuilder[]): Promise<void> {
-    if (!this.options.enabled()) {
+  async #sendEvent(events: PayloadBuilder[]): Promise<void> {
+    if (!this.#options.enabled()) {
       return;
     }
 
-    const url = `${this.options.endpoint}/com.snowplowanalytics.snowplow/tp2`;
+    const url = `${this.#options.endpoint}/com.snowplowanalytics.snowplow/tp2`;
     const response = await fetch(url, {
       method: 'POST',
       headers: {
@@ -89,7 +89,7 @@ export class Snowplow {
           event.add('p', 'app');
           event.add('tv', 'js-gitlab');
           event.add('tna', 'gl');
-          event.add('aid', this.options.appId);
+          event.add('aid', this.#options.appId);
 
           return preparePayload(event.build());
         }),
@@ -105,10 +105,10 @@ export class Snowplow {
     event: StructuredEvent,
     context?: SelfDescribingJson[] | null,
   ): Promise<void> {
-    this.tracker.track(buildStructEvent(event), context);
+    this.#tracker.track(buildStructEvent(event), context);
   }
 
   async stop() {
-    await this.emitter.stop();
+    await this.#emitter.stop();
   }
 }

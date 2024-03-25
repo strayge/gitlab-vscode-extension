@@ -71,28 +71,25 @@ export interface CodeSuggestionPrompt {
 const isSaasProject = (project: GitLabProject) => project.webUrl.startsWith(GITLAB_COM_URL);
 
 export class CodeSuggestionsProvider implements vscode.InlineCompletionItemProvider {
-  private server: string;
+  #server: string;
 
-  private debouncedCall?: NodeJS.Timeout;
+  #debouncedCall?: NodeJS.Timeout;
 
-  private debounceTimeMs = 500;
+  #debounceTimeMs = 500;
 
-  private noDebounce: boolean;
+  #noDebounce: boolean;
 
-  private tokenManager: CodeSuggestionsTokenManager;
+  #tokenManager: CodeSuggestionsTokenManager;
 
-  private manager: GitLabPlatformManagerForCodeSuggestions;
+  #manager: GitLabPlatformManagerForCodeSuggestions;
 
-  private stateManager: CodeSuggestionsStateManager;
+  #stateManager: CodeSuggestionsStateManager;
 
-  private legacyApiFallbackConfig: LegacyApiFallbackConfig;
+  #legacyApiFallbackConfig: LegacyApiFallbackConfig;
 
-  private circuitBreaker = new CircuitBreaker(
-    MAX_ERRORS_BEFORE_CIRCUIT_BREAK,
-    CIRCUIT_BREAK_INTERVAL_MS,
-  );
+  #circuitBreaker = new CircuitBreaker(MAX_ERRORS_BEFORE_CIRCUIT_BREAK, CIRCUIT_BREAK_INTERVAL_MS);
 
-  private documentChangesTracker = new DefaultCodeSuggestionsChangeTracker();
+  #documentChangesTracker = new DefaultCodeSuggestionsChangeTracker();
 
   constructor({
     manager,
@@ -105,13 +102,13 @@ export class CodeSuggestionsProvider implements vscode.InlineCompletionItemProvi
     legacyApiFallbackConfig: LegacyApiFallbackConfig;
     noDebounce?: boolean;
   }) {
-    this.server = CodeSuggestionsProvider.#getServer();
-    this.debouncedCall = undefined;
-    this.noDebounce = noDebounce;
-    this.tokenManager = new CodeSuggestionsTokenManager(manager);
-    this.legacyApiFallbackConfig = legacyApiFallbackConfig;
-    this.manager = manager;
-    this.stateManager = stateManager;
+    this.#server = CodeSuggestionsProvider.#getServer();
+    this.#debouncedCall = undefined;
+    this.#noDebounce = noDebounce;
+    this.#tokenManager = new CodeSuggestionsTokenManager(manager);
+    this.#legacyApiFallbackConfig = legacyApiFallbackConfig;
+    this.#manager = manager;
+    this.#stateManager = stateManager;
   }
 
   static #getServer(): string {
@@ -195,17 +192,17 @@ export class CodeSuggestionsProvider implements vscode.InlineCompletionItemProvi
     position: vscode.Position;
     cancellationToken: vscode.CancellationToken;
   }): Promise<vscode.InlineCompletionItem[]> {
-    if (this.circuitBreaker.isBreaking()) {
+    if (this.#circuitBreaker.isBreaking()) {
       CodeSuggestionsTelemetryManager.rejectOpenedSuggestions();
       return [];
     }
 
-    const platform = await this.manager.getGitLabPlatform();
+    const platform = await this.#manager.getGitLabPlatform();
     if (!platform) {
       log.warn(
         'AI Assist: could not obtain suggestions, there is no active project or GitLab account registered. Open GitLab project or authorise to GitLab account with code suggestions enabled to continue.',
       );
-      this.stateManager.setError(true);
+      this.#stateManager.setError(true);
       return [];
     }
 
@@ -237,17 +234,17 @@ export class CodeSuggestionsProvider implements vscode.InlineCompletionItemProvi
     let experiments: Experiment[] = [];
 
     const gitlabMonolithApiAvailable =
-      !this.legacyApiFallbackConfig.shouldUseModelGateway() ||
+      !this.#legacyApiFallbackConfig.shouldUseModelGateway() ||
       isEnabled(FeatureFlag.ForceCodeSuggestionsViaMonolith);
 
     try {
-      this.stateManager.setLoading(true);
+      this.#stateManager.setLoading(true);
       if (gitlabMonolithApiAvailable) {
         response = await CodeSuggestionsProvider.fetchCompletionsFromGitLab(platform, prompt);
       } else {
         // FIXME: when we start supporting SM, we need to get the token from the **platform**, now the project might not match the token
         // Also, passing the project to the API might get deprecated: https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/-/merge_requests/143#note_1419849871
-        const token = await this.tokenManager.getToken();
+        const token = await this.#tokenManager.getToken();
         if (!token) {
           log.error('AI Assist: Could not fetch token');
           return [];
@@ -266,8 +263,8 @@ export class CodeSuggestionsProvider implements vscode.InlineCompletionItemProvi
         CodeSuggestionTelemetryState.LOADED,
       );
 
-      this.stateManager.setError(false);
-      this.circuitBreaker.success();
+      this.#stateManager.setError(false);
+      this.#circuitBreaker.success();
 
       // The previous counts were successfully sent...
       codeSuggestionsTelemetry.resetCounts();
@@ -289,8 +286,8 @@ export class CodeSuggestionsProvider implements vscode.InlineCompletionItemProvi
       }
     } catch (e) {
       log.error(`AI Assist: Error fetching completions: ${e.toString()}`);
-      this.stateManager.setError(true);
-      this.circuitBreaker.error();
+      this.#stateManager.setError(true);
+      this.#circuitBreaker.error();
 
       codeSuggestionsTelemetry.storeExperiments(model, experiments);
       codeSuggestionsTelemetry.incRequestCount(model);
@@ -302,7 +299,7 @@ export class CodeSuggestionsProvider implements vscode.InlineCompletionItemProvi
       );
       return [];
     } finally {
-      this.stateManager.setLoading(false);
+      this.#stateManager.setLoading(false);
     }
     const choices = response.choices || [];
 
@@ -345,14 +342,14 @@ export class CodeSuggestionsProvider implements vscode.InlineCompletionItemProvi
   ): Promise<vscode.InlineCompletionItem[]> {
     CodeSuggestionsTelemetryManager.rejectOpenedSuggestions();
 
-    this.documentChangesTracker.trackCompletionRequest(document, position);
+    this.#documentChangesTracker.trackCompletionRequest(document, position);
 
-    if (this.debouncedCall !== undefined) {
-      clearTimeout(this.debouncedCall);
+    if (this.#debouncedCall !== undefined) {
+      clearTimeout(this.#debouncedCall);
     }
 
     if (
-      this.documentChangesTracker.getLastChangeType(document) === SuggestionChangeType.NoChange &&
+      this.#documentChangesTracker.getLastChangeType(document) === SuggestionChangeType.NoChange &&
       context.selectedCompletionInfo
     ) {
       CodeSuggestionsTelemetryManager.rejectSuggestionRequest(
@@ -362,7 +359,7 @@ export class CodeSuggestionsProvider implements vscode.InlineCompletionItemProvi
     }
 
     if (
-      this.documentChangesTracker.getLastChangeType(document) ===
+      this.#documentChangesTracker.getLastChangeType(document) ===
       SuggestionChangeType.DeletedCharacter
     ) {
       CodeSuggestionsTelemetryManager.rejectSuggestionRequest(
@@ -372,7 +369,7 @@ export class CodeSuggestionsProvider implements vscode.InlineCompletionItemProvi
     }
 
     if (
-      this.documentChangesTracker.getLastChangeType(document) ===
+      this.#documentChangesTracker.getLastChangeType(document) ===
       SuggestionChangeType.RepeatedSpaces
     ) {
       CodeSuggestionsTelemetryManager.rejectSuggestionRequest(
@@ -384,12 +381,12 @@ export class CodeSuggestionsProvider implements vscode.InlineCompletionItemProvi
     return new Promise(resolve => {
       //  In case of a hover, this will be triggered which is not desired as it calls for a new prediction
       if (context.triggerKind === vscode.InlineCompletionTriggerKind.Automatic) {
-        if (this.noDebounce) {
+        if (this.#noDebounce) {
           resolve(this.getCompletions({ document, position, cancellationToken }));
         } else {
-          this.debouncedCall = setTimeout(() => {
+          this.#debouncedCall = setTimeout(() => {
             resolve(this.getCompletions({ document, position, cancellationToken }));
-          }, this.debounceTimeMs);
+          }, this.#debounceTimeMs);
         }
       }
     });
@@ -414,9 +411,9 @@ export class CodeSuggestionsProvider implements vscode.InlineCompletionItemProvi
       body: JSON.stringify(prompt),
     };
 
-    const response = await fetch(this.server, requestOptions);
+    const response = await fetch(this.#server, requestOptions);
 
-    await this.handleErrorReponse(response, traceID);
+    await this.#handleErrorReponse(response, traceID);
 
     const data = await response.json();
     return data;
@@ -439,12 +436,12 @@ export class CodeSuggestionsProvider implements vscode.InlineCompletionItemProvi
     return response;
   }
 
-  private async handleErrorReponse(response: Response, traceID: string) {
+  async #handleErrorReponse(response: Response, traceID: string) {
     if (!response.ok) {
       const body = await response.text().catch(() => undefined);
       CodeSuggestionsTelemetryManager.setSuggestionStatusCode(traceID, response.status);
       throw new Error(
-        `Fetching code suggestions from ${response.url} failed for server ${this.server}. Body: ${body}`,
+        `Fetching code suggestions from ${response.url} failed for server ${this.#server}. Body: ${body}`,
       );
     }
   }

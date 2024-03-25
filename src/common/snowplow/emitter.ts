@@ -9,58 +9,58 @@ enum EmitterState {
 }
 
 export class Emitter {
-  private trackingQueue: PayloadBuilder[] = [];
+  #trackingQueue: PayloadBuilder[] = [];
 
-  private callback: SendEventCallback;
+  #callback: SendEventCallback;
 
-  private timeInterval: number;
+  #timeInterval: number;
 
-  private maxItems: number;
+  #maxItems: number;
 
-  private currentState: EmitterState;
+  #currentState: EmitterState;
 
-  private timeout: NodeJS.Timeout | undefined;
+  #timeout: NodeJS.Timeout | undefined;
 
   constructor(timeInterval: number, maxItems: number, callback: SendEventCallback) {
-    this.maxItems = maxItems;
-    this.timeInterval = timeInterval;
-    this.callback = callback;
-    this.currentState = EmitterState.STOPPED;
+    this.#maxItems = maxItems;
+    this.#timeInterval = timeInterval;
+    this.#callback = callback;
+    this.#currentState = EmitterState.STOPPED;
   }
 
   add(data: PayloadBuilder) {
-    this.trackingQueue.push(data);
+    this.#trackingQueue.push(data);
 
-    if (this.trackingQueue.length >= this.maxItems) {
-      this.drainQueue().catch(() => {});
+    if (this.#trackingQueue.length >= this.#maxItems) {
+      this.#drainQueue().catch(() => {});
     }
   }
 
-  private async drainQueue(): Promise<void> {
-    if (this.trackingQueue.length > 0) {
-      const copyOfTrackingQueue = this.trackingQueue.map(e => e);
-      this.trackingQueue = [];
-      await this.callback(copyOfTrackingQueue);
+  async #drainQueue(): Promise<void> {
+    if (this.#trackingQueue.length > 0) {
+      const copyOfTrackingQueue = this.#trackingQueue.map(e => e);
+      this.#trackingQueue = [];
+      await this.#callback(copyOfTrackingQueue);
     }
   }
 
   start() {
-    this.timeout = setTimeout(async () => {
-      await this.drainQueue();
+    this.#timeout = setTimeout(async () => {
+      await this.#drainQueue();
 
-      if (this.currentState !== EmitterState.STOPPING) {
+      if (this.#currentState !== EmitterState.STOPPING) {
         this.start();
       }
-    }, this.timeInterval);
-    this.currentState = EmitterState.STARTED;
+    }, this.#timeInterval);
+    this.#currentState = EmitterState.STARTED;
   }
 
   async stop() {
-    this.currentState = EmitterState.STOPPING;
-    if (this.timeout) {
-      clearTimeout(this.timeout);
+    this.#currentState = EmitterState.STOPPING;
+    if (this.#timeout) {
+      clearTimeout(this.#timeout);
     }
-    this.timeout = undefined;
-    await this.drainQueue();
+    this.#timeout = undefined;
+    await this.#drainQueue();
   }
 }

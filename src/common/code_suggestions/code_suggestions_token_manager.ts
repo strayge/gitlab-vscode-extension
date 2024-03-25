@@ -16,30 +16,30 @@ const tokenRequest: PostRequest<CompletionToken> = {
 };
 
 export class CodeSuggestionsTokenManager {
-  private manager: GitLabPlatformManagerForCodeSuggestions;
+  #manager: GitLabPlatformManagerForCodeSuggestions;
 
-  private currentToken: CompletionToken | undefined;
+  #currentToken: CompletionToken | undefined;
 
   constructor(manager: GitLabPlatformManagerForCodeSuggestions) {
-    this.manager = manager;
+    this.#manager = manager;
   }
 
   async getToken(): Promise<CompletionToken | undefined> {
-    if (this.currentToken) {
+    if (this.#currentToken) {
       const unixTimestampNow = Math.floor(new Date().getTime() / 1000);
-      if (unixTimestampNow < this.currentToken.created_at + this.currentToken.expires_in) {
-        return this.currentToken;
+      if (unixTimestampNow < this.#currentToken.created_at + this.#currentToken.expires_in) {
+        return this.#currentToken;
       }
     }
 
-    const platform = await this.manager.getGitLabPlatform();
+    const platform = await this.#manager.getGitLabPlatform();
     if (!platform) {
       return undefined;
     }
 
     const token = await platform.fetchFromApi(tokenRequest);
-    this.currentToken = token;
+    this.#currentToken = token;
 
-    return this.currentToken;
+    return this.#currentToken;
   }
 }
