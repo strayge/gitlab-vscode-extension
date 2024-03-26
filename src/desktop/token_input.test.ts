@@ -122,7 +122,7 @@ describe('token input', () => {
     it('handles low GitLab version', async () => {
       mockResponses({ versionResponse: { version: '12.0.0' } });
 
-      await expect(addAccount()).rejects.toThrow(/version is unsupported/);
+      await expect(addAccount()).rejects.toThrow(/extension requires GitLab version/);
     });
   });
 });
