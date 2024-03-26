@@ -48,11 +48,14 @@ Code Suggestions is a generative artificial intelligence (AI) model. GitLab sele
 No new additional data is collected to enable this feature. Private non-public GitLab customer data is not used as training data.
 Learn more about [Code Suggestion data usage](https://docs.gitlab.com/ee/user/project/repository/code_suggestions/#code-suggestions-data-usage).
 
-Use the status bar icon to see if code suggestions are enabled.
+Use the status bar icon to see if code suggestions are enabled:
 
-| enabled                                                               | disabled                                                                | error                                                             | loading                                                               |
-| --------------------------------------------------------------------- | ----------------------------------------------------------------------- | ----------------------------------------------------------------- | --------------------------------------------------------------------- |
-| ![enabled icon](src/assets/icons/gitlab-code-suggestions-enabled.svg) | ![disabled icon](src/assets/icons/gitlab-code-suggestions-disabled.svg) | ![error icon](src/assets/icons/gitlab-code-suggestions-error.svg) | ![loading icon](src/assets/icons/gitlab-code-suggestions-loading.svg) |
+| Status   | Icon                                                                    |
+| -------- | ----------------------------------------------------------------------- |
+| Enabled  | ![enabled icon](src/assets/icons/gitlab-code-suggestions-enabled.svg)   |
+| Disabled | ![disabled icon](src/assets/icons/gitlab-code-suggestions-disabled.svg) |
+| Loading  | ![loading icon](src/assets/icons/gitlab-code-suggestions-loading.svg)   |
+| Error    | ![error icon](src/assets/icons/gitlab-code-suggestions-error.svg)       |
 
 #### Set up Code Suggestions
 

@@ -20,7 +20,7 @@ export const getUserForCredentialsOrFail = async (credentials: Credentials): Pro
     }
     if (validationResult && !validationResult.valid) {
       throw new HelpError(
-        `Your GitLab instance version is unsupported. Your version is ${validationResult.current} and the minimum supported is ${validationResult.minimum}.`,
+        `This extension requires GitLab version ${validationResult.minimum} or later, but you're using ${validationResult.current}.`,
         { section: 'minimum-supported-version' },
       );
     }

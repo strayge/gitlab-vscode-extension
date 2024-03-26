@@ -44,8 +44,7 @@ const checkVersion = async (
   const validationResult = await validateGitLabVersion(platform);
   if (!validationResult.valid) {
     const warningMessage = `
-        This extension requires GitLab version ${validationResult.minimum} or later.
-        GitLab instance located at: ${instanceUrl} is currently using ${validationResult.current}.
+        This extension requires GitLab version ${validationResult.minimum} or later, but ${instanceUrl} is using ${validationResult.current}.
       `;
 
     log.warn(warningMessage);
