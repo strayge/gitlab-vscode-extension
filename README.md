@@ -76,7 +76,7 @@ To use Code Generation:
 
 1. Add a comment to a supported file type.
 1. In the comment, use natural language to describe the code you want to build.
-1. Press <kbd>Enter</kbd> to indicate that you want generation to start
+1. Press <kbd>Enter</kbd> to start generating code.
 1. To accept the generated code:
    - To accept the entire suggestion, press <kbd>Tab</kbd>.
    - To accept the suggestion line-by-line, select **Accept Line**.
