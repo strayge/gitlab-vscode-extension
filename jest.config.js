@@ -4,9 +4,9 @@
 module.exports = {
   preset: 'ts-jest',
   clearMocks: true,
-  coverageDirectory: 'coverage',
   coverageProvider: 'v8',
-  coverageReporters: ['lcov', 'text'],
+  coverageReporters: ['cobertura'],
+  coverageDirectory: './reports',
   roots: ['src'],
   reporters: [
     'default',

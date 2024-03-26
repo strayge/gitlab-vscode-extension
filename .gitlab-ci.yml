@@ -104,8 +104,10 @@ test-unit:
   artifacts:
     when: always
     reports:
-      junit:
-        - reports/unit.xml
+      junit: reports/unit.xml
+      coverage_report:
+        coverage_format: cobertura
+        path: reports/cobertura-coverage.xml
 
 test-integration:
   stage: test
@@ -131,12 +133,9 @@ test-webview2:
   script:
     - cd webviews/vue2
     - npm ci
-    - npm run test -- --coverage
+    - npm run test
   artifacts:
     when: always
-    reports:
-      junit:
-        - reports/unit.xml
 
 test-browser-build:
   stage: test
