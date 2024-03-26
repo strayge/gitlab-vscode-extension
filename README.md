@@ -76,12 +76,13 @@ To use Code Generation:
 
 1. Add a comment to a supported file type.
 1. In the comment, use natural language to describe the code you want to build.
+1. Press <kbd>Enter</kbd> to indicate that you want generation to start
 1. To accept the generated code:
    - To accept the entire suggestion, press <kbd>Tab</kbd>.
    - To accept the suggestion line-by-line, select **Accept Line**.
    - To accept the suggestion word-by-word, press <kbd>Command</kbd> + <kbd>→</kbd> (right arrow).
 
-![Demo of Code Generation in use](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/raw/d20455832b118aa92ca7f634166e2b14a1c7a5c5/docs/assets/streaming.gif)
+![Demo of Code Generation in use](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/raw/058288b8fe5d7252248ad8e4783fe59af73aab7f/docs/assets/streaming.gif)
 
 You can [disable the streaming function](docs/user/troubleshooting.md#disable-streaming), if needed.
 
