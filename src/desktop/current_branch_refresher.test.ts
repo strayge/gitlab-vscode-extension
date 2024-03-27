@@ -7,7 +7,7 @@ import {
   job,
   projectInRepository,
   externalStatus,
-  securityReport,
+  securityReportComparer,
 } from './test_utils/entities';
 import { getGitLabService } from './gitlab/get_gitlab_service';
 import { getTrackingBranchName } from './git/get_tracking_branch_name';
@@ -71,7 +71,7 @@ describe('CurrentBranchRefrehser', () => {
 
     it('returns valid state if GitLab service returns pipeline and mr and security scans', async () => {
       asMock(getTrackingBranchName).mockResolvedValue('branch');
-      asMock(getAllSecurityReports).mockReturnValue(securityReport);
+      asMock(getAllSecurityReports).mockReturnValue(securityReportComparer);
 
       const state = await CurrentBranchRefresher.getState(projectInRepository, false);
 
@@ -79,7 +79,7 @@ describe('CurrentBranchRefrehser', () => {
       expect(branchState.pipeline).toEqual(pipeline);
       expect(branchState.mr).toEqual(mr);
       expect(branchState.issues).toEqual([issue]);
-      expect(branchState.securityFindings).toEqual(securityReport);
+      expect(branchState.securityFindings).toEqual(securityReportComparer);
     });
 
     it('returns valid state if repository has checked out a tag', async () => {

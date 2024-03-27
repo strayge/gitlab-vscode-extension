@@ -6,7 +6,7 @@ import {
   job,
   issue,
   projectInRepository,
-  securityReport,
+  securityReportComparer,
 } from '../test_utils/entities';
 import { CurrentBranchDataProvider } from './current_branch_data_provider';
 import { ItemModel } from './items/item_model';
@@ -169,7 +169,7 @@ describe('CurrentBranchDataProvider', () => {
           currentBranchProvider.refresh({
             ...branchState,
             pipeline: { ...pipeline, status: 'success' },
-            securityFindings: securityReport,
+            securityFindings: securityReportComparer,
           });
 
           const [, , , securityItem] = await currentBranchProvider.getChildren(undefined);
@@ -211,7 +211,7 @@ describe('CurrentBranchDataProvider', () => {
               status: pipelineStatus,
             },
             securityFindings: {
-              ...securityReport,
+              ...securityReportComparer,
               status: securityReportStatus,
             },
           };
