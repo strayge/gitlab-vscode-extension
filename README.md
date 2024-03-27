@@ -59,16 +59,12 @@ Use the status bar icon to see if code suggestions are enabled:
 
 #### Set up Code Suggestions
 
-You must meet all these conditions to use Code Suggestions:
+To set up Code Suggestions:
 
-- You must be using GitLab Enterprise Edition.
-- For self-managed installations, Code Suggestions must be
-  [enabled for your instance](https://docs.gitlab.com/ee/user/project/repository/code_suggestions/self_managed.html).
-- For GitLab.com, Code Suggestions must be
-  enabled for your top-level group. See instructions
-  [for SaaS](https://docs.gitlab.com/ee/user/group/manage.html#enable-code-suggestions-for-a-group).
-
-If you meet all these conditions, continue [setting up this extension](#setup) to use Code Suggestions.
+1. Ensure your GitLab instance and organization
+   [meets all the requirements](https://docs.gitlab.com/ee/user/project/repository/code_suggestions/#use-code-suggestions)
+   to use Code Suggestions.
+1. [Set up this extension](#setup) and connect it to your instance.
 
 #### Use Code Generation
 
