@@ -7,7 +7,7 @@ import { createFakeRepository } from './fake_git_extension';
 import { GqlSecurityReportFinding } from '../gitlab/graphql/get_security_finding';
 import { GqlProjectWithRepoInfo } from '../gitlab/api/get_projects_with_repository_info';
 import {
-  GqlSecurityFindingReport,
+  GqlSecurityFindingReportComparer,
   GqlSecurityFinding,
 } from '../gitlab/security_findings/api/get_security_finding_report';
 import { project } from '../../common/test_utils/entities';
@@ -279,7 +279,7 @@ export const securityFindingFixed: GqlSecurityFinding[] = [
   },
 ];
 
-export const securityReport: GqlSecurityFindingReport = {
+export const securityReportComparer: GqlSecurityFindingReportComparer = {
   status: 'PARSED',
   report: {
     baseReportCreatedAt: '2023-04-18T02:10:10.460Z',

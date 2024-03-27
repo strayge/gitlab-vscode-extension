@@ -1,13 +1,13 @@
 import * as vscode from 'vscode';
 import { ItemModel } from '../item_model';
 
-import { GqlSecurityFindingReport } from '../../../gitlab/security_findings/api/get_security_finding_report';
+import { GqlSecurityFindingReportComparer } from '../../../gitlab/security_findings/api/get_security_finding_report';
 import { SecurityFindingsGroupItem } from './security_findings_group_item';
 import { ProjectInRepository } from '../../../gitlab/new_project';
 import { SecurityResultsType, securityResultsLabels } from './constants';
 
 export class SecurityResultsItemModel extends ItemModel {
-  readonly #securityReport?: GqlSecurityFindingReport;
+  readonly #securityReportComparer?: GqlSecurityFindingReportComparer;
 
   readonly #securityResultsType: SecurityResultsType;
 
@@ -16,17 +16,17 @@ export class SecurityResultsItemModel extends ItemModel {
   constructor(
     projectInRepository: ProjectInRepository,
     securityResultsType: SecurityResultsType,
-    securityReport?: GqlSecurityFindingReport,
+    securityReportComparer?: GqlSecurityFindingReportComparer,
   ) {
     super();
-    this.#securityReport = securityReport;
+    this.#securityReportComparer = securityReportComparer;
     this.#securityResultsType = securityResultsType;
     this.#projectInRepository = projectInRepository;
   }
 
   isCollapsible(): boolean {
     return Boolean(
-      this.#securityReport &&
+      this.#securityReportComparer &&
         (this.#securityResultsType === 'COMPLETE' ||
           this.#securityResultsType === 'PARSING' ||
           this.#securityResultsType === 'PIPELINE_RUNNING'),
@@ -52,14 +52,14 @@ export class SecurityResultsItemModel extends ItemModel {
   async getChildren(): Promise<ItemModel[]> {
     const securityFindingGroups: ItemModel[] = [];
 
-    if (this.#securityReport && this.isCollapsible()) {
+    if (this.#securityReportComparer && this.isCollapsible()) {
       const status = this.#securityResultsType;
 
       securityFindingGroups.push(
         new SecurityFindingsGroupItem(
           'ADDED',
           status,
-          this.#securityReport.report?.added || [],
+          this.#securityReportComparer.report?.added || [],
           this.#projectInRepository,
         ),
       );
@@ -67,7 +67,7 @@ export class SecurityResultsItemModel extends ItemModel {
         new SecurityFindingsGroupItem(
           'FIXED',
           status,
-          this.#securityReport.report?.fixed || [],
+          this.#securityReportComparer.report?.fixed || [],
           this.#projectInRepository,
         ),
       );

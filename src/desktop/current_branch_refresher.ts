@@ -12,7 +12,7 @@ import { getCurrentBranchName } from './git/get_current_branch';
 import { GitLabService } from './gitlab/gitlab_service';
 import { getTagsForHead } from './git/get_tags_for_head';
 import { DetachedHeadError } from './errors/detached_head_error';
-import { GqlSecurityFindingReport } from './gitlab/security_findings/api/get_security_finding_report';
+import { GqlSecurityFindingReportComparer } from './gitlab/security_findings/api/get_security_finding_report';
 import { getPipelinesForRef } from './gitlab/api/get_pipelines_for_ref';
 import { getPipelineAndMrForBranch } from './gitlab/get_pipeline_and_mr_for_branch';
 import { getAllSecurityReports } from './gitlab/security_findings/get_all_security_reports';
@@ -26,7 +26,7 @@ export interface BranchState {
   pipeline?: RestPipeline;
   jobs: RestJob[];
   userInitiated: boolean;
-  securityFindings?: GqlSecurityFindingReport;
+  securityFindings?: GqlSecurityFindingReportComparer;
 }
 
 export interface TagState {

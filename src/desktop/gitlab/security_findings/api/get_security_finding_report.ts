@@ -32,7 +32,7 @@ export interface GqlSecurityReport {
   fixed: GqlSecurityFinding[];
 }
 
-export interface GqlSecurityFindingReport {
+export interface GqlSecurityFindingReportComparer {
   status: SecurityReportStatus;
   statusReason?: string;
   report?: GqlSecurityReport;
@@ -41,7 +41,7 @@ export interface GqlSecurityFindingReport {
 export interface GetSecurityFindingsReportQuery {
   project: {
     mergeRequest: {
-      findingReportsComparer: GqlSecurityFindingReport;
+      findingReportsComparer: GqlSecurityFindingReportComparer;
     };
   };
 }

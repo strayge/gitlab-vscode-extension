@@ -1,6 +1,6 @@
 import { getAllSecurityReports } from './get_all_security_reports';
 import {
-  securityReport,
+  securityReportComparer,
   securityFindingFixed,
   securityFindingAdded,
   mr,
@@ -12,7 +12,7 @@ import {
   GetSecurityFindingsReportQuery,
   reportTypes,
   querySecurityFindingReport,
-  GqlSecurityFindingReport,
+  GqlSecurityFindingReportComparer,
   SecurityReportStatus,
   GqlSecurityReport,
 } from './api/get_security_finding_report';
@@ -41,7 +41,7 @@ const createTestResponse = ({
 }): GetSecurityFindingsReportQuery => ({
   project: {
     mergeRequest: {
-      findingReportsComparer: <GqlSecurityFindingReport>{
+      findingReportsComparer: <GqlSecurityFindingReportComparer>{
         status,
         report,
         statusReason,
@@ -63,7 +63,7 @@ describe('getAllSecurityReports', () => {
         createTestResponse({
           status: 'PARSED',
           report: {
-            ...securityReport.report,
+            ...securityReportComparer.report,
             added: securityFindingAdded,
             fixed: securityFindingFixed,
           } as GqlSecurityReport,
@@ -91,7 +91,7 @@ describe('getAllSecurityReports', () => {
     expect(result).toEqual({
       status: 'PARSED',
       report: {
-        ...securityReport.report,
+        ...securityReportComparer.report,
         added: reportTypes.flatMap(() => securityFindingAdded),
         fixed: reportTypes.flatMap(() => securityFindingFixed),
       },
@@ -136,7 +136,7 @@ describe('getAllSecurityReports', () => {
             createTestResponse({
               status: 'PARSED',
               report: {
-                ...securityReport.report,
+                ...securityReportComparer.report,
                 added: securityFindingAdded,
                 fixed: securityFindingFixed,
               } as GqlSecurityReport,
@@ -155,7 +155,7 @@ describe('getAllSecurityReports', () => {
 
   it('returns non empty reports', async () => {
     const mockedReport = {
-      ...securityReport.report,
+      ...securityReportComparer.report,
       added: securityFindingAdded,
       fixed: securityFindingFixed,
     } as GqlSecurityReport;

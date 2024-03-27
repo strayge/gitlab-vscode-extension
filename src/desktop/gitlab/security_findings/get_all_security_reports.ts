@@ -2,7 +2,7 @@ import { GitLabProject } from '../../../common/platform/gitlab_project';
 import { GitLabService } from '../gitlab_service';
 import { log } from '../../../common/log';
 import {
-  GqlSecurityFindingReport,
+  GqlSecurityFindingReportComparer,
   getSecurityFindingsReport,
   GetSecurityFindingsReportQuery,
   reportTypes,
@@ -14,9 +14,9 @@ import { REQUIRED_VERSIONS } from '../../constants';
  * Only `added` and `fixed` properties are merged, other values are used from the `target` report.
  */
 const mergeReports = (
-  target: GqlSecurityFindingReport,
-  source: GqlSecurityFindingReport,
-): GqlSecurityFindingReport => {
+  target: GqlSecurityFindingReportComparer,
+  source: GqlSecurityFindingReportComparer,
+): GqlSecurityFindingReportComparer => {
   if (target?.report && source?.report) {
     return {
       ...target,
@@ -33,18 +33,21 @@ const mergeReports = (
   };
 };
 
-const findingsReport = (reports: GetSecurityFindingsReportQuery[]): GqlSecurityFindingReport[] =>
+const findingsReport = (
+  reports: GetSecurityFindingsReportQuery[],
+): GqlSecurityFindingReportComparer[] =>
   reports?.map(r => r?.project.mergeRequest.findingReportsComparer);
 
 const validFindingReports = (
   reports: GetSecurityFindingsReportQuery[],
-): GqlSecurityFindingReport[] => findingsReport(reports).filter(r => !hasEmptyReport(r));
+): GqlSecurityFindingReportComparer[] => findingsReport(reports).filter(r => !hasEmptyReport(r));
 
-const hasEmptyReport = (report: GqlSecurityFindingReport): boolean =>
+const hasEmptyReport = (report: GqlSecurityFindingReportComparer): boolean =>
   report.status === 'ERROR' &&
   Boolean(report.statusReason?.match(/This merge request does not have .* reports/));
 
-const hasParsingReport = (report: GqlSecurityFindingReport): boolean => report.status === 'PARSING';
+const hasParsingReport = (report: GqlSecurityFindingReportComparer): boolean =>
+  report.status === 'PARSING';
 
 const hasParsingReports = (reports: GetSecurityFindingsReportQuery[]): boolean =>
   findingsReport(reports).some(r => hasParsingReport(r));
@@ -53,7 +56,7 @@ export const getAllSecurityReports = async (
   gitlabService: GitLabService,
   project: GitLabProject,
   mr: RestMr,
-): Promise<GqlSecurityFindingReport | undefined> => {
+): Promise<GqlSecurityFindingReportComparer | undefined> => {
   try {
     await gitlabService.validateVersion(
       'Security Findings',

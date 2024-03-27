@@ -1,8 +1,8 @@
 import { SecurityResultsItemModel } from './security_results_item_model';
-import { securityReport, projectInRepository } from '../../../test_utils/entities';
+import { securityReportComparer, projectInRepository } from '../../../test_utils/entities';
 import {
   GqlSecurityFinding,
-  GqlSecurityFindingReport,
+  GqlSecurityFindingReportComparer,
 } from '../../../gitlab/security_findings/api/get_security_finding_report';
 
 describe('SecurityResultsItemModel', () => {
@@ -25,7 +25,7 @@ describe('SecurityResultsItemModel', () => {
         const item = new SecurityResultsItemModel(
           projectInRepository,
           resultType,
-          securityReport,
+          securityReportComparer,
         ).getTreeItem();
         expect(item.label).toBe(label);
         expect(item.description).toBe(description);
@@ -53,7 +53,7 @@ describe('SecurityResultsItemModel', () => {
         const children = await new SecurityResultsItemModel(
           projectInRepository,
           resultType,
-          securityReport,
+          securityReportComparer,
         ).getChildren();
         expect(children).toHaveLength(childrenCount);
       },
@@ -63,7 +63,7 @@ describe('SecurityResultsItemModel', () => {
       const children = await new SecurityResultsItemModel(
         projectInRepository,
         'COMPLETE',
-        securityReport,
+        securityReportComparer,
       ).getChildren();
       expect(children).toHaveLength(2);
       expect(children.map(x => x.getTreeItem().label)).toEqual(['New findings', 'Fixed findings']);
@@ -71,11 +71,11 @@ describe('SecurityResultsItemModel', () => {
 
     it('renders added and fixed dropdowns when no vulnerability present', async () => {
       const children = await new SecurityResultsItemModel(projectInRepository, 'COMPLETE', <
-        GqlSecurityFindingReport
+        GqlSecurityFindingReportComparer
       >{
-        ...securityReport,
+        ...securityReportComparer,
         report: {
-          ...securityReport.report,
+          ...securityReportComparer.report,
           fixed: <GqlSecurityFinding[]>[],
           added: <GqlSecurityFinding[]>[],
         },
