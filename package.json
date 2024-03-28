@@ -301,7 +301,7 @@
   "dependencies": {
     "@anycable/core": "^0.8.0",
     "@gitlab-org/gitlab-lsp": "^4.3.0",
-    "@snowplow/tracker-core": "3.22.1",
+    "@snowplow/tracker-core": "3.23.0",
     "cross-fetch": "^4.0.0",
     "dayjs": "^1.11.10",
     "graphql": "^16.8.1",
