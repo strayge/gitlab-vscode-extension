@@ -11,6 +11,7 @@ import { OAUTH_CLIENT_ID, OAUTH_REDIRECT_URI } from '../../constants';
 import { GITLAB_COM_URL } from '../../../common/constants';
 import { generateSecret } from '../../../common/utils/generate_secret';
 import { TokenExchangeService, tokenExchangeService } from '../../gitlab/token_exchange_service';
+import { log } from '../../../common/log';
 
 const generateCodeChallengeFromVerifier = (v: string) => {
   const sha256 = (plain: string) => {
@@ -165,14 +166,19 @@ export class GitLabAuthenticationProvider implements vscode.AuthenticationProvid
         reject(new Error(`Authentication URL ${uri} didn't contain 'code' query param.`));
         return;
       }
-      const account = await this.#tokenExchangeService.createOAuthAccountFromCode({
-        instanceUrl: GITLAB_COM_URL,
-        grantType: 'authorization_code',
-        code,
-        codeVerifier,
-        scopes,
-      });
-      resolve(account);
+      try {
+        const account = await this.#tokenExchangeService.createOAuthAccountFromCode({
+          instanceUrl: GITLAB_COM_URL,
+          grantType: 'authorization_code',
+          code,
+          codeVerifier,
+          scopes,
+        });
+        resolve(account);
+      } catch (e) {
+        log.error('OAuth flow: Creating account from code failed: ', e);
+        reject(e);
+      }
     };
 }
 
