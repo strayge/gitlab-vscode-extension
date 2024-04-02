@@ -1,8 +1,8 @@
 import * as vscode from 'vscode';
-import assert from 'assert';
 import { AccountService } from './accounts/account_service';
 import { gitExtensionWrapper } from './git/git_extension_wrapper';
 import { GitLabPlatformManager } from '../common/platform/gitlab_platform';
+import { log } from '../common/log';
 
 const openRepositoryCount = (): number => gitExtensionWrapper.gitRepositories.length;
 export class ExtensionState {
@@ -26,7 +26,11 @@ export class ExtensionState {
   }
 
   private hasAnyAccounts(): boolean {
-    assert(this.accountService, 'ExtensionState has not been initialized.');
+    if (!this.accountService) {
+      const error = new Error('ExtensionState has not been initialized.');
+      log.error('we call account service, but it is not present', error);
+      throw error;
+    }
     return this.accountService.getAllAccounts().length > 0;
   }
 
