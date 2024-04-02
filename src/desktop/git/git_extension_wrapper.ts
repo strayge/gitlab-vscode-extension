@@ -15,31 +15,31 @@ import { handleError } from '../../common/errors/handle_error';
 export class GitExtensionWrapper implements vscode.Disposable {
   apiListeners: vscode.Disposable[] = [];
 
-  private enablementListener?: vscode.Disposable;
+  #enablementListener?: vscode.Disposable;
 
   #gitRepositories: GitRepository[] = [];
 
-  private repositoryCountChangedEmitter = new vscode.EventEmitter<void>();
+  #repositoryCountChangedEmitter = new vscode.EventEmitter<void>();
 
   /** Gets triggered when user adds or removes repository or when user enables and disables the git extension */
-  onRepositoryCountChanged = this.repositoryCountChangedEmitter.event;
+  onRepositoryCountChanged = this.#repositoryCountChangedEmitter.event;
 
-  private gitApi?: API;
+  #gitApi?: API;
 
-  private gitExtension?: GitExtension;
+  #gitExtension?: GitExtension;
 
-  private async onDidChangeGitExtensionEnablement(enabled: boolean) {
+  async onDidChangeGitExtensionEnablement(enabled: boolean) {
     if (enabled) {
-      this.register();
-      await this.addRepositories(this.gitApi?.repositories ?? []);
+      this.#register();
+      await this.#addRepositories(this.#gitApi?.repositories ?? []);
     } else {
-      this.repositoryCountChangedEmitter.fire();
+      this.#repositoryCountChangedEmitter.fire();
       this.disposeApiListeners();
     }
   }
 
   get gitBinaryPath(): string {
-    const path = this.gitApi?.git.path;
+    const path = this.#gitApi?.git.path;
     assert(path, 'Could not get git binary path from the Git extension.');
     return path;
   }
@@ -49,65 +49,65 @@ export class GitExtensionWrapper implements vscode.Disposable {
   }
 
   getRepositoryForFile(fileUri: vscode.Uri): GitRepository | undefined {
-    const rawRepository = this.gitApi?.getRepository(fileUri);
+    const rawRepository = this.#gitApi?.getRepository(fileUri);
     if (!rawRepository) return undefined;
     const result = this.gitRepositories.find(r => r.hasSameRootAs(rawRepository));
     if (!result) log.warn(`GitExtensionWrapper is missing repository for ${rawRepository.rootUri}`);
     return result;
   }
 
-  private register() {
-    assert(this.gitExtension);
+  #register() {
+    assert(this.#gitExtension);
     try {
-      this.gitApi = this.gitExtension.getAPI(1);
+      this.#gitApi = this.#gitExtension.getAPI(1);
       [
-        new GitLabRemoteSourceProviderRepository(this.gitApi),
-        this.gitApi.registerCredentialsProvider(gitlabCredentialsProvider),
-        this.gitApi.onDidOpenRepository(r => this.addRepositories([r])),
-        this.gitApi.onDidCloseRepository(r => this.removeRepository(r)),
+        new GitLabRemoteSourceProviderRepository(this.#gitApi),
+        this.#gitApi.registerCredentialsProvider(gitlabCredentialsProvider),
+        this.#gitApi.onDidOpenRepository(r => this.#addRepositories([r])),
+        this.#gitApi.onDidCloseRepository(r => this.#removeRepository(r)),
       ];
     } catch (err) {
       handleError(err);
     }
   }
 
-  private async addRepositories(repositories: Repository[]) {
+  async #addRepositories(repositories: Repository[]) {
     await Promise.all(repositories.map(r => r.status())); // make sure the repositories are initialized
     this.#gitRepositories = [
       ...this.#gitRepositories,
       ...repositories.map(r => new GitRepositoryImpl(r)),
     ];
-    this.repositoryCountChangedEmitter.fire();
+    this.#repositoryCountChangedEmitter.fire();
   }
 
-  private removeRepository(repository: Repository) {
+  #removeRepository(repository: Repository) {
     this.#gitRepositories = this.#gitRepositories.filter(gr => !gr.hasSameRootAs(repository));
-    this.repositoryCountChangedEmitter.fire();
+    this.#repositoryCountChangedEmitter.fire();
   }
 
   disposeApiListeners(): void {
-    this.gitApi = undefined;
+    this.#gitApi = undefined;
     this.apiListeners.forEach(d => d?.dispose());
     this.apiListeners = [];
   }
 
   dispose(): void {
     this.disposeApiListeners();
-    this.enablementListener?.dispose();
+    this.#enablementListener?.dispose();
   }
 
   async init(): Promise<void> {
     try {
-      this.gitExtension = vscode.extensions.getExtension<GitExtension>('vscode.git')?.exports;
-      if (!this.gitExtension) {
+      this.#gitExtension = vscode.extensions.getExtension<GitExtension>('vscode.git')?.exports;
+      if (!this.#gitExtension) {
         log.error('Could not get Git Extension');
         return;
       }
-      this.enablementListener = this.gitExtension.onDidChangeEnablement(
+      this.#enablementListener = this.#gitExtension.onDidChangeEnablement(
         this.onDidChangeGitExtensionEnablement,
         this,
       );
-      await this.onDidChangeGitExtensionEnablement(this.gitExtension.enabled);
+      await this.onDidChangeGitExtensionEnablement(this.#gitExtension.enabled);
     } catch (error) {
       handleError(error);
     }

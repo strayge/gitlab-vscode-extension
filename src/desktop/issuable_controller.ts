@@ -51,7 +51,7 @@ class IssuableController implements RepositoryRootWebviewProvider {
     this.context = context;
   }
 
-  private createPanel(issuable: RestIssuable) {
+  #createPanel(issuable: RestIssuable) {
     assert(this.context);
     const title = `${issuable.title.slice(0, 20)}...`;
 
@@ -66,7 +66,7 @@ class IssuableController implements RepositoryRootWebviewProvider {
   }
 
   // eslint-disable-next-line class-methods-use-this
-  private createMessageHandler =
+  #createMessageHandler =
     (
       panel: vscode.WebviewPanel,
       issuable: RestIssuable,
@@ -118,7 +118,7 @@ class IssuableController implements RepositoryRootWebviewProvider {
       }
     };
 
-  private getIconPathForIssuable(issuable: RestIssuable) {
+  #getIconPathForIssuable(issuable: RestIssuable) {
     const getIconUri = (shade: string, file: string) =>
       vscode.Uri.file(
         path.join(this.context!.extensionPath, 'src', 'assets', 'images', shade, file),
@@ -139,7 +139,7 @@ class IssuableController implements RepositoryRootWebviewProvider {
       openedPanel.reveal();
       return openedPanel;
     }
-    const newPanel = await this.create(issuable, repositoryRoot);
+    const newPanel = await this.#create(issuable, repositoryRoot);
     this.openedPanels[panelKey] = newPanel;
     newPanel.onDidDispose(() => {
       this.openedPanels[panelKey] = undefined;
@@ -147,13 +147,13 @@ class IssuableController implements RepositoryRootWebviewProvider {
     return newPanel;
   }
 
-  private async create(issuable: RestIssuable, repositoryRoot: string) {
+  async #create(issuable: RestIssuable, repositoryRoot: string) {
     assert(this.context);
     const projectInRepository = gitlabProjectRepository.getProjectOrFail(repositoryRoot);
 
-    const panel = this.createPanel(issuable);
+    const panel = this.#createPanel(issuable);
     panel.webview.html = await prepareWebviewSource(panel.webview, this.context, 'issuable');
-    panel.iconPath = this.getIconPathForIssuable(issuable);
+    panel.iconPath = this.#getIconPathForIssuable(issuable);
     panel.repositoryRoot = repositoryRoot;
 
     await initPanelIfActive(panel, issuable, getGitLabService(projectInRepository));
@@ -162,7 +162,7 @@ class IssuableController implements RepositoryRootWebviewProvider {
     });
 
     panel.webview.onDidReceiveMessage(
-      this.createMessageHandler(panel, issuable, projectInRepository),
+      this.#createMessageHandler(panel, issuable, projectInRepository),
     );
     return panel;
   }

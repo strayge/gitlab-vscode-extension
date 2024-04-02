@@ -19,12 +19,12 @@ export class GitLabChatController implements vscode.WebviewViewProvider {
     this.#api = new GitLabChatApi(manager);
     this.#view = new GitLabChatView(context);
     this.#view.onViewMessage(this.viewMessageHandler.bind(this));
-    this.#view.onDidBecomeVisible(this.restoreHistory.bind(this));
+    this.#view.onDidBecomeVisible(this.#restoreHistory.bind(this));
   }
 
   async resolveWebviewView(webviewView: vscode.WebviewView) {
     await this.#view.resolveWebviewView(webviewView);
-    await this.restoreHistory();
+    await this.#restoreHistory();
   }
 
   async viewMessageHandler(message: ViewEmittedMessage) {
@@ -77,14 +77,14 @@ export class GitLabChatController implements vscode.WebviewViewProvider {
     if (!record.content) return;
 
     await this.#view.show();
-    await this.sendNewPrompt(record);
+    await this.#sendNewPrompt(record);
 
     if (record.errors.length > 0) {
       await vscode.window.showErrorMessage(record.errors[0]);
       return;
     }
 
-    await this.addToChat(record);
+    await this.#addToChat(record);
 
     if (record.type === 'newConversation') return;
 
@@ -93,19 +93,19 @@ export class GitLabChatController implements vscode.WebviewViewProvider {
       state: 'pending',
       requestId: record.requestId,
     });
-    await this.addToChat(responseRecord);
+    await this.#addToChat(responseRecord);
 
     try {
-      await this.#api.subscribeToUpdates(this.subscriptionUpdateHandler.bind(this), record.id);
+      await this.#api.subscribeToUpdates(this.#subscriptionUpdateHandler.bind(this), record.id);
     } catch (err) {
       log.error(err);
     }
     // Fallback if websocket fails or disabled.
-    await Promise.all([this.refreshRecord(record), this.refreshRecord(responseRecord)]);
+    await Promise.all([this.#refreshRecord(record), this.#refreshRecord(responseRecord)]);
   }
 
-  private async subscriptionUpdateHandler(data: AiCompletionResponseMessageType) {
-    const record = this.findRecord(data);
+  async #subscriptionUpdateHandler(data: AiCompletionResponseMessageType) {
+    const record = this.#findRecord(data);
 
     if (!record) return;
 
@@ -125,18 +125,18 @@ export class GitLabChatController implements vscode.WebviewViewProvider {
     await this.#view.updateRecord(record);
   }
 
-  private async restoreHistory() {
+  async #restoreHistory() {
     this.chatHistory.forEach(async record => {
       await this.#view.addRecord(record);
     }, this);
   }
 
-  private async addToChat(record: GitLabChatRecord) {
+  async #addToChat(record: GitLabChatRecord) {
     this.chatHistory.push(record);
     await this.#view.addRecord(record);
   }
 
-  private async sendNewPrompt(record: GitLabChatRecord) {
+  async #sendNewPrompt(record: GitLabChatRecord) {
     if (!record.content) throw new Error('Trying to send prompt without content.');
 
     try {
@@ -151,7 +151,7 @@ export class GitLabChatController implements vscode.WebviewViewProvider {
     }
   }
 
-  private async refreshRecord(record: GitLabChatRecord) {
+  async #refreshRecord(record: GitLabChatRecord) {
     if (!record.requestId) {
       throw Error('requestId must be present!');
     }
@@ -171,7 +171,7 @@ export class GitLabChatController implements vscode.WebviewViewProvider {
     await this.#view.updateRecord(record);
   }
 
-  private findRecord(data: { requestId: string; role: string }) {
+  #findRecord(data: { requestId: string; role: string }) {
     return this.chatHistory.find(
       r => r.requestId === data.requestId && r.role.toLowerCase() === data.role.toLowerCase(),
     );

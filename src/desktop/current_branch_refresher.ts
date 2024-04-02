@@ -66,19 +66,19 @@ const getJobs = async (
 };
 
 export class CurrentBranchRefresher {
-  private refreshTimer?: NodeJS.Timeout;
+  #refreshTimer?: NodeJS.Timeout;
 
-  private branchTrackingTimer?: NodeJS.Timeout;
+  #branchTrackingTimer?: NodeJS.Timeout;
 
   #stateChangedEmitter = new vscode.EventEmitter<TreeState>();
 
   onStateChanged = this.#stateChangedEmitter.event;
 
-  private lastRefresh = dayjs().subtract(1, 'minute');
+  #lastRefresh = dayjs().subtract(1, 'minute');
 
-  private previousBranchName = '';
+  #previousBranchName = '';
 
-  private latestState: TreeState = INVALID_STATE;
+  #latestState: TreeState = INVALID_STATE;
 
   init() {
     this.clearAndSetInterval();
@@ -87,7 +87,7 @@ export class CurrentBranchRefresher {
       if (!state.focused) {
         return;
       }
-      if (dayjs().diff(this.lastRefresh, 'second') > 30) {
+      if (dayjs().diff(this.#lastRefresh, 'second') > 30) {
         await this.clearAndSetIntervalAndRefresh();
       }
     });
@@ -95,13 +95,13 @@ export class CurrentBranchRefresher {
     // changes. The logic becomes much more complex and the state changes
     // (Repository.state.onDidChange()) are triggered many times per second.
     // We wouldn't save any CPU cycles, just increased the complexity of this extension.
-    this.branchTrackingTimer = setInterval(async () => {
+    this.#branchTrackingTimer = setInterval(async () => {
       const projectInRepository = getActiveProject();
       const currentBranch =
         projectInRepository &&
         getCurrentBranchName(projectInRepository.pointer.repository.rawRepository);
-      if (currentBranch && currentBranch !== this.previousBranchName) {
-        this.previousBranchName = currentBranch;
+      if (currentBranch && currentBranch !== this.#previousBranchName) {
+        this.#previousBranchName = currentBranch;
         await this.clearAndSetIntervalAndRefresh();
       }
     }, 1000);
@@ -113,8 +113,8 @@ export class CurrentBranchRefresher {
   }
 
   clearAndSetInterval(): void {
-    global.clearInterval(this.refreshTimer!);
-    this.refreshTimer = setInterval(async () => {
+    global.clearInterval(this.#refreshTimer!);
+    this.#refreshTimer = setInterval(async () => {
       if (!vscode.window.state.focused) return;
       await this.refresh();
     }, 30000);
@@ -122,16 +122,16 @@ export class CurrentBranchRefresher {
 
   async refresh(userInitiated = false) {
     const projectInRepository = getActiveProject();
-    this.latestState = await CurrentBranchRefresher.getState(projectInRepository, userInitiated);
-    this.#stateChangedEmitter.fire(this.latestState);
-    this.lastRefresh = dayjs();
+    this.#latestState = await CurrentBranchRefresher.getState(projectInRepository, userInitiated);
+    this.#stateChangedEmitter.fire(this.#latestState);
+    this.#lastRefresh = dayjs();
   }
 
   async getOrRetrieveState(): Promise<TreeState> {
-    if (this.latestState.type === 'invalid') {
+    if (this.#latestState.type === 'invalid') {
       await this.refresh(false);
     }
-    return this.latestState;
+    return this.#latestState;
   }
 
   static async getPipelineAndMrForHead(
@@ -209,8 +209,8 @@ export class CurrentBranchRefresher {
   }
 
   stopTimers(): void {
-    global.clearInterval(this.refreshTimer!);
-    global.clearInterval(this.branchTrackingTimer!);
+    global.clearInterval(this.#refreshTimer!);
+    global.clearInterval(this.#branchTrackingTimer!);
   }
 
   dispose() {

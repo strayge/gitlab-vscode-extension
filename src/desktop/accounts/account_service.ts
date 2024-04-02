@@ -83,7 +83,7 @@ export class AccountService {
 
   secrets: SecretsForAccounts = {};
 
-  private onDidChangeEmitter = new EventEmitter<void>();
+  #onDidChangeEmitter = new EventEmitter<void>();
 
   async init(context: ExtensionContext): Promise<void> {
     this.context = context;
@@ -98,10 +98,10 @@ export class AccountService {
   }
 
   get onDidChange(): Event<void> {
-    return this.onDidChangeEmitter.event;
+    return this.#onDidChangeEmitter.event;
   }
 
-  private get accountMap(): Record<string, AccountWithoutSecret | undefined> {
+  get #accountMap(): Record<string, AccountWithoutSecret | undefined> {
     assert(this.context);
     return this.context.globalState.get(ACCOUNTS_KEY, {});
   }
@@ -146,7 +146,7 @@ export class AccountService {
     // worst-case scenario we replace one set of valid credentials with another
     // we can refresh the cache
     await this.reloadCache();
-    const { accountMap } = this;
+    const accountMap = this.#accountMap;
 
     if (accountMap[account.id]) {
       throw new Error(
@@ -161,7 +161,7 @@ export class AccountService {
       [account.id]: accountWithoutSecret,
     });
 
-    this.onDidChangeEmitter.fire();
+    this.#onDidChangeEmitter.fire();
   }
 
   async #validateSecretIsUpToDate(accountId: string) {
@@ -201,7 +201,7 @@ export class AccountService {
 
     const { secret } = splitAccount(account);
     await this.#storeSecret(account.id, secret);
-    this.onDidChangeEmitter.fire();
+    this.#onDidChangeEmitter.fire();
   }
 
   /** Loads the latest secrets from OS Keychain, useful when other VS Code Windows manipulates the secrets. */
@@ -216,19 +216,19 @@ export class AccountService {
           `Cached account IDs: ${Object.keys(oldSecrets)}, ` +
           `OS Keychain account IDs: ${Object.keys(newSecrets)}`,
       );
-      this.onDidChangeEmitter.fire();
+      this.#onDidChangeEmitter.fire();
     }
     return { oldSecrets, newSecrets };
   }
 
   async removeAccount(accountId: string) {
     assert(this.context);
-    const { accountMap } = this;
+    const accountMap = this.#accountMap;
     delete accountMap[accountId];
 
     await this.context.globalState.update(ACCOUNTS_KEY, accountMap);
     await this.#removeToken(accountId);
-    this.onDidChangeEmitter.fire();
+    this.#onDidChangeEmitter.fire();
   }
 
   async getUpToDateRemovableAccounts(): Promise<AccountWithoutSecret[]> {
@@ -237,7 +237,7 @@ export class AccountService {
   }
 
   #getRemovableAccounts(): AccountWithoutSecret[] {
-    return Object.values(this.accountMap).filter(notNullOrUndefined);
+    return Object.values(this.#accountMap).filter(notNullOrUndefined);
   }
 
   #getRemovableAccountsWithTokens(): Account[] {
