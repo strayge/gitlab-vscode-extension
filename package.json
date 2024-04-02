@@ -293,7 +293,7 @@
     "simple-git": "^3.24.0",
     "sinon": "^17.0.1",
     "ts-jest": "^29.1.2",
-    "typescript": "^5.3.3",
+    "typescript": "^5.4.3",
     "vsce": "^2.15.0",
     "vscode-test": "^1.6.1",
     "webfont": "^11.2.26"
