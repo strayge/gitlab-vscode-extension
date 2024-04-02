@@ -299,7 +299,7 @@
     "webfont": "^11.2.26"
   },
   "dependencies": {
-    "@anycable/core": "^0.8.0",
+    "@anycable/core": "^0.8.2",
     "@gitlab-org/gitlab-lsp": "^4.3.0",
     "@snowplow/tracker-core": "3.23.0",
     "cross-fetch": "^4.0.0",
