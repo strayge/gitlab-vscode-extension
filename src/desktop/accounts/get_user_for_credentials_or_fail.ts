@@ -7,7 +7,7 @@ import { GitLabService } from '../gitlab/gitlab_service';
 import { Credentials } from './credentials';
 import { validateGitLabVersion } from '../../common/gilab/check_version';
 import { log } from '../../common/log';
-import { HelpError } from '../errors/help_error';
+import { HelpError, README_SECTIONS } from '../errors/help_error';
 
 export const getUserForCredentialsOrFail = async (credentials: Credentials): Promise<RestUser> => {
   const gitlabService = new GitLabService(credentials);
@@ -21,7 +21,7 @@ export const getUserForCredentialsOrFail = async (credentials: Credentials): Pro
     if (validationResult && !validationResult.valid) {
       throw new HelpError(
         `This extension requires GitLab version ${validationResult.minimum} or later, but you're using ${validationResult.current}.`,
-        { section: 'minimum-supported-version' },
+        { section: README_SECTIONS.MINIMUM_VERSION },
       );
     }
 
