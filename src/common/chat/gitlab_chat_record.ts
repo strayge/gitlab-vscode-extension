@@ -66,7 +66,7 @@ export class GitLabChatRecord {
     this.role = role;
     this.content = content;
     this.contentHtml = contentHtml;
-    this.type = type ?? this.detectType();
+    this.type = type ?? this.#detectType();
     this.state = state ?? 'ready';
     this.requestId = requestId;
     this.errors = errors ?? [];
@@ -91,7 +91,7 @@ export class GitLabChatRecord {
     Object.assign(this, convertedAttributes);
   }
 
-  private detectType(): ChatRecordType {
+  #detectType(): ChatRecordType {
     if (this.content === SPECIAL_MESSAGES.RESET) {
       return 'newConversation';
     }

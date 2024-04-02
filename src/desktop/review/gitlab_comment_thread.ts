@@ -44,7 +44,7 @@ export class GitLabCommentThread {
     this.#vsThread.state = gqlDiscussion.resolved
       ? vscode.CommentThreadState.Resolved
       : vscode.CommentThreadState.Unresolved;
-    this.updateThreadContext();
+    this.#updateThreadContext();
   }
 
   async toggleResolved(): Promise<void> {
@@ -59,10 +59,10 @@ export class GitLabCommentThread {
     );
 
     this.#vsThread.state = newState;
-    this.updateThreadContext();
+    this.#updateThreadContext();
   }
 
-  private allowedToResolve(): boolean {
+  #allowedToResolve(): boolean {
     const [firstNote] = this.#gqlDiscussion.notes.nodes;
     assert(firstNote);
     return firstNote.userPermissions.resolveNote;
@@ -80,13 +80,13 @@ export class GitLabCommentThread {
   }
 
   startEdit(comment: GitLabComment): void {
-    this.changeOneComment(comment.id, c =>
+    this.#changeOneComment(comment.id, c =>
       c.withMode(vscode.CommentMode.Editing).setOriginalBody(),
     );
   }
 
   cancelEdit(comment: GitLabComment): void {
-    this.changeOneComment(comment.id, c => c.withMode(vscode.CommentMode.Preview).renderBody());
+    this.#changeOneComment(comment.id, c => c.withMode(vscode.CommentMode.Preview).renderBody());
   }
 
   async submitEdit(comment: GitLabComment): Promise<void> {
@@ -96,7 +96,7 @@ export class GitLabCommentThread {
       comment.gqlNote.body, // this is what we think is the latest version stored in API
       this.#mr,
     );
-    this.changeOneComment(comment.id, c =>
+    this.#changeOneComment(comment.id, c =>
       c.markBodyAsSubmitted().withMode(vscode.CommentMode.Preview),
     );
   }
@@ -114,7 +114,7 @@ export class GitLabCommentThread {
     };
   }
 
-  private changeOneComment(id: string, changeFn: (c: GitLabComment) => GitLabComment): void {
+  #changeOneComment(id: string, changeFn: (c: GitLabComment) => GitLabComment): void {
     this.#vsThread.comments = this.#vsThread.comments.map(c => {
       if (c instanceof GitLabComment && c.id === id) {
         return changeFn(c);
@@ -123,11 +123,11 @@ export class GitLabCommentThread {
     });
   }
 
-  private updateThreadContext() {
+  #updateThreadContext() {
     // when user doesn't have permission to resolve the discussion we don't show the
     // resolve/unresolve buttons at all (`context` stays `undefined`) because otherwise
     // user would be presented with buttons that don't do anything when clicked
-    if (this.#gqlDiscussion.resolvable && this.allowedToResolve()) {
+    if (this.#gqlDiscussion.resolvable && this.#allowedToResolve()) {
       this.#vsThread.contextValue =
         this.#vsThread.state === vscode.CommentThreadState.Resolved ? 'resolved' : 'unresolved';
     }

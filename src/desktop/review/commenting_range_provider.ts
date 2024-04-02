@@ -8,28 +8,28 @@ const lastLineEmpty = (document: vscode.TextDocument): boolean => {
   return lastLIne.isEmptyOrWhitespace;
 };
 export class CommentingRangeProvider implements vscode.CommentingRangeProvider {
-  private mr: RestMr;
+  #mr: RestMr;
 
-  private mrVersion: RestMrVersion;
+  #mrVersion: RestMrVersion;
 
   constructor(mr: RestMr, mrVersion: RestMrVersion) {
-    this.mr = mr;
-    this.mrVersion = mrVersion;
+    this.#mr = mr;
+    this.#mrVersion = mrVersion;
   }
 
   provideCommentingRanges(document: vscode.TextDocument): vscode.Range[] {
     const { uri } = document;
     if (uri.scheme !== REVIEW_URI_SCHEME) return [];
     const params = fromReviewUri(uri);
-    if (params.mrId !== this.mr.id || params.projectId !== this.mr.project_id || !params.path) {
+    if (params.mrId !== this.#mr.id || params.projectId !== this.#mr.project_id || !params.path) {
       return [];
     }
-    const oldFile = params.commit === this.mrVersion.base_commit_sha;
+    const oldFile = params.commit === this.#mrVersion.base_commit_sha;
     if (oldFile) {
       const endOfRange = lastLineEmpty(document) ? document.lineCount - 2 : document.lineCount - 1;
       return [new vscode.Range(new vscode.Position(0, 0), new vscode.Position(endOfRange, 0))];
     }
-    const result = getAddedLinesForFile(this.mrVersion, params.path);
+    const result = getAddedLinesForFile(this.#mrVersion, params.path);
     return result.map(
       l => new vscode.Range(new vscode.Position(l - 1, 0), new vscode.Position(l - 1, 0)),
     );

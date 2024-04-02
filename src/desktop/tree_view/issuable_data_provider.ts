@@ -10,11 +10,11 @@ import { NoProjectItem } from './items/no_project_item';
 import { ProjectItemModel } from './items/project_item_model';
 
 export class IssuableDataProvider implements vscode.TreeDataProvider<ItemModel | vscode.TreeItem> {
-  private eventEmitter = new vscode.EventEmitter<void>();
+  #eventEmitter = new vscode.EventEmitter<void>();
 
-  private children: ItemModel[] = [];
+  #children: ItemModel[] = [];
 
-  onDidChangeTreeData = this.eventEmitter.event;
+  onDidChangeTreeData = this.#eventEmitter.event;
 
   constructor() {
     extensionState.onDidChangeValid(this.refresh, this);
@@ -25,7 +25,7 @@ export class IssuableDataProvider implements vscode.TreeDataProvider<ItemModel |
   async getChildren(el: ItemModel | undefined): Promise<(ItemModel | vscode.TreeItem)[]> {
     if (el) return el.getChildren();
 
-    this.children.forEach(ch => ch.dispose());
+    this.#children.forEach(ch => ch.dispose());
     if (!extensionState.isValid()) return []; // show welcome screen
     const { customQueries } = getExtensionConfiguration();
     const children = gitExtensionWrapper.gitRepositories.map(r => {
@@ -39,7 +39,7 @@ export class IssuableDataProvider implements vscode.TreeDataProvider<ItemModel |
       }
       return new NoProjectItem(r);
     });
-    this.children = children.filter((c): c is ProjectItemModel => c instanceof ProjectItemModel);
+    this.#children = children.filter((c): c is ProjectItemModel => c instanceof ProjectItemModel);
     return children;
   }
 
@@ -55,7 +55,7 @@ export class IssuableDataProvider implements vscode.TreeDataProvider<ItemModel |
   }
 
   refresh(): void {
-    this.eventEmitter.fire();
+    this.#eventEmitter.fire();
   }
 }
 
