@@ -37,22 +37,22 @@ export class GitLabRemoteSourceProvider implements RemoteSourceProvider {
 
   readonly supportsQuery = true;
 
-  private gitlabService: GitLabService;
+  #gitlabService: GitLabService;
 
   constructor(account: Account) {
     this.name = `GitLab (${account.instanceUrl} - ${account.username})`;
-    this.gitlabService = getGitLabServiceForAccount(account);
+    this.#gitlabService = getGitLabServiceForAccount(account);
   }
 
   async lookupByPath(path: string): Promise<GitLabRemote | undefined> {
-    const { project } = await this.gitlabService.fetchFromApi(getProjectWithRepositoryInfo(path));
+    const { project } = await this.#gitlabService.fetchFromApi(getProjectWithRepositoryInfo(path));
     if (!project) return undefined;
 
     return remoteForProject(project);
   }
 
   async getRemoteSources(query?: string): Promise<GitLabRemote[]> {
-    const result = await this.gitlabService.fetchFromApi(
+    const result = await this.#gitlabService.fetchFromApi(
       getProjectsWithRepositoryInfo({
         search: query,
       }),

@@ -40,6 +40,8 @@ export class Snowplow {
   // eslint-disable-next-line no-use-before-define
   static #instance: Snowplow;
 
+  // constructors can't be made private with #
+  // eslint-disable-next-line no-restricted-syntax
   private constructor(options: SnowplowOptions) {
     this.#options = options;
     this.#emitter = new Emitter(

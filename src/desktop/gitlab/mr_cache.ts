@@ -21,7 +21,7 @@ const getId = (mrId: number, projectInRepository: ProjectInRepository): string =
 };
 
 export class MrCacheImpl implements MrCache {
-  private mrCache: Record<string, CachedMr> = {};
+  #mrCache: Record<string, CachedMr> = {};
 
   async reloadMr(mr: RestMr, projectInRepository: ProjectInRepository): Promise<CachedMr> {
     const mrVersion = await getGitLabService(projectInRepository).getMrDiff(mr);
@@ -29,12 +29,12 @@ export class MrCacheImpl implements MrCache {
       mr,
       mrVersion,
     };
-    this.mrCache[getId(mr.id, projectInRepository)] = cachedMr;
+    this.#mrCache[getId(mr.id, projectInRepository)] = cachedMr;
     return cachedMr;
   }
 
   getMr(id: number, projectInRepository: ProjectInRepository): CachedMr | undefined {
-    return this.mrCache[getId(id, projectInRepository)];
+    return this.#mrCache[getId(id, projectInRepository)];
   }
 }
 

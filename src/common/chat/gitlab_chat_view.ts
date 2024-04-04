@@ -108,31 +108,31 @@ export class GitLabChatView {
   }
 
   async cleanChat() {
-    await this.sendChatViewCommand({ eventType: 'cleanChat' });
+    await this.#sendChatViewCommand({ eventType: 'cleanChat' });
   }
 
   async addRecord(record: GitLabChatRecord) {
-    await this.sendChatViewCommand({
+    await this.#sendChatViewCommand({
       eventType: 'newRecord',
       record,
     });
   }
 
   async updateRecord(record: GitLabChatRecord) {
-    await this.sendChatViewCommand({
+    await this.#sendChatViewCommand({
       eventType: 'updateRecord',
       record,
     });
   }
 
   async setLoadingState(isLoading: boolean) {
-    await this.sendChatViewCommand({
+    await this.#sendChatViewCommand({
       eventType: 'setLoadingState',
       isLoading,
     });
   }
 
-  private async sendChatViewCommand(message: ViewCommand) {
+  async #sendChatViewCommand(message: ViewCommand) {
     if (!this.#chatView) {
       log.warn('Trying to send webview chat message without a webview.');
       return;

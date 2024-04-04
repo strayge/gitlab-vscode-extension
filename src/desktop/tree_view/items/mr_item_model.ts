@@ -74,7 +74,7 @@ const uriForDiscussion = (
 };
 
 export class MrItemModel extends ItemModel {
-  private allUrisWithComments?: string[];
+  #allUrisWithComments?: string[];
 
   readonly mr: RestMr;
 
@@ -99,7 +99,7 @@ export class MrItemModel extends ItemModel {
     return item;
   }
 
-  private get overviewItem() {
+  get #overviewItem() {
     const result = new vscode.TreeItem('Overview');
     result.iconPath = new vscode.ThemeIcon('note');
     result.command = {
@@ -110,7 +110,7 @@ export class MrItemModel extends ItemModel {
     return result;
   }
 
-  private async getMrDiscussions(): Promise<GqlTextDiffDiscussion[]> {
+  async #getMrDiscussions(): Promise<GqlTextDiffDiscussion[]> {
     try {
       const discussions = await getGitLabService(this.projectInRepository).getDiscussions({
         issuable: this.mr,
@@ -134,11 +134,11 @@ export class MrItemModel extends ItemModel {
     const { mrVersion } = await mrCache.reloadMr(this.mr, this.projectInRepository);
 
     // don't initialize comments twice
-    if (!this.allUrisWithComments) {
-      const discussions = await this.getMrDiscussions();
-      await this.addAllCommentsToVsCode(mrVersion, discussions);
+    if (!this.#allUrisWithComments) {
+      const discussions = await this.#getMrDiscussions();
+      await this.#addAllCommentsToVsCode(mrVersion, discussions);
 
-      this.allUrisWithComments = discussions.map(d =>
+      this.#allUrisWithComments = discussions.map(d =>
         uriForDiscussion(
           this.projectInRepository.pointer.repository.rootFsPath,
           this.mr,
@@ -149,7 +149,7 @@ export class MrItemModel extends ItemModel {
     }
 
     const hasCommentsFn: HasCommentsFn = uri =>
-      (this.allUrisWithComments as string[]).includes(uri.toString());
+      (this.#allUrisWithComments as string[]).includes(uri.toString());
 
     const createChangedFiles = (shownInList: boolean): FolderTreeItem[] =>
       mrVersion.diffs.map(diff => ({
@@ -169,10 +169,10 @@ export class MrItemModel extends ItemModel {
         ? new ChangedFolderItem('', createChangedFiles(false)).getChildren()
         : createChangedFiles(true).map(file => file.item);
 
-    return [this.overviewItem, ...changedFiles];
+    return [this.#overviewItem, ...changedFiles];
   }
 
-  private async addAllCommentsToVsCode(
+  async #addAllCommentsToVsCode(
     mrVersion: RestMrVersion,
     discussions: GqlTextDiffDiscussion[],
   ): Promise<void> {

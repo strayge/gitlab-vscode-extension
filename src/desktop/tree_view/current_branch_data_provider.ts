@@ -23,18 +23,18 @@ import { DetachedHeadError } from '../errors/detached_head_error';
 export class CurrentBranchDataProvider
   implements vscode.TreeDataProvider<ItemModel | vscode.TreeItem>
 {
-  private eventEmitter = new vscode.EventEmitter<void>();
+  #eventEmitter = new vscode.EventEmitter<void>();
 
-  onDidChangeTreeData = this.eventEmitter.event;
+  onDidChangeTreeData = this.#eventEmitter.event;
 
-  private state: TreeState = { type: 'invalid' };
+  #state: TreeState = { type: 'invalid' };
 
-  private pipelineItem?: PipelineRootItemModel;
+  #pipelineItem?: PipelineRootItemModel;
 
-  private mrState?: { mr: RestMr; item: MrItemModel };
+  #mrState?: { mr: RestMr; item: MrItemModel };
 
   constructor() {
-    onSidebarViewStateChange(() => this.refresh(this.state), this);
+    onSidebarViewStateChange(() => this.refresh(this.#state), this);
     currentBranchRefresher.onStateChanged(e => this.refresh(e));
   }
 
@@ -42,18 +42,18 @@ export class CurrentBranchDataProvider
     if (!state.pipeline) {
       return new vscode.TreeItem('No pipeline found');
     }
-    this.pipelineItem = new PipelineRootItemModel(
+    this.#pipelineItem = new PipelineRootItemModel(
       state.projectInRepository,
       state.pipeline,
       state.jobs,
       state.type === 'tag' ? 'Tag Pipeline' : 'Pipeline',
     );
-    return this.pipelineItem;
+    return this.#pipelineItem;
   }
 
   disposeMrItem() {
-    this.mrState?.item.dispose();
-    this.mrState = undefined;
+    this.#mrState?.item.dispose();
+    this.#mrState = undefined;
   }
 
   static getSecurityReportType(state: BranchState): SecurityResultsType {
@@ -103,12 +103,12 @@ export class CurrentBranchDataProvider
   }
 
   createMrItem(state: BranchState): vscode.TreeItem | ItemModel {
-    if (!state.userInitiated && this.mrState && this.mrState.mr.id === state.mr?.id)
-      return this.mrState.item;
+    if (!state.userInitiated && this.#mrState && this.#mrState.mr.id === state.mr?.id)
+      return this.#mrState.item;
     this.disposeMrItem();
     if (!state.mr) return new vscode.TreeItem('No merge request found');
     const item = new MrItemModel(state.mr, state.projectInRepository);
-    this.mrState = { mr: state.mr, item };
+    this.#mrState = { mr: state.mr, item };
     return item;
   }
 
@@ -129,32 +129,32 @@ export class CurrentBranchDataProvider
 
   async getChildren(item: ItemModel | undefined): Promise<(ItemModel | vscode.TreeItem)[]> {
     if (item) return item.getChildren();
-    this.pipelineItem?.dispose();
-    this.pipelineItem = undefined;
-    if (this.state.type === 'invalid') {
+    this.#pipelineItem?.dispose();
+    this.#pipelineItem = undefined;
+    if (this.#state.type === 'invalid') {
       this.disposeMrItem();
-      return CurrentBranchDataProvider.renderInvalidState(this.state);
+      return CurrentBranchDataProvider.renderInvalidState(this.#state);
     }
-    if (this.state.type === 'branch') {
-      const mrItem = this.createMrItem(this.state);
-      const pipelineItem = this.createPipelineItem(this.state);
+    if (this.#state.type === 'branch') {
+      const mrItem = this.createMrItem(this.#state);
+      const pipelineItem = this.createPipelineItem(this.#state);
       const closingIssuesItems = CurrentBranchDataProvider.createClosingIssueItems(
-        this.state.projectInRepository.pointer.repository.rootFsPath,
-        this.state.issues,
+        this.#state.projectInRepository.pointer.repository.rootFsPath,
+        this.#state.issues,
       );
 
       if (isEnabled(FeatureFlag.SecurityScans)) {
         const securityFindingsItem = CurrentBranchDataProvider.createSecurityFindingsItem(
-          this.state,
+          this.#state,
         );
         return [pipelineItem, mrItem, ...closingIssuesItems, securityFindingsItem];
       }
 
       return [pipelineItem, mrItem, ...closingIssuesItems];
     }
-    if (this.state.type === 'tag') {
+    if (this.#state.type === 'tag') {
       this.disposeMrItem();
-      const pipelineItem = this.createPipelineItem(this.state);
+      const pipelineItem = this.createPipelineItem(this.#state);
       return [pipelineItem];
     }
     throw new Error('Unknown head ref state type');
@@ -167,8 +167,8 @@ export class CurrentBranchDataProvider
   }
 
   refresh(state: TreeState) {
-    this.state = state;
-    this.eventEmitter.fire();
+    this.#state = state;
+    this.#eventEmitter.fire();
   }
 }
 

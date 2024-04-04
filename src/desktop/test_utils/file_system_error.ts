@@ -27,6 +27,8 @@ export class FileSystemError extends Error {
     return new this('unavailable', `Unavailable: ${messageOrUri}`);
   }
 
+  // constructors can't be made private with #
+  // eslint-disable-next-line no-restricted-syntax
   private constructor(code: string, messageOrUri?: string | Uri) {
     super(typeof messageOrUri === 'string' ? messageOrUri : messageOrUri?.toString());
     this.code = code;

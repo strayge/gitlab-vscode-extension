@@ -12,40 +12,40 @@ import { ProjectInRepository } from '../../gitlab/new_project';
 import { getGitLabService } from '../../gitlab/get_gitlab_service';
 
 export class CustomQueryItemModel extends ItemModel {
-  private projectInRepository: ProjectInRepository;
+  #projectInRepository: ProjectInRepository;
 
-  private customQuery: CustomQuery;
+  #customQuery: CustomQuery;
 
   constructor(customQuery: CustomQuery, projectInRepository: ProjectInRepository) {
     super();
-    this.projectInRepository = projectInRepository;
-    this.customQuery = customQuery;
+    this.#projectInRepository = projectInRepository;
+    this.#customQuery = customQuery;
   }
 
   getTreeItem(): vscode.TreeItem {
     const item = new vscode.TreeItem(
-      this.customQuery.name,
+      this.#customQuery.name,
       vscode.TreeItemCollapsibleState.Collapsed,
     );
     item.iconPath = new vscode.ThemeIcon('filter');
     return item;
   }
 
-  private async getProjectIssues(): Promise<vscode.TreeItem[] | ItemModel[]> {
-    const issues = await getGitLabService(this.projectInRepository).getIssuables(
-      this.customQuery,
-      this.projectInRepository.project,
+  async #getProjectIssues(): Promise<vscode.TreeItem[] | ItemModel[]> {
+    const issues = await getGitLabService(this.#projectInRepository).getIssuables(
+      this.#customQuery,
+      this.#projectInRepository.project,
     );
     if (issues.length === 0) {
-      const noItemText = this.customQuery.noItemText || 'No items found.';
+      const noItemText = this.#customQuery.noItemText || 'No items found.';
       return [new vscode.TreeItem(noItemText)];
     }
 
     const { MR, ISSUE, SNIPPET, EPIC, VULNERABILITY } = CustomQueryType;
-    switch (this.customQuery.type) {
+    switch (this.#customQuery.type) {
       case MR: {
         const mrModels = issues.map(
-          (mr: RestIssuable) => new MrItemModel(mr as RestMr, this.projectInRepository),
+          (mr: RestIssuable) => new MrItemModel(mr as RestMr, this.#projectInRepository),
         );
         this.setDisposableChildren(mrModels);
         return mrModels;
@@ -53,7 +53,7 @@ export class CustomQueryItemModel extends ItemModel {
       case ISSUE:
         return issues.map(
           (issue: RestIssuable) =>
-            new IssueItem(issue, this.projectInRepository.pointer.repository.rootFsPath),
+            new IssueItem(issue, this.#projectInRepository.pointer.repository.rootFsPath),
         );
       case SNIPPET:
         return issues.map(
@@ -67,13 +67,13 @@ export class CustomQueryItemModel extends ItemModel {
       case VULNERABILITY:
         return issues.map((v: RestVulnerability) => new VulnerabilityItem(v));
       default:
-        throw new Error(`unknown custom query type ${this.customQuery.type}`);
+        throw new Error(`unknown custom query type ${this.#customQuery.type}`);
     }
   }
 
   async getChildren(): Promise<vscode.TreeItem[] | ItemModel[]> {
     try {
-      return await this.getProjectIssues();
+      return await this.#getProjectIssues();
     } catch (e) {
       handleError(e);
       return [new ErrorItem()];

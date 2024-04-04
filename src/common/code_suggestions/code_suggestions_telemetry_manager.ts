@@ -110,6 +110,8 @@ export class CodeSuggestionsTelemetryManager {
 
   #suggestions: Map<string, CodeSuggestion>;
 
+  // constructors can't be made private with #
+  // eslint-disable-next-line no-restricted-syntax
   private constructor() {
     this.#suggestions = new Map<string, CodeSuggestion>();
   }
