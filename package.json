@@ -51,7 +51,7 @@
         {
           "type": "webview",
           "id": "gl.chatView",
-          "name": "Experiment",
+          "name": "",
           "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable"
         }
       ]
@@ -192,7 +192,7 @@
           "default": null
         },
         "gitlab.duoChat.enabled": {
-          "description": "Enable GitLab Duo Chat assistant (Experiment, requires linked gitlab.com account)",
+          "description": "Enable GitLab Duo Chat assistant",
           "type": "boolean",
           "default": true
         }
