@@ -109,6 +109,20 @@ describe('GitLabChatView', () => {
       });
     });
 
+    describe('setLoadingState', () => {
+      it.each([[true], [false]])(
+        'sends correct setLoadingState view message when isLoading is %s',
+        async isLoading => {
+          await view.setLoadingState(isLoading);
+
+          expect(webview.webview.postMessage).toHaveBeenCalledWith({
+            eventType: 'setLoadingState',
+            isLoading,
+          });
+        },
+      );
+    });
+
     describe('cleanChat', () => {
       it('sends `cleanChat` view message', async () => {
         await view.cleanChat();

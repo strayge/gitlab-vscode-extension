@@ -17,7 +17,12 @@ interface CleanChatCommand {
   eventType: 'cleanChat';
 }
 
-export type ViewCommand = RecordCommand | CleanChatCommand;
+interface SetLoadingStateCommand {
+  eventType: 'setLoadingState';
+  isLoading: boolean;
+}
+
+export type ViewCommand = RecordCommand | CleanChatCommand | SetLoadingStateCommand;
 
 interface CleanChatMessage {
   eventType: 'cleanChat';
@@ -117,6 +122,13 @@ export class GitLabChatView {
     await this.sendChatViewCommand({
       eventType: 'updateRecord',
       record,
+    });
+  }
+
+  async setLoadingState(isLoading: boolean) {
+    await this.sendChatViewCommand({
+      eventType: 'setLoadingState',
+      isLoading,
     });
   }
 
