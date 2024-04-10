@@ -4,6 +4,7 @@ import { GitLabPlatformManagerForChat } from './get_platform_manager_for_chat';
 import { GitLabChatRecord } from './gitlab_chat_record';
 import { submitFeedback } from './utils/submit_feedback';
 import { SPECIAL_MESSAGES } from './constants';
+import { AiCompletionResponseMessageType } from '../api/graphql/ai_completion_response_channel';
 
 const apiMock = {
   processNewUserPrompt: jest.fn(),
@@ -238,6 +239,68 @@ describe('GitLabChatController', () => {
         );
         expect(controller.chatHistory.length).toEqual(1);
       });
+    });
+  });
+
+  describe('message updates subscription', () => {
+    let record: GitLabChatRecord;
+    let chunk: Partial<AiCompletionResponseMessageType>;
+    let subscriptionHandler = () => {};
+
+    beforeEach(async () => {
+      record = new GitLabChatRecord({ role: 'user', content: 'hello' });
+      chunk = {
+        chunkId: 1,
+        content: 'chunk #1',
+        role: 'assistant',
+        timestamp: 'foo',
+        errors: [],
+      };
+      apiMock.subscribeToUpdates.mockImplementation(messageCallback => {
+        subscriptionHandler = () => {
+          messageCallback(chunk);
+        };
+      });
+      await controller.processNewUserRecord(record);
+    });
+
+    it('subscribes to the message updates', () => {
+      expect(apiMock.subscribeToUpdates).toHaveBeenCalled();
+    });
+
+    it('updates the existing record', () => {
+      chunk = {
+        ...chunk,
+        requestId: 'uniqueId',
+      };
+
+      expect(viewMock.addRecord).toHaveBeenCalledTimes(2);
+      expect(viewMock.updateRecord).toHaveBeenCalledTimes(2);
+
+      subscriptionHandler();
+
+      expect(viewMock.addRecord).toHaveBeenCalledTimes(2);
+      expect(viewMock.updateRecord).toHaveBeenCalledTimes(3);
+      expect(viewMock.updateRecord.mock.calls[2][0]).toEqual(
+        expect.objectContaining({
+          chunkId: 1,
+          content: 'chunk #1',
+          state: 'ready',
+        }),
+      );
+    });
+
+    it('does not update any record if the record does not exist yet', () => {
+      chunk = {
+        ...chunk,
+        requestId: 'non-existingId',
+      };
+
+      expect(viewMock.updateRecord).toHaveBeenCalledTimes(2);
+
+      subscriptionHandler();
+
+      expect(viewMock.updateRecord).toHaveBeenCalledTimes(2);
     });
   });
 

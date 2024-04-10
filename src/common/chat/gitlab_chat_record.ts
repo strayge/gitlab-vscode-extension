@@ -12,6 +12,7 @@ type ChatRecordType =
   | 'newConversation';
 
 type GitLabChatRecordAttributes = {
+  chunkId?: number | null;
   type?: ChatRecordType;
   role: ChatRecordRole;
   content?: string;
@@ -26,6 +27,8 @@ type GitLabChatRecordAttributes = {
 };
 
 export class GitLabChatRecord {
+  chunkId?: number | null;
+
   role: ChatRecordRole;
 
   content?: string;
@@ -44,8 +47,6 @@ export class GitLabChatRecord {
 
   errors: string[];
 
-  chunks: string[];
-
   extras?: {
     sources: object[];
   };
@@ -53,6 +54,7 @@ export class GitLabChatRecord {
   context?: GitLabChatRecordContext;
 
   constructor({
+    chunkId,
     type,
     role,
     content,
@@ -63,6 +65,7 @@ export class GitLabChatRecord {
     timestamp,
     extras,
   }: GitLabChatRecordAttributes) {
+    this.chunkId = chunkId;
     this.role = role;
     this.content = content;
     this.contentHtml = contentHtml;
@@ -73,7 +76,6 @@ export class GitLabChatRecord {
     this.id = uuidv4();
     this.timestamp = timestamp ? Date.parse(timestamp) : Date.now();
     this.extras = extras;
-    this.chunks = [];
   }
 
   static buildWithContext(attributes: GitLabChatRecordAttributes): GitLabChatRecord {

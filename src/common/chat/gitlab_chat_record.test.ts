@@ -11,21 +11,23 @@ describe('GitLabChatRecord', () => {
 
   it('has meaningful defaults', () => {
     record = new GitLabChatRecord({ role: 'user', content: '' });
-    expect(record.type).toEqual('general');
-    expect(record.state).toEqual('ready');
+    expect(record.type).toBe('general');
+    expect(record.state).toBe('ready');
   });
 
   it('respects provided values over defaults', () => {
     record = new GitLabChatRecord({
+      chunkId: 1,
       role: 'user',
       content: '',
       type: 'explainCode',
       requestId: '123',
       state: 'pending',
     });
-    expect(record.type).toEqual('explainCode');
-    expect(record.state).toEqual('pending');
-    expect(record.requestId).toEqual('123');
+    expect(record.chunkId).toBe(1);
+    expect(record.type).toBe('explainCode');
+    expect(record.state).toBe('pending');
+    expect(record.requestId).toBe('123');
   });
 
   it('assigns unique id', () => {
@@ -33,7 +35,7 @@ describe('GitLabChatRecord', () => {
     const anotherRecord = new GitLabChatRecord({ role: 'user', content: '' });
 
     expect(record.id).not.toEqual(anotherRecord.id);
-    expect(record.id.length).toEqual(36);
+    expect(record.id.length).toBe(36);
   });
 
   describe('buildWithContext', () => {

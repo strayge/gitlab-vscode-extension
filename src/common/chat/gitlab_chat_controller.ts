@@ -109,17 +109,14 @@ export class GitLabChatController implements vscode.WebviewViewProvider {
 
     if (!record) return;
 
-    if (!data.chunkId) {
-      record.update({
-        content: data.content,
-        contentHtml: data.contentHtml,
-        extras: data.extras,
-        timestamp: data.timestamp,
-        errors: data.errors,
-      });
-    } else {
-      record.chunks[data.chunkId - 1] = data.content;
-    }
+    record.update({
+      chunkId: data.chunkId,
+      content: data.content,
+      contentHtml: data.contentHtml,
+      extras: data.extras,
+      timestamp: data.timestamp,
+      errors: data.errors,
+    });
 
     record.state = 'ready';
     await this.#view.updateRecord(record);
