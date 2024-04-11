@@ -398,7 +398,7 @@ export class GitLabService {
     This works well for the the GitLab webapp, but in VS Code we need to add the full host.
   */
   // eslint-disable-next-line class-methods-use-this
-  private addHostToUrl(
+  #addHostToUrl(
     discussion: GqlDiscussion,
     namespaceWithPath: string,
     instanceUrl: string,
@@ -453,7 +453,7 @@ export class GitLabService {
       return [...discussions.nodes, ...remainingPages];
     }
     const { instanceUrl } = await this.getCredentials();
-    return discussions.nodes.map(n => this.addHostToUrl(n, namespaceWithPath, instanceUrl));
+    return discussions.nodes.map(n => this.#addHostToUrl(n, namespaceWithPath, instanceUrl));
   }
 
   async canUserCommentOnMr(mr: RestMr): Promise<boolean> {
@@ -490,7 +490,7 @@ export class GitLabService {
     }
   }
 
-  private async getLabelEvents(issuable: RestIssuable): Promise<RestLabelEvent[]> {
+  async #getLabelEvents(issuable: RestIssuable): Promise<RestLabelEvent[]> {
     const type = isMr(issuable) ? 'merge_requests' : 'issues';
     const labelEventsPath = `/projects/${issuable.project_id}/${type}/${issuable.iid}/resource_label_events`;
     return this.fetchAllPages(labelEventsPath, { sort: 'asc' }, 'label events');
@@ -499,7 +499,7 @@ export class GitLabService {
   async getDiscussionsAndLabelEvents(issuable: RestIssuable): Promise<Note[]> {
     const [discussions, labelEvents] = await Promise.all([
       this.getDiscussions({ issuable }),
-      this.getLabelEvents(issuable),
+      this.#getLabelEvents(issuable),
     ]);
 
     const combinedEvents: Note[] = [...discussions, ...labelEvents];
@@ -560,7 +560,7 @@ export class GitLabService {
    * This method is used only as a replacement of optimistic locking when updating a note.
    * We request the latest note to validate that it hasn't changed since we last saw it.
    */
-  private async getMrNote(mr: RestMr, noteId: number): Promise<RestNote> {
+  async #getMrNote(mr: RestMr, noteId: number): Promise<RestNote> {
     await this.validateVersion('MR Discussions', REQUIRED_VERSIONS.MR_DISCUSSIONS);
     const notePath = `/projects/${mr.project_id}/merge_requests/${mr.iid}/notes/${noteId}`;
     return this.#apiClient.fetch(notePath, {}, 'latest note');
@@ -573,7 +573,7 @@ export class GitLabService {
     mr: RestMr,
   ): Promise<void> {
     await this.validateVersion('MR Discussions', REQUIRED_VERSIONS.MR_DISCUSSIONS);
-    const latestNote = await this.getMrNote(mr, getRestIdFromGraphQLId(noteGqlId));
+    const latestNote = await this.#getMrNote(mr, getRestIdFromGraphQLId(noteGqlId));
     // This check is the best workaround we can do in the lack of optimistic locking
     // Issue to make this check in the GitLab instance: https://gitlab.com/gitlab-org/gitlab/-/issues/323808
     if (latestNote.body !== originalBody) {

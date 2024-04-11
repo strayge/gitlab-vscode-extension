@@ -117,7 +117,7 @@ export class GitLabChatApi {
     subscriptionId?: string,
     currentFileContext?: GitLabChatFileContext,
   ): Promise<AiActionResponseType> {
-    return this.sendAiAction(AI_ACTIONS.chat, {
+    return this.#sendAiAction(AI_ACTIONS.chat, {
       question,
       currentFileContext,
       clientSubscriptionId: subscriptionId,
@@ -125,7 +125,7 @@ export class GitLabChatApi {
   }
 
   async pullAiMessage(requestId: string, role: string): Promise<AiMessage> {
-    const response = await pullHandler(() => this.getAiMessage(requestId, role));
+    const response = await pullHandler(() => this.#getAiMessage(requestId, role));
 
     if (!response)
       return new Promise(resolve => {
@@ -138,26 +138,23 @@ export class GitLabChatApi {
   }
 
   async cleanChat(): Promise<AiActionResponseType> {
-    return this.sendAiAction(AI_ACTIONS.chat, { question: SPECIAL_MESSAGES.CLEAN });
+    return this.#sendAiAction(AI_ACTIONS.chat, { question: SPECIAL_MESSAGES.CLEAN });
   }
 
-  private async currentPlatform() {
+  async #currentPlatform() {
     const platform = await this.#manager.getGitLabPlatform();
     if (!platform) throw new Error('Platform is missing!');
 
     return platform;
   }
 
-  private async getAiMessage(
-    requestId: string,
-    role: string,
-  ): Promise<AiMessageResponseType | undefined> {
+  async #getAiMessage(requestId: string, role: string): Promise<AiMessageResponseType | undefined> {
     const request: GraphQLRequest<AiMessagesResponseType> = {
       type: 'graphql',
       query: AI_MESSAGES_QUERY,
       variables: { requestIds: [requestId], roles: [role.toUpperCase()] },
     };
-    const platform = await this.currentPlatform();
+    const platform = await this.#currentPlatform();
     const history = await platform.fetchFromApi(request);
 
     return history.aiMessages.nodes[0];
@@ -167,7 +164,7 @@ export class GitLabChatApi {
     messageCallback: (message: AiCompletionResponseMessageType) => Promise<void>,
     subscriptionId?: string,
   ) {
-    const platform = await this.currentPlatform();
+    const platform = await this.#currentPlatform();
 
     const channel = new AiCompletionResponseChannel({
       htmlResponse: true,
@@ -190,11 +187,8 @@ export class GitLabChatApi {
     cable.subscribe(channel);
   }
 
-  private async sendAiAction(
-    actionQuery: string,
-    variables: object,
-  ): Promise<AiActionResponseType> {
-    const platform = await this.currentPlatform();
+  async #sendAiAction(actionQuery: string, variables: object): Promise<AiActionResponseType> {
+    const platform = await this.#currentPlatform();
     const request: GraphQLRequest<AiActionResponseType> = {
       type: 'graphql',
       query: actionQuery,

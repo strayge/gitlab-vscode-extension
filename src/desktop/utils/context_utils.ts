@@ -1,17 +1,17 @@
 import { ExtensionContext, Uri } from 'vscode';
 
 class ContextUtils {
-  private context: ExtensionContext | undefined;
+  #context: ExtensionContext | undefined;
 
   init(context: ExtensionContext) {
-    this.context = context;
+    this.#context = context;
   }
 
   getEmbededFileUri(...path: string[]) {
-    if (!this.context) {
+    if (!this.#context) {
       throw new Error('Context Utils is not initialized');
     }
-    return Uri.joinPath(this.context.extensionUri, ...path);
+    return Uri.joinPath(this.#context.extensionUri, ...path);
   }
 }
 

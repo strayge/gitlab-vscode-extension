@@ -12,14 +12,14 @@ export class GitLabRemoteSourceProviderRepository implements Disposable {
     { provider: GitLabRemoteSourceProvider; disposable: Disposable }
   >();
 
-  private accountServiceListener: Disposable;
+  #accountServiceListener: Disposable;
 
   #gitAPI: API;
 
   constructor(gitAPI: API) {
     this.#gitAPI = gitAPI;
     this.update();
-    this.accountServiceListener = accountService.onDidChange(this.update, this);
+    this.#accountServiceListener = accountService.onDidChange(this.update, this);
   }
 
   update(): void {
@@ -45,6 +45,6 @@ export class GitLabRemoteSourceProviderRepository implements Disposable {
   dispose(): void {
     this.remoteSourceProviders.forEach(({ disposable }) => disposable?.dispose());
     this.remoteSourceProviders.clear();
-    this.accountServiceListener.dispose();
+    this.#accountServiceListener.dispose();
   }
 }
