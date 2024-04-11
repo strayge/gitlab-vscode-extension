@@ -1,3 +1,19 @@
+# [4.9.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v4.8.0...v4.9.0) (2024-04-11)
+
+
+### Bug Fixes
+
+* add whitespace before created_at in MR overview ([a57a126](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/a57a126033491e7c82851e426693232bdce7f9ce))
+
+
+### Features
+
+* **chat:** add `/clear` command to Duo Chat ([4a31a73](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/4a31a73e97654f7985d2230fae5c491cc5f90573))
+* **chat:** added setLoadingState to chat view ([3d25f8c](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/3d25f8c7e9496ab3e40ebfbf972c3680ae15803f))
+* **chat:** removed Experimental badge ([b7e2086](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/b7e208676c499940b6271515462b9674eb13251d))
+
+
+
 # [4.8.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v4.7.0...v4.8.0) (2024-03-21)
 
 
