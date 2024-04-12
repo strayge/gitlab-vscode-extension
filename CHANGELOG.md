@@ -4,6 +4,7 @@
 ### Bug Fixes
 
 * add whitespace before created_at in MR overview ([a57a126](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/a57a126033491e7c82851e426693232bdce7f9ce))
+  * Implemented by [Florian Dageförde](https://gitlab.com/dagefoerde.florian) with [MR !1486](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/merge_requests/1486) 👍
 
 
 ### Features
