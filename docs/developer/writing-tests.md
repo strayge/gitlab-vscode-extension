@@ -82,3 +82,11 @@ We use [`msw`](https://mswjs.io/docs/) to intercept any requests and return prep
 1. Use a debugger to inspect what request you send out from `gitlab_service.ts`.
 1. Run your tests and note down the logged request that the functionality under test makes.
 1. Mock the request in the `before` or `beforeEach` method in your test.
+
+## E2E tests `npm run test:e2e`
+
+We use [`wdio-vscode-service](https://www.npmjs.com/package/wdio-vscode-service) to test in a VSCode Desktop IDE with our .vsix packaged extension installed. This allows us to access the VSCode API from our tests.
+
+Place e2e tests in `test/e2e/specs`. The name of the test file has `.e2e.js` suffix.
+
+To run and debug e2e tests locally, see [`test/e2e/README.md`](../../test/e2e/README.md). Note you will have to repackage the extension if changes are made.
