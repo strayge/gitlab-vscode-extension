@@ -42,17 +42,19 @@ Prerequisites:
 
 1. Go to a folder where you cloned the
    [GitLab Language Server](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions) project.
-1. Run `npm run bundle && npm run compile` to create the Language Server bundle file used by the Workflow extension.
+1. Run `npm run bundle` to create the Language Server bundle file used by the Workflow extension.
 1. Run `asdf install`
 1. Run `yalc publish`
 1. Go to the folder with the Workflow Extension project
 1. Run `yalc add @gitlab-org/gitlab-lsp`
 1. Run `npm install`
 
+Alternatively and faster you can run the Language Server project in [the watch mode](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp#watch-mode) to get the updates in the extension on every file change.
+
 ## Run both projects
 
 1. After every change to the Language Server project, run `npm run bundle` to
-   bundle the latest Language Server version and `yalc push` to update the LS dependency in the extension.
+   bundle the latest Language Server version and `yalc push` to update the LS dependency in the extension. Note that this step is unnecessary if you're already running the Language Server in watch mode.
 1. [Start the extension](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/blob/8a6f12ba3ec92ac059856f7e663eb6dc37b6d668/CONTRIBUTING.md#step-4-running-the-extension-in-desktop-vs-code)
    in debug mode.
 1. In the workspace where you run the development version of the extension, set the `gitlab.ls.debug` settings to `true`.
