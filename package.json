@@ -288,7 +288,7 @@
     "jest-junit": "^16.0.0",
     "mocha": "^10.4.0",
     "mocha-junit-reporter": "^2.2.1",
-    "msw": "^2.2.13",
+    "msw": "^2.2.14",
     "prettier": "^3.2.5",
     "simple-git": "^3.24.0",
     "sinon": "^17.0.1",
