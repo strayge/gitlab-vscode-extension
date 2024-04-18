@@ -139,7 +139,7 @@ This extension requires you to create a GitLab personal access token, and assign
 1. In the **URL to GitLab instance**, paste the full URL to your GitLab instance, including the `http://` or `https://`. Press <kbd>Enter</kbd> to confirm.
 1. Paste in your GitLab personal access token and press <kbd>Enter</kbd>. The token is not displayed, nor is it accessible to others.
 
-The extension automatically matches your Git repository remote URL with the GitLab instance URL you specified for your token. If this automatic matching fails, you can right-click (<kbd>Ctrl</kbd>+click on MacOS) the repository in the GitLab Tree View and resolve the problem.
+The extension automatically matches your Git repository remote URL with the GitLab instance URL you specified for your token. If you have multiple accounts or projects, you can choose the one you want to use. See [Account management](#account-management) for more details.
 
 The extension is ready to use. If your project has a pipeline for the last commit, and a merge request from your current branch, information about both is displayed in the Visual Studio Code status bar.
 
@@ -369,6 +369,39 @@ To open and browse a repository, either:
 - Select GitLab instance, project and branch/tag that you would like to browse
 
 Alternatively, run the **GitLab: Open Remote Repository** command and select `Enter gitlab-remote URL` option or manually add a `gitlab-remote` URL to your [workspace file](https://code.visualstudio.com/docs/editor/multi-root-workspaces#_workspace-file). For information about how to create GitLab remote URL, please see [GitLab remote URL format documentation](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/blob/main/docs/user/remote-fs-url-format.md)
+
+## Account management
+
+In the extension, you can switch between multiple GitLab accounts. For example, you can add a personal account and work account for `gitlab.com`, and another account for a self-managed instance like `gitlab.gnome.org`.
+
+### How the account and project are selected
+
+To determine which account to use, the extension uses your `git remote` URL. However, sometimes multiple accounts and projects exist. In this case, the extension asks you to select a project and account. For example:
+
+- If you have a single remote URL `git@gitlab.com:gitlab-org/gitlab-vscode-extension.git`, but two accounts for `gitlab.com` (like `@Alice` and `@Bob`).
+- If you have a single GitLab account (for example `@Alice`), but you have multiple remotes, like:
+  - `origin`: `git@gitlab.com:gitlab-org/gitlab-vscode-extension.git`
+  - `personal-fork`: `git@gitlab.com:viktomas/gitlab-vscode-extension.git`
+
+In these cases, the extension needs your input to decide which GitLab project (represented by `git remote` URL) and account it should use.
+
+#### Change the selected project and account
+
+In the GitLab Workflow panel, a **(multiple projects)** label indicates you must choose an account.
+
+![multiple accounts](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/raw/e89c4cb42847263500e923b0aabf238c92062565/docs/assets/multiple-accounts.png)
+
+1. Click the label to select a project-account combination
+
+   ![select project-account combination](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/raw/e89c4cb42847263500e923b0aabf238c92062565/docs/assets/select-project-account.png)
+
+   The list **Issues and Merge requests** list is populated.
+
+   ![issues and MRs](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/raw/e89c4cb42847263500e923b0aabf238c92062565/docs/assets/issues-and-mrs.png)
+
+1. To change your choice, right-click the project label and select **Clear selected project**.
+
+   ![clear selected project](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/raw/e89c4cb42847263500e923b0aabf238c92062565/docs/assets/clear-selected-project.png)
 
 ## Roadmap
 
