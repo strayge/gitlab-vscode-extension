@@ -4,6 +4,7 @@ import { writeFile } from 'node:fs/promises';
 // eslint-disable-next-line import/no-unresolved
 import { copy } from 'fs-extra/esm';
 import * as glob from 'glob';
+import { rimraf } from 'rimraf';
 import { root, run } from './run_utils.mjs';
 import { generateFont } from './generate_font.mjs';
 import { prettyPrint } from './packages.mjs';
@@ -37,7 +38,7 @@ export const copyStaticProjectFiles = env => {
 };
 
 export async function cleanBuild(env) {
-  await run('rm', ['-rf', `dist-${env}`]);
+  await rimraf(`dist-${env}`);
 }
 
 export async function prepareWebviews(webviews, env) {

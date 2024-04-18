@@ -8,8 +8,8 @@
     "chat-watch": "vite --config gitlab_duo_chat/vite.config.js build --watch",
     "security": "vite --config security_finding/vite.config.js build",
     "security-watch": "vite --config security_finding/vite.config.js build --watch",
-    "build": "rm -rf dist/ && concurrently 'npm:chat' 'npm:security'",
-    "watch": "rm -rf dist/ && concurrently 'npm:chat-watch' 'npm:security-watch'",
+    "build": "rimraf dist/ && concurrently 'npm:chat' 'npm:security'",
+    "watch": "rimraf dist/ && concurrently 'npm:chat-watch' 'npm:security-watch'",
     "test": "jest --config jest.config.js",
     "preview": "vite preview --port 4173",
     "lint": "eslint . --ext .vue,.js,.jsx,.cjs,.mjs --fix --ignore-path .gitignore"
@@ -36,6 +36,7 @@
     "node-html-parser": "^6.1.12",
     "postcss": "^8.4.35",
     "prettier": "^2.5.1",
+    "rimraf": "^5.0.5",
     "tailwindcss": "^3.4.1",
     "vite": "^3.0.2",
     "vue-jest": "^3.0.7"
