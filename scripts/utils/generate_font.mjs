@@ -57,7 +57,9 @@ export async function generateFont(packageJson, targetDirectory) {
     if (!fs.existsSync(iconPath)) {
       throw new Error(`Icon not found: ${iconPath}`);
     }
-    return iconPath;
+    // The latest version of webfont depends on an older version of globby, which does not support
+    // backslashes in input paths and causes no webfonts to be generated when developing on Windows.
+    return iconPath.replace(/\\/g, '/');
   });
 
   const generatedFont = await webfont({
