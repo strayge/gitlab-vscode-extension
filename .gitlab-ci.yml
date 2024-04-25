@@ -24,6 +24,7 @@ workflow:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_TAG
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_PIPELINE_SOURCE == "schedule"
 
 default:
   tags:
@@ -45,6 +46,8 @@ check_docs_markdown:
     - vale --minAlertLevel error docs README.md CONTRIBUTING.md
     # Lint Markdown
     - markdownlint-cli2 'docs/**/*.md' README.md CONTRIBUTING.md
+  except:
+    - schedules
 
 lint:
   stage: test
@@ -53,6 +56,8 @@ lint:
     - npm ci
     - git checkout . # the npm install automatically fixes package.json formatting issues, but we need the CI to discover them so we revert any changes
     - npm run lint
+  except:
+    - schedules
 
 lint_commit:
   stage: test
@@ -105,6 +110,8 @@ test-unit:
       coverage_report:
         coverage_format: cobertura
         path: reports/cobertura-coverage.xml
+  except:
+    - schedules
 
 test-integration:
   stage: test
@@ -117,6 +124,8 @@ test-integration:
     - echo $DISPLAY
     - /usr/bin/Xvfb :99 -screen 0 1024x768x24 > /dev/null 2>&1 &
     - npm run test:integration
+  except:
+    - schedules
 
 test-webview:
   stage: test
@@ -124,6 +133,8 @@ test-webview:
     - cd webviews/vue
     - npm ci
     - npm run test
+  except:
+    - schedules
 
 test-webview2:
   stage: test
@@ -133,12 +144,16 @@ test-webview2:
     - npm run test
   artifacts:
     when: always
+  except:
+    - schedules
 
 test-browser-build:
   stage: test
   script:
     - npm ci
     - npm run build:browser
+  except:
+    - schedules
 
 test-e2e:
   stage: test
@@ -157,6 +172,9 @@ test-e2e:
     paths:
       - '**/**/allure-report/*.html'
   rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $TEST_GITLAB_TOKEN && $RUN_E2E == "true"'
+      when: always
+      allow_failure: false
     - if: '$TEST_GITLAB_TOKEN'
       when: manual
 
@@ -184,6 +202,7 @@ package_test:
     expire_in: 10 days
   except:
     - tags
+    - schedules
 
 publish_marketplace:
   stage: publish
