@@ -1,7 +1,7 @@
-const read = require('@commitlint/read').default;
-const lint = require('@commitlint/lint').default;
-const format = require('@commitlint/format').default;
-const config = require('@commitlint/config-conventional');
+import read from '@commitlint/read';
+import lint from '@commitlint/lint';
+import format from '@commitlint/format';
+import config from '@commitlint/config-conventional';
 
 // You can test the script by setting these environment variables
 const {
