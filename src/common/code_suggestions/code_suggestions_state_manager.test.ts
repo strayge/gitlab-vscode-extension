@@ -5,7 +5,6 @@ import {
   VisibleCodeSuggestionsState,
 } from './code_suggestions_state_manager';
 import {
-  createActiveTextEditorChangeTrigger,
   createConfigurationChangeTrigger,
   createFakeWorkspaceConfiguration,
 } from '../test_utils/vscode_fakes';
@@ -19,23 +18,25 @@ import { StatePolicy } from './state_policy/state_policy';
 import { createFakePolicy } from './state_policy/test_utils/create_fake_policy';
 import { LicenseStatusPolicy } from './state_policy/license_status_policy';
 import { ProjectDisabledPolicy } from './state_policy/project_disabled_policy';
+import { SupportedLanguagePolicy } from './state_policy/supported_language_policy';
 
 jest.mock('./gitlab_platform_manager_for_code_suggestions');
 jest.mock('../feature_flags');
 jest.mock('./state_policy/license_status_policy');
 jest.mock('./state_policy/project_disabled_policy.ts');
 jest.mock('./state_policy/minimal_gitlab_version_policy.ts');
+jest.mock('./state_policy/supported_language_policy.ts');
 jest.useFakeTimers();
 
 describe('Code suggestions state manager', () => {
   let triggerSettingsRefresh: () => void;
-  let triggerActiveTextEditorChange: (te: vscode.TextEditor) => void;
   let stateManager: CodeSuggestionsStateManager;
   let platformManager: GitLabPlatformManager;
   let suggestionsPlatformManager: GitLabPlatformManagerForCodeSuggestions;
   let licensePolicyMock: StatePolicy;
   let projectDisabledPolicyMock: StatePolicy;
   let minimalGitLabVersionPolicyMock: StatePolicy;
+  let supportedLanguagePolicyMock: StatePolicy;
   const context = createExtensionContext();
 
   beforeEach(async () => {
@@ -49,6 +50,11 @@ describe('Code suggestions state manager', () => {
       jest.requireActual('./state_policy/minimal_gitlab_version_policy').UNSUPPORTED_GITLAB_VERSION,
     );
     jest.mocked(LicenseStatusPolicy).mockReturnValue(licensePolicyMock as LicenseStatusPolicy);
+
+    supportedLanguagePolicyMock = createFakePolicy(
+      jest.requireActual('./state_policy/supported_language_policy').UNSUPPORTED_LANGUAGE,
+    );
+
     jest
       .mocked(ProjectDisabledPolicy)
       .mockReturnValue(projectDisabledPolicyMock as ProjectDisabledPolicy);
@@ -57,13 +63,14 @@ describe('Code suggestions state manager', () => {
       .mocked(MinimumGitLabVersionPolicy)
       .mockReturnValue(minimalGitLabVersionPolicyMock as MinimumGitLabVersionPolicy);
 
-    jest.mocked(featureFlags.isEnabled).mockReturnValue(true);
+    jest
+      .mocked(SupportedLanguagePolicy)
+      .mockReturnValue(supportedLanguagePolicyMock as SupportedLanguagePolicy);
 
-    vscode.window.activeTextEditor = undefined; // pretend that there is no active editor
+    jest.mocked(featureFlags.isEnabled).mockReturnValue(true);
 
     // these triggers need to be created BEFORE state manager adds listeners to VS Code API
     triggerSettingsRefresh = createConfigurationChangeTrigger();
-    triggerActiveTextEditorChange = createActiveTextEditorChangeTrigger();
 
     // ensure the suggestions are enabled in settings
     jest
@@ -120,20 +127,6 @@ describe('Code suggestions state manager', () => {
       expect(stateManager.getVisibleState()).toBe(VisibleCodeSuggestionsState.NO_ACCOUNT);
     });
 
-    it('reads active document language and checks if it is supported', async () => {
-      vscode.window.activeTextEditor = createFakePartial<vscode.TextEditor>({
-        document: { languageId: 'json' },
-      });
-
-      stateManager = new CodeSuggestionsStateManager(platformManager, context);
-
-      await stateManager.init();
-
-      expect(stateManager.getVisibleState()).toBe(VisibleCodeSuggestionsState.UNSUPPORTED_LANGUAGE);
-
-      stateManager.dispose();
-    });
-
     it('if a policy initialization fails, the init does not crash', async () => {
       licensePolicyMock.init = jest.fn().mockRejectedValue(new Error('init error'));
 
@@ -159,10 +152,8 @@ describe('Code suggestions state manager', () => {
       },
       {
         mutation: async () => {
-          // sets unsupported language
-          await triggerActiveTextEditorChange(
-            createFakePartial<vscode.TextEditor>({ document: { languageId: 'json' } }),
-          );
+          supportedLanguagePolicyMock.engaged = true;
+          jest.mocked(supportedLanguagePolicyMock.onEngagedChange).mock.calls[0][0](true);
         },
         expectedState: VisibleCodeSuggestionsState.UNSUPPORTED_LANGUAGE,
       },
@@ -303,14 +294,6 @@ describe('Code suggestions state manager', () => {
 
       expect(stateManager.isDisabledByUser()).toBe(true);
       expect(disabledByUserListener).toHaveBeenCalledWith(true);
-
-      expect(stateManager.isActive()).toBe(false);
-    });
-
-    it('changes to inactive when document has unsupported language', () => {
-      triggerActiveTextEditorChange(
-        createFakePartial<vscode.TextEditor>({ document: { languageId: 'json' } }),
-      );
 
       expect(stateManager.isActive()).toBe(false);
     });

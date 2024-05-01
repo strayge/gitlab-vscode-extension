@@ -32,11 +32,23 @@ import {
 } from './code_suggestions_telemetry_manager';
 import { createFakePartial } from '../test_utils/create_fake_partial';
 import { LicenseStatusPolicy } from './state_policy/license_status_policy';
+import { SupportedLanguagePolicy } from './state_policy/supported_language_policy';
 import { createFakePolicy } from './state_policy/test_utils/create_fake_policy';
+
+jest.mock('./state_policy/license_status_policy');
+jest.mock('./state_policy/supported_language_policy');
+
+const licensePolicyMock = createFakePolicy(
+  jest.requireActual('./state_policy/license_status_policy').NO_LICENSE,
+);
+const supportedLanguagePolicyMock = createFakePolicy(
+  jest.requireActual('./state_policy/supported_language_policy').UNSUPPORTED_LANGUAGE,
+);
+(LicenseStatusPolicy as jest.Mock).mockImplementation(() => licensePolicyMock);
+(SupportedLanguagePolicy as jest.Mock).mockImplementation(() => supportedLanguagePolicyMock);
 
 jest.mock('../log');
 jest.mock('../fetch_logged');
-jest.mock('./state_policy/license_status_policy');
 
 jest.mock('./code_suggestions_telemetry_manager', () => ({
   CodeSuggestionsTelemetryManager: {
@@ -73,6 +85,7 @@ const lastFetchCallBody = () =>
 
 const mockPrompt = 'const areaOfCube = ';
 const mockDocumentPartial: Partial<vscode.TextDocument> = {
+  languageId: 'javascript',
   uri: vscode.Uri.parse('file:///file/path/test.js'),
   getText: () => mockPrompt,
   lineAt: () => ({ text: mockPrompt }) as vscode.TextLine,
@@ -203,8 +216,9 @@ describe('CodeSuggestionsProvider', () => {
 
   const platformManager = createFakePartial<GitLabPlatformManager>({ onAccountChange: jest.fn() });
 
-  beforeEach(() => {
+  beforeEach(async () => {
     stateManager = new CodeSuggestionsStateManager(platformManager, context);
+    await stateManager.init();
   });
 
   describe('getCompletions', () => {
@@ -449,12 +463,13 @@ describe('CodeSuggestionsProvider', () => {
   describe('state management', () => {
     let glcp: CodeSuggestionsProvider;
 
-    beforeEach(() => {
+    beforeEach(async () => {
       jest.mocked(vscode.workspace.getConfiguration).mockReturnValue({
         enabled: true,
       } as unknown as vscode.WorkspaceConfiguration);
-      jest.mocked(LicenseStatusPolicy).mockReturnValue(createFakePolicy() as LicenseStatusPolicy);
+
       stateManager = new CodeSuggestionsStateManager(platformManager, context);
+      await stateManager.init();
       manager = createManager(project);
       glcp = new CodeSuggestionsProvider({
         manager,
@@ -474,7 +489,7 @@ describe('CodeSuggestionsProvider', () => {
       subscription.dispose();
     });
 
-    it('sets state to ok on succesful request', async () => {
+    it('sets state to ok on successful request', async () => {
       await getCompletionsWithDefaultArgs(glcp);
       expect(stateManager.getVisibleState()).toBe(VisibleCodeSuggestionsState.READY);
     });

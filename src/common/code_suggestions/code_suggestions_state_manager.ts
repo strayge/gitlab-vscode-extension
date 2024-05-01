@@ -1,6 +1,5 @@
 import * as vscode from 'vscode';
 import * as featureFlags from '../feature_flags';
-import { AI_ASSISTED_CODE_SUGGESTIONS_LANGUAGES } from './constants';
 import { GitLabPlatformManager } from '../platform/gitlab_platform';
 import { GitLabPlatformManagerForCodeSuggestions } from './gitlab_platform_manager_for_code_suggestions';
 import { DISABLED_BY_PROJECT, ProjectDisabledPolicy } from './state_policy/project_disabled_policy';
@@ -22,6 +21,10 @@ import {
 import { CombinedPolicy } from './state_policy/combined_policy';
 import { LicenseStatusPolicy, NO_LICENSE } from './state_policy/license_status_policy';
 import { log } from '../log';
+import {
+  SupportedLanguagePolicy,
+  UNSUPPORTED_LANGUAGE,
+} from './state_policy/supported_language_policy';
 
 type ValueOf<T> = T[keyof T];
 
@@ -32,23 +35,15 @@ export const VisibleCodeSuggestionsState = {
   NO_ACCOUNT,
   NO_LICENSE,
   READY: 'code-suggestions-global-ready',
-  UNSUPPORTED_LANGUAGE: 'code-suggestions-document-unsupported-language',
+  UNSUPPORTED_LANGUAGE,
   DISABLED_BY_PROJECT,
   ERROR: 'code-suggestions-error',
   LOADING: 'code-suggestions-loading',
   UNSUPPORTED_GITLAB_VERSION,
 } as const;
 
-const isSupportedLanguage = (editor: vscode.TextEditor) =>
-  AI_ASSISTED_CODE_SUGGESTIONS_LANGUAGES.includes(editor.document.languageId);
-
 export class CodeSuggestionsStateManager {
   #policies: StatePolicy[] = [];
-
-  // //////////
-  // boolean flags that indicate code suggestions are not on
-
-  #isUnsupportedLanguage = false;
 
   // //////////
   // boolean flags and counters indicating temporary states
@@ -105,7 +100,7 @@ export class CodeSuggestionsStateManager {
         ]),
       );
     }
-    this.#policies.push(new ProjectDisabledPolicy(this.#manager));
+    this.#policies.push(new ProjectDisabledPolicy(this.#manager), new SupportedLanguagePolicy());
     this.#subscriptions.push(this.#manager);
   }
 
@@ -116,20 +111,8 @@ export class CodeSuggestionsStateManager {
       log.error('Code suggestions status bar item failed to initialize due to an error: ', e);
     }
 
-    const checkIfLanguageSupported = (te?: vscode.TextEditor) => {
-      this.#isUnsupportedLanguage = te ? !isSupportedLanguage(te) : false;
-      this.#fireChange();
-    };
-    checkIfLanguageSupported(vscode.window.activeTextEditor);
-
     this.#subscriptions.push(
       ...this.#policies.map(p => p.onEngagedChange(() => this.#fireChange())),
-    );
-    this.#subscriptions.push(
-      vscode.window.onDidChangeActiveTextEditor(async te => {
-        checkIfLanguageSupported(te);
-        this.#fireChange();
-      }),
     );
   }
 
@@ -144,17 +127,13 @@ export class CodeSuggestionsStateManager {
   /** isActive indicates whether the suggestions are on and suggestion requests are being sent to the API */
   isActive() {
     const noPoliciesEngaged = this.#policies.every(p => !p.engaged);
-    return noPoliciesEngaged && !this.#isUnsupportedLanguage;
+    return noPoliciesEngaged;
   }
 
   getVisibleState(): VisibleCodeSuggestionsState {
     const activePolicy = this.#policies.find(p => p.engaged);
     if (activePolicy) {
       return activePolicy.state!;
-    }
-
-    if (this.#isUnsupportedLanguage) {
-      return VisibleCodeSuggestionsState.UNSUPPORTED_LANGUAGE;
     }
 
     if (this.#isInErrorState) {
