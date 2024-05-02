@@ -30,7 +30,7 @@ export const createStreamIterator = (
   let lastCompletion = '';
   let detachedStreamCheck: ReturnType<typeof setTimeout> | undefined;
 
-  const queue: CompletionPart[] = [];
+  let lastPart: CompletionPart | undefined;
   const subscriptions: Disposable[] = [];
 
   const onComplete = () => {
@@ -67,8 +67,11 @@ export const createStreamIterator = (
   };
 
   const waitForNext = (): Promise<CompletionPart> => {
-    if (queue.length) {
-      return Promise.resolve(queue.shift()!);
+    if (lastPart !== undefined) {
+      const result = lastPart;
+      lastPart = undefined;
+      // Return the latest Part received
+      return Promise.resolve(result);
     }
 
     return new Promise<CompletionPart>(resolve => {
@@ -83,7 +86,7 @@ export const createStreamIterator = (
       resolveWait(part);
       resolveWait = null;
     } else {
-      queue.push(part);
+      lastPart = part;
       initiateCleanupCountdown();
     }
   };

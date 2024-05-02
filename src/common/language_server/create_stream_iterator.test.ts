@@ -106,4 +106,47 @@ describe('Create Stream Iterator', () => {
       expect(mockSendNotification).toHaveBeenCalled();
     });
   });
+  describe('queue batch handling', () => {
+    const createNotificationData = (id: string, completion: string, done: boolean) => ({
+      id,
+      completion,
+      done,
+    });
+
+    let sendNotification: (_args: {
+      id: string;
+      completion: string;
+      done: boolean;
+    }) => void | undefined;
+
+    beforeEach(() => {
+      mockOnNotification.mockImplementation((_, _callback) => {
+        sendNotification = _callback;
+        return { dispose: () => {} };
+      });
+    });
+
+    it('returns the last completion when queue has multiple items', async () => {
+      const iterator = createIterator();
+
+      sendNotification(createNotificationData(streamId, 'hello', false));
+      sendNotification(createNotificationData(streamId, 'world', false));
+      sendNotification(createNotificationData(streamId, '!', false));
+
+      const { value } = await iterator.next();
+      expect(value).toEqual({ completion: '!', canceled: false });
+    });
+
+    it('returns the last completion when done is true', async () => {
+      const iterator = createIterator();
+
+      sendNotification(createNotificationData(streamId, 'hello', false));
+      sendNotification(createNotificationData(streamId, 'world', false));
+      sendNotification(createNotificationData(streamId, '!', true));
+
+      const { value, done } = await iterator.next();
+      expect(value).toEqual({ completion: '!', canceled: false });
+      expect(done).toBe(true);
+    });
+  });
 });
