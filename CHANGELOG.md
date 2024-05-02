@@ -1,3 +1,13 @@
+# [4.10.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v4.9.0...v4.10.0) (2024-05-02)
+
+
+### Features
+
+* **Code Suggestions:** faster code generation streaming ([dcf3161](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/dcf3161f56fd67c9e2a15bf72380a197f22619b9))
+
+* **Duo Chat**: Adjust color of DuoChat body alert ([a551d82](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/commit/cf4513991a4b45a0827461999f770e827a551d82))
+
+
 # [4.9.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v4.8.0...v4.9.0) (2024-04-11)
 
 
