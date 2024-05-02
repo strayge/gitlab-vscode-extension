@@ -23,6 +23,7 @@
   --glDuoChat-alert-border-color: var(--vscode-sideBarSectionHeader-border);
 
   --glDuoChat-border-radius: 2px;
+  --glDuoChat-feedback-alert-color: #333238;
 
   --glDuoChat-icon-foreground: var(--vscode-icon-foreground);
 
@@ -86,6 +87,10 @@ pre.code {
 }
 
 // gitlab-ui utils overrides
+.gl-alert-body {
+  color: var(--glDuoChat-feedback-alert-color);
+}
+
 .gl-drawer .gl-drawer-header-sticky {
   background-color: var(--glDuoChat-background-alternative);
 }
