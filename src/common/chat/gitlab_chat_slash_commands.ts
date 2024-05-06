@@ -6,7 +6,7 @@ export interface GitlabChatSlashCommand {
 
 const ResetCommand: GitlabChatSlashCommand = {
   name: '/reset',
-  description: 'Reset conversation, ignore the previous messages.',
+  description: 'Reset conversation and ignore the previous messages.',
   shouldSubmit: true,
 };
 
