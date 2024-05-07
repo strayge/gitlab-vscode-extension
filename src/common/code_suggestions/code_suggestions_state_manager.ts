@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { BaseLanguageClient } from 'vscode-languageclient';
 import * as featureFlags from '../feature_flags';
 import { GitLabPlatformManager } from '../platform/gitlab_platform';
 import { GitLabPlatformManagerForCodeSuggestions } from './gitlab_platform_manager_for_code_suggestions';
@@ -25,6 +26,7 @@ import {
   SupportedLanguagePolicy,
   UNSUPPORTED_LANGUAGE,
 } from './state_policy/supported_language_policy';
+import { LanguageServerPolicy } from './state_policy/language_server_policy';
 
 type ValueOf<T> = T[keyof T];
 
@@ -45,7 +47,6 @@ export const VisibleCodeSuggestionsState = {
 export class CodeSuggestionsStateManager {
   #policies: StatePolicy[] = [];
 
-  // //////////
   // boolean flags and counters indicating temporary states
   #isInErrorState = false;
 
@@ -70,7 +71,13 @@ export class CodeSuggestionsStateManager {
 
   #userDisabledPolicy: StatePolicy;
 
-  constructor(gitlabPlatformManager: GitLabPlatformManager, context: vscode.ExtensionContext) {
+  #client?: BaseLanguageClient;
+
+  constructor(
+    gitlabPlatformManager: GitLabPlatformManager,
+    context: vscode.ExtensionContext,
+    client?: BaseLanguageClient,
+  ) {
     this.#gitlabPlatformManager = gitlabPlatformManager;
     this.#manager = new GitLabPlatformManagerForCodeSuggestions(this.#gitlabPlatformManager);
     const disabledInSettingsPolicy = new DisabledInSettingsPolicy();
@@ -100,12 +107,21 @@ export class CodeSuggestionsStateManager {
         ]),
       );
     }
-    this.#policies.push(new ProjectDisabledPolicy(this.#manager), new SupportedLanguagePolicy());
+    this.#policies.push(new ProjectDisabledPolicy(this.#manager));
     this.#subscriptions.push(this.#manager);
+    this.#client = client;
   }
 
   async init() {
     try {
+      if (this.#client) {
+        // LS policy needs the client to be available - it happens between current instance is created and `init` call
+        // If the client is available, the LS FFs are enabled. We can't get rid of the client policies just yet
+        // as the LanguageServerWebIDE FF is set to `false` by default
+        this.#policies.push(new LanguageServerPolicy(this.#client));
+      } else {
+        this.#policies.push(new SupportedLanguagePolicy());
+      }
       await Promise.all(this.#policies.filter(p => !!p.init).map(p => p.init?.()));
     } catch (e) {
       log.error('Code suggestions status bar item failed to initialize due to an error: ', e);
@@ -181,5 +197,9 @@ export class CodeSuggestionsStateManager {
 
   dispose() {
     this.#subscriptions.forEach(s => s.dispose());
+  }
+
+  set client(client: BaseLanguageClient) {
+    this.#client = client;
   }
 }

@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { BaseLanguageClient } from 'vscode-languageclient';
 import * as featureFlags from '../feature_flags';
 import {
   CodeSuggestionsStateManager,
@@ -18,7 +19,9 @@ import { StatePolicy } from './state_policy/state_policy';
 import { createFakePolicy } from './state_policy/test_utils/create_fake_policy';
 import { LicenseStatusPolicy } from './state_policy/license_status_policy';
 import { ProjectDisabledPolicy } from './state_policy/project_disabled_policy';
+import { MissingAccountPolicy } from './state_policy/missing_account_policy';
 import { SupportedLanguagePolicy } from './state_policy/supported_language_policy';
+import { LanguageServerPolicy } from './state_policy/language_server_policy';
 
 jest.mock('./gitlab_platform_manager_for_code_suggestions');
 jest.mock('../feature_flags');
@@ -26,6 +29,8 @@ jest.mock('./state_policy/license_status_policy');
 jest.mock('./state_policy/project_disabled_policy.ts');
 jest.mock('./state_policy/minimal_gitlab_version_policy.ts');
 jest.mock('./state_policy/supported_language_policy.ts');
+jest.mock('./state_policy/language_server_policy.ts');
+jest.mock('./state_policy/missing_account_policy.ts');
 jest.useFakeTimers();
 
 describe('Code suggestions state manager', () => {
@@ -37,7 +42,11 @@ describe('Code suggestions state manager', () => {
   let projectDisabledPolicyMock: StatePolicy;
   let minimalGitLabVersionPolicyMock: StatePolicy;
   let supportedLanguagePolicyMock: StatePolicy;
+  let languageServerPolicyMock: StatePolicy;
+  let missingAccountPolicyMock: StatePolicy;
+  let client: BaseLanguageClient;
   const context = createExtensionContext();
+  let mockedPolicies: StatePolicy[] = [];
 
   beforeEach(async () => {
     licensePolicyMock = createFakePolicy(
@@ -49,10 +58,17 @@ describe('Code suggestions state manager', () => {
     minimalGitLabVersionPolicyMock = createFakePolicy(
       jest.requireActual('./state_policy/minimal_gitlab_version_policy').UNSUPPORTED_GITLAB_VERSION,
     );
+    languageServerPolicyMock = createFakePolicy(
+      jest.requireActual('./state_policy/language_server_policy').UNSUPPORTED_LANGUAGE,
+    );
     jest.mocked(LicenseStatusPolicy).mockReturnValue(licensePolicyMock as LicenseStatusPolicy);
 
     supportedLanguagePolicyMock = createFakePolicy(
       jest.requireActual('./state_policy/supported_language_policy').UNSUPPORTED_LANGUAGE,
+    );
+
+    missingAccountPolicyMock = createFakePolicy(
+      jest.requireActual('./state_policy/missing_account_policy').NO_ACCOUNT,
     );
 
     jest
@@ -64,8 +80,16 @@ describe('Code suggestions state manager', () => {
       .mockReturnValue(minimalGitLabVersionPolicyMock as MinimumGitLabVersionPolicy);
 
     jest
+      .mocked(MissingAccountPolicy)
+      .mockReturnValue(missingAccountPolicyMock as MissingAccountPolicy);
+
+    jest
       .mocked(SupportedLanguagePolicy)
       .mockReturnValue(supportedLanguagePolicyMock as SupportedLanguagePolicy);
+
+    jest
+      .mocked(LanguageServerPolicy)
+      .mockReturnValue(languageServerPolicyMock as LanguageServerPolicy);
 
     jest.mocked(featureFlags.isEnabled).mockReturnValue(true);
 
@@ -80,13 +104,23 @@ describe('Code suggestions state manager', () => {
     // pretend there is a GitLab account
     suggestionsPlatformManager = createFakePartial<GitLabPlatformManagerForCodeSuggestions>({
       getGitLabPlatform: jest.fn().mockResolvedValue(gitlabPlatformForProject),
-      onPlatformChange: jest.fn().mockReturnValue({ dispose: () => {} }),
       dispose: () => {},
     });
     jest
       .mocked(GitLabPlatformManagerForCodeSuggestions)
       .mockReturnValue(suggestionsPlatformManager);
 
+    mockedPolicies = [
+      licensePolicyMock,
+      projectDisabledPolicyMock,
+      minimalGitLabVersionPolicyMock,
+      languageServerPolicyMock,
+      supportedLanguagePolicyMock,
+      minimalGitLabVersionPolicyMock,
+      missingAccountPolicyMock,
+    ];
+
+    client = createFakePartial<BaseLanguageClient>({});
     stateManager = new CodeSuggestionsStateManager(platformManager, context);
     disabledForSessionPolicy.setTemporaryDisabled(false);
     await stateManager.init();
@@ -118,19 +152,10 @@ describe('Code suggestions state manager', () => {
   });
 
   describe('init', () => {
-    it('it checks if there is an account for suggestions', async () => {
-      jest.mocked(suggestionsPlatformManager.getGitLabPlatform).mockResolvedValue(undefined);
-
-      stateManager = new CodeSuggestionsStateManager(platformManager, context);
-      await stateManager.init();
-
-      expect(stateManager.getVisibleState()).toBe(VisibleCodeSuggestionsState.NO_ACCOUNT);
-    });
-
     it('if a policy initialization fails, the init does not crash', async () => {
       licensePolicyMock.init = jest.fn().mockRejectedValue(new Error('init error'));
 
-      stateManager = new CodeSuggestionsStateManager(platformManager, context);
+      stateManager = new CodeSuggestionsStateManager(platformManager, context, client);
 
       await expect(stateManager.init()).resolves.not.toThrow();
     });
@@ -151,28 +176,21 @@ describe('Code suggestions state manager', () => {
         expectedState: VisibleCodeSuggestionsState.ERROR,
       },
       {
-        mutation: async () => {
-          supportedLanguagePolicyMock.engaged = true;
-          jest.mocked(supportedLanguagePolicyMock.onEngagedChange).mock.calls[0][0](true);
-        },
-        expectedState: VisibleCodeSuggestionsState.UNSUPPORTED_LANGUAGE,
-      },
-      {
-        mutation: async () => {
+        mutation: () => {
           projectDisabledPolicyMock.engaged = true;
           jest.mocked(projectDisabledPolicyMock.onEngagedChange).mock.calls[0][0](true);
         },
         expectedState: VisibleCodeSuggestionsState.DISABLED_BY_PROJECT,
       },
       {
-        mutation: async () => {
+        mutation: () => {
           licensePolicyMock.engaged = true;
           jest.mocked(licensePolicyMock.onEngagedChange).mock.calls[0][0](true);
         },
         expectedState: VisibleCodeSuggestionsState.NO_LICENSE,
       },
       {
-        mutation: async () => {
+        mutation: () => {
           minimalGitLabVersionPolicyMock.engaged = true;
           jest.mocked(minimalGitLabVersionPolicyMock.onEngagedChange).mock.calls[0][0](true);
         },
@@ -180,7 +198,8 @@ describe('Code suggestions state manager', () => {
       },
       {
         mutation: async () => {
-          jest.mocked(suggestionsPlatformManager.onPlatformChange).mock.calls[0][0](undefined);
+          missingAccountPolicyMock.engaged = true;
+          jest.mocked(missingAccountPolicyMock.onEngagedChange).mock.calls[1][0](true);
         },
         expectedState: VisibleCodeSuggestionsState.NO_ACCOUNT,
       },
@@ -194,28 +213,66 @@ describe('Code suggestions state manager', () => {
       },
     ];
 
-    it('more important state takes precedence over less important state', async () => {
-      expect(stateManager.getVisibleState()).toBe(VisibleCodeSuggestionsState.READY);
+    const supportedLanguageClientPolicy = {
+      mutation: async () => {
+        supportedLanguagePolicyMock.engaged = true;
+        jest.mocked(supportedLanguagePolicyMock.onEngagedChange).mock.calls[0][0](true);
+      },
+      expectedState: VisibleCodeSuggestionsState.UNSUPPORTED_LANGUAGE,
+    };
+    const lsPolicy = {
+      mutation: async () => {
+        languageServerPolicyMock.engaged = true;
+        jest.mocked(languageServerPolicyMock.onEngagedChange).mock.calls[0][0](true);
+      },
+      expectedState: VisibleCodeSuggestionsState.UNSUPPORTED_LANGUAGE,
+    };
 
-      for (const scenario of mutationsFromLeastImportant) {
-        // we want to ensure that we execute the mutations in series
-        // eslint-disable-next-line no-await-in-loop
-        await scenario.mutation();
-        expect(stateManager.getVisibleState()).toBe(scenario.expectedState);
-      }
-    });
+    describe.each`
+      enabled  | msg
+      ${true}  | ${'Language Server feature flag is enabled'}
+      ${false} | ${'Language Server feature flag is disabled'}
+    `('when $msg', ({ enabled }) => {
+      let mutations: {
+        mutation: StateMutation;
+        expectedState: VisibleCodeSuggestionsState;
+      }[];
 
-    it('every state change triggers an event', async () => {
-      const visibleStateChangeListener = jest.fn();
-      stateManager.onDidChangeVisibleState(visibleStateChangeListener);
+      beforeEach(async () => {
+        mockedPolicies.forEach(policy => {
+          jest.mocked(policy).onEngagedChange.mockClear();
+        });
+        const clientOrLSPolicy = enabled ? lsPolicy : supportedLanguageClientPolicy;
+        const lsClient = enabled ? client : undefined;
 
-      for (const scenario of mutationsFromLeastImportant) {
-        visibleStateChangeListener.mockReset();
-        // we want to ensure that we execute the mutations in series
-        // eslint-disable-next-line no-await-in-loop
-        await scenario.mutation();
-        expect(visibleStateChangeListener).toHaveBeenCalledWith(scenario.expectedState);
-      }
+        mutations = [...mutationsFromLeastImportant];
+        mutations.splice(2, 0, clientOrLSPolicy);
+        stateManager = new CodeSuggestionsStateManager(platformManager, context, lsClient);
+        await stateManager.init();
+      });
+
+      it('more important state takes precedence over less important state', async () => {
+        expect(stateManager.getVisibleState()).toBe(VisibleCodeSuggestionsState.READY);
+
+        for (const scenario of mutations) {
+          // we want to ensure that we execute the mutations in series
+          // eslint-disable-next-line no-await-in-loop
+          await scenario.mutation();
+          expect(stateManager.getVisibleState()).toBe(scenario.expectedState);
+        }
+      });
+
+      it('every state change triggers an event', async () => {
+        const visibleStateChangeListener = jest.fn();
+        stateManager.onDidChangeVisibleState(visibleStateChangeListener);
+        for (const scenario of mutations) {
+          visibleStateChangeListener.mockReset();
+          // we want to ensure that we execute the mutations in series
+          // eslint-disable-next-line no-await-in-loop
+          await scenario.mutation();
+          expect(visibleStateChangeListener).toHaveBeenCalledWith(scenario.expectedState);
+        }
+      });
     });
   });
 
@@ -294,12 +351,6 @@ describe('Code suggestions state manager', () => {
 
       expect(stateManager.isDisabledByUser()).toBe(true);
       expect(disabledByUserListener).toHaveBeenCalledWith(true);
-
-      expect(stateManager.isActive()).toBe(false);
-    });
-
-    it('changes to inactive when there is no account', async () => {
-      jest.mocked(suggestionsPlatformManager.onPlatformChange).mock.calls[0][0](undefined);
 
       expect(stateManager.isActive()).toBe(false);
     });

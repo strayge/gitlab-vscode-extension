@@ -1,7 +1,8 @@
 import vscode from 'vscode';
-import { SUGGESTION_ACCEPTED_COMMAND } from '@gitlab-org/gitlab-lsp';
-import { LanguageClientOptions } from 'vscode-languageclient';
-import { AI_ASSISTED_CODE_SUGGESTIONS_LANGUAGES } from '../code_suggestions/constants';
+import {
+  SUGGESTION_ACCEPTED_COMMAND,
+  DidChangeDocumentInActiveEditor,
+} from '@gitlab-org/gitlab-lsp';
 import { LanguageClientFactory } from './client_factory';
 import { getClientContext } from './get_client_context';
 import { GitLabPlatformManager } from '../platform/gitlab_platform';
@@ -21,17 +22,12 @@ import {
 } from '../code_suggestions/commands/code_suggestion_stream_accepted';
 import { GitLabPlatformManagerForCodeSuggestions } from '../code_suggestions/gitlab_platform_manager_for_code_suggestions';
 
-const LANGUAGE_CLIENT_OPTIONS: LanguageClientOptions = {
-  documentSelector: AI_ASSISTED_CODE_SUGGESTIONS_LANGUAGES.map(language => ({ language })),
-};
-
 export const registerLanguageServer = async (
   context: vscode.ExtensionContext,
   clientFactory: LanguageClientFactory,
   gitlabPlatformManager: GitLabPlatformManager,
 ) => {
   const stateManager = new CodeSuggestionsStateManager(gitlabPlatformManager, context);
-  await stateManager.init();
   const statusBarItem = new CodeSuggestionsStatusBarItem(stateManager);
   const gutterIcon = new CodeSuggestionsGutterIcon(context, stateManager);
   const middleware = new LanguageClientMiddleware(stateManager);
@@ -41,7 +37,7 @@ export const registerLanguageServer = async (
   ).toString();
 
   const client = clientFactory.createLanguageClient(context, {
-    ...LANGUAGE_CLIENT_OPTIONS,
+    documentSelector: [{ scheme: 'file' }],
     initializationOptions: {
       ...getClientContext(),
       baseAssetsUrl,
@@ -49,6 +45,8 @@ export const registerLanguageServer = async (
     middleware,
   });
   middleware.client = client;
+  stateManager.client = client;
+  await stateManager.init();
   const suggestionsManager = new GitLabPlatformManagerForCodeSuggestions(gitlabPlatformManager);
   const wrapper = new LanguageClientWrapper(client, suggestionsManager, stateManager);
   await wrapper.initAndStart();
@@ -77,5 +75,13 @@ export const registerLanguageServer = async (
     gitlabPlatformManager.onAccountChange(wrapper.syncConfig),
     statusBarItem,
     gutterIcon,
+    vscode.window.onDidChangeActiveTextEditor(async te => {
+      if (te) {
+        await client.sendNotification(DidChangeDocumentInActiveEditor, {
+          ...te.document,
+          uri: te.document.uri.toString(),
+        });
+      }
+    }),
   );
 };

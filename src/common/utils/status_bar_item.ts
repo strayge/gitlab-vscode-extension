@@ -33,10 +33,3 @@ export const createStatusBarItem = ({
 
   return statusBarItem;
 };
-
-export function setStatusBar(item: vscode.StatusBarItem, { text, tooltip }: StatusBarItemUI) {
-  /* eslint-disable no-param-reassign */
-  item.text = text;
-  item.tooltip = tooltip;
-  /* eslint-enable no-param-reassign */
-}
