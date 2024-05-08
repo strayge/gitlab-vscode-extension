@@ -28,6 +28,7 @@ export const AI_ASSISTED_CODE_SUGGESTIONS_LANGUAGES = [
   // See https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/issues/781 for details
   'haml',
   'handlebars',
+  'markdown',
   'svelte',
   'vue',
   // The following languages are supported as infrastructure providers
