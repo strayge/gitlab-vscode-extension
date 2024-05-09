@@ -1,5 +1,10 @@
 import { browser } from '@wdio/globals';
-import { completeAuth, generateRandomString, verifyCodeSuggestion } from '../helpers/index.js';
+import {
+  completeAuth,
+  generateRandomString,
+  verifyCodeSuggestion,
+  waitForEditorTab,
+} from '../helpers/index.js';
 
 describe('GitLab Workflow Extension Code Suggestions', async () => {
   let workbench;
@@ -21,6 +26,7 @@ describe('GitLab Workflow Extension Code Suggestions', async () => {
     await prompt.confirm();
 
     const editorView = await workbench.getEditorView();
+    await waitForEditorTab(editorView, filename);
     tab = await editorView.openEditor(filename);
   });
 
