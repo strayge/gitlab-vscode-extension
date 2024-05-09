@@ -1,4 +1,5 @@
-import { submitFeedback } from './submit_feedback';
+import { GitLabEnvironment } from '../get_platform_manager_for_chat';
+import { SubmitFeedbackParams, submitFeedback } from './submit_feedback';
 
 jest.mock('../../snowplow/snowplow', () => ({
   Snowplow: {
@@ -17,15 +18,22 @@ describe('submitFeedback', () => {
 
   describe('with feedback', () => {
     it('sends snowplow event', async () => {
-      await submitFeedback('Freetext feedback', ['helpful', 'fast']);
+      const expected: SubmitFeedbackParams = {
+        extendedTextFeedback: 'Freetext feedback',
+        feedbackChoices: ['helpful', 'fast'],
+        gitlabEnvironment: GitLabEnvironment.GITLAB_COM,
+      };
+
+      await submitFeedback(expected);
 
       const standardContext = {
         schema: 'iglu:com.gitlab/gitlab_standard/jsonschema/1-0-9',
         data: {
+          source: 'gitlab-vscode',
           extra: {
-            extended_feedback: 'Freetext feedback',
-            source: 'gitlab-vscode',
+            extended_feedback: expected.extendedTextFeedback,
           },
+          environment: expected.gitlabEnvironment,
         },
       };
 
@@ -41,15 +49,22 @@ describe('submitFeedback', () => {
     });
 
     it('sends snowplow event when choices are null', async () => {
-      await submitFeedback('Freetext feedback', null);
+      const expected: SubmitFeedbackParams = {
+        extendedTextFeedback: 'Freetext feedback',
+        feedbackChoices: null,
+        gitlabEnvironment: GitLabEnvironment.GITLAB_COM,
+      };
+
+      await submitFeedback(expected);
 
       const standardContext = {
         schema: 'iglu:com.gitlab/gitlab_standard/jsonschema/1-0-9',
         data: {
+          source: 'gitlab-vscode',
           extra: {
-            extended_feedback: 'Freetext feedback',
-            source: 'gitlab-vscode',
+            extended_feedback: expected.extendedTextFeedback,
           },
+          environment: expected.gitlabEnvironment,
         },
       };
 
@@ -64,15 +79,22 @@ describe('submitFeedback', () => {
     });
 
     it('sends snowplow event when free text feedback is null', async () => {
-      await submitFeedback(null, ['helpful', 'fast']);
+      const expected: SubmitFeedbackParams = {
+        extendedTextFeedback: null,
+        feedbackChoices: ['helpful', 'fast'],
+        gitlabEnvironment: GitLabEnvironment.GITLAB_COM,
+      };
+
+      await submitFeedback(expected);
 
       const standardContext = {
         schema: 'iglu:com.gitlab/gitlab_standard/jsonschema/1-0-9',
         data: {
+          source: 'gitlab-vscode',
           extra: {
-            extended_feedback: null,
-            source: 'gitlab-vscode',
+            extended_feedback: expected.extendedTextFeedback,
           },
+          environment: expected.gitlabEnvironment,
         },
       };
 
@@ -89,14 +111,20 @@ describe('submitFeedback', () => {
   });
 
   describe('with empty feedback', () => {
+    const emptySubmitFeedbackParams: SubmitFeedbackParams = {
+      extendedTextFeedback: '',
+      feedbackChoices: [],
+      gitlabEnvironment: GitLabEnvironment.GITLAB_COM,
+    };
+
     it('does not send a snowplow event', async () => {
-      await submitFeedback('', []);
+      await submitFeedback(emptySubmitFeedbackParams);
 
       expect(trackStructEvent).not.toHaveBeenCalled();
     });
 
     it('does not send a snowplow event when free text feedback and choices are null', async () => {
-      await submitFeedback(null, null);
+      await submitFeedback(emptySubmitFeedbackParams);
 
       expect(trackStructEvent).not.toHaveBeenCalled();
     });

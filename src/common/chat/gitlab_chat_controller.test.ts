@@ -1,16 +1,18 @@
 import * as vscode from 'vscode';
 import { GitLabChatController } from './gitlab_chat_controller';
-import { GitLabPlatformManagerForChat } from './get_platform_manager_for_chat';
+import { GitLabEnvironment, GitLabPlatformManagerForChat } from './get_platform_manager_for_chat';
 import { GitLabChatRecord } from './gitlab_chat_record';
-import { submitFeedback } from './utils/submit_feedback';
+import { SubmitFeedbackParams, submitFeedback } from './utils/submit_feedback';
 import { SPECIAL_MESSAGES } from './constants';
 import { AiCompletionResponseMessageType } from '../api/graphql/ai_completion_response_channel';
+import { createFakePartial } from '../test_utils/create_fake_partial';
 
 const apiMock = {
   processNewUserPrompt: jest.fn(),
   pullAiMessage: jest.fn(),
   cleanChat: jest.fn(),
   subscribeToUpdates: jest.fn(),
+  getGitLabEnvironment: jest.fn(),
 };
 
 jest.mock('./gitlab_chat_api', () => ({
@@ -36,10 +38,13 @@ jest.mock('./gitlab_chat_view', () => ({
 }));
 
 describe('GitLabChatController', () => {
-  let platformManager: GitLabPlatformManagerForChat;
   let controller: GitLabChatController;
 
   beforeEach(() => {
+    const platformManager = createFakePartial<GitLabPlatformManagerForChat>({
+      getGitLabEnvironment: async () => GitLabEnvironment.GITLAB_COM,
+    });
+
     controller = new GitLabChatController(platformManager, {} as vscode.ExtensionContext);
     apiMock.processNewUserPrompt = jest.fn().mockResolvedValue({
       aiAction: {
@@ -307,15 +312,21 @@ describe('GitLabChatController', () => {
   describe('viewMessageHandler', () => {
     describe('trackFeedback', () => {
       it('calls submitFeedback when data is present', async () => {
+        const expected: SubmitFeedbackParams = {
+          extendedTextFeedback: 'free text',
+          feedbackChoices: ['choice1', 'choice2'],
+          gitlabEnvironment: GitLabEnvironment.GITLAB_COM,
+        };
+
         await controller.viewMessageHandler({
           eventType: 'trackFeedback',
           data: {
-            extendedTextFeedback: 'free text',
-            feedbackChoices: ['choice1', 'choice2'],
+            extendedTextFeedback: expected.extendedTextFeedback,
+            feedbackChoices: expected.feedbackChoices,
           },
         });
 
-        expect(submitFeedback).toHaveBeenCalledWith('free text', ['choice1', 'choice2']);
+        expect(submitFeedback).toHaveBeenCalledWith(expected);
       });
 
       it('does not call submitFeedback when no data is present', async () => {
@@ -326,7 +337,6 @@ describe('GitLabChatController', () => {
         expect(submitFeedback).not.toHaveBeenCalled();
       });
     });
-
     describe('newPrompt', () => {
       it('processes new record', async () => {
         controller.processNewUserRecord = jest.fn();
