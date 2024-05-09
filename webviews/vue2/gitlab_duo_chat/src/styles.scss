@@ -324,7 +324,9 @@ pre.code {
     .custom-control-input[type='checkbox']:indeterminate ~ .custom-control-label,
     .custom-control-input[type='radio']:checked ~ .custom-control-label {
       &::after {
-        background-color: var(--glDuoChat-checkbox-background-selected);
+        mask-image: none;
+        background-color: var(--glDuoChat-button-background);
+        border-radius: var( --glDuoChat-border-radius);
       }
     }
 
