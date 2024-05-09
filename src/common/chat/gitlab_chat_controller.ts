@@ -14,12 +14,15 @@ export class GitLabChatController implements vscode.WebviewViewProvider {
 
   readonly #api: GitLabChatApi;
 
+  readonly #manager: GitLabPlatformManagerForChat;
+
   constructor(manager: GitLabPlatformManagerForChat, context: vscode.ExtensionContext) {
     this.chatHistory = [];
     this.#api = new GitLabChatApi(manager);
     this.#view = new GitLabChatView(context);
     this.#view.onViewMessage(this.viewMessageHandler.bind(this));
     this.#view.onDidBecomeVisible(this.#restoreHistory.bind(this));
+    this.#manager = manager;
   }
 
   async resolveWebviewView(webviewView: vscode.WebviewView) {
@@ -40,7 +43,13 @@ export class GitLabChatController implements vscode.WebviewViewProvider {
       }
       case 'trackFeedback': {
         if (message.data) {
-          await submitFeedback(message.data.extendedTextFeedback, message.data.feedbackChoices);
+          const gitlabEnvironment = await this.#manager.getGitLabEnvironment();
+
+          await submitFeedback({
+            extendedTextFeedback: message.data.extendedTextFeedback,
+            feedbackChoices: message.data.feedbackChoices,
+            gitlabEnvironment,
+          });
         }
 
         break;
