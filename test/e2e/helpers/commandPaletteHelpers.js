@@ -15,6 +15,7 @@ const waitForPromptToContain = async (prompt, message) => {
       return promptText.includes(message);
     },
     {
+      timeout: 10000,
       timeoutMsg: `Prompt text did not contain ${message}.`,
     },
   );
