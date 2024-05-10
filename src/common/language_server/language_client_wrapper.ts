@@ -81,6 +81,9 @@ export class LanguageClientWrapper {
         [FeatureFlag.StreamCodeGenerations]: isEnabled(FeatureFlag.StreamCodeGenerations),
       },
       suggestionsCache: getAiAssistedCodeSuggestionsConfiguration().suggestionsCache,
+      codeCompletion: {
+        userLanguages: getAiAssistedCodeSuggestionsConfiguration().languages,
+      },
       logLevel: extensionConfiguration.debug ? 'debug' : 'info',
       projectPath: platform.project?.namespaceWithPath ?? '',
       ignoreCertificateErrors: extensionConfiguration.ignoreCertificateErrors,
