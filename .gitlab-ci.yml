@@ -9,6 +9,12 @@ include:
   - project: 'gitlab-org/quality/pipeline-common'
     file: '/ci/danger-review.yml' # danger-review job below
 
+# region: conditions ----------------------------------
+.if-scheduled-e2e: &if-scheduled-e2e
+  if: '$CI_PIPELINE_SOURCE == "schedule" && $RUN_E2E == "true"'
+
+# region: jobs ----------------------------------------
+
 # why: Similar to https://gitlab.com/gitlab-org/cli/-/merge_requests/1352 to avoid
 # upstream breaking changes
 danger-review:
@@ -83,6 +89,8 @@ check-ci-variables:
       changes:
         - 'src/ci/ci_variables.json'
         - 'scripts/update_ci_variables.js'
+    - <<: *if-scheduled-e2e
+      when: never
 
 check-icons:
   stage: test
@@ -96,6 +104,8 @@ check-icons:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
       changes:
         - 'src/assets/icons/*'
+    - <<: *if-scheduled-e2e
+      when: never
 
 test-unit:
   stage: test
