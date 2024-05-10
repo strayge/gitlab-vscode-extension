@@ -65,8 +65,6 @@ To set up Code Suggestions:
    [meets all the requirements](https://docs.gitlab.com/ee/user/project/repository/code_suggestions/#use-code-suggestions)
    to use Code Suggestions.
 1. [Set up this extension](#setup) and connect it to your instance.
-1. Optional. To add more languages to Code Suggestions, see
-   `gitlab.aiAssistedCodeSuggestions.languages` in [Extension settings](#extension-settings).
 
 #### Use Code Generation
 
@@ -183,10 +181,6 @@ Defines the search queries that retrieves the items shown on the GitLab Panel. S
 **`gitlab.aiAssistedCodeSuggestions.enabled`** _(default: true)_
 
 Toggle to enable or disable AI assisted code suggestions.
-
-**`gitlab.aiAssistedCodeSuggestions.languages`**
-
-(Experimental.) To expand the list of [officially supported languages](https://docs.gitlab.com/ee/user/project/repository/code_suggestions/supported_extensions.html#supported-languages) for Code Suggestions, provide a comma-separated list of the [language identifiers](https://code.visualstudio.com/docs/languages/identifiers#_known-language-identifiers). This feature is experimental, and the code suggestions quality for the added languages might not be optimal.
 
 ## Features in-depth
 
