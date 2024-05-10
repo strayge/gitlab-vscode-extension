@@ -9,6 +9,8 @@ import { FeatureFlag } from '../feature_flags/constants';
 export const GITLAB_DEBUG_MODE = 'gitlab.debug';
 export const AI_ASSISTED_CODE_SUGGESTIONS_MODE = 'gitlab.aiAssistedCodeSuggestions.enabled';
 export const AI_ASSISTED_CODE_SUGGESTIONS_CONFIG = 'gitlab.aiAssistedCodeSuggestions';
+export const AI_ASSISTED_CODE_SUGGESTIONS_USER_LANGUAGES =
+  'gitlab.aiAssistedCodeSuggestions.languages';
 
 export interface ExtensionConfiguration {
   pipelineGitRemoteName?: string;
@@ -22,6 +24,7 @@ export interface AiAssistedCodeSuggestionsConfiguration {
   enabled: boolean;
   preferredAccount?: string;
   suggestionsCache?: { enabled?: boolean };
+  languages?: string;
 }
 
 export interface httpAgentConfiguration {
@@ -53,6 +56,7 @@ export function getAiAssistedCodeSuggestionsConfiguration(): AiAssistedCodeSugge
     enabled: aiAssistedCodeSuggestionsConfig.enabled,
     preferredAccount: aiAssistedCodeSuggestionsConfig.preferredAccount,
     suggestionsCache: aiAssistedCodeSuggestionsConfig.suggestionsCache,
+    languages: aiAssistedCodeSuggestionsConfig.languages,
   };
 }
 
