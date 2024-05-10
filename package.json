@@ -191,11 +191,6 @@
           "type": "string",
           "default": null
         },
-        "gitlab.aiAssistedCodeSuggestions.languages": {
-          "description": "Comma-separated list of additional languages to provide code suggestions for.",
-          "type": "string",
-          "default": null
-        },
         "gitlab.duoChat.enabled": {
           "description": "Enable GitLab Duo Chat assistant",
           "type": "boolean",
