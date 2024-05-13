@@ -1,5 +1,4 @@
 import * as vscode from 'vscode';
-import { AI_ASSISTED_CODE_SUGGESTIONS_LANGUAGES } from './constants';
 import { log } from '../log';
 import { CodeSuggestionsProvider } from './code_suggestions_provider';
 import { GitLabPlatformManager } from '../platform/gitlab_platform';
@@ -52,7 +51,7 @@ export class CodeSuggestions {
 
     const register = () => {
       this.providerDisposable = vscode.languages.registerInlineCompletionItemProvider(
-        AI_ASSISTED_CODE_SUGGESTIONS_LANGUAGES.map(language => ({ language })),
+        { scheme: 'file' },
         new CodeSuggestionsProvider({
           manager: platformManagerForCodeSuggestions,
           legacyApiFallbackConfig: this.legacyApiFallbackConfig,

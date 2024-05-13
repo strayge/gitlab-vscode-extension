@@ -2,6 +2,10 @@ import * as vscode from 'vscode';
 import { StatePolicy, VisibleState } from './state_policy';
 import { diffEmitter } from '../diff_emitter';
 import { AI_ASSISTED_CODE_SUGGESTIONS_LANGUAGES } from '../constants';
+import {
+  AI_ASSISTED_CODE_SUGGESTIONS_USER_LANGUAGES,
+  getAIAssistedCodeSuggestionsLanguages,
+} from '../../utils/extension_configuration';
 
 export const UNSUPPORTED_LANGUAGE: VisibleState = 'code-suggestions-document-unsupported-language';
 
@@ -12,19 +16,22 @@ export class SupportedLanguagePolicy implements StatePolicy {
 
   #isLanguageSupported = false;
 
+  #codeSuggestionLanguages: string[] = [...AI_ASSISTED_CODE_SUGGESTIONS_LANGUAGES];
+
   constructor() {
+    this.#setSupportedLanguages();
     this.#subscriptions.push(
-      vscode.window.onDidChangeActiveTextEditor(async te => {
-        this.#isLanguageSupported = te
-          ? AI_ASSISTED_CODE_SUGGESTIONS_LANGUAGES.includes(te.document.languageId)
-          : false;
-        this.#eventEmitter.fire(this.engaged);
+      vscode.workspace.onDidChangeConfiguration(e => {
+        if (e.affectsConfiguration(AI_ASSISTED_CODE_SUGGESTIONS_USER_LANGUAGES)) {
+          this.#setSupportedLanguages();
+        }
       }),
+      vscode.window.onDidChangeActiveTextEditor(te => this.#checkLanguageSupported(te)),
     );
   }
 
   async init() {
-    await this.#checkLanguageSupported(vscode.window.activeTextEditor);
+    this.#checkLanguageSupported(vscode.window.activeTextEditor);
   }
 
   get engaged() {
@@ -39,10 +46,14 @@ export class SupportedLanguagePolicy implements StatePolicy {
     this.#subscriptions.forEach(s => s.dispose());
   }
 
-  async #checkLanguageSupported(textEditor?: vscode.TextEditor) {
+  #checkLanguageSupported(textEditor?: vscode.TextEditor) {
     this.#isLanguageSupported = textEditor
-      ? AI_ASSISTED_CODE_SUGGESTIONS_LANGUAGES.includes(textEditor.document.languageId)
+      ? this.#codeSuggestionLanguages.includes(textEditor.document.languageId)
       : false;
     this.#eventEmitter.fire(this.engaged);
+  }
+
+  #setSupportedLanguages() {
+    this.#codeSuggestionLanguages = getAIAssistedCodeSuggestionsLanguages();
   }
 }
