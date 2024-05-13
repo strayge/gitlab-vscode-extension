@@ -1,3 +1,24 @@
+# [4.11.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v4.10.0...v4.11.0) (2024-05-13)
+
+
+### Bug Fixes
+
+* Checkbox background not styling correctly ([36a7468](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/36a746822d7ca9fadb53ac72978ce921d4e0a63a))
+* **e2e:** adjust wait for prompt text ([d02c1c1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/d02c1c1392ca564eed65ead8aaab8d21bc3f1048))
+* **e2e:** wait for tab in e2e code suggestions spec ([dc81c93](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/dc81c93485608305b6edcb5d4ad5192058e0697d))
+* FeedbackForm snowplow event missing "environment" ([d7b4ea0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/d7b4ea01607f167eb5498490283cd1d18235ddf3))
+* Handle malformed setting for user languages for CS ([6f91db2](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/6f91db221983e492a95ec0ed539c317d7557906b))
+
+
+### Features
+
+* Add Ide Extension Context to Feedback Telemetry ([4862d61](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/4862d6130c43075511c1d0f743d148a6091e6d2d))
+* Add markdown to code suggestions supported langs ([545f78d](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/545f78d9dd80ee07fb055900306e4526ddace632))
+* Add user-configured CS languages ([6c8792a](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/6c8792aad0a7cc2ac4394ef258d9ccd5ae2637ec))
+* Add user-configured CS languages ([ee02432](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/ee02432ffb0d9252eef1e6d9b59354e86ef0a838))
+
+
+
 # [4.10.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v4.9.0...v4.10.0) (2024-05-02)
 
 

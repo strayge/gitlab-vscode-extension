@@ -2,7 +2,7 @@
   "name": "gitlab-workflow",
   "displayName": "GitLab Workflow",
   "description": "Official GitLab-maintained extension for Visual Studio Code.",
-  "version": "4.10.0",
+  "version": "4.11.0",
   "publisher": "GitLab",
   "license": "MIT",
   "repository": {
