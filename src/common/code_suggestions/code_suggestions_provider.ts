@@ -33,6 +33,7 @@ import {
   DefaultCodeSuggestionsChangeTracker,
   SuggestionChangeType,
 } from './code_suggestions_changes_tracker';
+import { getAIAssistedCodeSuggestionsLanguages } from '../utils/extension_configuration';
 
 export const CIRCUIT_BREAK_INTERVAL_MS = 10000;
 export const MAX_ERRORS_BEFORE_CIRCUIT_BREAK = 4;
@@ -91,6 +92,10 @@ export class CodeSuggestionsProvider implements vscode.InlineCompletionItemProvi
 
   #documentChangesTracker = new DefaultCodeSuggestionsChangeTracker();
 
+  #subscriptions: vscode.Disposable[] = [];
+
+  #languages = getAIAssistedCodeSuggestionsLanguages();
+
   constructor({
     manager,
     stateManager,
@@ -109,6 +114,7 @@ export class CodeSuggestionsProvider implements vscode.InlineCompletionItemProvi
     this.#legacyApiFallbackConfig = legacyApiFallbackConfig;
     this.#manager = manager;
     this.#stateManager = stateManager;
+    this.#subscribeToSettingsUpdate();
   }
 
   static #getServer(): string {
@@ -340,6 +346,10 @@ export class CodeSuggestionsProvider implements vscode.InlineCompletionItemProvi
     context: vscode.InlineCompletionContext,
     cancellationToken: vscode.CancellationToken,
   ): Promise<vscode.InlineCompletionItem[]> {
+    if (!this.#languages.includes(document.languageId)) {
+      return [];
+    }
+
     CodeSuggestionsTelemetryManager.rejectOpenedSuggestions();
 
     this.#documentChangesTracker.trackCompletionRequest(document, position);
@@ -413,7 +423,7 @@ export class CodeSuggestionsProvider implements vscode.InlineCompletionItemProvi
 
     const response = await fetch(this.#server, requestOptions);
 
-    await this.#handleErrorReponse(response, traceID);
+    await this.#handleErrorResponse(response, traceID);
 
     const data = await response.json();
     return data;
@@ -436,7 +446,7 @@ export class CodeSuggestionsProvider implements vscode.InlineCompletionItemProvi
     return response;
   }
 
-  async #handleErrorReponse(response: Response, traceID: string) {
+  async #handleErrorResponse(response: Response, traceID: string) {
     if (!response.ok) {
       const body = await response.text().catch(() => undefined);
       CodeSuggestionsTelemetryManager.setSuggestionStatusCode(traceID, response.status);
@@ -444,5 +454,17 @@ export class CodeSuggestionsProvider implements vscode.InlineCompletionItemProvi
         `Fetching code suggestions from ${response.url} failed for server ${this.#server}. Body: ${body}`,
       );
     }
+  }
+
+  #subscribeToSettingsUpdate() {
+    this.#subscriptions.push(
+      vscode.workspace.onDidChangeConfiguration(() => {
+        this.#languages = getAIAssistedCodeSuggestionsLanguages();
+      }),
+    );
+  }
+
+  dispose() {
+    this.#subscriptions.forEach(subscription => subscription.dispose());
   }
 }

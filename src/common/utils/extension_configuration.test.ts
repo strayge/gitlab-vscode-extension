@@ -2,8 +2,11 @@ import * as vscode from 'vscode';
 import { createFakePartial } from '../test_utils/create_fake_partial';
 import {
   AI_ASSISTED_CODE_SUGGESTIONS_CONFIG,
+  getAIAssistedCodeSuggestionsLanguages,
   setAiAssistedCodeSuggestionsConfiguration,
 } from './extension_configuration';
+import { AI_ASSISTED_CODE_SUGGESTIONS_LANGUAGES } from '../code_suggestions/constants';
+import { createFakeWorkspaceConfiguration } from '../test_utils/vscode_fakes';
 
 describe('utils/extension_configuration', () => {
   describe('setAiAssistedCodeSuggestionsConfiguration', () => {
@@ -47,5 +50,23 @@ describe('utils/extension_configuration', () => {
         expect(jest.mocked(mockAiConfig.update).mock.calls).toEqual(expectedUpdate);
       },
     );
+  });
+
+  describe('getAIAssistedCodeSuggestionsLanguages', () => {
+    const userConfiguredLanguages = ['html', 'css'];
+    beforeEach(() => {
+      jest.mocked(vscode.workspace.getConfiguration).mockReturnValue(
+        createFakeWorkspaceConfiguration({
+          languages: userConfiguredLanguages.join(','),
+        }),
+      );
+    });
+
+    it('should return AI_ASSISTED_CODE_SUGGESTIONS_LANGUAGES with user-configured languages', () => {
+      expect(getAIAssistedCodeSuggestionsLanguages()).toEqual([
+        ...AI_ASSISTED_CODE_SUGGESTIONS_LANGUAGES,
+        ...userConfiguredLanguages,
+      ]);
+    });
   });
 });

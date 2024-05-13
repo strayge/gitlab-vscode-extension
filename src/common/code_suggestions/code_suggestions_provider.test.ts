@@ -34,6 +34,7 @@ import { createFakePartial } from '../test_utils/create_fake_partial';
 import { LicenseStatusPolicy } from './state_policy/license_status_policy';
 import { SupportedLanguagePolicy } from './state_policy/supported_language_policy';
 import { createFakePolicy } from './state_policy/test_utils/create_fake_policy';
+import { getAIAssistedCodeSuggestionsLanguages } from '../utils/extension_configuration';
 
 jest.mock('./state_policy/license_status_policy');
 jest.mock('./state_policy/supported_language_policy');
@@ -49,6 +50,10 @@ const supportedLanguagePolicyMock = createFakePolicy(
 
 jest.mock('../log');
 jest.mock('../fetch_logged');
+jest.mock('../utils/extension_configuration', () => ({
+  ...jest.requireActual('../utils/extension_configuration'),
+  getAIAssistedCodeSuggestionsLanguages: jest.fn(),
+}));
 
 jest.mock('./code_suggestions_telemetry_manager', () => ({
   CodeSuggestionsTelemetryManager: {
@@ -384,7 +389,31 @@ describe('CodeSuggestionsProvider', () => {
     } as vscode.InlineCompletionContext;
     jest.useFakeTimers();
 
+    it('should not make a request for completions when document language is not supported', async () => {
+      jest.mocked(getAIAssistedCodeSuggestionsLanguages).mockReturnValue(['html']);
+      const glcp: CodeSuggestionsProvider = new CodeSuggestionsProvider({
+        manager,
+        stateManager,
+        legacyApiFallbackConfig,
+        noDebounce: true,
+      });
+      glcp.getCompletions = jest.fn().mockResolvedValue(mockInlineCompletions);
+
+      jest.runAllTimers();
+      await glcp.provideInlineCompletionItems(
+        mockDocument,
+        mockPosition,
+        mockContext,
+        cancellationToken,
+      );
+      jest.runAllTimers();
+
+      expect(glcp.getCompletions).not.toHaveBeenCalled();
+      jest.runAllTimers();
+    });
+
     it('provides inline completions', async () => {
+      jest.mocked(getAIAssistedCodeSuggestionsLanguages).mockReturnValue([mockDocument.languageId]);
       const glcp: CodeSuggestionsProvider = new CodeSuggestionsProvider({
         manager,
         stateManager,

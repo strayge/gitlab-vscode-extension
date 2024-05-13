@@ -1,6 +1,9 @@
 import * as vscode from 'vscode';
 import { CONFIG_NAMESPACE } from '../constants';
-import { AI_ASSISTED_CODE_SUGGESTIONS_CONFIG_NAMESPACE } from '../code_suggestions/constants';
+import {
+  AI_ASSISTED_CODE_SUGGESTIONS_CONFIG_NAMESPACE,
+  AI_ASSISTED_CODE_SUGGESTIONS_LANGUAGES,
+} from '../code_suggestions/constants';
 import { CustomQuery } from '../gitlab/custom_query';
 import { getConfigurationTargetForKey } from './get_configuration_target_for_key';
 import { FeatureFlag } from '../feature_flags/constants';
@@ -9,6 +12,8 @@ import { FeatureFlag } from '../feature_flags/constants';
 export const GITLAB_DEBUG_MODE = 'gitlab.debug';
 export const AI_ASSISTED_CODE_SUGGESTIONS_MODE = 'gitlab.aiAssistedCodeSuggestions.enabled';
 export const AI_ASSISTED_CODE_SUGGESTIONS_CONFIG = 'gitlab.aiAssistedCodeSuggestions';
+export const AI_ASSISTED_CODE_SUGGESTIONS_USER_LANGUAGES =
+  'gitlab.aiAssistedCodeSuggestions.languages';
 
 export interface ExtensionConfiguration {
   pipelineGitRemoteName?: string;
@@ -22,6 +27,7 @@ export interface AiAssistedCodeSuggestionsConfiguration {
   enabled: boolean;
   preferredAccount?: string;
   suggestionsCache?: { enabled?: boolean };
+  languages?: string;
 }
 
 export interface httpAgentConfiguration {
@@ -53,6 +59,7 @@ export function getAiAssistedCodeSuggestionsConfiguration(): AiAssistedCodeSugge
     enabled: aiAssistedCodeSuggestionsConfig.enabled,
     preferredAccount: aiAssistedCodeSuggestionsConfig.preferredAccount,
     suggestionsCache: aiAssistedCodeSuggestionsConfig.suggestionsCache,
+    languages: aiAssistedCodeSuggestionsConfig.languages,
   };
 }
 
@@ -91,3 +98,11 @@ export async function setAiAssistedCodeSuggestionsConfiguration(
     );
   }
 }
+
+export const getAIAssistedCodeSuggestionsLanguages = () => {
+  const userConfiguredLanguages =
+    getAiAssistedCodeSuggestionsConfiguration()
+      ?.languages?.split(',')
+      .map(language => language.trim()) ?? [];
+  return [...AI_ASSISTED_CODE_SUGGESTIONS_LANGUAGES, ...userConfiguredLanguages];
+};

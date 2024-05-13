@@ -3,13 +3,20 @@ import { createFakePartial } from '../../test_utils/create_fake_partial';
 import { SupportedLanguagePolicy, UNSUPPORTED_LANGUAGE } from './supported_language_policy';
 import { createActiveTextEditorChangeTrigger } from '../../test_utils/vscode_fakes';
 import { AI_ASSISTED_CODE_SUGGESTIONS_LANGUAGES } from '../constants';
+import { getAIAssistedCodeSuggestionsLanguages } from '../../utils/extension_configuration';
+
+jest.mock('../../utils/extension_configuration');
 
 describe('SupportedLanguagePolicy', () => {
   let policy: SupportedLanguagePolicy;
   const triggerActiveTextEditorChange = createActiveTextEditorChangeTrigger();
 
+  const unsupportedLanguages = ['html', 'markdown', 'css'];
   beforeEach(() => {
     policy = new SupportedLanguagePolicy();
+    jest
+      .mocked(getAIAssistedCodeSuggestionsLanguages)
+      .mockReturnValue(AI_ASSISTED_CODE_SUGGESTIONS_LANGUAGES);
   });
 
   it('has UNSUPPORTED_LANGUAGE state', () => {
@@ -27,7 +34,7 @@ describe('SupportedLanguagePolicy', () => {
   });
 
   it('is engaged when language is NOT supported', async () => {
-    ['html', 'markdown', 'css'].forEach(async languageId => {
+    unsupportedLanguages.forEach(async languageId => {
       await triggerActiveTextEditorChange(
         createFakePartial<vscode.TextEditor>({ document: { languageId } }),
       );
