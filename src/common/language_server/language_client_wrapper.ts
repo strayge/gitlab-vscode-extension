@@ -82,7 +82,7 @@ export class LanguageClientWrapper {
       },
       suggestionsCache: getAiAssistedCodeSuggestionsConfiguration().suggestionsCache,
       codeCompletion: {
-        userLanguages: getAiAssistedCodeSuggestionsConfiguration().languages,
+        additionalLanguages: getAiAssistedCodeSuggestionsConfiguration().additionalLanguages,
       },
       logLevel: extensionConfiguration.debug ? 'debug' : 'info',
       projectPath: platform.project?.namespaceWithPath ?? '',

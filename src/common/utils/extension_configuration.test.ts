@@ -53,20 +53,31 @@ describe('utils/extension_configuration', () => {
   });
 
   describe('getAIAssistedCodeSuggestionsLanguages', () => {
-    const userConfiguredLanguages = ['html', 'css'];
-    beforeEach(() => {
-      jest.mocked(vscode.workspace.getConfiguration).mockReturnValue(
+    it('should return AI_ASSISTED_CODE_SUGGESTIONS_LANGUAGES with user-configured languages', () => {
+      const userConfiguredLanguages = ['html', 'css'];
+
+      jest.mocked(vscode.workspace.getConfiguration).mockReturnValueOnce(
         createFakeWorkspaceConfiguration({
-          languages: userConfiguredLanguages.join(','),
+          additionalLanguages: userConfiguredLanguages,
         }),
       );
-    });
 
-    it('should return AI_ASSISTED_CODE_SUGGESTIONS_LANGUAGES with user-configured languages', () => {
       expect(getAIAssistedCodeSuggestionsLanguages()).toEqual([
         ...AI_ASSISTED_CODE_SUGGESTIONS_LANGUAGES,
         ...userConfiguredLanguages,
       ]);
+    });
+
+    it('should return default languages when user setting is malformed', () => {
+      jest.mocked(vscode.workspace.getConfiguration).mockReturnValueOnce(
+        createFakeWorkspaceConfiguration({
+          additionalLanguages: false,
+        }),
+      );
+
+      expect(getAIAssistedCodeSuggestionsLanguages()).toEqual(
+        AI_ASSISTED_CODE_SUGGESTIONS_LANGUAGES,
+      );
     });
   });
 });

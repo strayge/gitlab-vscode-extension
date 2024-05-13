@@ -13,7 +13,7 @@ export const GITLAB_DEBUG_MODE = 'gitlab.debug';
 export const AI_ASSISTED_CODE_SUGGESTIONS_MODE = 'gitlab.aiAssistedCodeSuggestions.enabled';
 export const AI_ASSISTED_CODE_SUGGESTIONS_CONFIG = 'gitlab.aiAssistedCodeSuggestions';
 export const AI_ASSISTED_CODE_SUGGESTIONS_USER_LANGUAGES =
-  'gitlab.aiAssistedCodeSuggestions.languages';
+  'gitlab.aiAssistedCodeSuggestions.additionalLanguages';
 
 export interface ExtensionConfiguration {
   pipelineGitRemoteName?: string;
@@ -27,7 +27,7 @@ export interface AiAssistedCodeSuggestionsConfiguration {
   enabled: boolean;
   preferredAccount?: string;
   suggestionsCache?: { enabled?: boolean };
-  languages?: string;
+  additionalLanguages?: string[];
 }
 
 export interface httpAgentConfiguration {
@@ -59,7 +59,7 @@ export function getAiAssistedCodeSuggestionsConfiguration(): AiAssistedCodeSugge
     enabled: aiAssistedCodeSuggestionsConfig.enabled,
     preferredAccount: aiAssistedCodeSuggestionsConfig.preferredAccount,
     suggestionsCache: aiAssistedCodeSuggestionsConfig.suggestionsCache,
-    languages: aiAssistedCodeSuggestionsConfig.languages,
+    additionalLanguages: aiAssistedCodeSuggestionsConfig.additionalLanguages,
   };
 }
 
@@ -100,9 +100,8 @@ export async function setAiAssistedCodeSuggestionsConfiguration(
 }
 
 export const getAIAssistedCodeSuggestionsLanguages = () => {
-  const userConfiguredLanguages =
-    getAiAssistedCodeSuggestionsConfiguration()
-      ?.languages?.split(',')
-      .map(language => language.trim()) ?? [];
-  return [...AI_ASSISTED_CODE_SUGGESTIONS_LANGUAGES, ...userConfiguredLanguages];
+  const userConfiguredLanguages = getAiAssistedCodeSuggestionsConfiguration()?.additionalLanguages;
+  const additionalLanguages = Array.isArray(userConfiguredLanguages) ? userConfiguredLanguages : [];
+
+  return [...AI_ASSISTED_CODE_SUGGESTIONS_LANGUAGES, ...additionalLanguages];
 };

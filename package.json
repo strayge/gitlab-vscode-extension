@@ -191,10 +191,13 @@
           "type": "string",
           "default": null
         },
-        "gitlab.aiAssistedCodeSuggestions.languages": {
-          "description": "Comma-separated list of additional languages to provide code suggestions for.",
-          "type": "string",
-          "default": null
+        "gitlab.aiAssistedCodeSuggestions.additionalLanguages": {
+          "description": "Additional languages to provide code suggestions for.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
         },
         "gitlab.duoChat.enabled": {
           "description": "Enable GitLab Duo Chat assistant",
@@ -306,7 +309,7 @@
   },
   "dependencies": {
     "@anycable/core": "^0.8.3",
-    "@gitlab-org/gitlab-lsp": "^4.6.0",
+    "@gitlab-org/gitlab-lsp": "^4.7.0",
     "@snowplow/tracker-core": "3.23.0",
     "cross-fetch": "^4.0.0",
     "dayjs": "^1.11.11",

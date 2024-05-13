@@ -66,7 +66,7 @@ describe('LanguageClientWrapper', () => {
               streamCodeGenerations: true,
             },
             codeCompletion: {
-              userLanguages: undefined,
+              additionalLanguages: undefined,
             },
             suggestionsCache: undefined,
             logLevel: 'info',
