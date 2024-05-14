@@ -25,6 +25,8 @@ On the [main project page](https://gitlab.com/gitlab-org/gitlab-vscode-extension
 
 You are responsible for reviewing new MRs in the project. The MR must include automated tests. A good strategy for large MRs is to ask the MR author to split the MR into multiple smaller MRs and review them one by one.
 
+You must ensure that `feat:` and `fix:` conventional commit prefixes are used only for user-facing features and bug-fixes respetively. If a feature or fix involves only developer tooling, it's `chore:`, `ci:`, or `refactor:`. If a defect hasn't been released, the MR that fixes it should use `refactor:`.
+
 ### Triage issues
 
 Triaging the issue means trying to reproduce the bug or understanding the feature request. If the issue description is clear, the bug is reproducible, and the feature makes sense, then add the project labels:

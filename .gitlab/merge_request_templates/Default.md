@@ -27,16 +27,14 @@ Resolves #[issue_number]
 
 ## Screenshots (if appropriate)
 
-### Types of changes
+### What CHANGELOG entry will this MR create?
 
 <!--- What types of changes does your code introduce? Put an `x` in all the boxes that apply: -->
 
-- [ ] Bug fix (non-breaking change which fixes an issue)
-- [ ] New feature (non-breaking change which adds functionality)
-- [ ] Breaking change (fix or feature that would cause existing functionality to change)
-- [ ] Documentation
-- [ ] Chore (Related to CI or Packaging to platforms)
-- [ ] Test gap
+- [ ] `fix: ` Bug fix fixes - a user-facing issue in production - included in changelog
+- [ ] `feature: ` New feature - a user-facing change which adds functionality - included in changelog
+- [ ] `BREAKING CHANGE:` (fix or feature that would cause existing functionality to change) - should bump major version, mentioned in the changelog
+- [ ] None - other non-user-facing changes
 
 /label ~"devops::create" ~"group::editor extensions" ~"Category:Editor Extensions" ~"Editor Extensions::VS Code"
 /assign me
