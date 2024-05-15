@@ -42,7 +42,7 @@ export async function buildExtension(args = [], signal) {
       '--sourcemap',
       ...args,
     ],
-    { signal },
+    { cancelSignal: signal },
   );
 }
 
@@ -64,7 +64,7 @@ export function watchWebviews(signal) {
       fs.symlinkSync(dirpath, path.join(root, `dist-desktop/webviews/${webview}`));
     });
     await run('npm', ['run', '--prefix', path.join(root, `webviews/${target}`), 'watch'], {
-      signal,
+      cancelSignal: signal,
     });
   });
 }

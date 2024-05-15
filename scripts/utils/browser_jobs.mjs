@@ -10,7 +10,7 @@ const browserWebviews = {
 };
 
 function typecheck(signal) {
-  return run('tsc', ['-p', root, '--noEmit'], { signal });
+  return run('tsc', ['-p', root, '--noEmit'], { cancelSignal: signal });
 }
 
 // eslint-disable-next-line default-param-last
@@ -31,7 +31,7 @@ async function buildExtension(args = [], signal) {
       '--sourcemap',
       ...args,
     ],
-    { signal },
+    { cancelSignal: signal },
   );
 }
 
