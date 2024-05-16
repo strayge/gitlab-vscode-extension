@@ -11,7 +11,7 @@ describe('SupportedLanguagePolicy', () => {
   let policy: SupportedLanguagePolicy;
   const triggerActiveTextEditorChange = createActiveTextEditorChangeTrigger();
 
-  const unsupportedLanguages = ['html', 'markdown', 'css'];
+  const unsupportedLanguages = ['diff', 'haml', 'lua'];
   beforeEach(() => {
     policy = new SupportedLanguagePolicy();
     jest
