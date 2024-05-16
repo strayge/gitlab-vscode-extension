@@ -198,6 +198,9 @@ export class CodeSuggestionsProvider implements vscode.InlineCompletionItemProvi
     position: vscode.Position;
     cancellationToken: vscode.CancellationToken;
   }): Promise<vscode.InlineCompletionItem[]> {
+    if (!this.#stateManager.isActive()) {
+      return [];
+    }
     if (this.#circuitBreaker.isBreaking()) {
       CodeSuggestionsTelemetryManager.rejectOpenedSuggestions();
       return [];

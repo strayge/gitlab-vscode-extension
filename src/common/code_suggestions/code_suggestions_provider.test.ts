@@ -34,7 +34,12 @@ import { createFakePartial } from '../test_utils/create_fake_partial';
 import { LicenseStatusPolicy } from './state_policy/license_status_policy';
 import { SupportedLanguagePolicy } from './state_policy/supported_language_policy';
 import { createFakePolicy } from './state_policy/test_utils/create_fake_policy';
-import { getAIAssistedCodeSuggestionsLanguages } from '../utils/extension_configuration';
+import {
+  AiAssistedCodeSuggestionsConfiguration,
+  getAiAssistedCodeSuggestionsConfiguration,
+  getAIAssistedCodeSuggestionsLanguages,
+} from '../utils/extension_configuration';
+import { disabledForSessionPolicy } from './state_policy/disabled_for_session_policy';
 
 jest.mock('./state_policy/license_status_policy');
 jest.mock('./state_policy/supported_language_policy');
@@ -53,6 +58,7 @@ jest.mock('../fetch_logged');
 jest.mock('../utils/extension_configuration', () => ({
   ...jest.requireActual('../utils/extension_configuration'),
   getAIAssistedCodeSuggestionsLanguages: jest.fn(),
+  getAiAssistedCodeSuggestionsConfiguration: jest.fn(),
 }));
 
 jest.mock('./code_suggestions_telemetry_manager', () => ({
@@ -222,6 +228,12 @@ describe('CodeSuggestionsProvider', () => {
   const platformManager = createFakePartial<GitLabPlatformManager>({ onAccountChange: jest.fn() });
 
   beforeEach(async () => {
+    jest
+      .mocked(getAiAssistedCodeSuggestionsConfiguration)
+      .mockReturnValue(
+        createFakePartial<AiAssistedCodeSuggestionsConfiguration>({ enabled: true }),
+      );
+
     stateManager = new CodeSuggestionsStateManager(platformManager, context);
     await stateManager.init();
   });
@@ -358,6 +370,18 @@ describe('CodeSuggestionsProvider', () => {
           });
 
           expect(codeSuggestionMonolithCalls(fetchFromApiMock)).toHaveLength(0);
+        });
+
+        describe('if state manager is not active', () => {
+          // disable code suggestions by engaging one of the policies of state manager
+          beforeEach(() => disabledForSessionPolicy.setTemporaryDisabled(true));
+          afterEach(() => disabledForSessionPolicy.setTemporaryDisabled(false));
+
+          it('if state manager is not active', async () => {
+            await getCompletionsWithDefaultArgs(glcp);
+
+            expect(codeSuggestionMonolithCalls(fetchFromApiMock)).toHaveLength(0);
+          });
         });
       });
 
