@@ -6,6 +6,7 @@
     "editorconfig.editorconfig",
     "gitlab.gitlab-workflow",
     "esbenp.prettier-vscode",
-    "connor4312.esbuild-problem-matchers"
+    "connor4312.esbuild-problem-matchers",
+    "orta.vscode-jest"
   ]
 }
