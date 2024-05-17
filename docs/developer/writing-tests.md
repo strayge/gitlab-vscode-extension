@@ -17,7 +17,7 @@ _We choose JavaScript for integration tests because `@types/jest` and `@types/mo
 
 ## Unit tests `npm run test-unit`
 
-Place unit tests for a module in the same folder as the production code. The name of the test file has `.test.ts` suffix. If the code under test depends on the `vscode` module, you must add the `vscode` methods and objects to the [`vscode.js`](src/__mocks__/vscode.js) [manual Jest mock](https://jestjs.io/docs/en/manual-mocks#mocking-node-modules).
+Place unit tests for a module in the same folder as the production code. The name of the test file has `.test.ts` suffix. If the code under test depends on the `vscode` module, you must add the `vscode` methods and objects to the [`vscode.js`](src/__mocks__/vscode.js) [manual Jest mock](https://jestjs.io/docs/manual-mocks#mocking-node-modules).
 
 - `src/git/git_remote_parser.ts` - production file
 - `src/git/git_remote_parser.test.ts` - test file
@@ -26,7 +26,7 @@ You can debug unit tests by running the "Unit Tests" [Launch configuration](http
 
 ## Integration tests `npm run test-integration`
 
-Integration tests mock the GitLab API using the [`msw`](https://mswjs.io/docs/) module. All API calls made by the extension are intercepted by `msw` and handled by [`mock_server.js`](../test/integration/test_infrastructure/mock_server.js).
+Integration tests mock the GitLab API using the [`msw`](https://mswjs.io/docs/) module. All API calls made by the extension are intercepted by `msw` and handled by [`mock_server.js`](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/blob/main/test/integration/test_infrastructure/mock_server.js?ref_type=heads).
 
 A temporary workspace for integration tests is created once before running the test suite by `scripts/create_test_workspace.ts`. In this helper script, we use [`simple-git`](https://github.com/steveukx/git-js) module to initialize Git repository.
 
@@ -64,7 +64,7 @@ We are now not mocking any part of VS Code. You should be able to set the extens
 
 If you need an additional `git` configuration for your testing, you can set it up either in `scripts/create_test_workspace.ts` (if all tests need it). Or you can use `simple-git` directly in your test set up code (don't forget to reset the configuration after your test to prevent side effects).
 
-You can find example of setting the Git repository in a test in [`insert_snippet.test.js`](../test/integration/insert_snippet.test.js):
+You can find example of setting the Git repository in a test in [`insert_snippet.test.js`](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/blob/main/test/integration/insert_snippet.test.js):
 
 ```javascript
 it('throws an error when it cannot find GitLab project', async () => {

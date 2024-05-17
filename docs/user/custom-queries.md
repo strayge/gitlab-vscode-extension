@@ -9,7 +9,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 You can define custom queries in your VS Code configuration by defining a search expression in
 [`settings.json`](https://code.visualstudio.com/docs/getstarted/settings#_settings-file-locations).
 These expressions create the list of items shown in the **Issues and Merge requests** section
-of the [sidebar](https://gitlab.com/gitlab-org/gitlab-vscode-extension/README.md#sidebar) of Visual Studio code.
+of the [sidebar](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/tree/main?ref_type=heads#sidebar-details) of Visual Studio code.
 
 The default custom queries are defined in the
 [extension `desktop.package.json`](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/blob/8e4350232154fe5bf0ef8a6c0765b2eac0496dc7/desktop.package.json#L955-998).

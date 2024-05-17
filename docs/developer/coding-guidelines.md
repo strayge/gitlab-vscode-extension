@@ -26,5 +26,5 @@ Each file in `utils` folder must contain only one function. The file name uses s
 Example:
 | file | function | purpose |
 |--------------------------------------------------------------------------|---------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| [`compare_by.ts`](../../src/desktop/utils/compare_by.ts) | `compareBy()` | Creates a comparison method for objects that can be used for sorting. |
+| [`compare_by.ts`](../../src/common/utils/compare_by.ts) | `compareBy()` | Creates a comparison method for objects that can be used for sorting. |
 | [`find_file_in_diffs.ts`](../../src/desktop/utils/find_file_in_diffs.ts) | `findFileInDiffs()` | Iterates through the GitLab API MR diff (versions) response, and finds the diff for a file based on a path. Used multiple places responsible for rendering merge request reviews. |

@@ -38,12 +38,12 @@ _You need to set up your access token to use these features, see [Setup](#setup)
 ### Code Suggestions
 
 Write code more efficiently by using generative AI to suggest code while you're developing. To learn more about this feature, see the
-[Code Suggestions documentation](https://docs.gitlab.com/ee/user/project/repository/code_suggestions.html). With Code Suggestions, you get:
+[Code Suggestions documentation](https://docs.gitlab.com/ee/user/project/repository/code_suggestions/index.html). With Code Suggestions, you get:
 
 - Code Completion, which suggests completions for the current line you are typing. These suggestions usually have low latency.
 - Code Generation, which generates code based on a natural-language code comment block. Responses for code generation are streamed in VS Code to quickly begin giving results.
 
-Code Suggestions is a generative artificial intelligence (AI) model. GitLab selects the best-in-class large-language models for specific tasks. We use [Google Vertex AI Code Models](https://cloud.google.com/vertex-ai/docs/generative-ai/code/code-models-overview) and [Anthropic Claude](https://www.anthropic.com/product) for Code Suggestions.
+Code Suggestions is a generative artificial intelligence (AI) model. GitLab selects the best-in-class large-language models for specific tasks. We use [Google Vertex AI Code Models](https://cloud.google.com/vertex-ai/generative-ai/docs/code/code-models-overview) and [Anthropic Claude](https://www.anthropic.com/claude) for Code Suggestions.
 
 No new additional data is collected to enable this feature. Private non-public GitLab customer data is not used as training data.
 Learn more about [Code Suggestion data usage](https://docs.gitlab.com/ee/user/project/repository/code_suggestions/#code-suggestions-data-usage).
@@ -123,7 +123,7 @@ You can use [Command Palette](https://code.visualstudio.com/docs/getstarted/user
 
 Commands this extension extends or integrates with:
 
-- `Git: Clone` - Search for and clone projects for every GitLab instance you set up. [Read more](#clone-gitlab-projects), [Official Documentation](https://code.visualstudio.com/docs/editor/versioncontrol#_cloning-a-repository)
+- `Git: Clone` - Search for and clone projects for every GitLab instance you set up. [Read more](#clone-gitlab-projects), [Official Documentation](https://code.visualstudio.com/docs/sourcecontrol/overview#_cloning-a-repository)
 - `Git: Add Remote...` - Add existing projects as remote from every GitLab instance you set up.
 
 ## Setup
@@ -133,7 +133,7 @@ This extension requires you to create a GitLab personal access token, and assign
 1. [Install the extension](https://marketplace.visualstudio.com/items?itemName=GitLab.gitlab-workflow) from the Visual Studio Marketplace and enable it. If you use an unofficial version of VS Code, install the extension from the [Open VSX Registry](https://open-vsx.org/extension/GitLab/gitlab-workflow).
 1. Optional. To sign in to GitLab.com, you can run the command `GitLab: Authenticate to GitLab.com` to authenticate using OAuth. This feature is not available for self-managed installations.
 1. If you did not sign in with OAuth, create a personal access token with the `api` scope:
-   - If you use GitLab.com, go to the [personal access tokens](https://gitlab.com/-/profile/personal_access_tokens) page.
+   - If you use GitLab.com, go to the [personal access tokens](https://gitlab.com/-/user_settings/personal_access_tokens) page.
    - If you use a self-managed GitLab instance, follow the instructions [in the GitLab documentation](https://docs.gitlab.com/ee/user/profile/personal_access_tokens.html#create-a-personal-access-token).
 1. Copy the token. _For security reasons, this value is never displayed again, so you must copy this value now._
 1. Open Visual Studio Code, then open the command palette by pressing <kbd>Command</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd>.
@@ -196,7 +196,7 @@ Toggle to enable or disable AI assisted code suggestions.
 
 GitLab Workflow allows you to view issue details and comments right in the VS Code. Click an issue link from the VS Code sidebar to open a new tab with the issue details. You can also comment on the issue from VS Code.
 
-You can use [GitLab Slash Commands](https://docs.gitlab.com/ee/integration/slash_commands.html) to perform actions directly from VS Code. For example, to assign an issue to `@fatihacet`, simply add a comment `/assign @fatihacet` inside VS Code.
+You can use [GitLab Slash Commands](https://docs.gitlab.com/ee/user/project/integrations/gitlab_slack_application.html#slash-commands) to perform actions directly from VS Code. For example, to assign an issue to `@fatihacet`, simply add a comment `/assign @fatihacet` inside VS Code.
 
 #### Merge Request Reviews
 
@@ -289,7 +289,7 @@ It can become more powerful by allowing you to filter issues/MRs by author, assi
 
 #### Search with Advanced Search
 
-GitLab provides [Advanced Search feature which is backed by Elasticsearch](https://docs.gitlab.com/ee/integration/elasticsearch.html). Please see [Advanced Search syntax](https://docs.gitlab.com/ee/user/search/advanced_search.html#syntax) for more details.
+GitLab provides [Advanced Search feature which is backed by Elasticsearch](https://docs.gitlab.com/ee/integration/advanced_search/elasticsearch.html). Please see [Advanced Search syntax](https://docs.gitlab.com/ee/user/search/advanced_search.html#syntax) for more details.
 
 ### Create snippet
 
@@ -416,7 +416,7 @@ the [Create:Editor Extensions Group](https://handbook.gitlab.com/handbook/engine
 page in the GitLab handbook.
 
 For a list of all open issues in this project, see the
-[issues page](https://gitlab.com/gitlab-org/editor-extensions/gitlab-vscode-extension/-/issues/)
+[issues page](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/issues/)
 for this project.
 
 ---
