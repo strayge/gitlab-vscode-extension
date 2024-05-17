@@ -7,7 +7,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 # Language server development and debugging
 
 This document explains how to run the Workflow Extension and the
-[GitLab Language Server](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions)
+[GitLab Language Server](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp)
 side-by-side. It covers both debug mode, and how to see your changes in
 Language Server in the extension.
 
@@ -41,7 +41,7 @@ Prerequisites:
 - Install `yalc` globally running `npm i yalc -g`
 
 1. Go to a folder where you cloned the
-   [GitLab Language Server](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions) project.
+   [GitLab Language Server](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp) project.
 1. Run `npm run bundle` to create the Language Server bundle file used by the Workflow extension.
 1. Run `asdf install`
 1. Run `yalc publish`
@@ -62,6 +62,6 @@ Alternatively and faster you can run the Language Server project in [the watch m
      If you enable the `gitlab.ls.debug` setting in multiple projects, only one Language Server can use the port.
    - Use the workspace settings (as opposed to the user settings).
      The command: `Preferences: Open Workspace Settings (JSON)`.
-1. [Connect debugger to the running Language server](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/-/blob/main/README.md#debugging-the-server)
+1. [Connect debugger to the running Language server](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/blob/main/README.md#debugging-the-server)
 1. Profit!
 1. After you're done with testing run `yalc remove @gitlab-org/gitlab-lsp`.

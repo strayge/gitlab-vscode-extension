@@ -22,7 +22,8 @@ When we upgrade the VS Code dependency, we do the following:
 
 ### Main project
 
-The npm package dependencies of the main project are automatically updated using the [frontend renovate bot](https://gitlab.com/gitlab-org/frontend/renovate-gitlab-bot/-/blob/main/renovate/projects/vscode.config.js).
+The npm package dependencies of the main project are automatically updated using the
+[frontend renovate bot](https://gitlab.com/gitlab-org/frontend/renovate-gitlab-bot/-/blob/main/renovate/projects/gitlab-vscode-extension.config.js).
 
 ### Issuable webview
 

@@ -79,7 +79,7 @@ This interface is the only information we need for most extension commands and o
 
 ### Git integration
 
-Our extension builds on the built-in [VS Code Git extension](https://github.com/microsoft/vscode/tree/main/extensions/git). Our extension listens on changes in the VS Code Git. Every time a repository is added or removed, we run extension initialization and try to find all GitLab projects in available repositories. Our extension is always in sync with the [VS Code version control view](https://code.visualstudio.com/docs/editor/versioncontrol).
+Our extension builds on the built-in [VS Code Git extension](https://github.com/microsoft/vscode/tree/main/extensions/git). Our extension listens on changes in the VS Code Git. Every time a repository is added or removed, we run extension initialization and try to find all GitLab projects in available repositories. Our extension is always in sync with the [VS Code version control view](https://code.visualstudio.com/docs/sourcecontrol/overview).
 
 The main class interacting with the VS Code Git is [`GitExtensionWrapper`](../../src/desktop/git/git_extension_wrapper.ts). [`GitLabProjectRepository`](../../src/desktop/gitlab/gitlab_project_repository.ts) then listens on Git repository changes and initializes instances of `ProjectInRepository`.
 
@@ -201,7 +201,7 @@ To understand how the extension communicates with Webview, read the [Webview ext
 
 ### Accounts (`src/desktop/accounts/account_service.ts`) (desktop-only)
 
-We authenticate to GitLab API using [personal access tokens](https://docs.gitlab.com/ee/api/README.html#personalproject-access-tokens) or [OAuth](https://docs.gitlab.com/ee/integration/oauth_provider.html). The main interface is the [`Account`](../../src/desktop/accounts/account.ts) and we store them using the [`AccountService`](../../src/desktop/accounts/account_service.ts).
+We authenticate to GitLab API using [personal access tokens](https://docs.gitlab.com/ee/user/profile/personal_access_tokens.html) or [OAuth](https://docs.gitlab.com/ee/integration/oauth_provider.html). The main interface is the [`Account`](../../src/common/platform/gitlab_account.ts) and we store them using the [`AccountService`](../../src/desktop/accounts/account_service.ts).
 
 OAuth accounts are more complex than Token accounts. We create them using the [`GitLabAuthenticationProvider`](../../src/desktop/accounts/oauth/gitlab_authentication_provider.ts). Then we refresh them when they expire using the [`TokenExchangeService`](../../src/desktop/gitlab/token_exchange_service.ts).
 
