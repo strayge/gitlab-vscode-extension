@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { IClientContext } from '@gitlab-org/gitlab-lsp/out/common/tracking/snowplow_tracker';
+import { IClientContext } from '@gitlab-org/gitlab-lsp';
 
 export const getClientContext = (): IClientContext => {
   const extension = vscode.extensions.getExtension('Gitlab.gitlab-workflow');

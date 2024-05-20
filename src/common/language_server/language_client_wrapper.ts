@@ -2,7 +2,7 @@ import vscode from 'vscode';
 import {
   API_ERROR_NOTIFICATION,
   API_RECOVERY_NOTIFICATION,
-  IConfig,
+  IClientConfig,
   TELEMETRY_NOTIFICATION,
   TRACKING_EVENTS,
   TokenCheckResponse,
@@ -68,7 +68,7 @@ export class LanguageClientWrapper {
     }
     const extensionConfiguration = getExtensionConfiguration();
     const httpAgentConfiguration = getHttpAgentConfiguration();
-    const settings: IConfig = {
+    const settings: IClientConfig = {
       baseUrl: platform.account.instanceUrl,
       token: platform.account.token,
       telemetry: {
