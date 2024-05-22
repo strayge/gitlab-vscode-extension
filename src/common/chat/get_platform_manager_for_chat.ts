@@ -21,6 +21,11 @@ export class GitLabPlatformManagerForChat {
     this.#platformManager = platformManager;
   }
 
+  async getProjectGqlId(): Promise<string | undefined> {
+    const projectManager = await this.#platformManager.getForActiveProject(false);
+    return projectManager?.project.gqlId;
+  }
+
   /**
    * Obtains a GitLab Platform to send API requests to the GitLab API
    * for the Duo Chat feature.
