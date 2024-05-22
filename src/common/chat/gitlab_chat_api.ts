@@ -189,10 +189,14 @@ export class GitLabChatApi {
 
   async #sendAiAction(actionQuery: string, variables: object): Promise<AiActionResponseType> {
     const platform = await this.#currentPlatform();
+    const projectGqlId = await this.#manager.getProjectGqlId();
     const request: GraphQLRequest<AiActionResponseType> = {
       type: 'graphql',
       query: actionQuery,
-      variables: { ...variables },
+      variables: {
+        ...variables,
+        resourceId: projectGqlId ?? null,
+      },
     };
 
     return platform.fetchFromApi(request);

@@ -1,4 +1,8 @@
-import { GitLabPlatformForAccount, GitLabPlatformManager } from '../platform/gitlab_platform';
+import {
+  GitLabPlatformForAccount,
+  GitLabPlatformForProject,
+  GitLabPlatformManager,
+} from '../platform/gitlab_platform';
 import {
   GitLabEnvironment,
   GitLabPlatformManagerForChat,
@@ -11,6 +15,7 @@ import { account, gitlabPlatformForAccount } from '../test_utils/entities';
 import { Account } from '../platform/gitlab_account';
 import { createFakePartial } from '../test_utils/create_fake_partial';
 import { getChatSupport, ChatSupportResponseInterface } from './api/get_chat_support';
+import { GitLabProject } from '../platform/gitlab_project';
 
 jest.mock('../utils/extension_configuration');
 jest.mock('./api/get_chat_support', () => ({
@@ -182,6 +187,33 @@ describe('GitLabPlatformManagerForChat', () => {
       expect(await platformManagerForChat.getGitLabEnvironment()).toBe(
         GitLabEnvironment.GITLAB_SELF_MANAGED,
       );
+    });
+  });
+
+  describe('getGqlProjectId', () => {
+    it('should return a project when it exists', async () => {
+      const projectGqlId = 'gid://gitlab/Project/123456';
+      const createPartialGitLabPlatformForProject = () =>
+        createFakePartial<GitLabPlatformForProject>({
+          project: createFakePartial<GitLabProject>({
+            gqlId: projectGqlId,
+          }),
+        });
+      jest
+        .mocked(gitlabPlatformManager.getForActiveProject)
+        .mockResolvedValueOnce(createPartialGitLabPlatformForProject());
+
+      const projectId = await platformManagerForChat.getProjectGqlId();
+
+      expect(projectId).toBe(projectGqlId);
+    });
+
+    it(`should return undefined when a project doesn't exist`, async () => {
+      jest.mocked(gitlabPlatformManager.getForActiveProject).mockResolvedValueOnce(undefined);
+
+      const projectId = await platformManagerForChat.getProjectGqlId();
+
+      expect(projectId).toBe(undefined);
     });
   });
 });

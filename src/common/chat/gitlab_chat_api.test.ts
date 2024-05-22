@@ -34,6 +34,9 @@ const mockedEmptyQueryResponse = {
 };
 
 const mockPrompt = 'What is a fork?';
+const mockGetProjectGqlId = jest.fn(
+  async (): Promise<string | undefined> => 'gid://gitlab/Project/123',
+);
 
 describe('GitLabChatApi', () => {
   let makeApiRequest: jest.Mock;
@@ -55,6 +58,7 @@ describe('GitLabChatApi', () => {
     });
 
     return createFakePartial<GitLabPlatformManagerForChat>({
+      getProjectGqlId: mockGetProjectGqlId,
       getGitLabPlatform: jest.fn(async () => ({
         ...gitlabPlatformForAccount,
         fetchFromApi: makeApiRequest,
@@ -109,6 +113,17 @@ describe('GitLabChatApi', () => {
 
       expect(aiActionMutation.query).toBe(AI_ACTIONS.chat);
       expect(aiActionMutation.variables.currentFileContext).toStrictEqual(undefined);
+      expect(aiActionMutation.variables.resourceId).toBe('gid://gitlab/Project/123');
+    });
+
+    it('sets resourceId to null when project is not available', async () => {
+      mockGetProjectGqlId.mockResolvedValueOnce(undefined);
+
+      await gitlabChatApi.processNewUserPrompt(mockPrompt);
+
+      const [[aiActionMutation]] = makeApiRequest.mock.calls;
+
+      expect(aiActionMutation.variables.resourceId).toBe(null);
     });
 
     it('when active file context is provided it also sends it with the prompt', async () => {
@@ -127,6 +142,7 @@ describe('GitLabChatApi', () => {
 
       expect(aiActionMutation.query).toBe(AI_ACTIONS.chat);
       expect(aiActionMutation.variables.currentFileContext).toStrictEqual(fileContext);
+      expect(aiActionMutation.variables.resourceId).toBe('gid://gitlab/Project/123');
     });
   });
 
@@ -139,6 +155,7 @@ describe('GitLabChatApi', () => {
         variables: {
           currentFileContext: undefined,
           question: SPECIAL_MESSAGES.CLEAN,
+          resourceId: 'gid://gitlab/Project/123',
         },
       });
     });
