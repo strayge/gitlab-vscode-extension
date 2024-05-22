@@ -98,11 +98,11 @@ export class LanguageClientWrapper {
     });
   };
 
-  sendSuggestionAcceptedEvent = async (trackingId: string) =>
+  sendSuggestionAcceptedEvent = async (trackingId: string, optionId?: number) =>
     this.#client.sendNotification(TELEMETRY_NOTIFICATION, {
       category: 'code_suggestions',
       action: TRACKING_EVENTS.ACCEPTED,
-      context: { trackingId },
+      context: { trackingId, optionId },
     });
 
   dispose = () => {
