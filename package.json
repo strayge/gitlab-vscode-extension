@@ -52,7 +52,7 @@
           "type": "webview",
           "id": "gl.chatView",
           "name": "",
-          "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable"
+          "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable && gitlab:chatAvailableForProject"
         }
       ]
     },
@@ -103,23 +103,23 @@
       "commandPalette": [
         {
           "command": "gl.openChat",
-          "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable"
+          "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable && gitlab:chatAvailableForProject"
         },
         {
           "command": "gl.explainSelectedCode",
-          "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable && editorHasSelection"
+          "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable && gitlab:chatAvailableForProject && editorHasSelection"
         },
         {
           "command": "gl.generateTests",
-          "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable && editorHasSelection"
+          "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable && gitlab:chatAvailableForProject && editorHasSelection"
         },
         {
           "command": "gl.refactorCode",
-          "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable && editorHasSelection"
+          "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable && gitlab:chatAvailableForProject && editorHasSelection"
         },
         {
           "command": "gl.newChatConversation",
-          "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable"
+          "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable && gitlab:chatAvailableForProject"
         }
       ],
       "editor/context": [
@@ -132,44 +132,44 @@
         {
           "command": "gl.explainSelectedCode",
           "group": "navigation",
-          "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable && editorHasSelection"
+          "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable && gitlab:chatAvailableForProject && editorHasSelection"
         },
         {
           "command": "gl.generateTests",
           "group": "navigation",
-          "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable && editorHasSelection"
+          "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable && gitlab:chatAvailableForProject && editorHasSelection"
         },
         {
           "command": "gl.refactorCode",
           "group": "navigation",
-          "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable && editorHasSelection"
+          "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable && gitlab:chatAvailableForProject && editorHasSelection"
         }
       ]
     },
     "keybindings": [
       {
         "command": "gl.openChat",
-        "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable",
+        "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable && gitlab:chatAvailableForProject",
         "key": "alt+d"
       },
       {
         "command": "gl.explainSelectedCode",
-        "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable && editorHasSelection",
+        "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable && gitlab:chatAvailableForProject && editorHasSelection",
         "key": "alt+e"
       },
       {
         "command": "gl.generateTests",
-        "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable && editorHasSelection",
+        "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable && gitlab:chatAvailableForProject && editorHasSelection",
         "key": "alt+t"
       },
       {
         "command": "gl.refactorCode",
-        "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable && editorHasSelection",
+        "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable && gitlab:chatAvailableForProject && editorHasSelection",
         "key": "alt+r"
       },
       {
         "command": "gl.newChatConversation",
-        "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable",
+        "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable && gitlab:chatAvailableForProject",
         "key": "alt+n"
       }
     ],
