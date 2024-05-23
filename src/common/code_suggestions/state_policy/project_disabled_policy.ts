@@ -18,6 +18,10 @@ const isDisabledForProject = async (platform: GitLabPlatformForProject) => {
   return !result.project?.duoFeaturesEnabled;
 };
 
+const setChatAvailableForProject = async (isDisabled: boolean) => {
+  await vscode.commands.executeCommand('setContext', 'gitlab:chatAvailableForProject', !isDisabled);
+};
+
 export class ProjectDisabledPolicy implements StatePolicy {
   #subscriptions: vscode.Disposable[] = [];
 
@@ -36,9 +40,11 @@ export class ProjectDisabledPolicy implements StatePolicy {
     this.#subscriptions.push(
       this.#manager.onPlatformChange(async platform => {
         await this.#checkIfGitLabProjectDisabled(platform, vscode.window.activeTextEditor);
+        await setChatAvailableForProject(this.#isDisabled);
       }),
       vscode.window.onDidChangeActiveTextEditor(async te => {
         await this.#checkIfGitLabProjectDisabled(await this.#manager.getGitLabPlatform(), te);
+        await setChatAvailableForProject(this.#isDisabled);
       }),
     );
   }
@@ -48,6 +54,7 @@ export class ProjectDisabledPolicy implements StatePolicy {
       await this.#manager.getGitLabPlatform(),
       vscode.window.activeTextEditor,
     );
+    await setChatAvailableForProject(this.#isDisabled);
   }
 
   get engaged() {
