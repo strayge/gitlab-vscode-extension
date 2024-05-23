@@ -1,3 +1,30 @@
+# [4.12.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v4.11.0...v4.12.0) (2024-05-23)
+
+
+### Bug Fixes
+
+* hide Duo Chat features when disabled for a project ([47d4954](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/47d495440e019020b55e792d7d71fe9d4827342a))
+* respect duoFeaturesEnabled setting for Duo Chat actions ([a012a62](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/a012a62707bf795e43eb48f79f5eb35d8a0355f5))
+* WebIDE code suggestions respect policies ([c43f16c](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/c43f16c9da51e4d14a633533a0aa5fecbd2f7d8f))
+
+
+### Features
+
+* add support for html, css, shell, sql (in non-LS mode) ([1a3acdf](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/1a3acdf4d050f7171e7951fa64f67bcfb24dba0e))
+
+### Language Server Updates
+
+#### Bug Fixes
+
+* only set intent when generation is detected ([65987e2](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/65987e2c46dfa261bc8cf81a713ea316c6be59ba))
+
+
+#### Features
+
+* Add additional attributes to code suggestions telemetry ([2853f70](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/2853f708812eafe6e646cf7630656087ce6014a1))
+* better comment detection ([990b08c](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/990b08c83140f2ada640e314b6ba133791186136))
+
+
 # [4.11.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v4.10.0...v4.11.0) (2024-05-13)
 
 
