@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import fetch from '../fetch_logged';
 import { log } from '../log';
-import { GITLAB_COM_URL } from '../constants';
+import { GITLAB_COM_URL, REQUEST_TIMEOUT_MILLISECONDS } from '../constants';
 import { CodeSuggestionsTokenManager, CompletionToken } from './code_suggestions_token_manager';
 import { CircuitBreaker } from './circuit_breaker';
 import {
@@ -34,6 +34,7 @@ import {
   SuggestionChangeType,
 } from './code_suggestions_changes_tracker';
 import { getAIAssistedCodeSuggestionsLanguages } from '../utils/extension_configuration';
+import { TimeoutError } from '../errors/fetch_error';
 
 export const CIRCUIT_BREAK_INTERVAL_MS = 10000;
 export const MAX_ERRORS_BEFORE_CIRCUIT_BREAK = 4;
@@ -422,14 +423,21 @@ export class CodeSuggestionsProvider implements vscode.InlineCompletionItemProvi
         'Content-Type': 'application/json',
       },
       body: JSON.stringify(prompt),
-    };
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MILLISECONDS),
+    } satisfies RequestInit;
 
-    const response = await fetch(this.#server, requestOptions);
+    try {
+      const response = await fetch(this.#server, requestOptions);
 
-    await this.#handleErrorResponse(response, traceID);
+      await this.#handleErrorResponse(response, traceID);
 
-    const data = await response.json();
-    return data;
+      return await response.json();
+    } catch (e) {
+      if (e.name === 'AbortError') {
+        throw new TimeoutError(this.#server);
+      }
+      throw e;
+    }
   }
 
   static async fetchCompletionsFromGitLab(

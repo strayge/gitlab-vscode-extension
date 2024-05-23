@@ -5,6 +5,7 @@ import { connectToCable } from './action_cable';
 import fetch from '../../fetch_logged';
 import { createFakePartial } from '../../test_utils/create_fake_partial';
 import { createFakeResponse } from '../../test_utils/create_fake_response';
+import { REQUEST_TIMEOUT_MILLISECONDS } from '../../constants';
 
 jest.mock('./action_cable');
 jest.mock('../../fetch_logged');
@@ -75,6 +76,7 @@ describe('DefaultApiClient', () => {
             'User-Agent': 'test',
             'X-Test': '123',
           },
+          signal: AbortSignal.timeout(REQUEST_TIMEOUT_MILLISECONDS),
         });
       });
 
@@ -105,6 +107,7 @@ describe('DefaultApiClient', () => {
             'X-Test': '123',
           },
           method: 'POST',
+          signal: AbortSignal.timeout(REQUEST_TIMEOUT_MILLISECONDS),
         });
       });
 
@@ -163,6 +166,7 @@ describe('DefaultApiClient', () => {
             'User-Agent': 'test',
           },
           method: 'POST',
+          signal: AbortSignal.timeout(REQUEST_TIMEOUT_MILLISECONDS),
         });
       });
     });
@@ -215,6 +219,7 @@ describe('DefaultApiClient', () => {
           'User-Agent': 'test',
           'X-Test': '123',
         },
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MILLISECONDS),
       });
     });
   });

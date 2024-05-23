@@ -7,6 +7,8 @@ import { connectToCable } from './action_cable';
 import fetch from '../../fetch_logged';
 import { QueryValue, createQueryString } from '../../utils/create_query_string';
 import { handleFetchError } from '../../errors/handle_fetch_error';
+import { REQUEST_TIMEOUT_MILLISECONDS } from '../../constants';
+import { TimeoutError } from '../../errors/fetch_error';
 
 export interface ApiClient {
   readonly fetchFromApi: fetchFromApi;
@@ -156,11 +158,19 @@ export class DefaultApiClient implements ApiClient {
   async #crossFetch(input: URL | RequestInfo, init: RequestInit = {}): Promise<Response> {
     const fetchOptions = await this.#getFetchOptions();
 
-    return fetch(input, {
-      ...fetchOptions,
-      ...init,
-      headers: { ...fetchOptions.headers, ...init.headers },
-    });
+    try {
+      return await fetch(input, {
+        ...fetchOptions,
+        ...init,
+        headers: { ...fetchOptions.headers, ...init.headers },
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MILLISECONDS),
+      });
+    } catch (e) {
+      if (e.name === 'AbortError') {
+        throw new TimeoutError(input);
+      }
+      throw e;
+    }
   }
 
   async #getFetchOptions() {

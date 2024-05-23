@@ -1,17 +1,6 @@
 import crossFetch from 'cross-fetch';
 import { log } from './log';
-
-function extractURL(input: RequestInfo | URL): string {
-  if (input instanceof URL) {
-    return input.toString();
-  }
-
-  if (typeof input === 'string') {
-    return input;
-  }
-
-  return input.url;
-}
+import { extractURL } from './utils/extract_url';
 
 async function fetchLogged(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
   const start = Date.now();
