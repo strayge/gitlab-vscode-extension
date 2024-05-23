@@ -1,5 +1,9 @@
+/* eslint max-classes-per-file: 0 */
+
 import { stackToArray, DetailedError } from './common';
 import { ResponseError } from '../platform/web_ide';
+import { REQUEST_TIMEOUT_MILLISECONDS } from '../constants';
+import { extractURL } from '../utils/extract_url';
 
 const getErrorType = (body: string): string | unknown => {
   try {
@@ -55,5 +59,14 @@ export class FetchError extends Error implements ResponseError, DetailedError {
         body: this.#body,
       },
     };
+  }
+}
+
+export class TimeoutError extends Error {
+  constructor(url: URL | RequestInfo) {
+    const timeoutInSeconds = Math.round(REQUEST_TIMEOUT_MILLISECONDS / 1000);
+    super(
+      `Request to ${extractURL(url)} timed out after ${timeoutInSeconds} second${timeoutInSeconds === 1 ? '' : 's'}`,
+    );
   }
 }
