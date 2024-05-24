@@ -51,7 +51,7 @@ export class CodeSuggestions {
 
     const register = () => {
       this.providerDisposable = vscode.languages.registerInlineCompletionItemProvider(
-        { scheme: 'file' },
+        [{ scheme: 'file' }, { scheme: 'gitlab-web-ide' }],
         new CodeSuggestionsProvider({
           manager: platformManagerForCodeSuggestions,
           legacyApiFallbackConfig: this.legacyApiFallbackConfig,
