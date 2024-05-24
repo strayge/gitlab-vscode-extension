@@ -37,7 +37,7 @@ export const registerLanguageServer = async (
   ).toString();
 
   const client = clientFactory.createLanguageClient(context, {
-    documentSelector: [{ scheme: 'file' }],
+    documentSelector: [{ scheme: 'file' }, { scheme: 'gitlab-web-ide' }],
     initializationOptions: {
       ...getClientContext(),
       baseAssetsUrl,
