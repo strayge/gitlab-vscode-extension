@@ -1,3 +1,18 @@
+# [4.13.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v4.12.0...v4.13.0) (2024-05-24)
+
+
+### Bug Fixes
+
+* run code suggestion on gitlab-web-ide scheme files ([609c63f](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/609c63f6c3f8589bcb631be8a977c7c805c100b9))
+
+
+### Features
+
+* Add timeouts to GitLab API calls ([1abe5b0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/1abe5b074c7187d96a97c05df5c22e21bc5bf3ac))
+  * Implemented by [Elian Cordoba](https://gitlab.com/ElianCordoba) with [MR !1559](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/merge_requests/1559) 👍
+
+
+
 # [4.12.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v4.11.0...v4.12.0) (2024-05-23)
 
 
