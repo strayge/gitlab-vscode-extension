@@ -131,12 +131,15 @@ describe('LanguageClientWrapper', () => {
       // to test that we can pass it around as a command
       const { sendSuggestionAcceptedEvent } = wrapper;
 
-      await sendSuggestionAcceptedEvent('tracking id test');
+      const trackingId = 'trackingId';
+      const optionId = 1;
+
+      await sendSuggestionAcceptedEvent(trackingId, optionId);
 
       expect(client.sendNotification).toHaveBeenCalledWith('$/gitlab/telemetry', {
         category: 'code_suggestions',
         action: TRACKING_EVENTS.ACCEPTED,
-        context: { trackingId: 'tracking id test' },
+        context: { trackingId, optionId },
       });
     });
   });
