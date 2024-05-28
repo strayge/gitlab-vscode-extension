@@ -162,7 +162,6 @@ const registerCommands = (context: vscode.ExtensionContext) => {
     [USER_COMMANDS.ASSIGN_PROJECT]: assignProject,
     [USER_COMMANDS.CLEAR_SELECTED_PROJECT]: clearSelectedProjects,
     [USER_COMMANDS.DOWNLOAD_ARTIFACTS]: downloadArtifacts,
-    [USER_COMMANDS.OPEN_IN_BROWSER]: openers.openPipelineUri,
     [USER_COMMANDS.OPEN_TRACE_ARTIFACT]: openTraceArtifact,
     [USER_COMMANDS.WAIT_FOR_PENDING_JOB]: async (item: JobItemModel) => {
       await pendingWebviewController.waitForPendingJob(item);
