@@ -51,7 +51,6 @@ export const USER_COMMANDS = {
   OPEN_TRACE_ARTIFACT: 'gl.openTraceArtifact',
   WAIT_FOR_PENDING_JOB: 'gl.waitForPendingJob',
   SAVE_RAW_JOB_TRACE: 'gl.saveRawJobTrace',
-  OPEN_IN_BROWSER: 'gl.openInBrowser',
   SCROLL_TO_BOTTOM: 'gl.scrollToBottom',
   EXECUTE_JOB: 'gl.executeJob',
   RETRY_JOB: 'gl.retryJob',

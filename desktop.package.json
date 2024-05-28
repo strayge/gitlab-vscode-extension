@@ -251,11 +251,6 @@
         "category": "GitLab"
       },
       {
-        "command": "gl.openInBrowser",
-        "title": "Open in browser",
-        "category": "GitLab"
-      },
-      {
         "command": "gl.executeJob",
         "title": "Execute Job",
         "category": "GitLab"
@@ -357,10 +352,6 @@
         },
         {
           "command": "gl.downloadArtifacts",
-          "when": "false"
-        },
-        {
-          "command": "gl.openInBrowser",
           "when": "false"
         },
         {
@@ -533,15 +524,18 @@
         },
         {
           "command": "gl.checkoutMrBranch",
-          "when": "view =~ /issuesAndMrs/ && viewItem =~ /mr-item-from-same-project/"
+          "when": "view =~ /issuesAndMrs/ && viewItem =~ /mr-item-from-same-project/",
+          "group": "navigation@1"
         },
         {
           "command": "gl.openInGitLab",
-          "when": "viewItem =~ /web-openable/"
+          "when": "viewItem =~ /web-openable/ || (view =~ /currentBranchInfo/ && viewItem =~ /with-url/)",
+          "group": "navigation@1"
         },
         {
           "command": "gl.copyLinkToClipboard",
-          "when": "viewItem =~ /web-openable/"
+          "when": "viewItem =~ /web-openable/ || (view =~ /currentBranchInfo/ && viewItem =~ /with-url/)",
+          "group": "navigation@1"
         },
         {
           "command": "gl.assignProject",
@@ -554,11 +548,6 @@
         {
           "command": "gl.clearSelectedProject",
           "when": "view =~ /issuesAndMrs/ && viewItem == selected-project"
-        },
-        {
-          "command": "gl.openInBrowser",
-          "when": "view =~ /currentBranchInfo/ && viewItem =~ /with-url/",
-          "group": "navigation@1"
         },
         {
           "command": "gl.cancelJob",
