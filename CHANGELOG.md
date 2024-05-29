@@ -1,3 +1,15 @@
+# [4.14.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v4.13.0...v4.14.0) (2024-05-29)
+
+
+### Features
+
+* [Support for multiple suggestion](https://gitlab.com/groups/gitlab-org/editor-extensions/-/epics/50) is now on by default.
+* Combine Open in GitLab commands ([5a8d69b](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/5a8d69be15c98715315a4a2a868eb64b6732e283))
+  * Implemented by [Lennard Sprong](https://gitlab.com/X_Sheep) with [MR !1619](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/merge_requests/1619) 👍
+* Telemetry for multiple suggestions ([9bb4e81](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/9bb4e81a2b5b45016b8fd87874c813a35d95846f))
+
+
+
 # [4.13.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v4.12.0...v4.13.0) (2024-05-24)
 
 
