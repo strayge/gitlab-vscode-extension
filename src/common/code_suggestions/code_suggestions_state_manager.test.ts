@@ -22,6 +22,7 @@ import { ProjectDisabledPolicy } from './state_policy/project_disabled_policy';
 import { MissingAccountPolicy } from './state_policy/missing_account_policy';
 import { SupportedLanguagePolicy } from './state_policy/supported_language_policy';
 import { LanguageServerPolicy } from './state_policy/language_server_policy';
+import { waitForMs } from '../utils/wait_for_ms';
 
 jest.mock('./gitlab_platform_manager_for_code_suggestions');
 jest.mock('../feature_flags');
@@ -158,6 +159,31 @@ describe('Code suggestions state manager', () => {
       stateManager = new CodeSuggestionsStateManager(platformManager, context, client);
 
       await expect(stateManager.init()).resolves.not.toThrow();
+    });
+
+    it('the visible state is updated when policy initialization completes successfully', async () => {
+      const visibleStateChangeListener = jest.fn();
+      // Have a policy that returns early, and engages
+      supportedLanguagePolicyMock.init = jest.fn(async () => {
+        supportedLanguagePolicyMock.engaged = true;
+      });
+      // Have a policy that returns late
+      licensePolicyMock.init = jest.fn(async () => {
+        await waitForMs(100);
+      });
+
+      stateManager = new CodeSuggestionsStateManager(platformManager, context);
+      stateManager.onDidChangeVisibleState(visibleStateChangeListener);
+      const getVisibleStateSpy = jest.spyOn(stateManager, 'getVisibleState');
+
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
+      stateManager.init();
+      await jest.advanceTimersByTimeAsync(100);
+
+      expect(getVisibleStateSpy).toHaveBeenCalledTimes(1);
+      expect(visibleStateChangeListener).toHaveBeenCalledWith(
+        VisibleCodeSuggestionsState.UNSUPPORTED_LANGUAGE,
+      );
     });
   });
 

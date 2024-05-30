@@ -130,6 +130,8 @@ export class CodeSuggestionsStateManager {
     this.#subscriptions.push(
       ...this.#policies.map(p => p.onEngagedChange(() => this.#fireChange())),
     );
+
+    this.#changeVisibleStateEmitter.fire(this.getVisibleState());
   }
 
   async getPlatform() {
