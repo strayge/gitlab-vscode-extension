@@ -1,3 +1,12 @@
+## [4.14.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v4.14.0...v4.14.1) (2024-05-31)
+
+
+### Bug Fixes
+
+* Ensure code suggestions state is updated after init ([4c3d7eb](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/4c3d7eb448e47d8fb9c83a5cd358281d3d3c10f6))
+
+
+
 # [4.14.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v4.13.0...v4.14.0) (2024-05-29)
 
 
