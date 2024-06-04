@@ -17,6 +17,7 @@ import {
 } from '../utils/extension_configuration';
 import { log } from '../log';
 import { FeatureFlag, isEnabled } from '../feature_flags';
+import { GitLabTelemetryEnvironment } from '../platform/gitlab_telemetry_environment';
 
 export class LanguageClientWrapper {
   #client: BaseLanguageClient;
@@ -25,16 +26,20 @@ export class LanguageClientWrapper {
 
   #stateManager: CodeSuggestionsStateManager;
 
+  #telemetryEnvironment: GitLabTelemetryEnvironment;
+
   #subscriptions: vscode.Disposable[] = [];
 
   constructor(
     client: BaseLanguageClient,
     suggestionsManager: GitLabPlatformManagerForCodeSuggestions,
     stateManager: CodeSuggestionsStateManager,
+    telemetryEnvironment: GitLabTelemetryEnvironment,
   ) {
     this.#client = client;
     this.#suggestionsManager = suggestionsManager;
     this.#stateManager = stateManager;
+    this.#telemetryEnvironment = telemetryEnvironment;
   }
 
   async initAndStart() {
@@ -72,6 +77,7 @@ export class LanguageClientWrapper {
       baseUrl: platform.account.instanceUrl,
       token: platform.account.token,
       telemetry: {
+        enabled: this.#telemetryEnvironment.isTelemetryEnabled(),
         actions: [{ action: TRACKING_EVENTS.ACCEPTED }],
       },
       featureFlags: {

@@ -5,7 +5,6 @@ import {
 } from '@gitlab-org/gitlab-lsp';
 import { LanguageClientFactory } from './client_factory';
 import { getClientContext } from './get_client_context';
-import { GitLabPlatformManager } from '../platform/gitlab_platform';
 import { CONFIG_NAMESPACE } from '../constants';
 import { LanguageClientWrapper } from './language_client_wrapper';
 import { CodeSuggestionsStateManager } from '../code_suggestions/code_suggestions_state_manager';
@@ -21,13 +20,15 @@ import {
   codeSuggestionStreamAccepted,
 } from '../code_suggestions/commands/code_suggestion_stream_accepted';
 import { GitLabPlatformManagerForCodeSuggestions } from '../code_suggestions/gitlab_platform_manager_for_code_suggestions';
+import { DependencyContainer } from '../dependency_container';
 
 export const registerLanguageServer = async (
   context: vscode.ExtensionContext,
   clientFactory: LanguageClientFactory,
-  gitlabPlatformManager: GitLabPlatformManager,
+  dependencyContainer: DependencyContainer,
 ) => {
-  const stateManager = new CodeSuggestionsStateManager(gitlabPlatformManager, context);
+  const { gitLabPlatformManager, gitLabTelemetryEnvironment } = dependencyContainer;
+  const stateManager = new CodeSuggestionsStateManager(gitLabPlatformManager, context);
   const statusBarItem = new CodeSuggestionsStatusBarItem(stateManager);
   const gutterIcon = new CodeSuggestionsGutterIcon(context, stateManager);
   const middleware = new LanguageClientMiddleware(stateManager);
@@ -47,8 +48,13 @@ export const registerLanguageServer = async (
   middleware.client = client;
   stateManager.client = client;
   await stateManager.init();
-  const suggestionsManager = new GitLabPlatformManagerForCodeSuggestions(gitlabPlatformManager);
-  const wrapper = new LanguageClientWrapper(client, suggestionsManager, stateManager);
+  const suggestionsManager = new GitLabPlatformManagerForCodeSuggestions(gitLabPlatformManager);
+  const wrapper = new LanguageClientWrapper(
+    client,
+    suggestionsManager,
+    stateManager,
+    gitLabTelemetryEnvironment,
+  );
   await wrapper.initAndStart();
   context.subscriptions.push(
     suggestionsManager,
@@ -68,11 +74,11 @@ export const registerLanguageServer = async (
       if (!e.affectsConfiguration(CONFIG_NAMESPACE)) {
         return;
       }
-
       await wrapper.syncConfig();
     }),
-    gitlabPlatformManager.onAccountChange(wrapper.syncConfig),
-    gitlabPlatformManager.onAccountChange(wrapper.syncConfig),
+    gitLabTelemetryEnvironment.onDidChangeTelemetryEnabled(wrapper.syncConfig),
+    gitLabPlatformManager.onAccountChange(wrapper.syncConfig),
+    gitLabPlatformManager.onAccountChange(wrapper.syncConfig),
     statusBarItem,
     gutterIcon,
     vscode.window.onDidChangeActiveTextEditor(async te => {

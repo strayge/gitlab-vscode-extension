@@ -55,3 +55,20 @@ export const createActiveTextEditorChangeTrigger = () => {
     await triggerTextEditorChange(te);
   };
 };
+
+export const createTelemetryChangeTrigger = () => {
+  let triggerTelemetryChange: ((enabled: boolean) => Promise<void> | void) | undefined;
+
+  jest.mocked(vscode.env.onDidChangeTelemetryEnabled).mockImplementation(listener => {
+    triggerTelemetryChange = async enabled => listener(enabled);
+    return {
+      dispose: () => {},
+    };
+  });
+  return async (enabled: boolean) => {
+    if (!triggerTelemetryChange) {
+      throw new Error('no telemetry change listeners were registered');
+    }
+    await triggerTelemetryChange(enabled);
+  };
+};
