@@ -279,11 +279,7 @@ export const activate = async (context: vscode.ExtensionContext) => {
   await extensionState.init(accountService, dependencyContainer.gitLabPlatformManager);
 
   if (featureFlags.isEnabled(featureFlags.FeatureFlag.LanguageServer)) {
-    await registerLanguageServer(
-      context,
-      desktopLanguageClientFactory,
-      dependencyContainer.gitLabPlatformManager,
-    );
+    await registerLanguageServer(context, desktopLanguageClientFactory, dependencyContainer);
   } else {
     const codeSuggestions = new CodeSuggestions(context, dependencyContainer.gitLabPlatformManager);
     await codeSuggestions.init();

@@ -15,6 +15,7 @@ import { GitLabPlatformForAccount } from '../platform/gitlab_platform';
 import { gitlabPlatformForAccount, gitlabPlatformForProject } from '../test_utils/entities';
 import { CodeSuggestionsStateManager } from '../code_suggestions/code_suggestions_state_manager';
 import { setFakeWorkspaceConfiguration } from '../test_utils/vscode_fakes';
+import { GitLabTelemetryEnvironment } from '../platform/gitlab_telemetry_environment';
 
 jest.mock('../code_suggestions/gitlab_platform_manager_for_code_suggestions');
 jest.mock('../log'); // disable logging in tests
@@ -24,6 +25,10 @@ describe('LanguageClientWrapper', () => {
   const getGitLabPlatformMock = jest.fn();
   const fakeManager = createFakePartial<GitLabPlatformManagerForCodeSuggestions>({
     getGitLabPlatform: getGitLabPlatformMock,
+  });
+
+  const gitLabTelemetryEnvironment = createFakePartial<GitLabTelemetryEnvironment>({
+    isTelemetryEnabled: jest.fn(),
   });
 
   let stateManager: CodeSuggestionsStateManager;
@@ -45,7 +50,12 @@ describe('LanguageClientWrapper', () => {
 
   describe('initAndStart', () => {
     it('starts the client and synchronizes the configuration', async () => {
-      const wrapper = new LanguageClientWrapper(client, fakeManager, stateManager);
+      const wrapper = new LanguageClientWrapper(
+        client,
+        fakeManager,
+        stateManager,
+        gitLabTelemetryEnvironment,
+      );
 
       await wrapper.initAndStart();
 
@@ -82,7 +92,12 @@ describe('LanguageClientWrapper', () => {
     });
 
     it('stops client when disposed', async () => {
-      const wrapper = new LanguageClientWrapper(client, fakeManager, stateManager);
+      const wrapper = new LanguageClientWrapper(
+        client,
+        fakeManager,
+        stateManager,
+        gitLabTelemetryEnvironment,
+      );
 
       await wrapper.initAndStart();
       wrapper.dispose();
@@ -107,7 +122,12 @@ describe('LanguageClientWrapper', () => {
       });
 
       it('sends the project path', async () => {
-        const wrapper = new LanguageClientWrapper(client, fakeManager, stateManager);
+        const wrapper = new LanguageClientWrapper(
+          client,
+          fakeManager,
+          stateManager,
+          gitLabTelemetryEnvironment,
+        );
 
         await wrapper.initAndStart();
 
@@ -125,7 +145,12 @@ describe('LanguageClientWrapper', () => {
 
   describe('sendSuggestionAcceptedEvent', () => {
     it('sends accepted notification', async () => {
-      const wrapper = new LanguageClientWrapper(client, fakeManager, stateManager);
+      const wrapper = new LanguageClientWrapper(
+        client,
+        fakeManager,
+        stateManager,
+        gitLabTelemetryEnvironment,
+      );
 
       // this is important step, we reference the function WITHOUT it's class instance
       // to test that we can pass it around as a command
@@ -155,7 +180,12 @@ describe('LanguageClientWrapper', () => {
         notificationHandlers[type] = handler;
         return { dispose: () => {} };
       });
-      wrapper = new LanguageClientWrapper(client, fakeManager, stateManager);
+      wrapper = new LanguageClientWrapper(
+        client,
+        fakeManager,
+        stateManager,
+        gitLabTelemetryEnvironment,
+      );
       await wrapper.initAndStart();
     });
 
@@ -176,7 +206,12 @@ describe('LanguageClientWrapper', () => {
     let subject: LanguageClientWrapper;
 
     beforeEach(async () => {
-      subject = new LanguageClientWrapper(client, fakeManager, stateManager);
+      subject = new LanguageClientWrapper(
+        client,
+        fakeManager,
+        stateManager,
+        gitLabTelemetryEnvironment,
+      );
       await subject.initAndStart();
 
       // initAndStart() will trigger some mocks, so let's start from a clean slate
@@ -207,6 +242,27 @@ describe('LanguageClientWrapper', () => {
           }),
         },
       );
+    });
+
+    describe('syncs telemetry configuration', () => {
+      it.each([true, false])('when telemetry enabled is set to %s', async isTelemetryEnabled => {
+        jest
+          .mocked(gitLabTelemetryEnvironment.isTelemetryEnabled)
+          .mockReturnValueOnce(isTelemetryEnabled);
+
+        await subject.syncConfig();
+
+        expect(client.sendNotification).toHaveBeenCalledWith(
+          DidChangeConfigurationNotification.type,
+          {
+            settings: expect.objectContaining({
+              telemetry: expect.objectContaining({
+                enabled: isTelemetryEnabled,
+              }),
+            }),
+          },
+        );
+      });
     });
 
     describe.each`

@@ -1,8 +1,10 @@
 import * as vscode from 'vscode';
 import { GitLabTelemetryEnvironmentDesktop } from './gitlab_telemetry_environment_desktop';
+import { createTelemetryChangeTrigger } from '../../common/test_utils/vscode_fakes';
 
 describe('GitLabTelemetryEnvironmentDesktop', () => {
-  let subject: GitLabTelemetryEnvironmentDesktop;
+  let telemetryEnvironmentDesktop: GitLabTelemetryEnvironmentDesktop;
+  const triggerTelemetrySettingChange = createTelemetryChangeTrigger();
   describe('isTelemetryEnabled', () => {
     it.each`
       telemetryStatus
@@ -12,10 +14,22 @@ describe('GitLabTelemetryEnvironmentDesktop', () => {
       'returns $telemetryStatus when vscode.env.isTelemetryEnabled is $telemetryStatus',
       ({ telemetryStatus }) => {
         Object.assign(vscode.env, { isTelemetryEnabled: telemetryStatus });
-        subject = new GitLabTelemetryEnvironmentDesktop();
+        telemetryEnvironmentDesktop = new GitLabTelemetryEnvironmentDesktop();
 
-        expect(subject.isTelemetryEnabled()).toBe(telemetryStatus);
+        expect(telemetryEnvironmentDesktop.isTelemetryEnabled()).toBe(telemetryStatus);
       },
     );
+  });
+
+  it('emits telemetry state change on VSCode setting change', async () => {
+    const isTelemetryEnabled = true;
+
+    const telemetryChangeListener = jest.fn();
+
+    telemetryEnvironmentDesktop.onDidChangeTelemetryEnabled(isEnabled =>
+      telemetryChangeListener(isEnabled),
+    );
+    await triggerTelemetrySettingChange(isTelemetryEnabled);
+    expect(telemetryChangeListener).toHaveBeenCalledWith(isTelemetryEnabled);
   });
 });

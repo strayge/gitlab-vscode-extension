@@ -1,7 +1,6 @@
 import vscode from 'vscode';
 import { BaseLanguageClient } from 'vscode-languageclient';
 import { SUGGESTION_ACCEPTED_COMMAND } from '@gitlab-org/gitlab-lsp';
-import { GitLabPlatformManager } from '../platform/gitlab_platform';
 import { createFakePartial } from '../test_utils/create_fake_partial';
 import { LanguageClientFactory } from './client_factory';
 import { registerLanguageServer } from './register_language_server';
@@ -12,6 +11,7 @@ import { COMMAND_TOGGLE_CODE_SUGGESTIONS } from '../code_suggestions/commands/to
 import { CodeSuggestionsStateManager } from '../code_suggestions/code_suggestions_state_manager';
 import { CodeSuggestionsGutterIcon } from '../code_suggestions/code_suggestions_gutter_icon';
 import { CODE_SUGGESTION_STREAM_ACCEPTED_COMMAND } from '../code_suggestions/commands/code_suggestion_stream_accepted';
+import { DependencyContainer } from '../dependency_container';
 
 jest.mock('../code_suggestions/code_suggestions_gutter_icon');
 jest.mock('../code_suggestions/code_suggestions_status_bar_item');
@@ -20,10 +20,11 @@ jest.mock('./language_client_wrapper');
 
 describe('registerLanguageServer', () => {
   let triggerConfigChange: () => void;
+  let triggerTelemetryChange: (enabled: boolean) => void;
   let clientWrapper: LanguageClientWrapper;
   let client: BaseLanguageClient;
   let languageClientFactory: LanguageClientFactory;
-  let gitlabPlatformManager: GitLabPlatformManager;
+  let dependencyContainer: DependencyContainer;
   let stateManager: CodeSuggestionsStateManager;
   let context: vscode.ExtensionContext;
 
@@ -39,8 +40,16 @@ describe('registerLanguageServer', () => {
     languageClientFactory = createFakePartial<LanguageClientFactory>({
       createLanguageClient: jest.fn(() => client),
     });
-    gitlabPlatformManager = createFakePartial<GitLabPlatformManager>({
-      onAccountChange: jest.fn(),
+    dependencyContainer = createFakePartial<DependencyContainer>({
+      gitLabPlatformManager: {
+        onAccountChange: jest.fn(),
+      },
+      gitLabTelemetryEnvironment: {
+        isTelemetryEnabled: jest.fn(),
+        onDidChangeTelemetryEnabled: jest.fn().mockImplementation(trigger => {
+          triggerTelemetryChange = trigger;
+        }),
+      },
     });
     stateManager = createFakePartial<CodeSuggestionsStateManager>({
       init: jest.fn(),
@@ -48,7 +57,7 @@ describe('registerLanguageServer', () => {
     });
     context = createExtensionContext();
     jest.mocked(CodeSuggestionsStateManager).mockReturnValue(stateManager);
-    await registerLanguageServer(context, languageClientFactory, gitlabPlatformManager);
+    await registerLanguageServer(context, languageClientFactory, dependencyContainer);
   });
 
   it('creates a language client and provides a baseAssetsUrl', () => {
@@ -96,8 +105,15 @@ describe('registerLanguageServer', () => {
     expect(clientWrapper.syncConfig).toHaveBeenCalled();
   });
 
+  it('registers telemetry change listener', () => {
+    triggerTelemetryChange(true);
+    expect(clientWrapper.syncConfig).toHaveBeenCalled();
+  });
+
   it('registers on account change listener', () => {
-    expect(gitlabPlatformManager.onAccountChange).toHaveBeenCalledWith(clientWrapper.syncConfig);
+    expect(dependencyContainer.gitLabPlatformManager.onAccountChange).toHaveBeenCalledWith(
+      clientWrapper.syncConfig,
+    );
   });
 
   it('creates CodeSuggestionsGutterIcon', () => {
