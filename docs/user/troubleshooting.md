@@ -28,6 +28,19 @@ To view debug logs from either VS Code Extension or the GitLab Language Server:
 1. Use the command `GitLab: Show Extension Logs` to view the output panel.
 1. In the upper right corner of the output panel, select either **GitLab Workflow** or **GitLab Language Server** from the dropdown list.
 
+## `407 Access Denied` failure when using a proxy
+
+You might encounter an error similar to `407 Access Denied (authentication_failed)`
+if you're using an authenticated proxy:
+
+```plaintext
+Request failed: Can't add GitLab account for https://gitlab.com. Check your instance URL and network connection.
+Fetching resource from https://gitlab.com/api/v4/personal_access_tokens/self failed
+```
+
+GitLab Duo Code Suggestions does not support authenticated proxies. For the proposed feature,
+see [issue 1234](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/issues/1234).
+
 ## Settings for self-signed certificates
 
 To use self-signed certificates to connect to your GitLab instance, configure them using the following settings. These are community contributed because the GitLab team uses a public CA.
