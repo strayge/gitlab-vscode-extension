@@ -42,7 +42,7 @@ These are the only tests that can use the implementation of `vscode` module. Bec
 
 Integration tests in VS Code act as another extension that can manipulate the editor. They can require any module from our extension, run it, and validate the output.
 
-The integration tests **can't** [validate how UI looks or simulate user clicking](#quick-side-note-on-missing-e2e-tests).
+The integration tests **can't** validate how UI looks or simulate user clicking.
 
 The next sections will explain:
 

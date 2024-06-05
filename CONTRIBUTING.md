@@ -127,7 +127,7 @@ The integration tests might not run if you have a VS Code instance already open.
 
 To run tests from the VS Code, use the `Unit Tests` and `Integration Tests` [launch configurations](https://code.visualstudio.com/Docs/editor/debugging#_launch-configurations) in the [Run view](https://code.visualstudio.com/Docs/editor/debugging#_run-view).
 
-To run E2E tests, see [`test/e2e/README.md`](../../test/e2e/README.md).
+To run E2E tests, see [`test/e2e/README.md`](test/e2e/README.md).
 
 See also [how to write automated tests](docs/developer/writing-tests.md).
 
