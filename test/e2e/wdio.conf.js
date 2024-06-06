@@ -304,11 +304,11 @@ export const config = {
   // onComplete: function(exitCode, config, capabilities, results) {
   // },
   onComplete() {
-    const reportError = new Error('Could not generate Allure report');
+    const reportError = 'Failed to generate Allure report';
     const generation = allure(['generate', '--single-file', 'allure-results', '--clean']);
 
     return new Promise((resolve, reject) => {
-      const generationTimeout = setTimeout(() => reject(reportError), 5000);
+      const generationTimeout = setTimeout(() => reject(reportError), 10000);
 
       generation.on('exit', exitCode => {
         clearTimeout(generationTimeout);
