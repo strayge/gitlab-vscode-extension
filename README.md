@@ -33,7 +33,7 @@ To find your GitLab version, visit `/help` (like `https://gitlab.com/help`).
 
 ## Features
 
-_You need to set up your access token to use these features, see [Setup](#setup) section below._
+_These features require you to set up your access token. See the [Setup](#setup) section for instructions._
 
 ### Code Suggestions
 
@@ -47,6 +47,8 @@ Code Suggestions is a generative artificial intelligence (AI) model. GitLab sele
 
 No new additional data is collected to enable this feature. Private non-public GitLab customer data is not used as training data.
 Learn more about [Code Suggestion data usage](https://docs.gitlab.com/ee/user/project/repository/code_suggestions/#code-suggestions-data-usage).
+
+#### Code Suggestions status icons
 
 Use the status bar icon to see if code suggestions are enabled:
 
@@ -65,8 +67,22 @@ To set up Code Suggestions:
    [meets all the requirements](https://docs.gitlab.com/ee/user/project/repository/code_suggestions/#use-code-suggestions)
    to use Code Suggestions.
 1. [Set up this extension](#setup) and connect it to your instance.
-1. Optional. To add more languages to Code Suggestions, see
-   `gitlab.aiAssistedCodeSuggestions.additionalLanguages` in [Extension settings](#extension-settings).
+1. To verify Code Suggestions are working properly, open a file that uses an
+   [officially supported language](https://docs.gitlab.com/ee/user/project/repository/code_suggestions/supported_extensions.html#supported-languages).
+   In the status bar, find the tanuki icon. The enabled icon (![enabled icon](src/assets/icons/gitlab-code-suggestions-enabled.svg)) shows that Code Suggestions are enabled. For the full set of icons and their meanings, see [Code Suggestions status icons](#code-suggestions-status-icons).
+
+To add more languages to Code Suggestions:
+
+1. Find your desired language in the list of
+   [language identifiers](https://code.visualstudio.com/docs/languages/identifiers#_known-language-identifiers)
+   for VS Code. You need the **Identifier** for a later step.
+1. In VS Code, open the extension settings for **GitLab Workflow**:
+   1. On the top bar, go to **Code > Settings > Extensions**.
+   1. Search for **GitLab Workflow** in the list, and select the gear icon.
+   1. Select **Extension Settings**.
+   1. In your **User** settings, find
+      **GitLab › Ai Assisted Code Suggestions: Additional Languages** and select **Add Item**.
+1. In **Item**, add the language identifier, and select **OK**.
 
 #### Use Code Generation
 
