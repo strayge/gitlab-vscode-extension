@@ -15,6 +15,7 @@ import {
 } from '../../common/platform/gitlab_account';
 import { Credentials } from './credentials';
 import { GITLAB_COM_URL } from '../../common/constants';
+import { readSingleLineFromFile, setEnvVariableFromFile } from '../utils/env_var_helpers';
 
 interface TokenSecret {
   token: string;
@@ -78,6 +79,21 @@ const splitAccount = (
   throw new Error(`Unexpected account type for account ${JSON.stringify(account)}`);
 };
 
+const setEnvVariablesFromFile = async () => {
+  const { GITLAB_WORKFLOW_TOKEN_FILE, GITLAB_WORKFLOW_TOKEN } = process.env;
+  if (!GITLAB_WORKFLOW_TOKEN && GITLAB_WORKFLOW_TOKEN_FILE) {
+    try {
+      await setEnvVariableFromFile(
+        'GITLAB_WORKFLOW_TOKEN',
+        GITLAB_WORKFLOW_TOKEN_FILE,
+        readSingleLineFromFile,
+      );
+    } catch (error) {
+      log.error(error);
+    }
+  }
+};
+
 export class AccountService {
   context?: ExtensionContext;
 
@@ -87,6 +103,9 @@ export class AccountService {
 
   async init(context: ExtensionContext): Promise<void> {
     this.context = context;
+
+    await setEnvVariablesFromFile();
+
     try {
       this.secrets = await getSecrets(context);
     } catch (error) {
