@@ -524,6 +524,10 @@
     "description": "all"
   },
   {
+    "name": "CI_SERVER_FQDN",
+    "description": "all"
+  },
+  {
     "name": "CI_SERVER_HOST",
     "description": "all"
   },
@@ -589,6 +593,10 @@
   },
   {
     "name": "CI_TEMPLATE_REGISTRY_HOST",
+    "description": "all"
+  },
+  {
+    "name": "CI_TRIGGER_SHORT_TOKEN",
     "description": "all"
   },
   {
