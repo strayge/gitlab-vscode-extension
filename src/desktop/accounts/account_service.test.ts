@@ -3,6 +3,7 @@ import { SecretStorage } from '../../common/test_utils/secret_storage';
 import { Account, OAuthAccount } from '../../common/platform/gitlab_account';
 import { AccountService } from './account_service';
 import { InMemoryMemento } from '../../../test/integration/test_infrastructure/in_memory_memento';
+import * as envVariableUtils from '../utils/env_var_helpers';
 
 const ACCOUNTS_KEY = 'glAccounts';
 const SECRETS_KEY = 'gitlab-tokens';
@@ -21,6 +22,43 @@ describe('AccountService', () => {
     fakeContext.globalState.update(ACCOUNTS_KEY, {});
     accountService = new AccountService();
     await accountService.init(fakeContext);
+  });
+
+  describe('when GITLAB_WORKFLOW_TOKEN is not set but GITLAB_WORKFLOW_TOKEN_FILE is set', () => {
+    beforeEach(() => {
+      delete process.env.GITLAB_WORKFLOW_TOKEN;
+      process.env.GITLAB_WORKFLOW_TOKEN_FILE = 'filePath';
+    });
+
+    afterEach(() => {
+      delete process.env.GITLAB_WORKFLOW_TOKEN_FILE;
+    });
+
+    describe('when we can succssefully read the file', () => {
+      it('updates the GITLAB_WORKFLOW_TOKEN', async () => {
+        jest.spyOn(envVariableUtils, 'readSingleLineFromFile').mockImplementation(
+          () =>
+            new Promise<string>(resolve => {
+              resolve('token-in-file');
+            }),
+        );
+        await accountService.init(fakeContext);
+        expect(process.env.GITLAB_WORKFLOW_TOKEN).toBe('token-in-file');
+      });
+    });
+
+    describe('when we cannot read the file', () => {
+      it('does not update the GITLAB_WORKFLOW_TOKEN', async () => {
+        jest.spyOn(envVariableUtils, 'readSingleLineFromFile').mockImplementation(
+          () =>
+            new Promise<string>((_resolve, reject) => {
+              reject(new Error('an err'));
+            }),
+        );
+        await accountService.init(fakeContext);
+        expect(process.env.GITLAB_WORKFLOW_TOKEN).toBe(undefined);
+      });
+    });
   });
 
   it('adds account', async () => {
