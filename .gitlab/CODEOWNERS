@@ -2,5 +2,20 @@
 # project here: https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/project_members
 # As described in https://docs.gitlab.com/ee/user/project/code_owners.html
 
-[Documentation]
-*.md @ashrafkhamis
+# {{{Required Approvals
+
+[Technical Writing] @marcel.amirault @eread @aqualls @gitlab-org/tw-leadership
+.markdownlint-cli2.yml
+/docs/.vale/
+.vale.ini
+
+# }}}
+
+# {{{Optional Approvals
+
+^[Documentation] @marcel.amirault @eread @aqualls @gitlab-org/tw-leadership
+/doc/*.txt
+/docs/**/*
+/**/*.md
+
+# }}}
