@@ -6,20 +6,13 @@ include:
   - template: Jobs/SAST.latest.gitlab-ci.yml
   - template: Jobs/Dependency-Scanning.latest.gitlab-ci.yml
   - template: Jobs/Secret-Detection.latest.gitlab-ci.yml
-  - project: 'gitlab-org/quality/pipeline-common'
-    file: '/ci/danger-review.yml' # danger-review job below
+  - component: ${CI_SERVER_FQDN}/gitlab-org/components/danger-review/danger-review@1.2.0
 
 # region: conditions ----------------------------------
 .if-scheduled-e2e: &if-scheduled-e2e
   if: '$CI_PIPELINE_SOURCE == "schedule" && $RUN_E2E == "true"'
 
 # region: jobs ----------------------------------------
-
-# why: Similar to https://gitlab.com/gitlab-org/cli/-/merge_requests/1352 to avoid
-# upstream breaking changes
-danger-review:
-  variables:
-    GITLAB_DANGERFILES_VERSION: "4.1.0"
 
 variables:
   SAST_EXCLUDED_ANALYZERS: "eslint"
