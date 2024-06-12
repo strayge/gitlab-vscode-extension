@@ -177,18 +177,16 @@ test-e2e:
     - cd test/e2e
     - npm install
     - sudo -u node TEST_GITLAB_TOKEN=$TEST_GITLAB_TOKEN xvfb-run -a npm run test:e2e
-  allow_failure: true
   artifacts:
     expire_in: 10 days
     when: always
     paths:
       - '**/**/allure-report/*.html'
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "schedule" && $TEST_GITLAB_TOKEN && $RUN_E2E == "true"'
+    - <<: *if-scheduled-e2e
       when: always
-      allow_failure: false
     - if: '$TEST_GITLAB_TOKEN'
-      when: manual
+      when: always
 
 .package:
   stage: package
