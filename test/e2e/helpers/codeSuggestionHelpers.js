@@ -30,6 +30,7 @@ const waitForDuoSuggestion = async statusBar => {
       );
     },
     {
+      timeout: 10000,
       timeoutMsg: `Code suggestions did not finish.`,
     },
   );
