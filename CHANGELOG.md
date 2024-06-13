@@ -1,3 +1,7 @@
+## [4.15.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v4.15.0...v4.15.1) (2024-06-13)
+
+
+
 # [4.15.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v4.14.1...v4.15.0) (2024-06-13)
 
 
