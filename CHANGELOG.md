@@ -1,3 +1,20 @@
+# [4.15.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v4.14.1...v4.15.0) (2024-06-13)
+
+
+### Bug Fixes
+
+* **e2e:** clean up allure report code ([5a78d05](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/5a78d0531e34c508f4520c100a7c8a383f279187))
+* Fixing broken URL ([bc86e48](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/bc86e48ca200822ed9968a2636e747176f0cce4f))
+* Sync telemetry setting to the LS ([42d7f51](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/42d7f51c45e7b298b976751677658d2c858d8457))
+
+
+### Features
+
+* read PAT from file ([67d8b5e](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/67d8b5e78e2499e84db95d51b18a1ac098eeba10))
+* Language Server: open file tabs advanced context resolver (feature flagged) ([e6610a3](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/e6610a32ab1b0a53d9ce3430f7abace1cefdb8e3))
+* Language Server: introduce 15s default timeout for requests ([df29178](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/df29178421b56d87f07ea94b445220e7aad46ec5))
+
+
 ## [4.14.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v4.14.0...v4.14.1) (2024-05-31)
 
 
