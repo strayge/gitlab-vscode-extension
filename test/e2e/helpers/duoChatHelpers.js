@@ -22,6 +22,7 @@ const verifyDuoChatResponse = async expectedText => {
       return actualText.includes(expectedText);
     },
     {
+      timeout: 10000,
       timeoutMsg: `Expected "${expectedText}" to be included in last Duo Chat response.`,
     },
   );

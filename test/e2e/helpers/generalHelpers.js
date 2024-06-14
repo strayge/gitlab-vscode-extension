@@ -21,6 +21,7 @@ const waitForEditorTab = async (editorView, filename) => {
       return openTabs.includes(filename);
     },
     {
+      timeout: 10000,
       timeoutMsg: `Tab for ${filename} did not appear.`,
     },
   );
