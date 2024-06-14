@@ -37,7 +37,8 @@ Perform the following steps to release a new version of the extension.
      - we haven't release `major` version yet, there is no process for that
 
 1. Update the package version in `npm version <type>`. This automatically generates a changelog entry. Specify the `type` as `minor` or `patch`.
-1. _Optional: If you need to change the automatically generated changelog_
+1. _Optional: If you need to change the automatically generated changelog_. For the `patch` releases, where there are no changelog entries, please
+specify the reasoning for the release following the procedure below. 
    1. Remove the tag that's just been created `git tag -d v3.65.0`
    1. Change the changelog
    1. Amend the release commit `git add CHANGELOG.md && git commit --amend`
