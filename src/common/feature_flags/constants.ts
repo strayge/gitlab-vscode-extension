@@ -17,7 +17,7 @@ export const FEATURE_FLAGS_DEFAULT_VALUES = {
   [FeatureFlag.ForceCodeSuggestionsViaMonolith]: false,
   [FeatureFlag.TestFlag]: false,
   [FeatureFlag.LanguageServer]: true,
-  [FeatureFlag.CodeSuggestionsClientDirectToGateway]: false,
+  [FeatureFlag.CodeSuggestionsClientDirectToGateway]: true,
   [FeatureFlag.LanguageServerWebIDE]: false,
   [FeatureFlag.StreamCodeGenerations]: true,
   [FeatureFlag.CodeSuggestionsLicensePolicy]: true,
