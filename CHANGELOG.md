@@ -1,3 +1,18 @@
+# [4.16.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v4.15.1...v4.16.0) (2024-06-17)
+
+
+### Bug Fixes
+
+* **dev:** support windows build when copying language server assets ([7c8c72b](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/7c8c72b5d48d8256ef47db2d6dc577077f87af43))
+* **e2e:** increase wait times ([506c574](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/506c574b4dc0c50375328c5eec713952e88706c0))
+
+
+### Features
+
+* send code suggestion requests directly to cloud connector ([0f990d5](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/0f990d56e00ed57ab4e4a8aa57927e592cd7e9ec))
+
+
+
 ## [4.15.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v4.15.0...v4.15.1) (2024-06-13)
 
 
