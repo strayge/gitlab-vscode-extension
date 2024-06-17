@@ -72,7 +72,7 @@ describe('LanguageClientWrapper', () => {
               actions: [{ action: TRACKING_EVENTS.ACCEPTED }],
             },
             featureFlags: {
-              codeSuggestionsClientDirectToGateway: false,
+              codeSuggestionsClientDirectToGateway: true,
               streamCodeGenerations: true,
             },
             codeCompletion: {
