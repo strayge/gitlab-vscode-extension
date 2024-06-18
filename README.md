@@ -84,6 +84,24 @@ To add more languages to Code Suggestions:
       **GitLab › Ai Assisted Code Suggestions: Additional Languages** and select **Add Item**.
 1. In **Item**, add the language identifier, and select **OK**.
 
+#### Accepting code suggestions
+
+To accept suggestions, use the following keyboard shortcuts:
+
+- To accept the entire suggestion, press <kbd>Tab</kbd>.
+- To accept the suggestion word-by-word, press <kbd>Command</kbd> + <kbd>→</kbd> (right arrow).
+
+You can also accept a single line using the context menu:
+
+- To accept the suggestion line-by-line, select **Accept Line**.
+  - ![accept line](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/raw/43d38aaeb939ebc475625d6cb3fc23c68073892a/docs/assets/cs-accept-line.png)
+
+You can assign a different keyboard shortcut to all the actions mentioned above:
+
+1. Run the `Preferences: Open Keyboard Shortcuts` command
+1. Change the keyboard shortcut for "Accept Inline Suggestion", "Accept Next Word Of Inline Suggestion", and "Accept Next Line Of Inline Suggestion", respectively.
+   - ![accept code suggestions - keyboard setting](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/raw/43d38aaeb939ebc475625d6cb3fc23c68073892a/docs/assets/cs-accept-keyboard-settings.png)
+
 #### Use Code Generation
 
 To use Code Generation:
@@ -91,10 +109,6 @@ To use Code Generation:
 1. Add a comment to a supported file type.
 1. In the comment, use natural language to describe the code you want to build.
 1. Press <kbd>Enter</kbd> to start generating code.
-1. To accept the generated code:
-   - To accept the entire suggestion, press <kbd>Tab</kbd>.
-   - To accept the suggestion line-by-line, select **Accept Line**.
-   - To accept the suggestion word-by-word, press <kbd>Command</kbd> + <kbd>→</kbd> (right arrow).
 
 ![Demo of Code Generation in use](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/raw/058288b8fe5d7252248ad8e4783fe59af73aab7f/docs/assets/streaming.gif)
 
