@@ -96,10 +96,11 @@ You can also accept a single line using the context menu:
 - To accept the suggestion line-by-line, select **Accept Line**.
   - ![accept line](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/raw/43d38aaeb939ebc475625d6cb3fc23c68073892a/docs/assets/cs-accept-line.png)
 
-You can assign a different keyboard shortcut to all the actions mentioned above:
+You can assign different keyboard shortcuts for **Accept Inline Suggestion**, **Accept Next Word Of Inline Suggestion**, or **Accept Next Line Of Inline Suggestion**:
 
-1. Run the `Preferences: Open Keyboard Shortcuts` command
-1. Change the keyboard shortcut for "Accept Inline Suggestion", "Accept Next Word Of Inline Suggestion", and "Accept Next Line Of Inline Suggestion", respectively.
+1. Run the `Preferences: Open Keyboard Shortcuts` command.
+1. Find the shortcut you want to edit, and select the **Change keybinding** (pencil) icon.
+1. Enter your preferred keyboard shortcut, then press <kbd>Enter</kbd>.
    - ![accept code suggestions - keyboard setting](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/raw/43d38aaeb939ebc475625d6cb3fc23c68073892a/docs/assets/cs-accept-keyboard-settings.png)
 
 #### Use Code Generation
