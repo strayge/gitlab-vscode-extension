@@ -301,7 +301,7 @@
     "rimraf": "^5.0.7",
     "simple-git": "^3.24.0",
     "sinon": "^18.0.0",
-    "ts-jest": "^29.1.4",
+    "ts-jest": "^29.1.5",
     "typescript": "^5.4.5",
     "vsce": "^2.15.0",
     "vscode-test": "^1.6.1",
