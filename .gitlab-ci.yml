@@ -36,7 +36,7 @@ stages:
   - package
   - publish
 
-check_docs_markdown:
+check-docs-markdown:
   stage: test
   needs: []
   image: registry.gitlab.com/gitlab-org/gitlab-docs/lint-markdown:alpine-3.20-vale-3.4.2-markdownlint2-0.13.0-lychee-0.15.1
@@ -60,7 +60,7 @@ lint:
   except:
     - schedules
 
-lint_commit:
+lint-commit:
   stage: test
   script:
     - apt-get update && apt-get install -y git
@@ -186,11 +186,15 @@ test-e2e:
   script:
     - npm ci
     - npm run package
+    - PACKAGE_NAME=$(basename "$(ls "dist-desktop"/*.vsix)")
+    - echo "PACKAGE_NAME=${PACKAGE_NAME}" >> package.env
   artifacts:
     paths:
       - 'dist-desktop/*.vsix'
+    reports:
+      dotenv: package.env
 
-package_release:
+package-release:
   extends: .package
   artifacts:
     expire_in: 1 year
@@ -199,7 +203,7 @@ package_release:
 
 # We test that packaging works to prevent failed releases
 # Without this task we would only find out packaging errors after tagging a release
-package_test:
+package-test:
   extends: .package
   artifacts:
     expire_in: 10 days
@@ -207,7 +211,7 @@ package_test:
     - tags
     - schedules
 
-publish_marketplace:
+publish-marketplace:
   stage: publish
   script:
     - npx vsce publish --packagePath dist-desktop/*.vsix -p $AZURE_ACCESS_TOKEN
@@ -215,10 +219,52 @@ publish_marketplace:
   only:
     - tags
 
-publish_open_vsx:
+publish-open-vsx:
   stage: publish
   script:
     - npx ovsx publish dist-desktop/*.vsix -p $OPENVSX_ACCESS_TOKEN
   when: manual
+  only:
+    - tags
+
+upload-package:
+  stage: publish
+  image: curlimages/curl:latest
+  script:
+    - 'curl --header "JOB-TOKEN: $CI_JOB_TOKEN"
+      --upload-file "dist-desktop/$PACKAGE_NAME"
+      "$CI_API_V4_URL/projects/$CI_PROJECT_ID/packages/generic/dist-desktop/$CI_COMMIT_TAG/$PACKAGE_NAME"'
+  only:
+    - tags
+
+generate-release-notes:
+  stage: publish
+  script:
+    - apt-get update && apt-get install -y git
+    - CURRENT_TAG=$(git describe --tags --exact-match HEAD)
+    - PREVIOUS_TAG=$(git describe --abbrev=0 --tags HEAD^)
+    - git diff $PREVIOUS_TAG $CURRENT_TAG -- CHANGELOG.md | sed -n '/^[+]/p' | cut -c2- | tail -n +3 >> RELEASE_NOTES.md
+  artifacts:
+    paths:
+      - RELEASE_NOTES.md
+  only:
+    - tags
+
+make-release:
+  stage: publish
+  image: registry.gitlab.com/gitlab-org/release-cli:latest
+  needs:
+    - job: package-release
+    - job: generate-release-notes
+    - job: upload-package
+  script:
+    - echo "running make-release"
+  release: # See https://docs.gitlab.com/ee/ci/yaml/#release for available properties
+    tag_name: $CI_COMMIT_TAG
+    description: RELEASE_NOTES.md
+    assets:
+      links:
+        - name: $PACKAGE_NAME
+          url: "$CI_API_V4_URL/projects/$CI_PROJECT_ID/packages/generic/dist-desktop/$CI_COMMIT_TAG/$PACKAGE_NAME"
   only:
     - tags
