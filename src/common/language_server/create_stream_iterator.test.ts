@@ -27,7 +27,6 @@ const createIterator = () =>
 
 describe('Create Stream Iterator', () => {
   afterEach(() => {
-    jest.resetAllMocks();
     jest.clearAllTimers();
   });
 
