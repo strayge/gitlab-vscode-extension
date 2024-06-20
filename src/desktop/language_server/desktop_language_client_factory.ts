@@ -1,11 +1,10 @@
-import * as vscode from 'vscode';
 import { NodeModule, LanguageClient, TransportKind } from 'vscode-languageclient/node';
 import {
   LANGUAGE_SERVER_ID,
   LANGUAGE_SERVER_NAME,
   LanguageClientFactory,
 } from '../../common/language_server/client_factory';
-import { CONFIG_LS_DEBUG } from '../constants';
+import { getExtensionConfiguration } from '../../common/utils/extension_configuration';
 
 export const desktopLanguageClientFactory: LanguageClientFactory = {
   createLanguageClient(context, clientOptions) {
@@ -14,9 +13,8 @@ export const desktopLanguageClientFactory: LanguageClientFactory = {
       transport: TransportKind.stdio,
     };
 
-    const lsDebug = vscode.workspace.getConfiguration().get(CONFIG_LS_DEBUG);
-
-    const debugArgs = lsDebug ? ['--inspect=6010'] : [];
+    const debugArgs = getExtensionConfiguration().languageServerDebug ? ['--inspect=6010'] : []; // this opens debugger connection in the LS
+    const runArgs = getExtensionConfiguration().debug ? ['--use-source-maps'] : []; // this initializes source maps for stack trace
 
     return new LanguageClient(
       LANGUAGE_SERVER_ID,
@@ -24,11 +22,13 @@ export const desktopLanguageClientFactory: LanguageClientFactory = {
       {
         debug: {
           ...exec,
+          args: runArgs,
           options: {
             execArgv: ['--nolazy', ...debugArgs],
           },
         },
         run: exec,
+        args: runArgs,
       },
       clientOptions,
     );

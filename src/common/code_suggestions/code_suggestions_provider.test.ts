@@ -519,6 +519,7 @@ describe('CodeSuggestionsProvider', () => {
     beforeEach(async () => {
       jest.mocked(vscode.workspace.getConfiguration).mockReturnValue({
         enabled: true,
+        get: jest.fn(),
       } as unknown as vscode.WorkspaceConfiguration);
 
       stateManager = new CodeSuggestionsStateManager(platformManager, context);

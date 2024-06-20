@@ -14,10 +14,13 @@ export const AI_ASSISTED_CODE_SUGGESTIONS_MODE = 'gitlab.aiAssistedCodeSuggestio
 export const AI_ASSISTED_CODE_SUGGESTIONS_CONFIG = 'gitlab.aiAssistedCodeSuggestions';
 export const AI_ASSISTED_CODE_SUGGESTIONS_USER_LANGUAGES =
   'gitlab.aiAssistedCodeSuggestions.additionalLanguages';
+/** Configuration namespace with boolean flag that tells us if we should start Language Server in debugging mode. */
+export const CONFIG_LS_DEBUG = 'gitlab.ls.debug';
 
 export interface ExtensionConfiguration {
   pipelineGitRemoteName?: string;
   debug: boolean;
+  languageServerDebug: boolean;
   ignoreCertificateErrors: boolean;
   featureFlags: Partial<Record<FeatureFlag, boolean>>;
   customQueries: CustomQuery[];
@@ -46,6 +49,7 @@ export function getExtensionConfiguration(): ExtensionConfiguration {
     pipelineGitRemoteName: turnNullToUndefined(workspaceConfig?.pipelineGitRemoteName),
     featureFlags: workspaceConfig?.featureFlags ?? {},
     debug: workspaceConfig?.debug || false,
+    languageServerDebug: vscode.workspace.getConfiguration().get(CONFIG_LS_DEBUG) || false,
     ignoreCertificateErrors: workspaceConfig?.ignoreCertificateErrors || false,
     customQueries: workspaceConfig?.customQueries || [],
   };

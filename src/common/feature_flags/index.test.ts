@@ -1,22 +1,28 @@
 import * as vscode from 'vscode';
-import { getExtensionConfiguration } from '../utils/extension_configuration';
+import {
+  ExtensionConfiguration,
+  getExtensionConfiguration,
+} from '../utils/extension_configuration';
 import {
   initializeFeatureFlagContext,
   isEnabled,
   FeatureFlag,
   FEATURE_FLAGS_DEFAULT_VALUES,
 } from './index';
+import { createFakePartial } from '../test_utils/create_fake_partial';
 
 jest.mock('../utils/extension_configuration');
 
 describe('feature_flags/index', () => {
   const mockExtensionConfiguration = (featureFlags = {}) => {
-    jest.mocked(getExtensionConfiguration).mockReturnValue({
-      debug: false,
-      featureFlags,
-      ignoreCertificateErrors: false,
-      customQueries: [],
-    });
+    jest.mocked(getExtensionConfiguration).mockReturnValue(
+      createFakePartial<ExtensionConfiguration>({
+        debug: false,
+        featureFlags,
+        ignoreCertificateErrors: false,
+        customQueries: [],
+      }),
+    );
   };
 
   describe('isEnabled', () => {

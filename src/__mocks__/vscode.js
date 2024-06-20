@@ -62,7 +62,7 @@ module.exports = {
   },
   workspace: {
     openTextDocument: jest.fn(),
-    getConfiguration: jest.fn().mockReturnValue({}),
+    getConfiguration: jest.fn().mockReturnValue({ get: jest.fn() }),
     onDidOpenTextDocument: jest.fn(),
     onDidChangeConfiguration: jest.fn(),
     onDidChangeTextDocument: jest.fn(),
