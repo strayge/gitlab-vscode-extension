@@ -1,11 +1,13 @@
 import * as vscode from 'vscode';
 import { createFakePartial } from '../test_utils/create_fake_partial';
 import {
-  AI_ASSISTED_CODE_SUGGESTIONS_CONFIG,
   getAIAssistedCodeSuggestionsLanguages,
   setAiAssistedCodeSuggestionsConfiguration,
 } from './extension_configuration';
-import { AI_ASSISTED_CODE_SUGGESTIONS_LANGUAGES } from '../code_suggestions/constants';
+import {
+  AI_ASSISTED_CODE_SUGGESTIONS_LANGUAGES,
+  AI_ASSISTED_CODE_SUGGESTIONS_CONFIG_NAMESPACE,
+} from '../code_suggestions/constants';
 import { createFakeWorkspaceConfiguration } from '../test_utils/vscode_fakes';
 
 describe('utils/extension_configuration', () => {
@@ -30,7 +32,7 @@ describe('utils/extension_configuration', () => {
 
       expect(vscode.workspace.getConfiguration).toHaveBeenCalledTimes(1);
       expect(vscode.workspace.getConfiguration).toHaveBeenCalledWith(
-        AI_ASSISTED_CODE_SUGGESTIONS_CONFIG,
+        AI_ASSISTED_CODE_SUGGESTIONS_CONFIG_NAMESPACE,
       );
     });
 
