@@ -28,4 +28,16 @@ const verifyDuoChatResponse = async expectedText => {
   );
 };
 
-export { verifyDuoChatResponse };
+/**
+ * Submits a Duo chat request
+ *
+ * @async
+ * @param {string} input - Text we want to ask duo chat
+ * @returns {Promise<void>}
+ */
+const askDuoChat = async input => {
+  await browser.keys(input.split());
+  await browser.keys('Enter');
+};
+
+export { verifyDuoChatResponse, askDuoChat };
