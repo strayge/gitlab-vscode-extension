@@ -11,6 +11,8 @@ import { FeatureFlag } from '../feature_flags/constants';
 // These constants represent `settings.json` keys. Other constants belong to `constants.ts`.
 export const GITLAB_DEBUG_MODE = 'gitlab.debug';
 export const AI_ASSISTED_CODE_SUGGESTIONS_MODE = 'gitlab.aiAssistedCodeSuggestions.enabled';
+export const AI_ASSISTED_CODE_SUGGESTIONS_SUPPORTED_LANGUAGES =
+  'gitlab.aiAssistedCodeSuggestions.enabledSupportedLanguages';
 export const AI_ASSISTED_CODE_SUGGESTIONS_USER_LANGUAGES =
   'gitlab.aiAssistedCodeSuggestions.additionalLanguages';
 /** Configuration namespace with boolean flag that tells us if we should start Language Server in debugging mode. */
@@ -30,7 +32,13 @@ export interface AiAssistedCodeSuggestionsConfiguration {
   preferredAccount?: string;
   suggestionsCache?: { enabled?: boolean };
   additionalLanguages?: string[];
+  enabledSupportedLanguages?: Record<string, boolean>;
   openTabsContext?: boolean;
+}
+
+export interface AiAssistedCodeSuggestionsParsedLanguagesSettings {
+  disabledSupported: string[];
+  enabledUnsupported: string[];
 }
 
 export interface httpAgentConfiguration {
@@ -64,6 +72,7 @@ export function getAiAssistedCodeSuggestionsConfiguration(): AiAssistedCodeSugge
     preferredAccount: aiAssistedCodeSuggestionsConfig.preferredAccount,
     suggestionsCache: aiAssistedCodeSuggestionsConfig.suggestionsCache,
     additionalLanguages: aiAssistedCodeSuggestionsConfig.additionalLanguages,
+    enabledSupportedLanguages: aiAssistedCodeSuggestionsConfig.enabledSupportedLanguages,
     openTabsContext: aiAssistedCodeSuggestionsConfig.openTabsContext ?? true,
   };
 }
@@ -104,9 +113,65 @@ export async function setAiAssistedCodeSuggestionsConfiguration(
   }
 }
 
-export const getAIAssistedCodeSuggestionsLanguages = () => {
-  const userConfiguredLanguages = getAiAssistedCodeSuggestionsConfiguration()?.additionalLanguages;
-  const additionalLanguages = Array.isArray(userConfiguredLanguages) ? userConfiguredLanguages : [];
+/**
+ * Parse configuration values and return a denylist representation of the
+ * user's settings for Code Suggestion languages.
+ *
+ * This transforms the `enabledSupportedLanguages` VS Code setting into an
+ * array of disabled, supported languages. This distinction is necessary as the
+ * setting is presented as a checklist of enabled supported languages, but the
+ * language server expects a list of disabled languages.
+ *
+ * See https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/issues/174
+ * for more details.
+ *
+ * Finally, user-edited VS Code settings may not follow the schema, so we need
+ * to take care when reading out the values, even though the configuration
+ * values supposedly have the correct type.
+ */
+export const parseLanguageConfiguration = (
+  config: Pick<
+    AiAssistedCodeSuggestionsConfiguration,
+    'enabledSupportedLanguages' | 'additionalLanguages'
+  >,
+): AiAssistedCodeSuggestionsParsedLanguagesSettings => {
+  const { enabledSupportedLanguages, additionalLanguages } = config;
 
-  return [...AI_ASSISTED_CODE_SUGGESTIONS_LANGUAGES, ...additionalLanguages];
+  const disabledSupported = Object.entries(enabledSupportedLanguages ?? {}).reduce(
+    (acc: string[], [languageId, isEnabled]) => {
+      // Explicitly check against boolean value, since configuration could be
+      // hand-written incorrectly with misleading (falsy) types.
+      if (isEnabled === false) {
+        acc.push(languageId);
+      }
+
+      return acc;
+    },
+    [],
+  );
+
+  const enabledUnsupported = Array.isArray(additionalLanguages) ? additionalLanguages.slice() : [];
+
+  return {
+    disabledSupported,
+    enabledUnsupported,
+  };
+};
+
+export const getAIAssistedCodeSuggestionsLanguages = () => {
+  const { disabledSupported, enabledUnsupported } = parseLanguageConfiguration(
+    getAiAssistedCodeSuggestionsConfiguration(),
+  );
+
+  const languages = new Set(AI_ASSISTED_CODE_SUGGESTIONS_LANGUAGES);
+
+  for (const language of enabledUnsupported) {
+    languages.add(language);
+  }
+
+  for (const language of disabledSupported) {
+    languages.delete(language);
+  }
+
+  return Array.from(languages);
 };

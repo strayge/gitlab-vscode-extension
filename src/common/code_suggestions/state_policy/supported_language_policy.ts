@@ -3,6 +3,7 @@ import { StatePolicy, VisibleState } from './state_policy';
 import { diffEmitter } from '../diff_emitter';
 import { AI_ASSISTED_CODE_SUGGESTIONS_LANGUAGES } from '../constants';
 import {
+  AI_ASSISTED_CODE_SUGGESTIONS_SUPPORTED_LANGUAGES,
   AI_ASSISTED_CODE_SUGGESTIONS_USER_LANGUAGES,
   getAIAssistedCodeSuggestionsLanguages,
 } from '../../utils/extension_configuration';
@@ -22,7 +23,10 @@ export class SupportedLanguagePolicy implements StatePolicy {
     this.#setSupportedLanguages();
     this.#subscriptions.push(
       vscode.workspace.onDidChangeConfiguration(e => {
-        if (e.affectsConfiguration(AI_ASSISTED_CODE_SUGGESTIONS_USER_LANGUAGES)) {
+        if (
+          e.affectsConfiguration(AI_ASSISTED_CODE_SUGGESTIONS_USER_LANGUAGES) ||
+          e.affectsConfiguration(AI_ASSISTED_CODE_SUGGESTIONS_SUPPORTED_LANGUAGES)
+        ) {
           this.#setSupportedLanguages();
         }
       }),

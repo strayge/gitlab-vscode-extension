@@ -14,6 +14,7 @@ import {
   getExtensionConfiguration,
   getAiAssistedCodeSuggestionsConfiguration,
   getHttpAgentConfiguration,
+  parseLanguageConfiguration,
 } from '../utils/extension_configuration';
 import { log } from '../log';
 import { FeatureFlag, isEnabled } from '../feature_flags';
@@ -73,6 +74,8 @@ export class LanguageClientWrapper {
     }
     const extensionConfiguration = getExtensionConfiguration();
     const httpAgentConfiguration = getHttpAgentConfiguration();
+    const codeSuggestionsConfiguration = getAiAssistedCodeSuggestionsConfiguration();
+    const languagesConfiguration = parseLanguageConfiguration(codeSuggestionsConfiguration);
     const settings: IClientConfig = {
       baseUrl: platform.account.instanceUrl,
       token: platform.account.token,
@@ -86,10 +89,11 @@ export class LanguageClientWrapper {
         ),
         [FeatureFlag.StreamCodeGenerations]: isEnabled(FeatureFlag.StreamCodeGenerations),
       },
-      openTabsContext: getAiAssistedCodeSuggestionsConfiguration().openTabsContext,
-      suggestionsCache: getAiAssistedCodeSuggestionsConfiguration().suggestionsCache,
+      openTabsContext: codeSuggestionsConfiguration.openTabsContext,
+      suggestionsCache: codeSuggestionsConfiguration.suggestionsCache,
       codeCompletion: {
-        additionalLanguages: getAiAssistedCodeSuggestionsConfiguration().additionalLanguages,
+        additionalLanguages: languagesConfiguration.enabledUnsupported,
+        disabledSupportedLanguages: languagesConfiguration.disabledSupported,
       },
       logLevel: extensionConfiguration.debug ? 'debug' : 'info',
       projectPath: platform.project?.namespaceWithPath ?? '',

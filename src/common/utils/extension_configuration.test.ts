@@ -2,6 +2,7 @@ import * as vscode from 'vscode';
 import { createFakePartial } from '../test_utils/create_fake_partial';
 import {
   getAIAssistedCodeSuggestionsLanguages,
+  parseLanguageConfiguration,
   setAiAssistedCodeSuggestionsConfiguration,
 } from './extension_configuration';
 import {
@@ -54,9 +55,30 @@ describe('utils/extension_configuration', () => {
     );
   });
 
+  describe('parseLanguageConfiguration', () => {
+    it('should returns empty lists given empty configuration', () => {
+      expect(parseLanguageConfiguration({})).toEqual({
+        disabledSupported: [],
+        enabledUnsupported: [],
+      });
+    });
+
+    it('should return lists representing configured languages', () => {
+      const config = {
+        enabledSupportedLanguages: { cpp: true, python: false },
+        additionalLanguages: ['qux'],
+      };
+
+      expect(parseLanguageConfiguration(config)).toEqual({
+        disabledSupported: ['python'],
+        enabledUnsupported: ['qux'],
+      });
+    });
+  });
+
   describe('getAIAssistedCodeSuggestionsLanguages', () => {
     it('should return AI_ASSISTED_CODE_SUGGESTIONS_LANGUAGES with user-configured languages', () => {
-      const userConfiguredLanguages = ['html', 'css'];
+      const userConfiguredLanguages = ['foo', 'bar'];
 
       jest.mocked(vscode.workspace.getConfiguration).mockReturnValueOnce(
         createFakeWorkspaceConfiguration({
@@ -70,16 +92,47 @@ describe('utils/extension_configuration', () => {
       ]);
     });
 
-    it('should return default languages when user setting is malformed', () => {
+    it('should return default languages when user settings are malformed', () => {
       jest.mocked(vscode.workspace.getConfiguration).mockReturnValueOnce(
         createFakeWorkspaceConfiguration({
           additionalLanguages: false,
+          enabledSupportedLanguages: null,
         }),
       );
 
       expect(getAIAssistedCodeSuggestionsLanguages()).toEqual(
         AI_ASSISTED_CODE_SUGGESTIONS_LANGUAGES,
       );
+    });
+
+    it('should not return disabled lanuages', () => {
+      jest.mocked(vscode.workspace.getConfiguration).mockReturnValueOnce(
+        createFakeWorkspaceConfiguration({
+          enabledSupportedLanguages: {
+            c: false,
+            cpp: true,
+            python: false,
+          },
+        }),
+      );
+
+      const actual = getAIAssistedCodeSuggestionsLanguages();
+      expect(actual).toContain('cpp');
+      expect(actual).not.toContain('c');
+      expect(actual).not.toContain('python');
+    });
+
+    it('should not return languages both enabled and disabled by the user', () => {
+      jest.mocked(vscode.workspace.getConfiguration).mockReturnValueOnce(
+        createFakeWorkspaceConfiguration({
+          additionalLanguages: ['python'],
+          enabledSupportedLanguages: {
+            python: false,
+          },
+        }),
+      );
+
+      expect(getAIAssistedCodeSuggestionsLanguages()).not.toContain('python');
     });
   });
 });
