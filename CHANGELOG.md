@@ -1,3 +1,12 @@
+# [4.17.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v4.16.0...v4.17.0) (2024-06-25)
+
+
+### Features
+
+* if gitlab.debug is on, show language server stacktraces ([111be12](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/111be1297d94a422c5f28391480b9c31f012792a))
+
+
+
 # [4.16.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v4.15.1...v4.16.0) (2024-06-17)
 
 
