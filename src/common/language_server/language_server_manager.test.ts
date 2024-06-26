@@ -3,7 +3,7 @@ import { BaseLanguageClient } from 'vscode-languageclient';
 import { SUGGESTION_ACCEPTED_COMMAND } from '@gitlab-org/gitlab-lsp';
 import { createFakePartial } from '../test_utils/create_fake_partial';
 import { LanguageClientFactory } from './client_factory';
-import { registerLanguageServer } from './register_language_server';
+import { LanguageServerManager } from './language_server_manager';
 import { createExtensionContext } from '../test_utils/entities';
 import { LanguageClientWrapper } from './language_client_wrapper';
 import { createConfigurationChangeTrigger } from '../test_utils/vscode_fakes';
@@ -11,22 +11,26 @@ import { COMMAND_TOGGLE_CODE_SUGGESTIONS } from '../code_suggestions/commands/to
 import { CodeSuggestionsStateManager } from '../code_suggestions/code_suggestions_state_manager';
 import { CodeSuggestionsGutterIcon } from '../code_suggestions/code_suggestions_gutter_icon';
 import { CODE_SUGGESTION_STREAM_ACCEPTED_COMMAND } from '../code_suggestions/commands/code_suggestion_stream_accepted';
+import { GitLabPlatformManagerForCodeSuggestions } from '../code_suggestions/gitlab_platform_manager_for_code_suggestions';
 import { DependencyContainer } from '../dependency_container';
 
 jest.mock('../code_suggestions/code_suggestions_gutter_icon');
 jest.mock('../code_suggestions/code_suggestions_status_bar_item');
 jest.mock('../code_suggestions/code_suggestions_state_manager');
 jest.mock('./language_client_wrapper');
+jest.mock('../code_suggestions/gitlab_platform_manager_for_code_suggestions');
 
-describe('registerLanguageServer', () => {
+describe('LanguageServerManager', () => {
   let triggerConfigChange: () => void;
   let triggerTelemetryChange: (enabled: boolean) => void;
   let clientWrapper: LanguageClientWrapper;
+  let platformManager: GitLabPlatformManagerForCodeSuggestions;
   let client: BaseLanguageClient;
   let languageClientFactory: LanguageClientFactory;
   let dependencyContainer: DependencyContainer;
   let stateManager: CodeSuggestionsStateManager;
   let context: vscode.ExtensionContext;
+  let languageServerManager: LanguageServerManager;
 
   beforeEach(async () => {
     triggerConfigChange = createConfigurationChangeTrigger();
@@ -34,20 +38,41 @@ describe('registerLanguageServer', () => {
       initAndStart: jest.fn(),
       sendSuggestionAcceptedEvent: jest.fn(),
       syncConfig: jest.fn(),
+      dispose: jest.fn(),
+    });
+
+    platformManager = createFakePartial<GitLabPlatformManagerForCodeSuggestions>({
+      getGitLabPlatform: jest.fn(),
+      onPlatformChange: jest.fn(),
+      dispose: jest.fn(),
     });
     jest.mocked(LanguageClientWrapper).mockReturnValue(clientWrapper);
-    client = createFakePartial<BaseLanguageClient>({});
+    jest.mocked(GitLabPlatformManagerForCodeSuggestions).mockReturnValue(platformManager);
+    jest.mocked(vscode.commands.registerCommand).mockReturnValue({
+      dispose: jest.fn(),
+    });
+    jest.mocked(vscode.window.onDidChangeActiveTextEditor).mockReturnValue({
+      dispose: jest.fn(),
+    });
+    client = createFakePartial<BaseLanguageClient>({
+      stop: jest.fn(),
+    });
     languageClientFactory = createFakePartial<LanguageClientFactory>({
       createLanguageClient: jest.fn(() => client),
     });
     dependencyContainer = createFakePartial<DependencyContainer>({
       gitLabPlatformManager: {
-        onAccountChange: jest.fn(),
+        onAccountChange: jest.fn().mockReturnValue({
+          dispose: jest.fn(),
+        }),
       },
       gitLabTelemetryEnvironment: {
         isTelemetryEnabled: jest.fn(),
         onDidChangeTelemetryEnabled: jest.fn().mockImplementation(trigger => {
           triggerTelemetryChange = trigger;
+          return {
+            dispose: jest.fn(),
+          };
         }),
       },
     });
@@ -57,7 +82,18 @@ describe('registerLanguageServer', () => {
     });
     context = createExtensionContext();
     jest.mocked(CodeSuggestionsStateManager).mockReturnValue(stateManager);
-    await registerLanguageServer(context, languageClientFactory, dependencyContainer);
+
+    languageServerManager = new LanguageServerManager(
+      context,
+      languageClientFactory,
+      dependencyContainer,
+    );
+    await languageServerManager.startLanguageServer();
+  });
+
+  it('does not do anything if language server is already started', async () => {
+    await languageServerManager.startLanguageServer();
+    expect(languageClientFactory.createLanguageClient).toHaveBeenCalledTimes(1);
   });
 
   it('creates a language client and provides a baseAssetsUrl', () => {
@@ -65,7 +101,7 @@ describe('registerLanguageServer', () => {
       context,
       expect.objectContaining({
         initializationOptions: expect.objectContaining({
-          baseAssetsUrl: 'https://localhost/assets/language-server/',
+          baseAssetsUrl: expect.stringContaining('/assets/language-server/'),
         }),
       }),
     );
@@ -119,5 +155,24 @@ describe('registerLanguageServer', () => {
   it('creates CodeSuggestionsGutterIcon', () => {
     expect(CodeSuggestionsGutterIcon).toHaveBeenCalledTimes(1);
     expect(CodeSuggestionsGutterIcon).toHaveBeenCalledWith(context, stateManager);
+  });
+
+  describe('restartLanguageServer', () => {
+    beforeEach(async () => {
+      await languageServerManager.restartLanguageServer();
+    });
+
+    it('stops the existing client', () => {
+      expect(client.stop).toHaveBeenCalled();
+    });
+
+    it('disposes the existing wrapper', () => {
+      expect(clientWrapper.dispose).toHaveBeenCalled();
+    });
+
+    it('reinitializes the language server', () => {
+      expect(languageClientFactory.createLanguageClient).toHaveBeenCalledTimes(2);
+      expect(clientWrapper.initAndStart).toHaveBeenCalledTimes(2);
+    });
   });
 });

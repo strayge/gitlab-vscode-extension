@@ -302,6 +302,11 @@
         "command": "gl.viewSecurityFinding",
         "title": "View Security Finding Details",
         "category": "GitLab"
+      },
+      {
+        "command": "gl.restartLanguageServer",
+        "title": "Restart GitLab Language Server",
+        "category": "GitLab"
       }
     ],
     "menus": {
