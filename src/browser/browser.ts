@@ -2,7 +2,7 @@ import * as vscode from 'vscode';
 import { initializeLogging } from '../common/log';
 import { activateCommon } from '../common/main';
 import * as featureFlags from '../common/feature_flags';
-import { registerLanguageServer } from '../common/language_server/register_language_server';
+import { LanguageServerManager } from '../common/language_server/language_server_manager';
 import { CodeSuggestions } from '../common/code_suggestions/code_suggestions';
 import { browserLanguageClientFactory } from './language_server/browser_language_client_factory';
 import { createDependencyContainer } from './dependency_container_browser';
@@ -28,7 +28,11 @@ export const activate = async (context: vscode.ExtensionContext) => {
   await activateCommon(context, dependencyContainer, outputChannel);
 
   if (featureFlags.isEnabled(featureFlags.FeatureFlag.LanguageServerWebIDE)) {
-    await registerLanguageServer(context, browserLanguageClientFactory, dependencyContainer);
+    await new LanguageServerManager(
+      context,
+      browserLanguageClientFactory,
+      dependencyContainer,
+    ).startLanguageServer();
   } else {
     const codeSuggestions = new CodeSuggestions(context, dependencyContainer.gitLabPlatformManager);
     await codeSuggestions.init();

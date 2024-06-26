@@ -94,7 +94,7 @@ import { securityFindingWebviewController } from './ci/security_finding_controll
 import { JobItemModel } from './tree_view/items/job_item_model';
 import { activateCommon } from '../common/main';
 import { wrapCommandWithCatch } from '../common/utils/wrap_command_with_catch';
-import { registerLanguageServer } from '../common/language_server/register_language_server';
+import { LanguageServerManager } from '../common/language_server/language_server_manager';
 import { CodeSuggestions } from '../common/code_suggestions/code_suggestions';
 import { desktopLanguageClientFactory } from './language_server/desktop_language_client_factory';
 import { createDependencyContainer } from './dependency_container_desktop';
@@ -105,7 +105,10 @@ const registerSidebarTreeDataProviders = () => {
   vscode.window.registerTreeDataProvider('currentBranchInfo', currentBranchDataProvider);
 };
 
-const registerCommands = (context: vscode.ExtensionContext) => {
+const registerCommands = (
+  context: vscode.ExtensionContext,
+  languageServerManager?: LanguageServerManager,
+) => {
   const commands = {
     [USER_COMMANDS.SHOW_ISSUES_ASSIGNED_TO_ME]: runWithValidProject(openers.showIssues),
     [USER_COMMANDS.SHOW_MERGE_REQUESTS_ASSIGNED_TO_ME]: runWithValidProject(
@@ -179,6 +182,14 @@ const registerCommands = (context: vscode.ExtensionContext) => {
     [USER_COMMANDS.CANCEL_JOB]: cancelJob,
     [USER_COMMANDS.RETRY_FAILED_PIPELINE_JOBS]: retryPipeline,
     [USER_COMMANDS.CANCEL_PIPELINE]: cancelPipeline,
+    // this command is not exposed in the browser version
+    // TODO implement this command for the browser version
+    [USER_COMMANDS.RESTART_LANGUAGE_SERVER]: async () => {
+      if (!languageServerManager) {
+        return;
+      }
+      await languageServerManager.restartLanguageServer();
+    },
   };
 
   Object.keys(commands).forEach(cmd => {
@@ -239,7 +250,7 @@ export const activate = async (context: vscode.ExtensionContext) => {
     new GitLabRemoteFileSystem(),
     GitLabRemoteFileSystem.OPTIONS,
   );
-  registerCommands(context);
+  const dependencyContainer = createDependencyContainer();
   issuableController.init(context);
   await accountService.init(context).catch(e => {
     handleError(e);
@@ -275,16 +286,23 @@ export const activate = async (context: vscode.ExtensionContext) => {
   );
   await migrateCredentials(context, accountService).catch(e => handleError(e));
 
-  const dependencyContainer = createDependencyContainer();
   await extensionState.init(accountService, dependencyContainer.gitLabPlatformManager);
 
+  let languageServerManager: LanguageServerManager | undefined;
   if (featureFlags.isEnabled(featureFlags.FeatureFlag.LanguageServer)) {
-    await registerLanguageServer(context, desktopLanguageClientFactory, dependencyContainer);
+    languageServerManager = new LanguageServerManager(
+      context,
+      desktopLanguageClientFactory,
+      dependencyContainer,
+    );
+    await languageServerManager.startLanguageServer();
   } else {
     const codeSuggestions = new CodeSuggestions(context, dependencyContainer.gitLabPlatformManager);
     await codeSuggestions.init();
     context.subscriptions.push(codeSuggestions);
   }
+
+  registerCommands(context, languageServerManager);
 
   // we don't want to hold the extension startup by waiting on VS Code and GitLab API
   doNotAwait(
