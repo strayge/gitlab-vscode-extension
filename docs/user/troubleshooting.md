@@ -94,3 +94,28 @@ as taking longer to resolve. To disable streaming:
    ```
 
 1. Save your changes.
+
+## Error: Direct connection fails
+
+The [GitLab Duo Code Suggestions Direct Connection mechanism](https://gitlab.com/groups/gitlab-org/-/epics/13252) was introduced in GitLab 17.2.
+
+To reduce latency, the Workflow extension tries to send suggestion completion requests directly to GitLab Cloud Connector, bypassing the GitLab instance. This network connection does not use the proxy and certificate settings of the VS Code extension.
+
+If your GitLab instance doesn't support direct connections, or your network prevents the extension from connecting to GitLab Cloud Connector, you might see these warnings in your logs:
+
+```plaintext
+Failed to fetch direct connection details from GitLab instance.
+Code suggestion requests will be sent to GitLab instance.
+```
+
+This error means your instance either doesn't support direct connections, or is misconfigured.
+To fix the problem, see the [troubleshooting guide for GitLab instance](https://docs.gitlab.com/ee/user/project/repository/code_suggestions/troubleshooting.html).
+
+```plaintext
+Direct connection for code suggestions failed.
+Code suggestion requests will be sent to your GitLab instance.
+```
+
+This error means your extension can't connect to GitLab Cloud Connector, and is reverting to use your GitLab instance.
+The indirect connection through your GitLab instance is about 100 ms slower, but otherwise works the same.
+This issue is often caused by network connection problems, like with your LAN firewall or proxy settings.
