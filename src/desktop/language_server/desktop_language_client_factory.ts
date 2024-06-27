@@ -27,8 +27,10 @@ export const desktopLanguageClientFactory: LanguageClientFactory = {
             execArgv: ['--nolazy', ...debugArgs],
           },
         },
-        run: exec,
-        args: runArgs,
+        run: {
+          ...exec,
+          args: runArgs,
+        },
       },
       clientOptions,
     );
