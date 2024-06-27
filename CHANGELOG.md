@@ -1,3 +1,17 @@
+# [4.18.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v4.17.0...v4.18.0) (2024-06-27)
+
+
+### Bug Fixes
+
+* LS initialization to enable source maps ([0d34c56](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/0d34c565487a9d0e06b5baa1ac6582d59f0e6a92))
+
+
+### Features
+
+* add a command to restart language server ([d5d0097](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/d5d00978de5f030c5e816b5ab795c4a620c26a0d))
+
+
+
 # [4.17.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v4.16.0...v4.17.0) (2024-06-25)
 
 
