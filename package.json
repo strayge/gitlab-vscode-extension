@@ -315,7 +315,7 @@
     "dayjs": "^1.11.11",
     "graphql": "^16.9.0",
     "graphql-request": "^6.1.0",
-    "https-proxy-agent": "^7.0.4",
+    "https-proxy-agent": "^7.0.5",
     "isomorphic-ws": "^5.0.0",
     "lodash": "^4.17.21",
     "semver": "^7.6.2",
