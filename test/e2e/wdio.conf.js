@@ -66,6 +66,7 @@ export const config = {
         // optional VS Code settings
         userSettings: {
           'editor.fontSize': 14,
+          'telemetry.telemetryLevel': 'off',
         },
       },
     },
