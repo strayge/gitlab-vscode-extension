@@ -76,7 +76,7 @@ These properties can be applied to any query type.
 | `createdBefore` | no       | n/a | Return GitLab items created before the given date. |
 | `updatedAfter`  | no       | n/a | Return GitLab items updated after the given date. |
 | `updatedBefore` | no       | n/a | Return GitLab items updated before the given date. |
-| `wip`           | no       | `no` | Filter merge requests against their draft status: `yes` returns only merge requests in [draft status](https://docs.gitlab.com/ee/user/project/merge_requests/drafts.html), `no` returns only merge requests not in draft status. Works only with merge requests. |
+| `draft`         | no       | `no` | Filter merge requests against their draft status: `yes` returns only merge requests in [draft status](https://docs.gitlab.com/ee/user/project/merge_requests/drafts.html), `no` returns only merge requests not in draft status. Works only with merge requests. Before version v14.19.0, known as `wip`. |
 | `confidential`  | no       | n/a | Filter confidential or public issues. Works only with issues. |
 
 ## Vulnerability reports

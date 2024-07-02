@@ -696,7 +696,7 @@ export class GitLabService {
   }
 
   async getIssuables(params: CustomQuery, project: GitLabProject) {
-    const { type, scope, state, author, assignee, wip, reviewer } = params;
+    const { type, scope, state, author, assignee, wip, draft, reviewer } = params;
     let { searchIn } = params;
     const config = {
       type: type || 'merge_requests',
@@ -775,10 +775,16 @@ export class GitLabService {
     }
 
     /**
-     * Handle WIP/Draft for merge_request config.type
+     * Handle Draft/WIP for merge_request config.type
+     * `wip` is an alias of `draft`.
      */
-    if (config.type === 'merge_requests' && wip) {
-      search.set('wip', wip);
+    if (config.type === 'merge_requests') {
+      // `wip` does not have a default value, so check if it's been explicitly defined before
+      // falling back to `draft`, which does have a default
+      const draftParam = wip || draft;
+      if (draftParam) {
+        search.set('wip', draftParam);
+      }
     }
 
     /**
