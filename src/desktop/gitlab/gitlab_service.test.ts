@@ -185,7 +185,8 @@ describe('gitlab_service', () => {
       type: CustomQueryType.MR,
       scope: 'all',
       state: 'opened',
-      wip: '',
+      wip: undefined,
+      draft: '',
       searchIn: '',
       confidential: false,
       excludeLabels: undefined,
@@ -352,9 +353,19 @@ describe('gitlab_service', () => {
     });
 
     describe('WIP/Draft', () => {
-      it('sets wip parameter', async () => {
-        await service.getIssuables({ ...defaultParams, wip: 'true' }, project);
-        expect(getFetchedParams().get('wip')).toEqual('true');
+      it('sets wip parameter from `draft` property', async () => {
+        await service.getIssuables({ ...defaultParams, draft: 'yes' }, project);
+        expect(getFetchedParams().get('wip')).toEqual('yes');
+      });
+
+      it('sets wip parameter from `wip` alias', async () => {
+        await service.getIssuables({ ...defaultParams, wip: 'yes' }, project);
+        expect(getFetchedParams().get('wip')).toEqual('yes');
+      });
+
+      it('sets wip parameter from `wip` property if both `draft` and `wip` are set', async () => {
+        await service.getIssuables({ ...defaultParams, wip: 'yes', draft: 'no' }, project);
+        expect(getFetchedParams().get('wip')).toEqual('yes');
       });
     });
 

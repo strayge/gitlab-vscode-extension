@@ -875,6 +875,11 @@
               "wip": {
                 "type": "string",
                 "enum": ["yes", "no"],
+                "description": "Filter merge requests against their draft status. \"yes\" to return only draft merge requests, \"no\" to return non-draft merge requests. Works only with merge requests. This parameter is an alias for \"draft\""
+              },
+              "draft": {
+                "type": "string",
+                "enum": ["yes", "no"],
                 "description": "Filter merge requests against their draft status. \"yes\" to return only draft merge requests, \"no\" to return non-draft merge requests. Works only with merge requests",
                 "default": "no"
               },

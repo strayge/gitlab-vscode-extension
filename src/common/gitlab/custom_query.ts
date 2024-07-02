@@ -15,7 +15,8 @@ export interface CustomQuery {
   createdAfter?: string;
   updatedBefore?: string;
   updatedAfter?: string;
-  wip: string;
+  wip?: string;
+  draft: string;
   confidential: boolean;
   excludeLabels?: string[];
   excludeMilestone?: string;
