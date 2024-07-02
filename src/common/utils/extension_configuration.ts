@@ -28,7 +28,7 @@ export interface ExtensionConfiguration {
 }
 
 export interface AiAssistedCodeSuggestionsConfiguration {
-  enabled: boolean;
+  enabled?: boolean;
   preferredAccount?: string;
   suggestionsCache?: { enabled?: boolean };
   additionalLanguages?: string[];
@@ -95,6 +95,29 @@ const updateConfig = <T>(config: vscode.WorkspaceConfiguration, key: string, val
   return config.update(key, value, target);
 };
 
+/**
+ * Set 'gitlab.aiAssistedCodeSuggestions' configuration values from the given object.
+ *
+ * To remove a configuration key, use `undefined` as the value. This behavior
+ * comes from the underlying `WorkspaceConfiguration#update` method.
+ *
+ * To avoid unnecessary writes to user and/or workspace configuration files,
+ * only provide object properties for settings that will actually change. In
+ * other words:
+ *
+ *     // Bad
+ *     setAiAssistedCodeSuggestionsConfiguration({
+ *       ...getAiAssistedCodeSuggestionsConfiguration(),
+ *       foo,
+ *       bar,
+ *     })
+ *
+ *     // Good
+ *     setAiAssistedCodeSuggestionsConfiguration({
+ *       foo,
+ *       bar,
+ *     })
+ */
 export async function setAiAssistedCodeSuggestionsConfiguration(
   config: AiAssistedCodeSuggestionsConfiguration,
 ) {
@@ -102,14 +125,9 @@ export async function setAiAssistedCodeSuggestionsConfiguration(
     AI_ASSISTED_CODE_SUGGESTIONS_CONFIG_NAMESPACE,
   );
 
-  await updateConfig(aiAssistedCodeSuggestionsConfig, 'enabled', Boolean(config.enabled));
-
-  if (typeof config.preferredAccount === 'string') {
-    await updateConfig(
-      aiAssistedCodeSuggestionsConfig,
-      'preferredAccount',
-      config.preferredAccount,
-    );
+  for (const [key, value] of Object.entries(config)) {
+    // eslint-disable-next-line no-await-in-loop
+    await updateConfig(aiAssistedCodeSuggestionsConfig, key, value);
   }
 }
 
