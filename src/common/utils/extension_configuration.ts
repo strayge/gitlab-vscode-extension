@@ -87,7 +87,7 @@ export function getHttpAgentConfiguration(): httpAgentConfiguration {
 }
 
 /**
- * Calls `config.update` but ises `getConfigurationTargetForKey` to make
+ * Calls `config.update` but uses `getConfigurationTargetForKey` to make
  * sure we pick the right ConfigurationTarget
  */
 const updateConfig = <T>(config: vscode.WorkspaceConfiguration, key: string, value: T) => {
