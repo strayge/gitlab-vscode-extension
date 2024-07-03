@@ -1,3 +1,12 @@
+# [4.19.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v4.18.0...v4.19.0) (2024-07-03)
+
+
+### Features
+
+* Add `draft` custom query property and treat `wip` as an alias ([c4075a6](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/c4075a6c2f2dec04104e7bfb5474896cd0b9a101))
+
+
+
 # [4.18.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v4.17.0...v4.18.0) (2024-06-27)
 
 
