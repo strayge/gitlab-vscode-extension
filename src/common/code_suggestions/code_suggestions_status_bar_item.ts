@@ -25,9 +25,7 @@ export const CODE_SUGGESTIONS_STATUSES: Record<VisibleCodeSuggestionsState, Stat
   },
   [VisibleCodeSuggestionsState.UNSUPPORTED_LANGUAGE]: {
     text: '$(gitlab-code-suggestions-disabled)',
-    tooltip: new vscode.MarkdownString(
-      'Code suggestions are disabled for this language. [More info](https://docs.gitlab.com/ee/user/project/repository/code_suggestions/supported_extensions.html#add-support-for-more-languages-for-code-suggestions-in-vs-code)',
-    ),
+    tooltip: 'Code suggestions are not supported for this language',
   },
   [VisibleCodeSuggestionsState.DISABLED_BY_USER]: {
     text: '$(gitlab-code-suggestions-disabled)',

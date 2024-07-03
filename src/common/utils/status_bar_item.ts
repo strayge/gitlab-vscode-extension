@@ -2,7 +2,7 @@ import * as vscode from 'vscode';
 
 export interface StatusBarItemUI {
   text: string;
-  tooltip: string | vscode.MarkdownString;
+  tooltip: string;
 }
 
 export const createStatusBarItem = ({
