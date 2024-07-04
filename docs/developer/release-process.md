@@ -9,13 +9,76 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 This release process is concerned with releasing the GitLab Workflow extension to the **desktop** VS Code (Microsoft marketplace and Open-VSX).
 If you are interested to release the extension to GitLab WebIDE, follow the [WebIDE release process](https://gitlab.com/gitlab-org/gitlab-web-ide/-/blob/main/docs/dev/development_environment_setup.md#updating-gitlab-vscode-extension-project).
 
-We release irregularly (see the dates in the [CHANGELOG](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/blob/main/CHANGELOG.md)).
+We release semi-regularly, aiming for at least two releases per GitLab Self-Managed release. A Release DRI (Directly Responsible Individual) is in charge of ensuring regular releases per milestone.
 
-We release when there is a fix or user facing feature that will provide value to the users.
+## Cadence
+
+The main purpose of the cadence is to minimize delays before releasing useful features and fixes to users. Cadences also provide predictability, and a reduction in the time spent organizing and performing ad-hoc releases.
+
+### Main releases - two per milestone
+
+The rules for determining release dates are:
+
+1. **End-of-milestone release:**
+   - Occurs two business days before the first _candidate_ commit for each monthly self-managed release.
+     - This ensures there is sufficient time to update the extension in the Web IDE, if necessary.
+     - The candidate commit is created [one week before the self-managed release date](https://handbook.gitlab.com/handbook/engineering/releases/#self-managed-releases-process) dates.
+     - Self-managed release dates are defined here: [https://about.gitlab.com/releases/](https://about.gitlab.com/releases/).
+   - This always falls on a Tuesday around the middle of the month.
+1. **Mid-milestone release:**
+   - Occurs halfway between end-of-milestone releases.
+   - Most milestones are 4 weeks long so this will generally fall on a Tuesday.
+     - 2 weeks after the previous end-of-milestone release.
+   - Some milestones are 5 weeks long. In this case, the 2nd release will occur on a Thursday.
+     - 2 weeks and 2 days after the previous end-of-milestone release.
+
+### Ad-hoc releases
+
+Releases outside of the planned dates are still encouraged when there is a fix or user facing feature that will provide value to the users.
 
 If there are multiple features/fixes, we try to release no more than once per week. This is because part of the release is a manual process.
 
-If you are not a maintainer, ask [one of the maintainers](https://gitlab-org.gitlab.io/gitlab-roulette/?currentProject=gitlab-vscode-extension&mode=show&hidden=reviewer) to release the extension.
+If you are not a maintainer, ask the [Release DRI](#release-dri) or [one of the maintainers](https://gitlab-org.gitlab.io/gitlab-roulette/?currentProject=gitlab-vscode-extension&mode=show&hidden=reviewer) to release the extension.
+
+## Release DRI
+
+The Release DRI is a rotating position. The position exists to ensure the regular release dates are communicated, and that releases are performed necessary.
+
+### Responsibilities
+
+- Make sure you are aware who is the DRI for the current milestone.
+- Make sure you have read the release schedule and if you will NOT be available on one of the dates, assign someone else.
+- Communicate the planned dates ahead of time to the `#f_vscode_extension` Slack channel.
+  - This is to give a heads-up to anyone who contributes to, or depends on, the extension. For example `group::editor extensions`, `group::ide`.
+- On the date of the release, when you are ready to create the release:
+  - Follow the [Perform release](#perform-release) steps.
+  - Update the milestone release schedule with the required details.
+  - [Update the extension within the Web IDE](https://gitlab.com/gitlab-org/gitlab-web-ide/-/blob/main/docs/dev/development_environment_setup.md?ref_type=heads#updating-gitlab-vscode-extension-project).
+- Determine a Release DRI 'shadow' who will take over for the next release, and ensure they are informed.
+
+### How should we choose the DRI?
+
+The pool of Release DRIs will rotate around a pool of **permanent** and **volunteer** members. Due to the requirement to perform a release, the Release DRI must be a maintainer of the project.
+
+- **Permanent members:** Current members of the extension's custodian group (`group::editor extensions`) who are also maintainers of the project.
+- **Volunteer members:** Any project maintainers outside of the custodian group may opt-in to be in the rotation if they wish to.
+  - To opt-in, please let one of the permanent members know.
+  - Volunteer members may opt-out at any time.
+
+### Milestone release schedule
+
+A release section is added to the `group::editor extensions` [milestone planning issues](https://gitlab.com/gitlab-org/editor-extensions/meta/-/issues/?label_name%5B%5D=Planning+Issue). This shows:
+
+- The DRI (release officer).
+- The release dates.
+
+Example:
+
+| Release Schedule |                 |                             |                                                                                                                                                         |
+| ---------------- | --------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Date**         | **Release DRI** | **Status**                  | **Comments**                                                                                                                                            |
+| 23 May 2024      | `@tristan.read` | Skipped :x:                 | No updates                                                                                                                                              |
+| 11 June 2024     | `@tristan.read` | Released :white_check_mark: | [Marketplace version 4.10.0](https://marketplace.visualstudio.com/_apis/public/gallery/publishers/GitLab/vsextensions/gitlab-workflow/4.10.0/vspackage) |
 
 ## Perform release
 
@@ -51,6 +114,8 @@ Perform the following steps to release a new version of the extension.
    :vscode:  [GitLab Workflow](https://marketplace.visualstudio.com/items?itemName=gitlab.gitlab-workflow) `3.0.0` has been released :rocket:
    See [CHANGELOG.md](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/blob/main/CHANGELOG.md).
    ```
+
+1. Update the [Release section](#milestone-release-schedule) in the `group::editor extensions` current [milestone planning issue](https://gitlab.com/gitlab-org/editor-extensions/meta/-/issues/?label_name%5B%5D=Planning+Issue).
 
 ### Highlighting community contributions in the changelog
 
