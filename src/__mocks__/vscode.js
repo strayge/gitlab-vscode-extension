@@ -4,6 +4,8 @@ const { FileType } = require('../desktop/test_utils/file_type');
 const { FileSystemError } = require('../desktop/test_utils/file_system_error');
 const { Position } = require('../common/test_utils/position');
 
+const returnsDisposable = () => jest.fn().mockReturnValue({ dispose: jest.fn() });
+
 module.exports = {
   TreeItem: function TreeItem(labelOrUri, collapsibleState) {
     this.collapsibleState = collapsibleState;
@@ -55,10 +57,10 @@ module.exports = {
   },
   commands: {
     executeCommand: jest.fn(),
-    registerCommand: jest.fn(),
+    registerCommand: returnsDisposable(),
   },
   languages: {
-    registerInlineCompletionItemProvider: jest.fn().mockReturnValue({ dispose: jest.fn() }),
+    registerInlineCompletionItemProvider: returnsDisposable(),
   },
   workspace: {
     openTextDocument: jest.fn(),
