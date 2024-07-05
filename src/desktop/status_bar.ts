@@ -88,9 +88,9 @@ export class StatusBar {
       const message = `Pipeline ${statusText}`;
 
       await vscode.window
-        .showInformationMessage(message, { modal: false }, 'View in Gitlab')
+        .showInformationMessage(message, { modal: false }, 'View in GitLab')
         .then(async selection => {
-          if (selection === 'View in Gitlab') {
+          if (selection === 'View in GitLab') {
             await openers.openCurrentPipeline(projectInRepository);
           }
         });

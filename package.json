@@ -90,7 +90,7 @@
       {
         "command": "gl.toggleCodeSuggestions",
         "title": "Toggle GitLab Code Suggestions",
-        "category": "Gitlab"
+        "category": "GitLab"
       }
     ],
     "submenus": [
