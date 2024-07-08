@@ -13,7 +13,7 @@ import {
 import { ENVIRONMENTS } from '../constants.mjs';
 
 const desktopWebviews = {
-  vue: ['issuable'],
+  vue3: ['issuable'],
   vue2: ['gitlab_duo_chat', 'security_finding'],
 };
 

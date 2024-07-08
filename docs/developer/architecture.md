@@ -122,18 +122,18 @@ We periodically check for changes (every 30 seconds). [`CurrentBranchRefresher`]
 
 Currently, the extension hosts webviews of different complexity: from the simple [pendingjob](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/blob/4a6d73db6ec59e2a7c9f937f57382384994e85cd/webviews/pendingjob.html) residing in the root of `webviews/` to the more sophisticated Vue applications.
 
-The Vue webviews reside in the `webviews/vue` and `webviews/vue2` sub-folders. These folders are independent NPM packages with their own
+The Vue webviews reside in the `webviews/vue3` and `webviews/vue2` sub-folders. These folders are independent NPM packages with their own
 `package.json` and [`vite`](https://vitejs.dev/guide/) configurations and are compiled into different dist folders. They don't
-share dependencies with each other or with the main extension project. `webviews/vue` uses Vue 3, `webviews/vue2` uses Vue 2.
+share dependencies with each other or with the main extension project. `webviews/vue3` uses Vue 3, `webviews/vue2` uses Vue 2.
 
 Here are a couple of examples of the existing Vue webviews:
 
-- `webviews/vue/issuable` - Issuable. This webview shows merge requests and issue details in the side-panel.
+- `webviews/vue3/issuable` - Issuable. This webview shows merge requests and issue details in the side-panel.
 - `webviews/vue2/gitlab_duo_chat` - GitLab Duo Chat. This webview integrates [the GitLab Duo Chat](https://docs.gitlab.com/ee/development/ai_features/duo_chat.html) into the extension.
 
 #### Issuable Webview
 
-We use Issuable Webview Panel to show merge request and issue details (`webviews/vue/issuable`) in the editor's tab. `src/desktop/issuable_controller.js` is placed in the extension project, and initializes the issuable webview.
+We use Issuable Webview Panel to show merge request and issue details (`webviews/vue3/issuable`) in the editor's tab. `src/desktop/issuable_controller.js` is placed in the extension project, and initializes the issuable webview.
 
 ```mermaid
 graph LR;
@@ -181,9 +181,9 @@ Use a Vue webview for interactive webviews. In interactive webviews users can, f
 
 1. Create a new folder:
    - If you need `gitlab-ui` compatibility, create the folder in `webviews/vue2`.
-   - If you don't need `gitlab-ui` compatibility, create the folder in `webviews/vue`.
+   - If you don't need `gitlab-ui` compatibility, create the folder in `webviews/vue3`.
 1. Copy `webviews/index-copy-this-into-a-new-webview-folder.html` as `index.html` into your webview folder's root. Adjust it to meet your needs. The file contains a best-practices boilerplate for `Content-Security-Policy`.
-1. Structure the content in this folder as you see fit. If you create a Vue webview, you can extend the default vite configuration. Depending on your webview folder's location, it is in `webviews/vue/vite.config.shared.js` or `webviews/vue2/vite.config.shared.js`.
+1. Structure the content in this folder as you see fit. If you create a Vue webview, you can extend the default vite configuration. Depending on your webview folder's location, it is in `webviews/vue3/vite.config.shared.js` or `webviews/vue2/vite.config.shared.js`.
 1. Update `package.json` within the relevant `webviews/` sub-folder to include your new webview into the `watch` and `build` scripts. Your webview must be picked up when the whole extension is built.
 
 If you build a Vue webview, copied `webviews/index-copy-this-into-a-new-webview-folder.html` as `index.html`, and extended the `vite.config.shared.js`, running `npm run build` in the relevant `webviews/` sub-folder should build your webview into the following structure in `dist/`:

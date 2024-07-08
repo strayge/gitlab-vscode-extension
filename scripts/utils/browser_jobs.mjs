@@ -5,7 +5,7 @@ import { prepareWebviews, generateAssets, writePackageJson, commonJobs } from '.
 import { ENVIRONMENTS } from '../constants.mjs';
 
 const browserWebviews = {
-  vue: [],
+  vue3: [],
   vue2: ['gitlab_duo_chat', 'security_finding'],
 };
 
