@@ -17,7 +17,7 @@ const completeAuth = async () => {
   const workbench = await browser.getWorkbench();
   const prompt = await workbench.executeCommand('GitLab: Add Account to VS Code');
 
-  await waitForPromptToContain(prompt, 'URL to Gitlab instance');
+  await waitForPromptToContain(prompt, 'URL to GitLab instance');
   await prompt.confirm();
 
   await expect(prompt.input$).toHaveAttr('type', 'password', {

@@ -16,7 +16,7 @@ describe('GitLab Workflow Extension Authorization', () => {
   });
 
   it('fails to authenticate with an invalid token', async () => {
-    await waitForPromptToContain(prompt, 'URL to Gitlab instance');
+    await waitForPromptToContain(prompt, 'URL to GitLab instance');
     await prompt.confirm();
 
     await prompt.setText('INVALID_TOKEN');
@@ -26,7 +26,7 @@ describe('GitLab Workflow Extension Authorization', () => {
   });
 
   it('authenticates with a valid token', async () => {
-    await waitForPromptToContain(prompt, 'URL to Gitlab instance');
+    await waitForPromptToContain(prompt, 'URL to GitLab instance');
     await prompt.confirm();
 
     await expect(prompt.input$).toHaveAttr('type', 'password', {

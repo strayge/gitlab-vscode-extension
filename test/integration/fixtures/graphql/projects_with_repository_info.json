@@ -7,7 +7,7 @@
         "fullPath": "gitlab-org/gitlab",
         "httpUrlToRepo": "https://test.gitlab.com/gitlab-org/gitlab.git",
         "sshUrlToRepo": "git@test.gitlab.com:gitlab-org/gitlab.git",
-        "description": "The Gitlab Project",
+        "description": "The GitLab Project",
         "repository": {
           "empty": false,
           "rootRef": "master"

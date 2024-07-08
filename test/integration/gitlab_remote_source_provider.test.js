@@ -12,7 +12,7 @@ const validateRemoteSource = remoteSources => {
 
   const [remoteSource] = remoteSources;
   assert.strictEqual(remoteSource.name, '$(repo) gitlab-org/gitlab');
-  assert.strictEqual(remoteSource.description, 'The Gitlab Project');
+  assert.strictEqual(remoteSource.description, 'The GitLab Project');
   assert.deepStrictEqual(remoteSource.url, [
     'git@test.gitlab.com:gitlab-org/gitlab.git',
     'https://test.gitlab.com/gitlab-org/gitlab.git',

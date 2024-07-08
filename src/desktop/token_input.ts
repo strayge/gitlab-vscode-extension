@@ -12,7 +12,7 @@ export async function addAccount() {
     ignoreFocusOut: true,
     value: GITLAB_COM_URL,
     placeHolder: 'E.g. https://gitlab.com',
-    prompt: 'URL to Gitlab instance',
+    prompt: 'URL to GitLab instance',
     validateInput: validateInstanceUrl,
   });
 
@@ -55,7 +55,7 @@ export async function removeAccount() {
     accounts.map(a => ({ label: a.instanceUrl, description: a.username, id: a.id })),
     {
       ignoreFocusOut: true,
-      placeHolder: 'Select Gitlab instance for PAT removal',
+      placeHolder: 'Select GitLab instance for PAT removal',
     },
   );
 
