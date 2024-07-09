@@ -78,6 +78,7 @@ describe('LanguageClientWrapper', () => {
             codeCompletion: {
               additionalLanguages: undefined,
             },
+            openTabsContext: true,
             suggestionsCache: undefined,
             logLevel: 'info',
             ignoreCertificateErrors: false,

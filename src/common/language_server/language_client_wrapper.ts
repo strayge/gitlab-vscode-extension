@@ -86,6 +86,7 @@ export class LanguageClientWrapper {
         ),
         [FeatureFlag.StreamCodeGenerations]: isEnabled(FeatureFlag.StreamCodeGenerations),
       },
+      openTabsContext: getAiAssistedCodeSuggestionsConfiguration().openTabsContext,
       suggestionsCache: getAiAssistedCodeSuggestionsConfiguration().suggestionsCache,
       codeCompletion: {
         additionalLanguages: getAiAssistedCodeSuggestionsConfiguration().additionalLanguages,

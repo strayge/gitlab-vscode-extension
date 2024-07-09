@@ -31,6 +31,7 @@ export interface AiAssistedCodeSuggestionsConfiguration {
   preferredAccount?: string;
   suggestionsCache?: { enabled?: boolean };
   additionalLanguages?: string[];
+  openTabsContext?: boolean;
 }
 
 export interface httpAgentConfiguration {
@@ -64,6 +65,7 @@ export function getAiAssistedCodeSuggestionsConfiguration(): AiAssistedCodeSugge
     preferredAccount: aiAssistedCodeSuggestionsConfig.preferredAccount,
     suggestionsCache: aiAssistedCodeSuggestionsConfig.suggestionsCache,
     additionalLanguages: aiAssistedCodeSuggestionsConfig.additionalLanguages,
+    openTabsContext: aiAssistedCodeSuggestionsConfig.openTabsContext ?? true,
   };
 }
 
