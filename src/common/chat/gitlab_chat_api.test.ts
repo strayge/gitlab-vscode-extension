@@ -1,6 +1,7 @@
 import assert from 'assert';
+import { Cable } from '@anycable/core';
 import { GitLabPlatformManagerForChat } from './get_platform_manager_for_chat';
-import { gitlabPlatformForAccount } from '../test_utils/entities';
+import { createFakeCable, gitlabPlatformForAccount } from '../test_utils/entities';
 import { GitLabChatApi, AI_ACTIONS, AI_MESSAGES_QUERY } from './gitlab_chat_api';
 import { API_PULLING } from './api/pulling';
 import { createFakePartial } from '../test_utils/create_fake_partial';
@@ -41,6 +42,7 @@ const mockGetProjectGqlId = jest.fn(
 describe('GitLabChatApi', () => {
   let makeApiRequest: jest.Mock;
   let manager;
+  let cable: Cable;
   let gitlabChatApi: GitLabChatApi;
 
   const createManager = (
@@ -61,12 +63,14 @@ describe('GitLabChatApi', () => {
       getProjectGqlId: mockGetProjectGqlId,
       getGitLabPlatform: jest.fn(async () => ({
         ...gitlabPlatformForAccount,
+        connectToCable: async () => cable,
         fetchFromApi: makeApiRequest,
       })),
     });
   };
 
-  beforeEach(() => {
+  beforeEach(async () => {
+    cable = createFakeCable();
     manager = createManager(mockedQueryResponse);
     gitlabChatApi = new GitLabChatApi(manager);
   });
@@ -100,6 +104,26 @@ describe('GitLabChatApi', () => {
 
       expect(response.requestId).toBe('123');
       expect(response.errors).toContainEqual('Reached timeout while fetching response.');
+    });
+  });
+
+  describe('subscribeToUpdates', () => {
+    const createChunkMessage = (chunkId: string) => ({
+      result: { data: { aiCompletionResponse: { role: 'assistant', chunkId } } },
+    });
+    const createFullMessage = () => ({
+      result: { data: { aiCompletionResponse: { role: 'assistant' } } }, // no chunkId means a full message
+    });
+
+    it('stops processing messages once fullMessage is received', async () => {
+      const callback = jest.fn();
+      await gitlabChatApi.subscribeToUpdates(callback, 'xyz');
+      const channel = jest.mocked(cable.subscribe).mock.calls[0][0];
+      channel.receive(createChunkMessage('1'));
+      channel.receive(createFullMessage());
+      channel.receive(createChunkMessage('2')); // this one gets ignored
+
+      expect(callback).toHaveBeenCalledTimes(2);
     });
   });
 
