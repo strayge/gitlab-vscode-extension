@@ -9,6 +9,7 @@ import {
   AiCompletionResponseMessageType,
 } from '../api/graphql/ai_completion_response_channel';
 import { extractUserId } from '../platform/gitlab_account';
+import { log } from '../log';
 
 export const AI_ACTIONS = {
   chat: gql`
@@ -175,8 +176,19 @@ export class GitLabChatApi {
 
     const cable = await platform.connectToCable();
 
-    channel.on('newChunk', messageCallback);
+    // we use this flag to fix https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/issues/1397
+    // sometimes a chunk comes after the full message and it broke the chat
+    let fullMessageReceived = false;
+
+    channel.on('newChunk', async msg => {
+      if (fullMessageReceived) {
+        log.info(`CHAT-DEBUG: full message received, ignoring chunk`);
+        return;
+      }
+      await messageCallback(msg);
+    });
     channel.on('fullMessage', async message => {
+      fullMessageReceived = true;
       await messageCallback(message);
 
       if (subscriptionId) {

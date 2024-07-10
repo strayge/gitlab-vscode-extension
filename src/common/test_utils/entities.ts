@@ -1,4 +1,5 @@
 import vscode from 'vscode';
+import { Cable } from '@anycable/core';
 import { InMemoryMemento } from '../../../test/integration/test_infrastructure/in_memory_memento';
 import { GqlProject, convertToGitLabProject } from '../gitlab/api/get_project';
 import { Account } from '../platform/gitlab_account';
@@ -30,12 +31,18 @@ export const account: Account = {
   token: 'foobar-token',
 };
 
+export const createFakeCable = () =>
+  createFakePartial<Cable>({
+    subscribe: jest.fn(),
+    disconnect: jest.fn(),
+  });
+
 export const gitlabPlatformForAccount: GitLabPlatformForAccount = {
   type: 'account',
   account,
   project: undefined,
   fetchFromApi: createFakeFetchFromApi(),
-  connectToCable: () => connectToCable(''),
+  connectToCable: async () => createFakeCable(),
   getUserAgentHeader: () => ({}),
 };
 
