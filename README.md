@@ -215,6 +215,11 @@ Defines the search queries that retrieves the items shown on the GitLab Panel. S
 
 Toggle to enable or disable AI assisted code suggestions.
 
+**`gitlab.aiAssistedCodeSuggestions.enabledSupportedLanguages`**
+
+The supported languages for which to enable Code Suggestions.
+By default, all supported languages are enabled.
+
 **`gitlab.aiAssistedCodeSuggestions.additionalLanguages`**
 
 (Experimental.) To expand the list of [officially supported languages](https://docs.gitlab.com/ee/user/project/repository/code_suggestions/supported_extensions.html#supported-languages) for Code Suggestions, provide an array of the [language identifiers](https://code.visualstudio.com/docs/languages/identifiers#_known-language-identifiers). This feature is experimental, and the code suggestions quality for the added languages might not be optimal.

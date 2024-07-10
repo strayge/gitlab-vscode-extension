@@ -76,7 +76,8 @@ describe('LanguageClientWrapper', () => {
               streamCodeGenerations: true,
             },
             codeCompletion: {
-              additionalLanguages: undefined,
+              additionalLanguages: [],
+              disabledSupportedLanguages: [],
             },
             openTabsContext: true,
             suggestionsCache: undefined,
