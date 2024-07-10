@@ -1,3 +1,18 @@
+# [4.20.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v4.19.0...v4.20.0) (2024-07-10)
+
+
+### Bug Fixes
+
+* correct GitLab casing ([35c28be](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/35c28be6e4c1c8f07959676fd6f3e005e60b6267))
+* race condition that caused empty chat responses ([2b55f2d](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/2b55f2d394513445f3f698dd9e9288d083ff5dd2))
+
+
+### Features
+
+* add open tabs context setting ([b4aadde](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/b4aadde0b1472302bc229ccbc51966c2fe1ba5fa))
+
+
+
 # [4.19.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v4.18.0...v4.19.0) (2024-07-03)
 
 
