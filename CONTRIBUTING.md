@@ -96,10 +96,29 @@ This command will install all necessary dependencies to run and debug extension 
 
 Open the extension project in VS Code (e.g. by running `code .` in the project folder).
 
-To run the extension in development mode:
+To run the extension in development mode, start the background build and watch script
+by either:
+
+- **Starting an extension host** (a new VS Code window running the extension, it manages the extension build):
+  1. Run the `View: Show Run and Debug` command (<kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>).
+  1. Ensure the `Run Extension` command is selected.
+  1. Select the green play icon, or press <kbd>F5</kbd>.
+- **Starting the background build and watch script manually** by opening a terminal window in
+  the project folder and running this command:
+
+  ```shell
+  npm run watch:desktop
+  ```
+
+Then, run the extension in development mode:
 
 1. Run the `View: Show Run and Debug` command (<kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>).
+1. Ensure the `Run Extension (without build)` command is selected.
 1. Select the green play icon, or press <kbd>F5</kbd>.
+
+When you start the background build and watch script manually, you can reload the extension without stopping and restarting the whole extension host:
+
+1. Run the `Developer: Reload window` command (<kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd>), or press <kbd>Cmd</kbd> + <kbd>R</kbd>.
 
 You can read through the [Running and debugging your extension](https://code.visualstudio.com/api/working-with-extensions/bundling-extension#run-the-extension) section of the official documentation.
 

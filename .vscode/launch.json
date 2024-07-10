@@ -17,6 +17,18 @@
       }
     },
     {
+      "name": "Run Extension (without build)",
+      "type": "extensionHost",
+      "request": "launch",
+      "runtimeExecutable": "${execPath}",
+      "args": ["--disable-extensions", "--extensionDevelopmentPath=${workspaceRoot}/dist-desktop"],
+      "outFiles": ["${workspaceFolder}/dist-desktop/**/*.js"],
+      "env": {
+        "NODE_ENV": "development",
+        "GITLAB_VSCODE_ENV": "development"
+      }
+    },
+    {
       "name": "Unit Tests",
       "args": ["-i"],
       "internalConsoleOptions": "openOnSessionStart",
