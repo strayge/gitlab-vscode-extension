@@ -215,6 +215,10 @@ Defines the search queries that retrieves the items shown on the GitLab Panel. S
 
 Toggle to enable or disable AI assisted code suggestions.
 
+**`gitlab.aiAssistedCodeSuggestions.openTabsContext`** _(default: true)_
+
+Toggle to enable or disable sending of context across open tabs to improve Code Suggestions.
+
 **`gitlab.aiAssistedCodeSuggestions.enabledSupportedLanguages`**
 
 The supported languages for which to enable Code Suggestions.
