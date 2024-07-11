@@ -164,7 +164,6 @@ describe('code_suggestions/GitLabPlatformForCodeSuggestions', () => {
             await platformManagerForCodeSuggestions.getGitLabPlatform();
 
             expect(setAiAssistedCodeSuggestionsConfiguration).toHaveBeenCalledWith({
-              enabled: true,
               preferredAccount: secondGitLabPlatformForAccount.account?.username,
             });
           });

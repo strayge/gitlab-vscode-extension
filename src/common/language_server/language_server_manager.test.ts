@@ -48,9 +48,6 @@ describe('LanguageServerManager', () => {
     });
     jest.mocked(LanguageClientWrapper).mockReturnValue(clientWrapper);
     jest.mocked(GitLabPlatformManagerForCodeSuggestions).mockReturnValue(platformManager);
-    jest.mocked(vscode.commands.registerCommand).mockReturnValue({
-      dispose: jest.fn(),
-    });
     jest.mocked(vscode.window.onDidChangeActiveTextEditor).mockReturnValue({
       dispose: jest.fn(),
     });

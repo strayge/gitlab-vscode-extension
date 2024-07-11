@@ -65,7 +65,7 @@ export class GitLabPlatformManagerForCodeSuggestions {
    */
   async getGitLabPlatform(): Promise<GitLabPlatform | undefined> {
     const projectPlatform = await this.#platformManager.getForActiveProject(false);
-    const codeSuggestionsConfig = getAiAssistedCodeSuggestionsConfiguration();
+    const { preferredAccount } = getAiAssistedCodeSuggestionsConfiguration();
 
     if (projectPlatform) {
       return projectPlatform;
@@ -82,7 +82,7 @@ export class GitLabPlatformManagerForCodeSuggestions {
     }
 
     let preferredPlatform = platforms.find(
-      platform => platform.account?.username === codeSuggestionsConfig.preferredAccount,
+      platform => platform.account?.username === preferredAccount,
     );
 
     if (preferredPlatform) {
@@ -100,7 +100,6 @@ export class GitLabPlatformManagerForCodeSuggestions {
 
     if (preferredPlatform?.account) {
       await setAiAssistedCodeSuggestionsConfiguration({
-        ...codeSuggestionsConfig,
         preferredAccount: preferredPlatform.account.username,
       });
     }

@@ -42,6 +42,9 @@ describe('utils/extension_configuration', () => {
       ${{ enabled: true }}                            | ${undefined}                 | ${[['enabled', true, vscode.ConfigurationTarget.Global]]}
       ${{ enabled: false }}                           | ${{ workspaceValue: false }} | ${[['enabled', false, vscode.ConfigurationTarget.Workspace]]}
       ${{ enabled: true, preferredAccount: 'lorem' }} | ${{ workspaceValue: false }} | ${[['enabled', true, vscode.ConfigurationTarget.Workspace], ['preferredAccount', 'lorem', vscode.ConfigurationTarget.Workspace]]}
+      ${{ additionalLanguages: ['foo'] }}             | ${undefined}                 | ${[['additionalLanguages', ['foo'], vscode.ConfigurationTarget.Global]]}
+      ${{ enabledSupportedLanguages: { c: false } }}  | ${undefined}                 | ${[['enabledSupportedLanguages', { c: false }, vscode.ConfigurationTarget.Global]]}
+      ${{ enabledSupportedLanguages: undefined }}     | ${undefined}                 | ${[['enabledSupportedLanguages', undefined, vscode.ConfigurationTarget.Global]]}
     `(
       'with config=$config and inspect=$mockInspect, should update',
       async ({ config, mockInspect, expectedUpdate }) => {

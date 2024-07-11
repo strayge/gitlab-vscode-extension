@@ -18,8 +18,6 @@ export class CodeSuggestions {
 
   #gutterIcon: CodeSuggestionsGutterIcon;
 
-  toggleSuggestionsCommand?: vscode.Disposable;
-
   providerDisposable?: vscode.Disposable;
 
   activeTextEditorChangeDisposable?: vscode.Disposable;
@@ -28,13 +26,15 @@ export class CodeSuggestions {
 
   constructor(context: vscode.ExtensionContext, manager: GitLabPlatformManager) {
     this.stateManager = new CodeSuggestionsStateManager(manager, context);
-    this.toggleSuggestionsCommand = vscode.commands.registerCommand(
-      COMMAND_TOGGLE_CODE_SUGGESTIONS,
-      () => toggleCodeSuggestions({ stateManager: this.stateManager }),
-    );
 
     const platformManagerForCodeSuggestions = new GitLabPlatformManagerForCodeSuggestions(manager);
-    this.#subscriptions.push(platformManagerForCodeSuggestions);
+
+    this.#subscriptions.push(
+      platformManagerForCodeSuggestions,
+      vscode.commands.registerCommand(COMMAND_TOGGLE_CODE_SUGGESTIONS, () =>
+        toggleCodeSuggestions({ stateManager: this.stateManager }),
+      ),
+    );
 
     this.statusBarItem = new CodeSuggestionsStatusBarItem(this.stateManager);
     this.#gutterIcon = new CodeSuggestionsGutterIcon(context, this.stateManager);
@@ -89,7 +89,6 @@ export class CodeSuggestions {
     this.#gutterIcon.dispose();
     this.providerDisposable?.dispose();
     this.activeTextEditorChangeDisposable?.dispose();
-    this.toggleSuggestionsCommand?.dispose();
     this.stateManager.dispose();
     this.#subscriptions.forEach(d => d.dispose());
   }

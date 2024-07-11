@@ -88,6 +88,11 @@
         "category": "GitLab Duo Chat"
       },
       {
+        "command": "gl.toggleCodeSuggestionsForLanguage",
+        "title": "Toggle GitLab Code Suggestions for current language",
+        "category": "GitLab"
+      },
+      {
         "command": "gl.toggleCodeSuggestions",
         "title": "Toggle GitLab Code Suggestions",
         "category": "GitLab"
@@ -120,6 +125,10 @@
         {
           "command": "gl.newChatConversation",
           "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable && gitlab:chatAvailableForProject"
+        },
+        {
+          "command": "gl.toggleCodeSuggestionsForLanguage",
+          "when": "config.gitlab.aiAssistedCodeSuggestions.enabled && activeEditor =~ /textFileEditor$/"
         }
       ],
       "editor/context": [
