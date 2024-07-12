@@ -80,6 +80,7 @@ export class LanguageClientWrapper {
       baseUrl: platform.account.instanceUrl,
       token: platform.account.token,
       telemetry: {
+        trackingUrl: extensionConfiguration.trackingUrl,
         enabled: this.#telemetryEnvironment.isTelemetryEnabled(),
         actions: [{ action: TRACKING_EVENTS.ACCEPTED }],
       },

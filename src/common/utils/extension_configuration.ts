@@ -22,6 +22,8 @@ export interface ExtensionConfiguration {
   pipelineGitRemoteName?: string;
   debug: boolean;
   languageServerDebug: boolean;
+  /** this is an undocumented setting to help us test telemetry changes by pointing them to local snowplow instance */
+  trackingUrl: string;
   ignoreCertificateErrors: boolean;
   featureFlags: Partial<Record<FeatureFlag, boolean>>;
   customQueries: CustomQuery[];
@@ -60,6 +62,7 @@ export function getExtensionConfiguration(): ExtensionConfiguration {
     languageServerDebug: vscode.workspace.getConfiguration().get(CONFIG_LS_DEBUG) || false,
     ignoreCertificateErrors: workspaceConfig?.ignoreCertificateErrors || false,
     customQueries: workspaceConfig?.customQueries || [],
+    trackingUrl: turnNullToUndefined(workspaceConfig?.trackingUrl),
   };
 }
 
