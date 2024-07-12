@@ -92,6 +92,7 @@ Perform the following steps to release a new version of the extension.
 
    - Run the extension locally, in the side panel open an issuable. This is a sufficient smoke test.
 
+1. Create a new branch `git checkout -b 2023-11-06-release`
 1. Find out if you release `minor` or `patch` version:
 
    - find all commit titles since the last release `git log --format='%s' $(git describe --abbrev=0 --tags HEAD)..HEAD | grep -v 'Merge branch'`
@@ -105,7 +106,11 @@ Perform the following steps to release a new version of the extension.
    1. Change the changelog
    1. Amend the release commit `git add CHANGELOG.md && git commit --amend`
    1. Add the tag again `git tag v3.65.0`
-1. Run the command `git push origin main` and `git push origin v3.65.0` (assuming you created version `3.65.0`).
+1. Run the command `git push origin 2023-11-06-release` and `git push origin v3.65.0` (assuming you created version `3.65.0`).
+1. Create a merge request from the `2023-11-06-release` branch:
+   - Use the version number in the merge request name, like this: `Release Extension version 3.65.0`.
+   - Make sure the merge request **is NOT** set to squash, because squashing changes the release commit SHA.
+1. No review is needed, as no code has changed.
 1. Trigger the **Publish** steps (`publish_marketplace` and `publish_open_vsx`) on the **tag** pipeline that you created by pushing the new tag. There will be two pipelines for the same commit, a `main` branch pipeline and a [tag pipeline](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/pipelines?scope=tags&page=1). Use the tag pipeline.
 1. When the extension updates in your VS Code, check that the extension works. Repeat smoke test from Step 2.
 1. Add a message to our `#f_vscode_extension` Slack channel (replace `3.0.0` with the released version):

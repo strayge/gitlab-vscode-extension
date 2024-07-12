@@ -36,6 +36,13 @@ stages:
   - package
   - publish
 
+no-squash-with-tags:
+  stage: .pre
+  variables:
+    FF_ENABLE_BASH_EXIT_CODE_CHECK: true
+  script:
+    - scripts/no_squash_with_tags.sh
+
 check-docs-markdown:
   stage: test
   needs: []
