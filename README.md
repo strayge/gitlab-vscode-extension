@@ -151,6 +151,8 @@ You can use [Command Palette](https://code.visualstudio.com/docs/getstarted/user
 - `GitLab: Open Active File on GitLab`
 - `GitLab: Copy Link to Active File on GitLab`
 - `GitLab: Remove Account from VS Code`
+- `GitLab: Toggle GitLab Code Suggestions`
+- `GitLab: Toggle GitLab Code Suggestions for current language`
 
 Commands this extension extends or integrates with:
 
