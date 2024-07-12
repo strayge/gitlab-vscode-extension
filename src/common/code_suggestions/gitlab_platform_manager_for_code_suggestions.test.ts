@@ -7,6 +7,7 @@ import {
 } from '../test_utils/entities';
 import { Account } from '../platform/gitlab_account';
 import {
+  AiAssistedCodeSuggestionsConfiguration,
   getAiAssistedCodeSuggestionsConfiguration,
   setAiAssistedCodeSuggestionsConfiguration,
 } from '../utils/extension_configuration';
@@ -44,9 +45,11 @@ describe('code_suggestions/GitLabPlatformForCodeSuggestions', () => {
       gitlabPlatformManager,
     );
 
-    jest.mocked(getAiAssistedCodeSuggestionsConfiguration).mockReturnValueOnce({
-      enabled: true,
-    });
+    jest.mocked(getAiAssistedCodeSuggestionsConfiguration).mockReturnValueOnce(
+      createFakePartial<AiAssistedCodeSuggestionsConfiguration>({
+        enabled: true,
+      }),
+    );
   });
 
   afterEach(() => {
@@ -125,10 +128,15 @@ describe('code_suggestions/GitLabPlatformForCodeSuggestions', () => {
         beforeEach(() => {
           gitlabPlatformForPreferredAccount = firstGitlabPlatformForAccount;
 
-          jest.mocked(getAiAssistedCodeSuggestionsConfiguration).mockReset().mockReturnValueOnce({
-            enabled: true,
-            preferredAccount: gitlabPlatformForPreferredAccount.account?.username,
-          });
+          jest
+            .mocked(getAiAssistedCodeSuggestionsConfiguration)
+            .mockReset()
+            .mockReturnValueOnce(
+              createFakePartial<AiAssistedCodeSuggestionsConfiguration>({
+                enabled: true,
+                preferredAccount: gitlabPlatformForPreferredAccount.account?.username,
+              }),
+            );
         });
 
         it('returns the preferred account', async () => {

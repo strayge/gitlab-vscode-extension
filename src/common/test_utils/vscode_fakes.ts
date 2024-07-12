@@ -3,8 +3,10 @@ import { CONFIG_NAMESPACE } from '../constants';
 
 export const createFakeWorkspaceConfiguration = (
   config: Record<string, unknown>,
-): vscode.WorkspaceConfiguration =>
-  ({ ...config, get: jest.fn() }) as unknown as vscode.WorkspaceConfiguration;
+): vscode.WorkspaceConfiguration => {
+  const get = jest.fn(section => config[section]);
+  return { ...config, get, inspect: jest.fn() } as unknown as vscode.WorkspaceConfiguration;
+};
 
 export const setFakeWorkspaceConfiguration = (config: Record<string, unknown>) => {
   const configuration = createFakeWorkspaceConfiguration(config);

@@ -1,5 +1,6 @@
 import { toggleCodeSuggestions } from './toggle';
 import {
+  AiAssistedCodeSuggestionsConfiguration,
   getAiAssistedCodeSuggestionsConfiguration,
   setAiAssistedCodeSuggestionsConfiguration,
 } from '../../utils/extension_configuration';
@@ -28,7 +29,11 @@ describe('toggle code suggestions command', () => {
   });
 
   it('disables code suggestions per session if previously globally enabled', async () => {
-    jest.mocked(getAiAssistedCodeSuggestionsConfiguration).mockReturnValue({ enabled: true });
+    jest
+      .mocked(getAiAssistedCodeSuggestionsConfiguration)
+      .mockReturnValue(
+        createFakePartial<AiAssistedCodeSuggestionsConfiguration>({ enabled: true }),
+      );
 
     await toggleCodeSuggestions({ stateManager });
 
