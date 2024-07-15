@@ -5,7 +5,7 @@ import { createFakeCable, gitlabPlatformForAccount } from '../test_utils/entitie
 import { GitLabChatApi, AI_ACTIONS, AI_MESSAGES_QUERY } from './gitlab_chat_api';
 import { API_PULLING } from './api/pulling';
 import { createFakePartial } from '../test_utils/create_fake_partial';
-import { SPECIAL_MESSAGES } from './constants';
+import { SPECIAL_MESSAGES, PLATFORM_ORIGIN } from './constants';
 
 API_PULLING.interval = 1; // wait only 1ms between pulling attempts.
 
@@ -138,6 +138,7 @@ describe('GitLabChatApi', () => {
       expect(aiActionMutation.query).toBe(AI_ACTIONS.chat);
       expect(aiActionMutation.variables.currentFileContext).toStrictEqual(undefined);
       expect(aiActionMutation.variables.resourceId).toBe('gid://gitlab/Project/123');
+      expect(aiActionMutation.variables.platformOrigin).toBe(PLATFORM_ORIGIN);
     });
 
     it('sets resourceId to null when project is not available', async () => {
@@ -148,6 +149,7 @@ describe('GitLabChatApi', () => {
       const [[aiActionMutation]] = makeApiRequest.mock.calls;
 
       expect(aiActionMutation.variables.resourceId).toBe(null);
+      expect(aiActionMutation.variables.platformOrigin).toBe(PLATFORM_ORIGIN);
     });
 
     it('when active file context is provided it also sends it with the prompt', async () => {
@@ -167,6 +169,7 @@ describe('GitLabChatApi', () => {
       expect(aiActionMutation.query).toBe(AI_ACTIONS.chat);
       expect(aiActionMutation.variables.currentFileContext).toStrictEqual(fileContext);
       expect(aiActionMutation.variables.resourceId).toBe('gid://gitlab/Project/123');
+      expect(aiActionMutation.variables.platformOrigin).toBe(PLATFORM_ORIGIN);
     });
   });
 
