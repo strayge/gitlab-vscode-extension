@@ -104,7 +104,7 @@ We considered using the [`streetsidesoftware/jest-mock-vscode`: VS Code Mock for
 
 We have extra tests for the webviews (separate Vue applications).
 
-- Vue 3 webviews (`webviews/vue`) use `vitest`
+- Vue 3 webviews (`webviews/vue3`) use `vitest`
 - Vue 2 webviews (`webviews/vue2`) use Jest
 
 ## Integration tests `npm run test-integration`

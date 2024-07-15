@@ -142,7 +142,7 @@ test-integration:
 test-webview:
   stage: test
   script:
-    - cd webviews/vue
+    - cd webviews/vue3
     - npm ci
     - npm run test
   except:

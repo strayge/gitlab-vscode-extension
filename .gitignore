@@ -3,7 +3,7 @@ node_modules
 .vscode-test-web/
 .history
 .DS_Store
-webviews/vue/**/dist
+webviews/vue3/**/dist
 webviews/vue2/**/dist
 dist-desktop/
 dist-browser/
