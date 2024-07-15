@@ -89,12 +89,12 @@
       },
       {
         "command": "gl.toggleCodeSuggestionsForLanguage",
-        "title": "Toggle GitLab Code Suggestions for current language",
+        "title": "Toggle Code Suggestions for current language",
         "category": "GitLab"
       },
       {
         "command": "gl.toggleCodeSuggestions",
-        "title": "Toggle GitLab Code Suggestions",
+        "title": "Toggle Code Suggestions",
         "category": "GitLab"
       }
     ],
