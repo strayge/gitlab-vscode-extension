@@ -1,3 +1,13 @@
+# [4.21.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v4.20.0...v4.21.0) (2024-07-16)
+
+
+### Features
+
+* add "enabled supported languages" setting ([053938a](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/053938acd505e899e9f67279c21536b3565d34db))
+* add command to toggle Code Suggestions for current language ([2ca138a](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/2ca138ad6b428cfc6798b70d7dd2978f51507ba7))
+
+
+
 # [4.20.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v4.19.0...v4.20.0) (2024-07-10)
 
 
