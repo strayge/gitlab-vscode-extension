@@ -3,7 +3,7 @@ import { GraphQLRequest } from '../platform/web_ide';
 import { GitLabPlatformManagerForChat } from './get_platform_manager_for_chat';
 import { pullHandler } from './api/pulling';
 import { GitLabChatFileContext } from './gitlab_chat_file_context';
-import { SPECIAL_MESSAGES } from './constants';
+import { SPECIAL_MESSAGES, PLATFORM_ORIGIN } from './constants';
 import {
   AiCompletionResponseChannel,
   AiCompletionResponseMessageType,
@@ -18,11 +18,13 @@ export const AI_ACTIONS = {
       $resourceId: AiModelID
       $currentFileContext: AiCurrentFileInput
       $clientSubscriptionId: String
+      $platformOrigin: String!
     ) {
       aiAction(
         input: {
           chat: { resourceId: $resourceId, content: $question, currentFile: $currentFileContext }
           clientSubscriptionId: $clientSubscriptionId
+          platformOrigin: $platformOrigin
         }
       ) {
         requestId
@@ -122,6 +124,7 @@ export class GitLabChatApi {
       question,
       currentFileContext,
       clientSubscriptionId: subscriptionId,
+      platformOrigin: PLATFORM_ORIGIN,
     });
   }
 
