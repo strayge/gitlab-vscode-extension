@@ -131,14 +131,9 @@ export class GitLabChatApi {
   async pullAiMessage(requestId: string, role: string): Promise<AiMessage> {
     const response = await pullHandler(() => this.#getAiMessage(requestId, role));
 
-    if (!response)
-      return new Promise(resolve => {
-        resolve(errorResponse(requestId, ['Reached timeout while fetching response.']));
-      });
+    if (!response) return errorResponse(requestId, ['Reached timeout while fetching response.']);
 
-    return new Promise(resolve => {
-      resolve(successResponse(response));
-    });
+    return successResponse(response);
   }
 
   async cleanChat(): Promise<AiActionResponseType> {
