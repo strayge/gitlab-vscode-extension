@@ -465,7 +465,7 @@
     "@gitlab-org/gitlab-lsp": "^4.20.1",
     "@snowplow/tracker-core": "3.24.1",
     "cross-fetch": "^4.0.0",
-    "dayjs": "^1.11.11",
+    "dayjs": "^1.11.12",
     "graphql": "^16.9.0",
     "graphql-request": "^6.1.0",
     "https-proxy-agent": "^7.0.5",
