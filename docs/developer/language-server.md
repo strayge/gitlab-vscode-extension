@@ -57,11 +57,6 @@ Alternatively and faster you can run the Language Server project in [the watch m
    bundle the latest Language Server version and `yalc push` to update the LS dependency in the extension. Note that this step is unnecessary if you're already running the Language Server in watch mode.
 1. [Start the extension](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/blob/8a6f12ba3ec92ac059856f7e663eb6dc37b6d668/CONTRIBUTING.md#step-4-running-the-extension-in-desktop-vs-code)
    in debug mode.
-1. In the workspace where you run the development version of the extension, set the `gitlab.ls.debug` settings to `true`.
-   - The debugger uses port `6010`, so we can only have one debugging session running.
-     If you enable the `gitlab.ls.debug` setting in multiple projects, only one Language Server can use the port.
-   - Use the workspace settings (as opposed to the user settings).
-     The command: `Preferences: Open Workspace Settings (JSON)`.
 1. [Connect debugger to the running Language server](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/blob/main/README.md#debugging-the-server)
 1. Profit!
 1. After you're done with testing run `yalc remove @gitlab-org/gitlab-lsp`.
