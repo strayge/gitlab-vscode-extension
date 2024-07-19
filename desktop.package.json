@@ -749,11 +749,6 @@
           "default": false,
           "description": "Show notification in VS Code when the pipeline status changes"
         },
-        "gitlab.ls.debug": {
-          "type": "boolean",
-          "default": false,
-          "description": "Enable GitLab Language Server debugging (detailed output + node debugger on port 6010)"
-        },
         "gitlab.showProjectMergeRequests": {
           "type": "boolean",
           "default": true,

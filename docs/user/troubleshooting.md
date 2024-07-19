@@ -12,11 +12,10 @@ Both the VS Code Extension and the GitLab Language Server provide logs that can 
 
 1. In VS Code, on the top bar, go to **Code > Preferences > Settings**.
 1. In the top right corner, select **Open Settings (JSON)** to edit your `settings.json` file.
-1. Add these lines, or edit them if they already exist:
+1. Add this line, or edit it if it already exist:
 
    ```json
    "gitlab.debug": true,
-   "gitlab.ls.debug": true,
    ```
 
 1. Save your changes.

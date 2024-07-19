@@ -13,7 +13,6 @@ export const desktopLanguageClientFactory: LanguageClientFactory = {
       transport: TransportKind.stdio,
     };
 
-    const debugArgs = getExtensionConfiguration().languageServerDebug ? ['--inspect=6010'] : []; // this opens debugger connection in the LS
     const runArgs = getExtensionConfiguration().debug ? ['--use-source-maps'] : []; // this initializes source maps for stack trace
 
     return new LanguageClient(
@@ -24,7 +23,7 @@ export const desktopLanguageClientFactory: LanguageClientFactory = {
           ...exec,
           args: runArgs,
           options: {
-            execArgv: ['--nolazy', ...debugArgs],
+            execArgv: ['--nolazy', '--inspect=6010'],
           },
         },
         run: {
