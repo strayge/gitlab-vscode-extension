@@ -2,8 +2,9 @@ import * as vscode from 'vscode';
 import { createFakePartial } from '../test_utils/create_fake_partial';
 import {
   getAIAssistedCodeSuggestionsLanguages,
-  parseLanguageConfiguration,
   setAiAssistedCodeSuggestionsConfiguration,
+  parseDisabledSupportedLanguages,
+  getAiAssistedCodeSuggestionsConfiguration,
 } from './extension_configuration';
 import {
   AI_ASSISTED_CODE_SUGGESTIONS_LANGUAGES,
@@ -58,24 +59,67 @@ describe('utils/extension_configuration', () => {
     );
   });
 
-  describe('parseLanguageConfiguration', () => {
-    it('should returns empty lists given empty configuration', () => {
-      expect(parseLanguageConfiguration({})).toEqual({
-        disabledSupported: [],
-        enabledUnsupported: [],
+  describe('getAiAssistedCodeSuggestionsConfiguration', () => {
+    describe('given valid values', () => {
+      beforeEach(() => {
+        jest.mocked(vscode.workspace.getConfiguration).mockReturnValueOnce(
+          createFakeWorkspaceConfiguration({
+            enabled: true,
+            preferredAccount: 'a_user',
+            suggestionsCache: undefined,
+            additionalLanguages: ['foo'],
+            enabledSupportedLanguages: { c: true, python: false },
+            openTabsContext: true,
+          }),
+        );
+      });
+
+      it('return the values', () => {
+        expect(getAiAssistedCodeSuggestionsConfiguration()).toEqual({
+          enabled: true,
+          preferredAccount: 'a_user',
+          suggestionsCache: undefined,
+          additionalLanguages: ['foo'],
+          enabledSupportedLanguages: { c: true, python: false },
+          openTabsContext: true,
+        });
       });
     });
 
-    it('should return lists representing configured languages', () => {
-      const config = {
-        enabledSupportedLanguages: { cpp: true, python: false },
-        additionalLanguages: ['qux'],
-      };
-
-      expect(parseLanguageConfiguration(config)).toEqual({
-        disabledSupported: ['python'],
-        enabledUnsupported: ['qux'],
+    describe('given invalid values', () => {
+      beforeEach(() => {
+        jest.mocked(vscode.workspace.getConfiguration).mockReturnValueOnce(
+          createFakeWorkspaceConfiguration({
+            enabled: 'true',
+            preferredAccount: 42,
+            suggestionsCache: undefined,
+            additionalLanguages: 'foo,bar',
+            enabledSupportedLanguages: { c: 'true', python: null },
+            openTabsContext: 'false',
+          }),
+        );
       });
+
+      it('returns sensible default values', () => {
+        expect(getAiAssistedCodeSuggestionsConfiguration()).toEqual({
+          enabled: true,
+          preferredAccount: undefined,
+          suggestionsCache: undefined,
+          additionalLanguages: [],
+          enabledSupportedLanguages: {},
+          openTabsContext: true,
+        });
+      });
+    });
+  });
+
+  describe('parseDisabledSupportedLanguages', () => {
+    it('should returns empty lists given empty configuration', () => {
+      expect(parseDisabledSupportedLanguages({})).toEqual([]);
+    });
+
+    it('should return lists representing configured languages', () => {
+      expect(parseDisabledSupportedLanguages({ cpp: true, python: false })).toEqual(['python']);
     });
   });
 

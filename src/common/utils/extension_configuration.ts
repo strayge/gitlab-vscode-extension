@@ -7,6 +7,7 @@ import {
 import { CustomQuery } from '../gitlab/custom_query';
 import { getConfigurationTargetForKey } from './get_configuration_target_for_key';
 import { FeatureFlag } from '../feature_flags/constants';
+import { isArrayOfString, isBoolean, isRecordOfStringBoolean, isString } from './type_predicates';
 
 // These constants represent `settings.json` keys. Other constants belong to `constants.ts`.
 export const GITLAB_DEBUG_MODE = 'gitlab.debug';
@@ -27,17 +28,12 @@ export interface ExtensionConfiguration {
 }
 
 export interface AiAssistedCodeSuggestionsConfiguration {
-  enabled?: boolean;
-  preferredAccount?: string;
-  suggestionsCache?: { enabled?: boolean };
-  additionalLanguages?: string[];
-  enabledSupportedLanguages?: Record<string, boolean>;
-  openTabsContext?: boolean;
-}
-
-export interface AiAssistedCodeSuggestionsParsedLanguagesSettings {
-  disabledSupported: string[];
-  enabledUnsupported: string[];
+  enabled: boolean;
+  preferredAccount?: string; // Optional as default value is null
+  suggestionsCache?: object; // Optional as does not define contributes.configuration
+  additionalLanguages: string[];
+  enabledSupportedLanguages: Record<string, boolean>;
+  openTabsContext: boolean;
 }
 
 export interface httpAgentConfiguration {
@@ -48,6 +44,9 @@ export interface httpAgentConfiguration {
 
 // VS Code returns a value or `null` but undefined is better for using default function arguments
 const turnNullToUndefined = <T>(val: T | null | undefined): T | undefined => val ?? undefined;
+
+const booleanOrDefault = (val: unknown, defaultValue: boolean): boolean =>
+  isBoolean(val) ? val : defaultValue;
 
 export function getExtensionConfiguration(): ExtensionConfiguration {
   const workspaceConfig = vscode.workspace.getConfiguration(CONFIG_NAMESPACE);
@@ -62,17 +61,34 @@ export function getExtensionConfiguration(): ExtensionConfiguration {
   };
 }
 
+function getAdditionalLanguages(
+  config: vscode.WorkspaceConfiguration,
+): AiAssistedCodeSuggestionsConfiguration['additionalLanguages'] {
+  const value = config.get('additionalLanguages');
+  return isArrayOfString(value) ? value : [];
+}
+
+function getEnabledSupportedLanguages(
+  config: vscode.WorkspaceConfiguration,
+): AiAssistedCodeSuggestionsConfiguration['enabledSupportedLanguages'] {
+  const value = config.get('enabledSupportedLanguages');
+  return isRecordOfStringBoolean(value) ? value : {};
+}
+
 export function getAiAssistedCodeSuggestionsConfiguration(): AiAssistedCodeSuggestionsConfiguration {
   const aiAssistedCodeSuggestionsConfig = vscode.workspace.getConfiguration(
     AI_ASSISTED_CODE_SUGGESTIONS_CONFIG_NAMESPACE,
   );
+
+  const { preferredAccount } = aiAssistedCodeSuggestionsConfig;
+
   return {
-    enabled: aiAssistedCodeSuggestionsConfig.enabled,
-    preferredAccount: aiAssistedCodeSuggestionsConfig.preferredAccount,
+    enabled: booleanOrDefault(aiAssistedCodeSuggestionsConfig.enabled, true),
+    preferredAccount: isString(preferredAccount) ? preferredAccount : undefined,
     suggestionsCache: aiAssistedCodeSuggestionsConfig.suggestionsCache,
-    additionalLanguages: aiAssistedCodeSuggestionsConfig.additionalLanguages,
-    enabledSupportedLanguages: aiAssistedCodeSuggestionsConfig.enabledSupportedLanguages,
-    openTabsContext: aiAssistedCodeSuggestionsConfig.openTabsContext ?? true,
+    additionalLanguages: getAdditionalLanguages(aiAssistedCodeSuggestionsConfig),
+    enabledSupportedLanguages: getEnabledSupportedLanguages(aiAssistedCodeSuggestionsConfig),
+    openTabsContext: booleanOrDefault(aiAssistedCodeSuggestionsConfig.openTabsContext, true),
   };
 }
 
@@ -118,7 +134,7 @@ const updateConfig = <T>(config: vscode.WorkspaceConfiguration, key: string, val
  *     })
  */
 export async function setAiAssistedCodeSuggestionsConfiguration(
-  config: AiAssistedCodeSuggestionsConfiguration,
+  config: Partial<AiAssistedCodeSuggestionsConfiguration>,
 ) {
   const aiAssistedCodeSuggestionsConfig = vscode.workspace.getConfiguration(
     AI_ASSISTED_CODE_SUGGESTIONS_CONFIG_NAMESPACE,
@@ -131,54 +147,27 @@ export async function setAiAssistedCodeSuggestionsConfiguration(
 }
 
 /**
- * Parse configuration values and return a denylist representation of the
- * user's settings for Code Suggestion languages.
- *
- * This transforms the `enabledSupportedLanguages` VS Code setting into an
+ * Transform the given `enabledSupportedLanguages` configuration value into an
  * array of disabled, supported languages. This distinction is necessary as the
  * setting is presented as a checklist of enabled supported languages, but the
  * language server expects a list of disabled languages.
  *
  * See https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/issues/174
  * for more details.
- *
- * Finally, user-edited VS Code settings may not follow the schema, so we need
- * to take care when reading out the values, even though the configuration
- * values supposedly have the correct type.
  */
-export const parseLanguageConfiguration = (
-  config: Pick<
-    AiAssistedCodeSuggestionsConfiguration,
-    'enabledSupportedLanguages' | 'additionalLanguages'
-  >,
-): AiAssistedCodeSuggestionsParsedLanguagesSettings => {
-  const { enabledSupportedLanguages, additionalLanguages } = config;
+export const parseDisabledSupportedLanguages = (
+  enabledSupportedLanguages: AiAssistedCodeSuggestionsConfiguration['enabledSupportedLanguages'],
+): string[] =>
+  Object.entries(enabledSupportedLanguages).reduce((acc: string[], [languageId, isEnabled]) => {
+    if (!isEnabled) acc.push(languageId);
 
-  const disabledSupported = Object.entries(enabledSupportedLanguages ?? {}).reduce(
-    (acc: string[], [languageId, isEnabled]) => {
-      // Explicitly check against boolean value, since configuration could be
-      // hand-written incorrectly with misleading (falsy) types.
-      if (isEnabled === false) {
-        acc.push(languageId);
-      }
-
-      return acc;
-    },
-    [],
-  );
-
-  const enabledUnsupported = Array.isArray(additionalLanguages) ? additionalLanguages.slice() : [];
-
-  return {
-    disabledSupported,
-    enabledUnsupported,
-  };
-};
+    return acc;
+  }, []);
 
 export const getAIAssistedCodeSuggestionsLanguages = () => {
-  const { disabledSupported, enabledUnsupported } = parseLanguageConfiguration(
-    getAiAssistedCodeSuggestionsConfiguration(),
-  );
+  const { additionalLanguages: enabledUnsupported, enabledSupportedLanguages } =
+    getAiAssistedCodeSuggestionsConfiguration();
+  const disabledSupported = parseDisabledSupportedLanguages(enabledSupportedLanguages);
 
   const languages = new Set(AI_ASSISTED_CODE_SUGGESTIONS_LANGUAGES);
 

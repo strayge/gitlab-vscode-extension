@@ -1,5 +1,4 @@
 import * as vscode from 'vscode';
-import { isPlainObject } from 'lodash';
 import {
   AiAssistedCodeSuggestionsConfiguration,
   getAiAssistedCodeSuggestionsConfiguration,
@@ -19,24 +18,10 @@ export const toggleCodeSuggestionsForLanguage = async () => {
 
   const { languageId } = editor.document;
 
-  const { enabled, enabledSupportedLanguages, additionalLanguages } =
+  const { enabledSupportedLanguages, additionalLanguages } =
     getAiAssistedCodeSuggestionsConfiguration();
 
-  if (!Array.isArray(additionalLanguages)) {
-    await vscode.window.showWarningMessage(
-      'The additionalLanguages setting is invalid; cannot toggle Code Suggestions for language.',
-    );
-    return;
-  }
-
-  if (!enabledSupportedLanguages || !isPlainObject(enabledSupportedLanguages)) {
-    await vscode.window.showWarningMessage(
-      'The enabledSupportedLanguages setting is invalid; cannot toggle Code Suggestions for language.',
-    );
-    return;
-  }
-
-  const newConfig: AiAssistedCodeSuggestionsConfiguration = { enabled };
+  const newConfig: Partial<AiAssistedCodeSuggestionsConfiguration> = {};
 
   // Given the languageId, determine whether to update the
   // enabledSupportedLanguages or the additionalLanguages setting.
@@ -50,7 +35,7 @@ export const toggleCodeSuggestionsForLanguage = async () => {
     };
   } else {
     // Prepare updated additionalLanguages setting value.
-    newConfig.additionalLanguages = [...(additionalLanguages ?? [])];
+    newConfig.additionalLanguages = [...additionalLanguages];
 
     const index = newConfig.additionalLanguages.indexOf(languageId);
 

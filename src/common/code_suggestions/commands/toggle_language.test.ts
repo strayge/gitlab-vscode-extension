@@ -9,22 +9,26 @@ import { createFakePartial } from '../../test_utils/create_fake_partial';
 
 jest.mock('../state_policy/disabled_for_session_policy');
 jest.mock('../../utils/extension_configuration', () => ({
-  getAiAssistedCodeSuggestionsConfiguration: jest.fn(() => ({ enabled: false })),
+  getAiAssistedCodeSuggestionsConfiguration: jest.fn(() => ({})),
   setAiAssistedCodeSuggestionsConfiguration: jest.fn(),
 }));
 
 function setConfiguration(
-  config: Pick<
-    AiAssistedCodeSuggestionsConfiguration,
-    'enabledSupportedLanguages' | 'additionalLanguages'
+  config: Partial<
+    Pick<
+      AiAssistedCodeSuggestionsConfiguration,
+      'enabledSupportedLanguages' | 'additionalLanguages'
+    >
   >,
 ) {
-  jest.mocked(getAiAssistedCodeSuggestionsConfiguration).mockReturnValue({
-    enabled: true,
-    enabledSupportedLanguages: {},
-    additionalLanguages: [],
-    ...config,
-  });
+  jest.mocked(getAiAssistedCodeSuggestionsConfiguration).mockReturnValue(
+    createFakePartial<AiAssistedCodeSuggestionsConfiguration>({
+      enabled: true,
+      enabledSupportedLanguages: {},
+      additionalLanguages: [],
+      ...config,
+    }),
+  );
 }
 
 function setActiveTextEditorLanguage(languageId: string | undefined) {
@@ -47,7 +51,6 @@ describe('toggle code suggestions for language command', () => {
     await toggleCodeSuggestionsForLanguage();
 
     expect(setAiAssistedCodeSuggestionsConfiguration).toHaveBeenCalledWith({
-      enabled: true,
       enabledSupportedLanguages: { java: false },
     });
   });
@@ -59,7 +62,6 @@ describe('toggle code suggestions for language command', () => {
     await toggleCodeSuggestionsForLanguage();
 
     expect(setAiAssistedCodeSuggestionsConfiguration).toHaveBeenCalledWith({
-      enabled: true,
       enabledSupportedLanguages: { java: true },
     });
   });
@@ -71,7 +73,6 @@ describe('toggle code suggestions for language command', () => {
     await toggleCodeSuggestionsForLanguage();
 
     expect(setAiAssistedCodeSuggestionsConfiguration).toHaveBeenCalledWith({
-      enabled: true,
       additionalLanguages: ['foo'],
     });
   });
@@ -83,52 +84,15 @@ describe('toggle code suggestions for language command', () => {
     await toggleCodeSuggestionsForLanguage();
 
     expect(setAiAssistedCodeSuggestionsConfiguration).toHaveBeenCalledWith({
-      enabled: true,
       additionalLanguages: [],
     });
   });
 
-  describe('invalid conditions', () => {
-    it('gracefully handles no document', async () => {
-      setActiveTextEditorLanguage(undefined);
+  it('gracefully handles no document', async () => {
+    setActiveTextEditorLanguage(undefined);
 
-      await expect(toggleCodeSuggestionsForLanguage()).resolves.toBe(undefined);
+    await expect(toggleCodeSuggestionsForLanguage()).resolves.toBe(undefined);
 
-      expect(setAiAssistedCodeSuggestionsConfiguration).not.toHaveBeenCalled();
-    });
-
-    it.each([null, ['java']])(
-      'gracefully handles invalid enabledSupportedLanguages value %p',
-      async enabledSupportedLanguages => {
-        setActiveTextEditorLanguage('java');
-        setConfiguration({
-          enabledSupportedLanguages,
-        } as unknown as AiAssistedCodeSuggestionsConfiguration);
-
-        await toggleCodeSuggestionsForLanguage();
-
-        expect(setAiAssistedCodeSuggestionsConfiguration).not.toHaveBeenCalled();
-        expect(vscode.window.showWarningMessage).toHaveBeenCalledWith(
-          expect.stringMatching(/enabledSupportedLanguages.*invalid/),
-        );
-      },
-    );
-
-    it.each([null, 'html, css'])(
-      'gracefully handles invalid additionalLanguages value %p',
-      async additionalLanguages => {
-        setActiveTextEditorLanguage('html');
-        setConfiguration({
-          additionalLanguages,
-        } as unknown as AiAssistedCodeSuggestionsConfiguration);
-
-        await toggleCodeSuggestionsForLanguage();
-
-        expect(setAiAssistedCodeSuggestionsConfiguration).not.toHaveBeenCalled();
-        expect(vscode.window.showWarningMessage).toHaveBeenCalledWith(
-          expect.stringMatching(/additionalLanguages.*invalid/),
-        );
-      },
-    );
+    expect(setAiAssistedCodeSuggestionsConfiguration).not.toHaveBeenCalled();
   });
 });
