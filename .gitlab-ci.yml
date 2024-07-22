@@ -28,6 +28,17 @@ workflow:
 default:
   tags:
     - gitlab-org
+  cache:
+    - key:
+        files:
+          - package-lock.json
+          # the cache.key.files field only allows two files, so installing
+          # dependencies for the vue3 webviews (the least often changed) will be a bit less efficient
+          # https://docs.gitlab.com/ee/ci/yaml/index.html#cachekeyfiles
+          # - webviews/vue/package-lock.json
+          - webviews/vue2/package-lock.json
+      paths:
+        - .npm
 
 image: node:18-slim
 
@@ -42,6 +53,10 @@ no-squash-with-tags:
     FF_ENABLE_BASH_EXIT_CODE_CHECK: true
   script:
     - scripts/no_squash_with_tags.sh
+
+.install npm dependencies:
+  script: &npm_ci
+    - npm ci --cache "$CI_PROJECT_DIR/.npm" --prefer-offline
 
 check-docs-markdown:
   stage: test
@@ -61,7 +76,7 @@ lint:
   stage: test
   script:
     - apt-get update && apt-get install -y git
-    - npm ci
+    - *npm_ci
     - git checkout . # the npm install automatically fixes package.json formatting issues, but we need the CI to discover them so we revert any changes
     - npm run lint
   except:
@@ -81,7 +96,7 @@ lint-commit:
 check-ci-variables:
   stage: test
   script:
-    - npm ci
+    - *npm_ci
     - npm run update-ci-variables
   allow_failure: true # could be caused by changes in gitlab-org/gitlab repo, not related to current branch
   rules:
@@ -112,8 +127,7 @@ check-icons:
 test-unit:
   stage: test
   script:
-    - apt-get update && apt-get install -y git
-    - npm ci
+    - *npm_ci
     - npm run test:unit -- --coverage
   artifacts:
     when: always
@@ -132,7 +146,7 @@ test-integration:
   script:
     - apt-get update
     - apt-get install -y xvfb libxtst6 libnss3 libgtk-3-0 libxss1 libasound2 libsecret-1-0 libgbm-dev git
-    - npm ci
+    - *npm_ci
     - echo $DISPLAY
     - /usr/bin/Xvfb :99 -screen 0 1024x768x24 > /dev/null 2>&1 &
     - npm run test:integration
@@ -143,7 +157,7 @@ test-webview:
   stage: test
   script:
     - cd webviews/vue3
-    - npm ci
+    - *npm_ci
     - npm run test
   except:
     - schedules
@@ -152,7 +166,7 @@ test-webview2:
   stage: test
   script:
     - cd webviews/vue2
-    - npm ci
+    - *npm_ci
     - npm run test
   artifacts:
     when: always
@@ -172,7 +186,7 @@ test-e2e:
   script:
     - apt-get update
     - apt-get install -y xvfb libxtst6 libnss3 libgtk-3-0 libxss1 libasound2 libsecret-1-0 libgbm-dev git sudo default-jre
-    - npm ci
+    - *npm_ci
     - npm run package
     - cd test/e2e
     - npm install
@@ -191,7 +205,7 @@ test-e2e:
 .package:
   stage: package
   script:
-    - npm ci
+    - *npm_ci
     - npm run package
     - PACKAGE_NAME=$(basename "$(ls "dist-desktop"/*.vsix)")
     - echo "PACKAGE_NAME=${PACKAGE_NAME}" >> package.env
