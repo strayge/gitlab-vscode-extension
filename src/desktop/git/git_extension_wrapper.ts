@@ -44,6 +44,10 @@ export class GitExtensionWrapper implements vscode.Disposable {
     return path;
   }
 
+  /**
+   * returns list of our repository wrappers, these wrappers keep the reference to the original repository so when you access
+   * remotes, you always get the latest version (depending on when the SCM VS Code panel got updated)
+   */
   get gitRepositories(): GitRepository[] {
     return this.#gitRepositories;
   }

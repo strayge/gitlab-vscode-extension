@@ -1,7 +1,7 @@
 import vscode from 'vscode';
 import { install as installSourceMapSupport } from 'source-map-support';
 import * as openers from './commands/openers';
-import * as tokenInput from './token_input';
+import * as tokenInput from './accounts/remove_account';
 import { accountService } from './accounts/account_service';
 import { extensionState } from './extension_state';
 import { initializeNetworkAgent } from './fetch';
@@ -73,7 +73,7 @@ import {
 } from './search_input';
 import { migrateCredentials } from './accounts/credentials_migrator';
 import { gitlabUriHandler } from './gitlab_uri_handler';
-import { authenticate } from './accounts/authenticate';
+import { AuthenticateCommand } from './accounts/authenticate_command';
 import { GitLabAuthenticationProvider } from './accounts/oauth/gitlab_authentication_provider';
 import {
   getExtensionConfiguration,
@@ -109,13 +109,13 @@ const registerCommands = (
   context: vscode.ExtensionContext,
   languageServerManager?: LanguageServerManager,
 ) => {
+  const authenticateCommand = new AuthenticateCommand(gitExtensionWrapper, accountService);
   const commands = {
     [USER_COMMANDS.SHOW_ISSUES_ASSIGNED_TO_ME]: runWithValidProject(openers.showIssues),
     [USER_COMMANDS.SHOW_MERGE_REQUESTS_ASSIGNED_TO_ME]: runWithValidProject(
       openers.showMergeRequests,
     ),
-    [USER_COMMANDS.AUTHENTICATE]: authenticate,
-    [USER_COMMANDS.ADD_ACCOUNT]: tokenInput.addAccount,
+    [USER_COMMANDS.AUTHENTICATE]: authenticateCommand.run,
     [USER_COMMANDS.REMOVE_ACCOUNT]: tokenInput.removeAccount,
     [USER_COMMANDS.VALIDATE_ACCOUNTS]: validateAccounts,
     [USER_COMMANDS.OPEN_ACTIVE_FILE]: runWithValidProjectFile(openers.openActiveFile),
