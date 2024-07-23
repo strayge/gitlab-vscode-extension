@@ -1,5 +1,5 @@
-import { AI_ASSISTED_CODE_SUGGESTIONS_LANGUAGES } from './constants';
 import * as packageJson from '../../../package.json';
+import { AI_ASSISTED_CODE_SUGGESTIONS_LANGUAGES } from './constants';
 
 const key = 'gitlab.aiAssistedCodeSuggestions.enabledSupportedLanguages';
 const schema = packageJson.contributes.configuration.properties[key];

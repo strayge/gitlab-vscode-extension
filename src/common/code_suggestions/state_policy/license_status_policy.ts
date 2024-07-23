@@ -1,11 +1,11 @@
 import vscode from 'vscode';
-import { StatePolicy, VisibleState } from './state_policy';
 import { GitLabPlatformManagerForCodeSuggestions } from '../gitlab_platform_manager_for_code_suggestions';
 import { diffEmitter } from '../diff_emitter';
 import { GitLabPlatform } from '../../platform/gitlab_platform';
 import { getSuggestionsAvailability } from '../api/get_code_suggestion_availability';
-import { CombinedPolicy } from './combined_policy';
 import { log } from '../../log';
+import { CombinedPolicy } from './combined_policy';
+import { StatePolicy, VisibleState } from './state_policy';
 
 const isLicenseAvailable = async (platform: GitLabPlatform) => {
   try {

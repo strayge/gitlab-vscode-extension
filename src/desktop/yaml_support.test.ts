@@ -1,7 +1,7 @@
 import vscode, { Extension } from 'vscode';
+import { InMemoryMemento } from '../../test/integration/test_infrastructure/in_memory_memento';
 import { setupYamlSupport } from './yaml_support';
 import { DO_NOT_SHOW_YAML_SUGGESTION } from './constants';
-import { InMemoryMemento } from '../../test/integration/test_infrastructure/in_memory_memento';
 
 const confirmationMessageArguments = [
   "Would you like to install Red Hat's YAML extension to get real-time linting on the .gitlab-ci.yml file?",

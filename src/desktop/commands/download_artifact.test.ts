@@ -1,6 +1,5 @@
 import * as vscode from 'vscode';
 import { VS_COMMANDS } from '../command_names';
-import { asMock } from '../test_utils/as_mock';
 import { job, artifact, projectInRepository } from '../test_utils/entities';
 import { JobItemModel } from '../tree_view/items/job_item_model';
 import { StageItemModel } from '../tree_view/items/stage_item_model';
@@ -34,7 +33,7 @@ describe('downloadArtifacts', () => {
   it('displays the artifacts in a picker', async () => {
     await downloadArtifacts(new JobItemModel(projectInRepository, multipleJob));
     expect(vscode.window.showQuickPick).toBeCalled();
-    const items = asMock(vscode.window.showQuickPick).mock.lastCall[0];
+    const items = (jest.mocked(vscode.window.showQuickPick).mock.lastCall as any)[0];
     expect(items).toHaveLength(2);
     expect(items[0].label).toBe('$(file) cobertura');
     expect(items[1].label).toBe('$(file) junit');
@@ -45,7 +44,7 @@ describe('downloadArtifacts', () => {
       new StageItemModel(projectInRepository, 'test', [archiveJob, multipleJob]),
     );
     expect(vscode.window.showQuickPick).toBeCalled();
-    const items = asMock(vscode.window.showQuickPick).mock.lastCall[0];
+    const items = (jest.mocked(vscode.window.showQuickPick).mock.lastCall as any)[0];
     expect(items).toHaveLength(3);
     expect(items[0].label).toBe('$(file-zip) test 3:archive');
     expect(items[1].label).toBe('$(file) test 1:cobertura');
@@ -53,7 +52,7 @@ describe('downloadArtifacts', () => {
   });
 
   it('allows cancelling the picker', async () => {
-    asMock(vscode.window.showQuickPick).mockResolvedValue(undefined);
+    jest.mocked(vscode.window.showQuickPick).mockResolvedValue(undefined);
     await downloadArtifacts(
       new StageItemModel(projectInRepository, 'test', [junitJob, multipleJob]),
     );
@@ -62,7 +61,7 @@ describe('downloadArtifacts', () => {
   });
 
   it('downloads the selected artifact', async () => {
-    asMock(vscode.window.showQuickPick).mockImplementation(options => options[1]);
+    jest.mocked(vscode.window.showQuickPick).mockImplementation(options => (options as any)[1]);
     await downloadArtifacts(
       new StageItemModel(projectInRepository, 'test', [junitJob, multipleJob]),
     );

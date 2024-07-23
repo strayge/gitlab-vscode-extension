@@ -1,8 +1,6 @@
 import * as vscode from 'vscode';
 import fetch from '../fetch_logged';
 
-import { codeSuggestionsTelemetry, Experiment } from './code_suggestions_telemetry';
-
 import { GitLabPlatformManager } from '../platform/gitlab_platform';
 import {
   createExtensionContext,
@@ -11,6 +9,16 @@ import {
   project,
 } from '../test_utils/entities';
 import { log } from '../log';
+import { GitLabProject } from '../platform/gitlab_project';
+import { ApiRequest, PostRequest } from '../platform/web_ide';
+import { createFakePartial } from '../test_utils/create_fake_partial';
+import {
+  AiAssistedCodeSuggestionsConfiguration,
+  getAiAssistedCodeSuggestionsConfiguration,
+  getAIAssistedCodeSuggestionsLanguages,
+} from '../utils/extension_configuration';
+import { codeSuggestionsTelemetry, Experiment } from './code_suggestions_telemetry';
+
 import {
   CIRCUIT_BREAK_INTERVAL_MS,
   CodeSuggestionPrompt,
@@ -20,25 +28,17 @@ import {
   CodeSuggestionsStateManager,
   VisibleCodeSuggestionsState,
 } from './code_suggestions_state_manager';
-import { GitLabProject } from '../platform/gitlab_project';
 import { COMMAND_CODE_SUGGESTION_ACCEPTED } from './commands/code_suggestion_accepted';
 import { GITLAB_AI_ASSISTED_CODE_SUGGESTIONS_API_PATH } from './constants';
-import { ApiRequest, PostRequest } from '../platform/web_ide';
 import { LegacyApiFallbackConfig } from './legacy_api_fallback_config';
 import { GitLabPlatformManagerForCodeSuggestions } from './gitlab_platform_manager_for_code_suggestions';
 import {
   CodeSuggestionsTelemetryManager,
   CodeSuggestionTelemetryState,
 } from './code_suggestions_telemetry_manager';
-import { createFakePartial } from '../test_utils/create_fake_partial';
 import { LicenseStatusPolicy } from './state_policy/license_status_policy';
 import { SupportedLanguagePolicy } from './state_policy/supported_language_policy';
 import { createFakePolicy } from './state_policy/test_utils/create_fake_policy';
-import {
-  AiAssistedCodeSuggestionsConfiguration,
-  getAiAssistedCodeSuggestionsConfiguration,
-  getAIAssistedCodeSuggestionsLanguages,
-} from '../utils/extension_configuration';
 import { disabledForSessionPolicy } from './state_policy/disabled_for_session_policy';
 
 jest.mock('./state_policy/license_status_policy');
@@ -85,14 +85,9 @@ const {
   setSuggestionStatusCode,
 } = jest.requireMock('./code_suggestions_telemetry_manager').CodeSuggestionsTelemetryManager;
 
-/**
- * @deprecated use jest.mocked() instead
- */
-const asMock = (mockFn: unknown) => mockFn as jest.Mock;
-
-const crossFetchCalls = () => asMock(fetch).mock.calls;
+const crossFetchCalls = () => jest.mocked(fetch).mock.calls;
 const lastFetchCallBody = () =>
-  JSON.parse(asMock(fetch).mock.calls[crossFetchCalls().length - 1][1].body);
+  JSON.parse((jest.mocked(fetch).mock.calls as any)[crossFetchCalls().length - 1][1].body);
 
 const mockPrompt = 'const areaOfCube = ';
 const mockDocumentPartial: Partial<vscode.TextDocument> = {
@@ -549,7 +544,7 @@ describe('CodeSuggestionsProvider', () => {
     });
 
     it('sets state to error on failed request', async () => {
-      asMock(fetch).mockRejectedValueOnce(new Error());
+      jest.mocked(fetch).mockRejectedValueOnce(new Error());
       await getCompletionsWithDefaultArgs(glcp);
       expect(stateManager.getVisibleState()).toBe(VisibleCodeSuggestionsState.ERROR);
     });
@@ -603,7 +598,7 @@ describe('CodeSuggestionsProvider', () => {
     });
 
     it('sends model information with the telemetry', async () => {
-      asMock(fetch).mockResolvedValue({ ok: true, json: async () => mockCompletions });
+      jest.mocked(fetch).mockResolvedValue({ ok: true, json: async () => mockCompletions } as any);
       await getCompletionsWithDefaultArgs(glcp);
       await getCompletionsWithDefaultArgs(glcp);
 
@@ -614,7 +609,7 @@ describe('CodeSuggestionsProvider', () => {
     });
 
     it('sends experiments information with the telemetry', async () => {
-      asMock(fetch).mockResolvedValue({ ok: true, json: async () => mockCompletions });
+      jest.mocked(fetch).mockResolvedValue({ ok: true, json: async () => mockCompletions } as any);
       await getCompletionsWithDefaultArgs(glcp);
       await getCompletionsWithDefaultArgs(glcp);
 
@@ -634,7 +629,7 @@ describe('CodeSuggestionsProvider', () => {
     });
 
     it('increases request count and request errors for failed requests', async () => {
-      asMock(fetch).mockRejectedValueOnce(new Error());
+      jest.mocked(fetch).mockRejectedValueOnce(new Error());
       await getCompletionsWithDefaultArgs(glcp);
 
       await getCompletionsWithDefaultArgs(glcp);
@@ -664,10 +659,10 @@ describe('CodeSuggestionsProvider', () => {
     });
 
     it('does not reset request count and request errors for failed requests', async () => {
-      asMock(fetch).mockRejectedValueOnce(new Error());
+      jest.mocked(fetch).mockRejectedValueOnce(new Error());
       await getCompletionsWithDefaultArgs(glcp);
 
-      asMock(fetch).mockRejectedValueOnce(new Error());
+      jest.mocked(fetch).mockRejectedValueOnce(new Error());
       await getCompletionsWithDefaultArgs(glcp);
 
       await getCompletionsWithDefaultArgs(glcp);
@@ -678,7 +673,7 @@ describe('CodeSuggestionsProvider', () => {
     });
 
     it('resets counters on successful requests', async () => {
-      asMock(fetch).mockRejectedValueOnce(new Error());
+      jest.mocked(fetch).mockRejectedValueOnce(new Error());
       await getCompletionsWithDefaultArgs(glcp);
 
       await getCompletionsWithDefaultArgs(glcp);
@@ -815,7 +810,7 @@ describe('CodeSuggestionsProvider', () => {
     });
 
     it('should send a state of error when the request errors out', async () => {
-      asMock(fetch).mockResolvedValueOnce(crossFetchResponse(false, 403));
+      jest.mocked(fetch).mockResolvedValueOnce(crossFetchResponse(false, 403) as any);
       await getCompletionsWithDefaultArgs(glcp);
 
       expect(setSuggestionStatusCode.mock.calls[0]).toEqual(['123', 403]);

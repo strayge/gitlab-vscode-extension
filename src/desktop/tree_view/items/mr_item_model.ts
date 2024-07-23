@@ -1,8 +1,6 @@
-import * as vscode from 'vscode';
 import assert from 'assert';
+import * as vscode from 'vscode';
 import { PROGRAMMATIC_COMMANDS } from '../../command_names';
-import { ChangedFileItem, HasCommentsFn, getChangeType } from './changed_file_item';
-import { ItemModel } from './item_model';
 import { GqlDiscussion, GqlTextDiffDiscussion } from '../../gitlab/graphql/get_discussions';
 import { handleError } from '../../../common/errors/handle_error';
 import { UserFriendlyError } from '../../errors/user_friendly_error';
@@ -17,7 +15,6 @@ import {
   pathFromPosition,
 } from '../../review/gql_position_parser';
 import { UnsupportedVersionError } from '../../errors/unsupported_version_error';
-import { ChangedFolderItem, FolderTreeItem } from './changed_folder_item';
 import { getSidebarViewState, SidebarViewState } from '../sidebar_view_state';
 import { ProjectInRepository } from '../../gitlab/new_project';
 import { getGitLabService } from '../../gitlab/get_gitlab_service';
@@ -25,6 +22,9 @@ import { mrCache } from '../../gitlab/mr_cache';
 import { log } from '../../../common/log';
 import { MODIFIED } from '../../constants';
 import { findDiffWithPath } from '../../review/utils/find_diff_with_path';
+import { ChangedFolderItem, FolderTreeItem } from './changed_folder_item';
+import { ItemModel } from './item_model';
+import { ChangedFileItem, HasCommentsFn, getChangeType } from './changed_file_item';
 
 const isTextDiffDiscussion = (discussion: GqlDiscussion): discussion is GqlTextDiffDiscussion => {
   const firstNote = discussion.notes.nodes[0];

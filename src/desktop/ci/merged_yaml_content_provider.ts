@@ -44,6 +44,7 @@ export class MergedYamlContentProvider implements vscode.TextDocumentContentProv
     const key = textDocument.uri.toString();
     this.#reloadRequested.delete(key);
     this.#watchersOnCiConfig[key]?.dispose();
+    // eslint-disable-next-line @typescript-eslint/no-dynamic-delete
     delete this.#watchersOnCiConfig[key];
   }
 

@@ -1,14 +1,14 @@
 import vscode, { QuickPickItem } from 'vscode';
 import { createFakePartial } from '../../common/test_utils/create_fake_partial';
-import { AccountService } from './account_service';
 import { GitExtensionWrapper } from '../git/git_extension_wrapper';
 import { GitRemote, GitRepository } from '../git/new_git';
+import { createTokenAccount } from '../test_utils/entities';
+import { handleError } from '../../common/errors/handle_error';
+import { AccountService } from './account_service';
 import { AuthenticateCommand, MANUAL_INSTANCE_URL_CHOICE } from './authenticate_command';
 import { createPatFlow } from './auth_flows/pat_flow';
 import { OAuthFlow } from './auth_flows/oauth_flow';
 import { Flow } from './auth_flows/flow';
-import { createTokenAccount } from '../test_utils/entities';
-import { handleError } from '../../common/errors/handle_error';
 
 jest.mock('./auth_flows/pat_flow');
 jest.mock('./auth_flows/oauth_flow');

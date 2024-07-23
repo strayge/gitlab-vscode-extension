@@ -1,9 +1,10 @@
 import * as vscode from 'vscode';
 import dayjs from 'dayjs';
 import { log } from '../common/log';
+import { notNullOrUndefined } from '../common/utils/not_null_or_undefined';
+import { isEnabled, FeatureFlag } from '../common/feature_flags';
 import { extensionState } from './extension_state';
 import { UserFriendlyError } from './errors/user_friendly_error';
-import { notNullOrUndefined } from '../common/utils/not_null_or_undefined';
 import { getActiveProject } from './commands/run_with_valid_project';
 import { ProjectInRepository } from './gitlab/new_project';
 import { getGitLabService } from './gitlab/get_gitlab_service';
@@ -16,7 +17,6 @@ import { GqlSecurityFindingReportComparer } from './gitlab/security_findings/api
 import { getPipelinesForRef } from './gitlab/api/get_pipelines_for_ref';
 import { getPipelineAndMrForBranch } from './gitlab/get_pipeline_and_mr_for_branch';
 import { getAllSecurityReports } from './gitlab/security_findings/get_all_security_reports';
-import { isEnabled, FeatureFlag } from '../common/feature_flags';
 
 export interface BranchState {
   type: 'branch';
@@ -113,6 +113,7 @@ export class CurrentBranchRefresher {
   }
 
   clearAndSetInterval(): void {
+    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
     global.clearInterval(this.#refreshTimer!);
     this.#refreshTimer = setInterval(async () => {
       if (!vscode.window.state.focused) return;
@@ -209,7 +210,9 @@ export class CurrentBranchRefresher {
   }
 
   stopTimers(): void {
+    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
     global.clearInterval(this.#refreshTimer!);
+    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
     global.clearInterval(this.#branchTrackingTimer!);
   }
 

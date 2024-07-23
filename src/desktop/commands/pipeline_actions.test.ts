@@ -1,6 +1,5 @@
 import { getGitLabService } from '../gitlab/get_gitlab_service';
 import { GitLabService } from '../gitlab/gitlab_service';
-import { asMock } from '../test_utils/as_mock';
 import { job, pipeline, projectInRepository } from '../test_utils/entities';
 import { PipelineItemModel } from '../tree_view/items/pipeline_item_model';
 import { cancelPipeline, retryPipeline } from './pipeline_actions';
@@ -14,7 +13,7 @@ describe('retryOrCancelPipeline', () => {
   };
 
   beforeEach(() => {
-    asMock(getGitLabService).mockReturnValue(gitLabService);
+    jest.mocked(getGitLabService).mockReturnValue(gitLabService as any);
   });
 
   afterEach(() => {

@@ -1,7 +1,7 @@
-import { isDuoChatAvailable } from './chat_availability_utils';
 import { GitLabPlatformManager } from '../../platform/gitlab_platform';
 import { createFakePartial } from '../../test_utils/create_fake_partial';
 import { gitlabPlatformForAccount } from '../../test_utils/entities';
+import { isDuoChatAvailable } from './chat_availability_utils';
 
 const platformManagerForChatMock = {
   getGitLabPlatform: jest.fn(),

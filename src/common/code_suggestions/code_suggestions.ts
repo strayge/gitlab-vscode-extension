@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import { log } from '../log';
-import { CodeSuggestionsProvider } from './code_suggestions_provider';
 import { GitLabPlatformManager } from '../platform/gitlab_platform';
+import { CodeSuggestionsProvider } from './code_suggestions_provider';
 import { CodeSuggestionsStateManager } from './code_suggestions_state_manager';
 import { CodeSuggestionsStatusBarItem } from './code_suggestions_status_bar_item';
 import { COMMAND_TOGGLE_CODE_SUGGESTIONS, toggleCodeSuggestions } from './commands/toggle';

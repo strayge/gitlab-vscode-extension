@@ -42,7 +42,7 @@ export class JobLogCache {
   }
 
   set(jobId: number, rawTrace: string) {
-    const exists = !!this.#storage[jobId];
+    const exists = Boolean(this.#storage[jobId]);
     this.#storage[jobId]?.refresher?.dispose();
     this.#storage[jobId] = {
       rawTrace,
@@ -53,7 +53,7 @@ export class JobLogCache {
   }
 
   setForRunning(repositoryRoot: string, jobId: number, rawTrace: string, eTag: string | null) {
-    const exists = !!this.#storage[jobId];
+    const exists = Boolean(this.#storage[jobId]);
     this.#storage[jobId] = {
       repositoryRoot,
       rawTrace,
@@ -101,6 +101,7 @@ export class JobLogCache {
 
     if (this.#storage[jobId]?.lastOpened === lastOpened) {
       this.#storage[jobId]?.refresher?.dispose();
+      // eslint-disable-next-line @typescript-eslint/no-dynamic-delete
       delete this.#storage[jobId];
     }
   }

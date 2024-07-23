@@ -410,8 +410,9 @@
     "lint:prettier": "prettier --check '**/*.{js,ts,mjs,vue,json,md}' || ( echo 'Prettier failed. Use \"npm run autofix\" to fix it.' && exit 1 )",
     "test": "npm run test:unit && npm run test:integration",
     "test:unit": "jest",
+    "test:unit:watch": "jest --watch",
     "prepare:test:integration": "npm run build:desktop && cp -R node_modules dist-desktop/ && npm run build:deps && node scripts/create_test_workspace.mjs",
-    "test:integration": "npm run prepare:test:integration && node ./dist-desktop/test/runTest.js",
+    "test:integration": "npm run prepare:test:integration && node ./dist-desktop/test/run_test.js",
     "prettier-package-json": "prettier --write package.json",
     "prettier": "prettier --write '**/*.{js,ts,mjs,vue,json,md}'",
     "autofix": "npm run clean && eslint --fix . && npm run prettier && npm run --prefix webviews/vue3 autofix",
@@ -421,6 +422,7 @@
     "postinstall": "node scripts/postinstall.mjs && npm run prettier-package-json"
   },
   "devDependencies": {
+    "@gitlab/eslint-plugin": "^19.6.0",
     "@jest/globals": "^29.7.0",
     "@types/jest": "^29.5.12",
     "@types/lodash": "^4.17.7",

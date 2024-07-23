@@ -1,9 +1,9 @@
 import * as vscode from 'vscode';
 import { createFakePartial } from '../../test_utils/create_fake_partial';
-import { SupportedLanguagePolicy, UNSUPPORTED_LANGUAGE } from './supported_language_policy';
 import { createActiveTextEditorChangeTrigger } from '../../test_utils/vscode_fakes';
 import { AI_ASSISTED_CODE_SUGGESTIONS_LANGUAGES } from '../constants';
 import { getAIAssistedCodeSuggestionsLanguages } from '../../utils/extension_configuration';
+import { SupportedLanguagePolicy, UNSUPPORTED_LANGUAGE } from './supported_language_policy';
 
 jest.mock('../../utils/extension_configuration');
 

@@ -1,11 +1,11 @@
 import * as vscode from 'vscode';
 import { GitLabPlatformForProject } from '../../platform/gitlab_platform';
 import { createFakePartial } from '../../test_utils/create_fake_partial';
-import { ProjectDisabledPolicy } from './project_disabled_policy';
 import { GitLabPlatformManagerForCodeSuggestions } from '../gitlab_platform_manager_for_code_suggestions';
 import { CS_DISABLED_PROJECT_CHECK_INTERVAL } from '../constants';
 import { getProjectCodeSuggestionsEnabled } from '../api/get_project_code_suggestions_enabled';
 import { createFakeFetchFromApi } from '../../test_utils/create_fake_fetch_from_api';
+import { ProjectDisabledPolicy } from './project_disabled_policy';
 
 const executeCommandSpy = jest.spyOn(vscode.commands, 'executeCommand');
 

@@ -1,13 +1,12 @@
 import * as vscode from 'vscode';
-import { createSnippetPatch } from './create_snippet_patch';
 import { project } from '../../common/test_utils/entities';
-import { asMock } from '../test_utils/as_mock';
-import { openUrl } from './openers';
 import { GitLabProject } from '../../common/platform/gitlab_project';
 import { getTrackingBranchName } from '../git/get_tracking_branch_name';
 import { getLastCommitSha } from '../git/get_last_commit_sha';
 import { getGitLabService } from '../gitlab/get_gitlab_service';
 import { ProjectInRepository } from '../gitlab/new_project';
+import { openUrl } from './openers';
+import { createSnippetPatch } from './create_snippet_patch';
 
 jest.mock('../git/git_extension_wrapper');
 jest.mock('./openers');
@@ -24,14 +23,14 @@ describe('create snippet patch', () => {
 
   beforeEach(() => {
     createSnippet = jest.fn();
-    asMock(getTrackingBranchName).mockReturnValue('tracking-branch-name');
-    asMock(getLastCommitSha).mockReturnValue('abcd1234567');
-    asMock(getGitLabService).mockReturnValue({ createSnippet });
-    asMock(vscode.window.showInputBox).mockResolvedValue('snippet_name');
-    asMock(vscode.window.showQuickPick).mockImplementation(options =>
-      options.filter((o: any) => o.type === 'private').pop(),
-    );
-    asMock(createSnippet).mockResolvedValue({
+    jest.mocked(getTrackingBranchName).mockResolvedValue('tracking-branch-name');
+    jest.mocked(getLastCommitSha).mockReturnValue('abcd1234567');
+    jest.mocked(getGitLabService).mockReturnValue({ createSnippet } as any);
+    jest.mocked(vscode.window.showInputBox).mockResolvedValue('snippet_name');
+    jest
+      .mocked(vscode.window.showQuickPick)
+      .mockImplementation((options: any) => options.filter((o: any) => o.type === 'private').pop());
+    jest.mocked(createSnippet).mockResolvedValue({
       web_url: SNIPPET_URL,
     });
   });
@@ -50,7 +49,7 @@ describe('create snippet patch', () => {
     let projectArgument: GitLabProject;
     beforeEach(async () => {
       await createSnippetPatch({ pointer, project } as unknown as ProjectInRepository);
-      [[projectArgument, formData]] = asMock(createSnippet).mock.calls;
+      [[projectArgument, formData]] = jest.mocked(createSnippet).mock.calls;
     });
 
     it('creates snippet for the right project', () => {

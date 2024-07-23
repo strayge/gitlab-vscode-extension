@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { GitLabPlatformManager } from '../platform/gitlab_platform';
 import { GitLabChatController } from './gitlab_chat_controller';
 import { COMMAND_OPEN_GITLAB_CHAT, openGitLabChat } from './commands/open_gitlab_chat';
 import {
@@ -10,10 +11,9 @@ import {
   COMMAND_NEW_CHAT_CONVERSATION,
   newChatConversation,
 } from './commands/new_chat_conversation';
-import { GitLabPlatformManager } from '../platform/gitlab_platform';
 import { GitLabPlatformManagerForChat } from './get_platform_manager_for_chat';
 import { CHAT_SIDEBAR_VIEW_ID } from './gitlab_chat_view';
-import { COMMAND_REFACTOR_CODE, refactorCode } from './commands/refactorCode';
+import { COMMAND_REFACTOR_CODE, refactorCode } from './commands/refactor_code';
 import { isDuoChatAvailable } from './utils/chat_availability_utils';
 
 const setChatAvailable = async (manager: GitLabPlatformManager) => {

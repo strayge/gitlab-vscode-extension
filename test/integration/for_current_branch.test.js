@@ -4,6 +4,7 @@ const { graphql, HttpResponse } = require('msw');
 const {
   CurrentBranchDataProvider,
 } = require('../../src/desktop/tree_view/current_branch_data_provider');
+const { CurrentBranchRefresher } = require('../../src/desktop/current_branch_refresher');
 const closingIssueResponse = require('./fixtures/rest/closing_issue.json');
 const openIssueResponse = require('./fixtures/rest/open_issue.json');
 const pipelinesResponse = require('./fixtures/rest/pipelines.json');
@@ -14,7 +15,6 @@ const {
   createQueryJsonEndpoint,
   createJsonEndpoint,
 } = require('./test_infrastructure/mock_server');
-const { CurrentBranchRefresher } = require('../../src/desktop/current_branch_refresher');
 
 describe('GitLab tree view for current branch', () => {
   let server;

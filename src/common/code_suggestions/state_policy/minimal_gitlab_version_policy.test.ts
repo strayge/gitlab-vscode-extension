@@ -4,17 +4,17 @@ import { createExtensionContext, gitlabPlatformForProject } from '../../test_uti
 import { createFakePartial } from '../../test_utils/create_fake_partial';
 import { GitLabPlatformManagerForCodeSuggestions } from '../gitlab_platform_manager_for_code_suggestions';
 import {
-  MinimumGitLabVersionPolicy,
-  UNSUPPORTED_GITLAB_VERSION,
-  versionRequest,
-} from './minimal_gitlab_version_policy';
-import {
   DO_NOT_SHOW_CODE_SUGGESTIONS_VERSION_WARNING,
   MINIMUM_CODE_SUGGESTIONS_VERSION,
 } from '../../constants';
 import { createConfigurationChangeTrigger } from '../../test_utils/vscode_fakes';
-import { StatePolicy } from './state_policy';
 import { createFakeFetchFromApi } from '../../test_utils/create_fake_fetch_from_api';
+import { StatePolicy } from './state_policy';
+import {
+  MinimumGitLabVersionPolicy,
+  UNSUPPORTED_GITLAB_VERSION,
+  versionRequest,
+} from './minimal_gitlab_version_policy';
 
 describe('MinimumGitLabVersionPolicy', () => {
   let policy: MinimumGitLabVersionPolicy;

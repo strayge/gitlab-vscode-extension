@@ -1,6 +1,6 @@
-import vscode from 'vscode';
 import assert from 'assert';
-import { ExistingProject, ProjectInRepository, SelectedProjectSetting } from './new_project';
+import vscode from 'vscode';
+import { groupBy } from 'lodash';
 import { accountService, AccountService } from '../accounts/account_service';
 import { cartesianProduct } from '../utils/cartesian_product';
 import { hasPresentKey } from '../utils/has_present_key';
@@ -9,17 +9,17 @@ import { uniq } from '../utils/uniq';
 import { GitExtensionWrapper, gitExtensionWrapper } from '../git/git_extension_wrapper';
 import { parseGitLabRemote } from '../git/git_remote_parser';
 import { createRemoteUrlPointers, GitRemoteUrlPointer } from '../git/new_git';
-import { groupBy } from '../utils/group_by';
-import {
-  convertProjectToSetting,
-  SelectedProjectStore,
-  selectedProjectStore,
-} from './selected_project_store';
 import { log } from '../../common/log';
 import { jsonStringifyWithSortedKeys } from '../utils/json_stringify_with_sorted_keys';
 import { prettyJson } from '../../common/utils/json';
 import { EnsureLatestPromise } from '../utils/ensure_latest_promise';
 import { Account } from '../../common/platform/gitlab_account';
+import { ExistingProject, ProjectInRepository, SelectedProjectSetting } from './new_project';
+import {
+  convertProjectToSetting,
+  SelectedProjectStore,
+  selectedProjectStore,
+} from './selected_project_store';
 import { tryToGetProjectFromInstance } from './try_to_get_project_from_instance';
 
 interface ParsedProject {

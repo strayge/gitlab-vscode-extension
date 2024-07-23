@@ -1,15 +1,5 @@
 import * as vscode from 'vscode';
-import { ErrorItem } from './items/error_item';
-import { ItemModel } from './items/item_model';
-import { MrItemModel } from './items/mr_item_model';
-import { IssueItem } from './items/issue_item';
-import { PipelineRootItemModel } from './items/pipeline_root_item_model';
 import { isEnabled, FeatureFlag } from '../../common/feature_flags';
-
-import { SecurityResultsItemModel } from './items/security/security_results_item_model';
-
-import { SecurityResultsType } from './items/security/constants';
-
 import {
   TreeState,
   BranchState,
@@ -17,8 +7,18 @@ import {
   TagState,
   currentBranchRefresher,
 } from '../current_branch_refresher';
-import { onSidebarViewStateChange } from './sidebar_view_state';
 import { DetachedHeadError } from '../errors/detached_head_error';
+import { ErrorItem } from './items/error_item';
+import { ItemModel } from './items/item_model';
+import { MrItemModel } from './items/mr_item_model';
+import { IssueItem } from './items/issue_item';
+import { PipelineRootItemModel } from './items/pipeline_root_item_model';
+
+import { SecurityResultsItemModel } from './items/security/security_results_item_model';
+
+import { SecurityResultsType } from './items/security/constants';
+
+import { onSidebarViewStateChange } from './sidebar_view_state';
 
 export class CurrentBranchDataProvider
   implements vscode.TreeDataProvider<ItemModel | vscode.TreeItem>
@@ -160,7 +160,6 @@ export class CurrentBranchDataProvider
     throw new Error('Unknown head ref state type');
   }
 
-  // eslint-disable-next-line class-methods-use-this
   getTreeItem(item: ItemModel | vscode.TreeItem) {
     if (item instanceof ItemModel) return item.getTreeItem();
     return item;

@@ -1,11 +1,11 @@
 import * as vscode from 'vscode';
+import { log } from '../log';
+import { AiCompletionResponseMessageType } from '../api/graphql/ai_completion_response_channel';
 import { GitLabChatRecord } from './gitlab_chat_record';
 import { GitLabChatView, ViewEmittedMessage } from './gitlab_chat_view';
 import { GitLabChatApi } from './gitlab_chat_api';
 import { GitLabPlatformManagerForChat } from './get_platform_manager_for_chat';
-import { log } from '../log';
 import { submitFeedback } from './utils/submit_feedback';
-import { AiCompletionResponseMessageType } from '../api/graphql/ai_completion_response_channel';
 
 export class GitLabChatController implements vscode.WebviewViewProvider {
   readonly chatHistory: GitLabChatRecord[];

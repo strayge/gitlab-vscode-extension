@@ -1,11 +1,11 @@
 import * as vscode from 'vscode';
+import { AiCompletionResponseMessageType } from '../api/graphql/ai_completion_response_channel';
+import { createFakePartial } from '../test_utils/create_fake_partial';
 import { GitLabChatController } from './gitlab_chat_controller';
 import { GitLabEnvironment, GitLabPlatformManagerForChat } from './get_platform_manager_for_chat';
 import { GitLabChatRecord } from './gitlab_chat_record';
 import { SubmitFeedbackParams, submitFeedback } from './utils/submit_feedback';
 import { SPECIAL_MESSAGES } from './constants';
-import { AiCompletionResponseMessageType } from '../api/graphql/ai_completion_response_channel';
-import { createFakePartial } from '../test_utils/create_fake_partial';
 
 const apiMock = {
   processNewUserPrompt: jest.fn(),

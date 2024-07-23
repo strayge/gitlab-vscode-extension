@@ -5,7 +5,6 @@ import {
   WebIDEExtension,
 } from '../common/platform/web_ide';
 import { gqlProject } from '../common/test_utils/entities';
-import { createGitLabPlatformManagerBrowser } from './gitlab_platform_browser';
 import {
   GitLabPlatformForProject,
   GitLabPlatformForAccount,
@@ -13,6 +12,7 @@ import {
 } from '../common/platform/gitlab_platform';
 import { user } from '../desktop/test_utils/entities';
 import { connectToCable } from '../common/gitlab/api/action_cable';
+import { createGitLabPlatformManagerBrowser } from './gitlab_platform_browser';
 
 jest.mock('../common/gitlab/api/action_cable');
 

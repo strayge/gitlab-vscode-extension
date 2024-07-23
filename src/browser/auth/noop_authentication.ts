@@ -22,7 +22,6 @@ export class NoopAuthentication implements Authentication {
     return this.#onChangeEmitter.event;
   }
 
-  // eslint-disable-next-line class-methods-use-this
   getSession(): vscode.AuthenticationSession {
     return NOOP_AUTHENTICATION_SESSION;
   }

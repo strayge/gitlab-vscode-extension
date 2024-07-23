@@ -1,8 +1,7 @@
-import vscode from 'vscode';
 import crypto from 'crypto';
 import assert from 'assert';
+import vscode from 'vscode';
 import { GITLAB_COM_URL } from '../../../common/constants';
-import { Flow } from './flow';
 import { openUrl } from '../../commands/openers';
 import { PromiseAdapter, promiseFromEvent } from '../../utils/promise_from_event';
 import { GitLabUriHandler, gitlabUriHandler } from '../../gitlab_uri_handler';
@@ -16,6 +15,7 @@ import {
   GitLabService,
 } from '../../gitlab/gitlab_service';
 import { currentUserRequest } from '../../../common/gitlab/api/get_current_user';
+import { Flow } from './flow';
 
 const createOAuthAccountFromCode: (
   params: AuthorizationCodeTokenExchangeParams & { scopes: readonly string[] },
@@ -110,7 +110,6 @@ export class OAuthFlow implements Flow {
     this.#uriHandler = uh;
   }
 
-  // eslint-disable-next-line class-methods-use-this
   supportsGitLabInstance(url: string): boolean {
     return url === GITLAB_COM_URL;
   }
@@ -145,6 +144,7 @@ export class OAuthFlow implements Flow {
             );
           }),
         ]).finally(() => {
+          // eslint-disable-next-line @typescript-eslint/no-dynamic-delete
           delete this.#requestsInProgress[state];
           cancelWaitingForRedirectUrl.fire();
         }),

@@ -1,7 +1,7 @@
 import WebSocket from 'ws';
 import { createCable } from '@anycable/core';
-import { connectToCable } from './action_cable';
 import { log } from '../../log';
+import { connectToCable } from './action_cable';
 
 const cableMock = {
   connect: jest.fn(),

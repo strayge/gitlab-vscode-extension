@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/prefer-literal-enum-member */
 /*---------------------------------------------------------------------------------------------
  * Adapted from ANSI Colors (https://github.com/iliazeus/vscode-ansi)
  *
@@ -441,7 +442,6 @@ export class Parser {
     }
   }
 
-  // eslint-disable-next-line class-methods-use-this
   #convert8BitColor(color: number): Color {
     if (color >= 0 && color <= 7) {
       return ColorFlags.Named | color;

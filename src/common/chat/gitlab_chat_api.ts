@@ -1,15 +1,15 @@
 import { gql } from 'graphql-request';
 import { GraphQLRequest } from '../platform/web_ide';
-import { GitLabPlatformManagerForChat } from './get_platform_manager_for_chat';
-import { pullHandler } from './api/pulling';
-import { GitLabChatFileContext } from './gitlab_chat_file_context';
-import { SPECIAL_MESSAGES, PLATFORM_ORIGIN } from './constants';
 import {
   AiCompletionResponseChannel,
   AiCompletionResponseMessageType,
 } from '../api/graphql/ai_completion_response_channel';
 import { extractUserId } from '../platform/gitlab_account';
 import { log } from '../log';
+import { GitLabPlatformManagerForChat } from './get_platform_manager_for_chat';
+import { GitLabChatFileContext } from './gitlab_chat_file_context';
+import { pullHandler } from './api/pulling';
+import { PLATFORM_ORIGIN, SPECIAL_MESSAGES } from './constants';
 
 export const AI_ACTIONS = {
   chat: gql`

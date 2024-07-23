@@ -1,11 +1,10 @@
-import { jobLogCache } from './job_log_cache';
-import { asMock } from '../test_utils/as_mock';
-import { JobLogRefresher } from './job_log_refresher';
 import { currentBranchRefresher } from '../current_branch_refresher';
 import { gitlabProjectRepository } from '../gitlab/gitlab_project_repository';
 import { projectInRepository } from '../test_utils/entities';
 import { getGitLabService } from '../gitlab/get_gitlab_service';
 import { GitLabService } from '../gitlab/gitlab_service';
+import { JobLogRefresher } from './job_log_refresher';
+import { jobLogCache } from './job_log_cache';
 
 jest.mock('../current_branch_refresher');
 jest.mock('../gitlab/get_gitlab_service');
@@ -14,8 +13,8 @@ jest.mock('../gitlab/gitlab_project_repository');
 describe('JobLogRefresher', () => {
   beforeEach(() => {
     jest.useFakeTimers();
-    asMock(currentBranchRefresher.refresh).mockResolvedValue(undefined);
-    asMock(gitlabProjectRepository.getProjectOrFail).mockReturnValue(projectInRepository);
+    jest.mocked(currentBranchRefresher.refresh).mockResolvedValue(undefined);
+    jest.mocked(gitlabProjectRepository.getProjectOrFail).mockReturnValue(projectInRepository);
   });
 
   afterEach(() => {
@@ -29,7 +28,7 @@ describe('JobLogRefresher', () => {
     const gitlabService: Partial<GitLabService> = {
       getJobTrace: jest.fn().mockResolvedValue({ rawTrace: 'new trace', eTag: 'eTag 2' }),
     };
-    asMock(getGitLabService).mockReturnValue(gitlabService);
+    jest.mocked(getGitLabService).mockReturnValue(gitlabService as any);
 
     jobLogCache.setForRunning('root', 123, 'raw trace', 'eTag');
 

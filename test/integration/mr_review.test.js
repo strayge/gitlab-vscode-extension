@@ -6,6 +6,9 @@ const { graphql, HttpResponse } = require('msw');
 const { IssuableDataProvider } = require('../../src/desktop/tree_view/issuable_data_provider');
 const { MrItemModel } = require('../../src/desktop/tree_view/items/mr_item_model');
 const { submitEdit, createComment } = require('../../src/desktop/commands/mr_discussion_commands');
+const { toReviewUri } = require('../../src/desktop/review/review_uri');
+const { gitlabProjectRepository } = require('../../src/desktop/gitlab/gitlab_project_repository');
+const { ReviewFileSystem } = require('../../src/desktop/review/review_file_system');
 const openMergeRequestResponse = require('./fixtures/rest/open_mr.json');
 const versionsResponse = require('./fixtures/rest/versions.json');
 const versionResponse = require('./fixtures/rest/mr_version.json');
@@ -22,9 +25,6 @@ const {
   createQueryTextEndpoint,
 } = require('./test_infrastructure/mock_server');
 const { getRepositoryRoot } = require('./test_infrastructure/helpers');
-const { toReviewUri } = require('../../src/desktop/review/review_uri');
-const { gitlabProjectRepository } = require('../../src/desktop/gitlab/gitlab_project_repository');
-const { ReviewFileSystem } = require('../../src/desktop/review/review_file_system');
 
 describe('MR Review', () => {
   let server;

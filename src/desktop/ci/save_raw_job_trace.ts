@@ -1,9 +1,9 @@
-import * as vscode from 'vscode';
 import { assert } from 'console';
+import * as vscode from 'vscode';
 import { JOB_LOG_URI_SCHEME } from '../constants';
-import { fromJobLogUri } from './job_log_uri';
 import { getGitLabService } from '../gitlab/get_gitlab_service';
 import { gitlabProjectRepository } from '../gitlab/gitlab_project_repository';
+import { fromJobLogUri } from './job_log_uri';
 import { jobLogCache } from './job_log_cache';
 
 export async function saveRawJobTrace(jobUri: vscode.Uri): Promise<void> {

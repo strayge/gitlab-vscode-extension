@@ -1,11 +1,11 @@
 import * as vscode from 'vscode';
+import { noteOnDiff } from '../../../test/integration/fixtures/graphql/discussions';
+import { GqlTextPosition } from '../gitlab/graphql/shared';
 import {
   commentRangeFromPosition,
   commitFromPosition,
   pathFromPosition,
 } from './gql_position_parser';
-import { noteOnDiff } from '../../../test/integration/fixtures/graphql/discussions.js';
-import { GqlTextPosition } from '../gitlab/graphql/shared';
 
 const { position } = noteOnDiff;
 

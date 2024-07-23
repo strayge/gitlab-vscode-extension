@@ -1,5 +1,5 @@
-import * as vscode from 'vscode';
 import { posix as path } from 'path';
+import * as vscode from 'vscode';
 import { isEmptyFileUri, toReviewUri, ChangeType } from '../../review/review_uri';
 import { VS_COMMANDS } from '../../command_names';
 import {

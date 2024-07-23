@@ -1,6 +1,5 @@
 import vscode from 'vscode';
 import { expect } from '@jest/globals';
-import { asMock } from './test_utils/as_mock';
 import {
   showAdvancedSearchInput,
   showMergeRequestSearchInput,
@@ -114,20 +113,21 @@ describe('search input', () => {
   const selfManagedInstanceSearchKeys = Object.keys(selfManagedInstanceSearchScopes);
 
   const mockGetUserSearchInput = (searchInput: string) => {
-    asMock(vscode.window.showInputBox).mockImplementation(async () => searchInput);
+    jest.mocked(vscode.window.showInputBox).mockImplementation(async () => searchInput);
   };
 
   const mockAdvanceSearchQuickPicks = (searchLevel: string, searchScope: string) =>
-    asMock(vscode.window.showQuickPick)
+    jest
+      .mocked(vscode.window.showQuickPick)
       .mockReturnValueOnce(
         Promise.resolve({
           searchLevel,
-        }),
+        } as any),
       )
-      .mockReturnValueOnce(Promise.resolve(searchScope));
+      .mockReturnValueOnce(Promise.resolve(searchScope) as any);
 
   beforeEach(() => {
-    asMock(vscode.window.showInputBox).mockImplementation(async () => 'my awesome search');
+    jest.mocked(vscode.window.showInputBox).mockImplementation(async () => 'my awesome search');
   });
 
   describe('showAdvancedSearchInput', () => {

@@ -2,17 +2,18 @@ import * as vscode from 'vscode';
 import { BaseLanguageClient } from 'vscode-languageclient';
 import * as featureFlags from '../feature_flags';
 import {
-  CodeSuggestionsStateManager,
-  VisibleCodeSuggestionsState,
-} from './code_suggestions_state_manager';
-import {
   createConfigurationChangeTrigger,
   createFakeWorkspaceConfiguration,
 } from '../test_utils/vscode_fakes';
 import { createFakePartial } from '../test_utils/create_fake_partial';
 import { GitLabPlatformManager } from '../platform/gitlab_platform';
-import { GitLabPlatformManagerForCodeSuggestions } from './gitlab_platform_manager_for_code_suggestions';
 import { createExtensionContext, gitlabPlatformForProject } from '../test_utils/entities';
+import { waitForMs } from '../utils/wait_for_ms';
+import {
+  CodeSuggestionsStateManager,
+  VisibleCodeSuggestionsState,
+} from './code_suggestions_state_manager';
+import { GitLabPlatformManagerForCodeSuggestions } from './gitlab_platform_manager_for_code_suggestions';
 import { disabledForSessionPolicy } from './state_policy/disabled_for_session_policy';
 import { MinimumGitLabVersionPolicy } from './state_policy/minimal_gitlab_version_policy';
 import { StatePolicy } from './state_policy/state_policy';
@@ -22,7 +23,6 @@ import { ProjectDisabledPolicy } from './state_policy/project_disabled_policy';
 import { MissingAccountPolicy } from './state_policy/missing_account_policy';
 import { SupportedLanguagePolicy } from './state_policy/supported_language_policy';
 import { LanguageServerPolicy } from './state_policy/language_server_policy';
-import { waitForMs } from '../utils/wait_for_ms';
 
 jest.mock('./gitlab_platform_manager_for_code_suggestions');
 jest.mock('../feature_flags');

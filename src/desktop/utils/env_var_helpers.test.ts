@@ -21,7 +21,6 @@ describe('Using setEnvVariableFromFile to set an env variable by using readSingl
       }
     }
 
-    // eslint-disable-next-line class-methods-use-this
     close() {}
 
     bytesRead: number = 0;

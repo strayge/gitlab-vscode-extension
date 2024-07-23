@@ -1,11 +1,11 @@
 const assert = require('assert');
 const vscode = require('vscode');
+const ciVariables = require('../../src/desktop/ci/ci_variables.json');
 const {
   createAndOpenFile,
   closeAndDeleteFile,
   getRepositoryRoot,
 } = require('./test_infrastructure/helpers');
-const ciVariables = require('../../src/desktop/ci/ci_variables.json');
 
 describe('CI variable completion', () => {
   describe('.gitlab-ci.yml', () => {

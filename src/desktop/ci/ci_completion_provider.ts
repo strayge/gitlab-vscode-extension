@@ -47,7 +47,6 @@ const findCompletionCharacters = (
 };
 
 export class CiCompletionProvider implements vscode.CompletionItemProvider {
-  // eslint-disable-next-line class-methods-use-this
   provideCompletionItems(
     document: vscode.TextDocument,
     position: vscode.Position,

@@ -1,4 +1,3 @@
-import { asMock } from '../test_utils/as_mock';
 import { mr, mrVersion, projectInRepository } from '../test_utils/entities';
 import { getGitLabService } from './get_gitlab_service';
 import { MrCacheImpl } from './mr_cache';
@@ -15,9 +14,9 @@ describe('MrCacheImpl', () => {
   });
 
   it('fetches MR versions when we reload MR', async () => {
-    asMock(getGitLabService).mockReturnValue({
+    jest.mocked(getGitLabService).mockReturnValue({
       getMrDiff: async () => mrVersion,
-    });
+    } as any);
 
     const result = await mrCache.reloadMr(mr, projectInRepository);
 
@@ -25,9 +24,9 @@ describe('MrCacheImpl', () => {
   });
 
   it('returns MR when it was cached', async () => {
-    asMock(getGitLabService).mockReturnValue({
+    jest.mocked(getGitLabService).mockReturnValue({
       getMrDiff: async () => mrVersion,
-    });
+    } as any);
 
     await mrCache.reloadMr(mr, projectInRepository);
 

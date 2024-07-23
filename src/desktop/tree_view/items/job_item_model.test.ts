@@ -2,8 +2,8 @@ import * as vscode from 'vscode';
 import dayjs from 'dayjs';
 import { artifact, job, projectInRepository } from '../../test_utils/entities';
 import { VS_COMMANDS } from '../../command_names';
-import { JobItemModel } from './job_item_model';
 import { toJobLogUri } from '../../ci/job_log_uri';
+import { JobItemModel } from './job_item_model';
 
 const fourYearsAgo = dayjs().subtract(4, 'year').toString();
 describe('JobItemModel', () => {

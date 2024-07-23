@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import { log } from '../log';
-import { isUiError } from './ui_error';
 import { COMMAND_SHOW_OUTPUT } from '../show_output_command';
+import { isUiError } from './ui_error';
 
 export const handleError = (e: Error): void => {
   log.error(e);

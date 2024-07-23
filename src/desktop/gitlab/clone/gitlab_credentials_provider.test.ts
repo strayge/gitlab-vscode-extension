@@ -1,8 +1,8 @@
 import * as vscode from 'vscode';
 import { accountService } from '../../accounts/account_service';
 import { GITLAB_URL } from '../../../../test/integration/test_infrastructure/constants';
-import { gitlabCredentialsProvider } from './gitlab_credentials_provider';
 import { createTokenAccount } from '../../test_utils/entities';
+import { gitlabCredentialsProvider } from './gitlab_credentials_provider';
 
 jest.mock('../../accounts/account_service');
 

@@ -1,10 +1,9 @@
 import { ExtensionContext } from 'vscode';
 import { AccountService } from '../accounts/account_service';
-import { asMock } from '../test_utils/as_mock';
 import { createOAuthAccount, createTokenAccount } from '../test_utils/entities';
+import { createExtensionContext } from '../../common/test_utils/entities';
 import { createExpiresTimestamp, GitLabService } from './gitlab_service';
 import { TokenExchangeService } from './token_exchange_service';
-import { createExtensionContext } from '../../common/test_utils/entities';
 
 jest.mock('./gitlab_service');
 
@@ -55,7 +54,7 @@ describe('TokenExchangeService', () => {
       };
       await accountService.addAccount(expiredAccount);
       // mock API token refresh response
-      asMock(GitLabService.exchangeToken).mockResolvedValue({
+      jest.mocked(GitLabService.exchangeToken).mockResolvedValue({
         access_token: 'new_token',
         refresh_token: 'new_refresh_token',
         expires_in: tokenExpiresIn,

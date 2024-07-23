@@ -35,7 +35,7 @@ export function fromReviewUri(uri: Uri): ReviewParams {
   const { commit, exists, repositoryRoot, projectId, mrId, changeType } = JSON.parse(uri.query);
   return {
     path: uri.path,
-    exists: !!exists,
+    exists: Boolean(exists),
     commit,
     repositoryRoot,
     projectId,

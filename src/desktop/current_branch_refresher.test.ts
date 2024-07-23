@@ -1,5 +1,5 @@
+import { getExtensionConfiguration } from '../common/utils/extension_configuration';
 import { BranchState, CurrentBranchRefresher, TagState } from './current_branch_refresher';
-import { asMock } from './test_utils/as_mock';
 import {
   pipeline,
   mr,
@@ -12,7 +12,6 @@ import {
 import { getGitLabService } from './gitlab/get_gitlab_service';
 import { getTrackingBranchName } from './git/get_tracking_branch_name';
 import { getTagsForHead } from './git/get_tags_for_head';
-import { getExtensionConfiguration } from '../common/utils/extension_configuration';
 import { getPipelineAndMrForBranch } from './gitlab/get_pipeline_and_mr_for_branch';
 import { getAllSecurityReports } from './gitlab/security_findings/get_all_security_reports';
 
@@ -25,7 +24,7 @@ jest.mock('./gitlab/security_findings/get_all_security_reports');
 
 describe('CurrentBranchRefrehser', () => {
   beforeEach(() => {
-    asMock(getExtensionConfiguration).mockReturnValue({ featureFlags: {} });
+    jest.mocked(getExtensionConfiguration).mockReturnValue({ featureFlags: {} } as any);
   });
 
   describe('invalid state', () => {
@@ -35,10 +34,10 @@ describe('CurrentBranchRefrehser', () => {
     });
 
     it('returns invalid state if fetching the mr and pipelines fails', async () => {
-      asMock(getGitLabService).mockReturnValue({
+      jest.mocked(getGitLabService).mockReturnValue({
         getPipelineAndMrForCurrentBranch: () => Promise.reject(new Error()),
-      });
-      asMock(getTrackingBranchName).mockResolvedValue('branch');
+      } as any);
+      jest.mocked(getTrackingBranchName).mockResolvedValue('branch');
       const state = await CurrentBranchRefresher.getState(projectInRepository, false);
       expect(state.type).toBe('invalid');
     });
@@ -46,20 +45,20 @@ describe('CurrentBranchRefrehser', () => {
 
   describe('valid state', () => {
     beforeEach(() => {
-      asMock(getGitLabService).mockReturnValue({
+      jest.mocked(getGitLabService).mockReturnValue({
         getMrClosingIssues: () => [{ iid: 123 }],
         getSingleProjectIssue: () => issue,
         getJobsForPipeline: () => [job],
         getTriggerJobsForPipeline: () => [],
         getExternalStatusForCommit: () => [externalStatus],
         fetchFromApi: () => [pipeline],
-      });
+      } as any);
 
       jest.mocked(getPipelineAndMrForBranch).mockResolvedValue({ pipeline, mr });
     });
 
     it('returns valid state if GitLab service returns pipeline and mr', async () => {
-      asMock(getTrackingBranchName).mockResolvedValue('branch');
+      jest.mocked(getTrackingBranchName).mockResolvedValue('branch');
       const state = await CurrentBranchRefresher.getState(projectInRepository, false);
 
       const branchState = state as BranchState;
@@ -70,8 +69,8 @@ describe('CurrentBranchRefrehser', () => {
     });
 
     it('returns valid state if GitLab service returns pipeline and mr and security scans', async () => {
-      asMock(getTrackingBranchName).mockResolvedValue('branch');
-      asMock(getAllSecurityReports).mockReturnValue(securityReportComparer);
+      jest.mocked(getTrackingBranchName).mockResolvedValue('branch');
+      jest.mocked(getAllSecurityReports).mockResolvedValue(securityReportComparer);
 
       const state = await CurrentBranchRefresher.getState(projectInRepository, false);
 
@@ -83,8 +82,8 @@ describe('CurrentBranchRefrehser', () => {
     });
 
     it('returns valid state if repository has checked out a tag', async () => {
-      asMock(getTrackingBranchName).mockResolvedValue(undefined);
-      asMock(getTagsForHead).mockResolvedValue(['tag1']);
+      jest.mocked(getTrackingBranchName).mockResolvedValue(undefined);
+      jest.mocked(getTagsForHead).mockResolvedValue(['tag1']);
       const state = await CurrentBranchRefresher.getState(projectInRepository, false);
 
       expect(state.type).toBe('tag');
@@ -92,7 +91,7 @@ describe('CurrentBranchRefrehser', () => {
     });
 
     it('returns pipeline jobs and external statuses', async () => {
-      asMock(getTrackingBranchName).mockResolvedValue('branch');
+      jest.mocked(getTrackingBranchName).mockResolvedValue('branch');
       const state = await CurrentBranchRefresher.getState(projectInRepository, false);
 
       expect(state.type).toBe('branch');

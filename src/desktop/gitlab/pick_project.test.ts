@@ -1,10 +1,10 @@
 import * as vscode from 'vscode';
 import { showQuickPick } from '../utils/show_quickpick';
 import { GitLabProject } from '../../common/platform/gitlab_project';
-import { GitLabService } from './gitlab_service';
-import { pickProject } from './pick_project';
 import { convertToGitLabProject } from '../../common/gitlab/api/get_project';
 import { gqlProject } from '../../common/test_utils/entities';
+import { GitLabService } from './gitlab_service';
+import { pickProject } from './pick_project';
 
 jest.mock('../utils/show_quickpick');
 jest.mock('./clone/gitlab_remote_source_provider');

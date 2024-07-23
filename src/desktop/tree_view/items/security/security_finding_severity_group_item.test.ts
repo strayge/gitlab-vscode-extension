@@ -1,5 +1,5 @@
-import { SecurityFindingSeverityGroup } from './security_finding_severity_group_item';
 import { securityFindingAdded, projectInRepository } from '../../../test_utils/entities';
+import { SecurityFindingSeverityGroup } from './security_finding_severity_group_item';
 import { SecurityFindingItem } from './security_finding_item';
 import { Severity, severityToIcon } from './severity_to_icon';
 

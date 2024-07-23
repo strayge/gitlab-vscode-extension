@@ -1,11 +1,11 @@
 import type { HttpsProxyAgent } from 'https-proxy-agent';
 import type { Cable } from '@anycable/core';
-import { DefaultApiClient, AuthProvider } from './api_client';
-import { connectToCable } from './action_cable';
 import fetch from '../../fetch_logged';
 import { createFakePartial } from '../../test_utils/create_fake_partial';
 import { createFakeResponse } from '../../test_utils/create_fake_response';
 import { REQUEST_TIMEOUT_MILLISECONDS } from '../../constants';
+import { connectToCable } from './action_cable';
+import { DefaultApiClient, AuthProvider } from './api_client';
 
 jest.mock('./action_cable');
 jest.mock('../../fetch_logged');

@@ -3,14 +3,14 @@ import { uniq } from 'lodash';
 import { GitExtensionWrapper } from '../git/git_extension_wrapper';
 import { parseGitLabRemote } from '../git/git_remote_parser';
 import { notNullOrUndefined } from '../../common/utils/not_null_or_undefined';
-import { AccountService } from './account_service';
 import { handleError } from '../../common/errors/handle_error';
 import { GITLAB_COM_URL } from '../../common/constants';
 import { validateInstanceUrl } from '../utils/validate_instance_url';
+import { removeTrailingSlash } from '../utils/remove_trailing_slash';
+import { AccountService } from './account_service';
 import { Flow } from './auth_flows/flow';
 import { createPatFlow } from './auth_flows/pat_flow';
 import { OAuthFlow } from './auth_flows/oauth_flow';
-import { removeTrailingSlash } from '../utils/remove_trailing_slash';
 
 export const MANUAL_INSTANCE_URL_CHOICE = 'Manually enter instance URL';
 

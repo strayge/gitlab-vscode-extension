@@ -2,23 +2,22 @@ import * as vscode from 'vscode';
 import {
   discussionOnDiff,
   noteOnDiff,
-} from '../../../test/integration/fixtures/graphql/discussions.js';
+} from '../../../test/integration/fixtures/graphql/discussions';
 import { GqlTextDiffNote } from '../gitlab/graphql/shared';
 import { GitLabComment } from '../review/gitlab_comment';
 import { GitLabCommentThread } from '../review/gitlab_comment_thread';
 import { toReviewUri } from '../review/review_uri';
+import { mr, mrVersion, projectInRepository } from '../test_utils/entities';
+import { FAILED_COMMENT_CONTEXT, SYNCED_COMMENT_CONTEXT } from '../constants';
+import { mrCache } from '../gitlab/mr_cache';
+import { getGitLabService } from '../gitlab/get_gitlab_service';
+import { gitlabProjectRepository } from '../gitlab/gitlab_project_repository';
 import {
   deleteComment,
   createComment,
   retryFailedComment,
   CommentWithThread,
 } from './mr_discussion_commands';
-import { mr, mrVersion, projectInRepository } from '../test_utils/entities';
-import { FAILED_COMMENT_CONTEXT, SYNCED_COMMENT_CONTEXT } from '../constants';
-import { mrCache } from '../gitlab/mr_cache';
-import { asMock } from '../test_utils/as_mock';
-import { getGitLabService } from '../gitlab/get_gitlab_service';
-import { gitlabProjectRepository } from '../gitlab/gitlab_project_repository';
 
 jest.mock('../gitlab/mr_cache');
 jest.mock('../gitlab/get_gitlab_service');
@@ -141,11 +140,11 @@ describe('MR discussion commands', () => {
 
       beforeEach(() => {
         mockedCreateDiffNote = jest.fn().mockResolvedValue(discussionOnDiff);
-        asMock(gitlabProjectRepository.getProjectOrFail).mockReturnValue(projectInRepository);
-        asMock(mrCache.getMr).mockReturnValue({ mr, mrVersion: customMrVersion });
-        asMock(getGitLabService).mockReturnValue({
+        jest.mocked(gitlabProjectRepository.getProjectOrFail).mockReturnValue(projectInRepository);
+        jest.mocked(mrCache.getMr).mockReturnValue({ mr, mrVersion: customMrVersion });
+        jest.mocked(getGitLabService).mockReturnValue({
           createDiffNote: mockedCreateDiffNote,
-        });
+        } as any);
       });
 
       it.each`

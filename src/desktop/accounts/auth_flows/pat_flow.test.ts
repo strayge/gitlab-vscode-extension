@@ -8,11 +8,11 @@ import {
   personalAccessTokenDetailsRequest,
 } from '../../gitlab/api/get_personal_access_token_details';
 import { GitLabService } from '../../gitlab/gitlab_service';
-import { CREATE_TOKEN_CHOICE, ENTER_TOKEN_CHOICE, createPatFlow } from './pat_flow';
 import { user } from '../../test_utils/entities';
 import { FetchError } from '../../../common/errors/fetch_error';
 import { GITLAB_COM_URL } from '../../../common/constants';
 import { openUrl } from '../../commands/openers';
+import { CREATE_TOKEN_CHOICE, ENTER_TOKEN_CHOICE, createPatFlow } from './pat_flow';
 
 jest.mock('../../gitlab/gitlab_service');
 jest.mock('../../commands/openers');

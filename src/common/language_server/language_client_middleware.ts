@@ -6,9 +6,9 @@ import { waitForCancellationToken } from '../utils/wait_for_cancellation_token';
 import { waitForMs } from '../utils/wait_for_ms';
 import { log } from '../log';
 import { CODE_SUGGESTION_STREAM_ACCEPTED_COMMAND } from '../code_suggestions/commands/code_suggestion_stream_accepted';
+import { isInlineCompletionList } from '../utils/code_suggestions';
 import { CompletionStream, getStreamContextId } from './completion_stream';
 import { serializeInlineCompletionContext } from './serialization_utils';
-import { isInlineCompletionList } from '../utils/code_suggestions';
 
 // We need to wait just a bit after cancellation, otherwise the loading icon flickers while someone types
 const CANCELLATION_DELAY = 150;
@@ -35,7 +35,7 @@ export class LanguageClientMiddleware implements Middleware {
   }
 
   // we disable standard completion from LS and only use inline completion
-  // eslint-disable-next-line class-methods-use-this
+
   provideCompletionItem = () => [];
 
   async provideInlineCompletionItems(
@@ -141,7 +141,7 @@ export class LanguageClientMiddleware implements Middleware {
       stream.cancel();
     }
 
-    token.onCancellationRequested(() => stream!.cancel());
+    token.onCancellationRequested(() => stream.cancel());
 
     const streamResult = await stream.iterator.next();
     log.debug(`streamResult.done = ${streamResult.done}`);
@@ -212,6 +212,7 @@ export class LanguageClientMiddleware implements Middleware {
   }
 
   #deleteStreamAt(document: vscode.TextDocument, position: vscode.Position): void {
+    // eslint-disable-next-line @typescript-eslint/no-dynamic-delete
     delete this.#activeStreams[getStreamContextId(document, position)];
   }
 
@@ -219,6 +220,7 @@ export class LanguageClientMiddleware implements Middleware {
     Object.entries(this.#activeStreams).forEach(([contextId, oldStream]) => {
       oldStream.cancel();
       this.#stateManager.setLoadingResource(oldStream, false);
+      // eslint-disable-next-line @typescript-eslint/no-dynamic-delete
       delete this.#activeStreams[contextId];
     });
   }

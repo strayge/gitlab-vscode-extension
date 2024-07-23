@@ -1,5 +1,5 @@
-import { isArtifactDownloadable } from './is_artifact_downloadable';
 import { artifact } from '../test_utils/entities';
+import { isArtifactDownloadable } from './is_artifact_downloadable';
 
 const traceArtifact = { ...artifact, file_type: 'trace' };
 const junitArtifact = { ...artifact, file_type: 'junit' };

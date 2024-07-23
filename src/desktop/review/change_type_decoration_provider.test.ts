@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
-import { changeTypeDecorationProvider, decorations } from './change_type_decoration_provider';
 import { ADDED, DELETED, RENAMED, MODIFIED, CHANGE_TYPE_QUERY_KEY } from '../constants';
 import { reviewUriParams } from '../test_utils/entities';
+import { changeTypeDecorationProvider, decorations } from './change_type_decoration_provider';
 import { ChangeType, toReviewUri } from './review_uri';
 
 describe('FileDecoratorProvider', () => {

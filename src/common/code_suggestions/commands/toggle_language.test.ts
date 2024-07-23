@@ -1,11 +1,11 @@
 import * as vscode from 'vscode';
-import { toggleCodeSuggestionsForLanguage } from './toggle_language';
 import {
   getAiAssistedCodeSuggestionsConfiguration,
   setAiAssistedCodeSuggestionsConfiguration,
   AiAssistedCodeSuggestionsConfiguration,
 } from '../../utils/extension_configuration';
 import { createFakePartial } from '../../test_utils/create_fake_partial';
+import { toggleCodeSuggestionsForLanguage } from './toggle_language';
 
 jest.mock('../state_policy/disabled_for_session_policy');
 jest.mock('../../utils/extension_configuration', () => ({

@@ -36,7 +36,7 @@ const createNewComment = async (
         // this means some of the lines might be unchanged
         // till https://gitlab.com/gitlab-org/gitlab/-/issues/325161 gets fixed, we need to compute
         // the new line index for unchanged line.
-        newLine: getNewLineForOldUnchangedLine(mrVersion, path!, getLineNumber(thread)),
+        newLine: getNewLineForOldUnchangedLine(mrVersion, path, getLineNumber(thread)),
       }
     : { newLine: getLineNumber(thread) };
   const discussion = await getGitLabService(projectInRepository).createDiffNote(mrId, text, {

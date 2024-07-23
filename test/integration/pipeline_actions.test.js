@@ -1,5 +1,7 @@
 const vscode = require('vscode');
 const sinon = require('sinon');
+const { currentBranchRefresher } = require('../../src/desktop/current_branch_refresher');
+const { USER_COMMANDS } = require('../../src/desktop/command_names');
 const pipelinesResponse = require('./fixtures/rest/pipelines.json');
 const {
   getServer,
@@ -8,8 +10,6 @@ const {
   createPostEndpoint,
 } = require('./test_infrastructure/mock_server');
 const { simulateQuickPickChoice } = require('./test_infrastructure/helpers');
-const { currentBranchRefresher } = require('../../src/desktop/current_branch_refresher');
-const { USER_COMMANDS } = require('../../src/desktop/command_names');
 
 describe('Pipeline actions', async () => {
   let server;

@@ -1,11 +1,11 @@
 import * as vscode from 'vscode';
+import { createFakePartial } from '../test_utils/create_fake_partial';
+import { createExtensionContext } from '../test_utils/entities';
 import { CodeSuggestionsGutterIcon } from './code_suggestions_gutter_icon';
 import {
   CodeSuggestionsStateManager,
   VisibleCodeSuggestionsState,
 } from './code_suggestions_state_manager';
-import { createFakePartial } from '../test_utils/create_fake_partial';
-import { createExtensionContext } from '../test_utils/entities';
 
 describe('CodeSuggestionsGutterIcon', () => {
   let codeSuggestionsStateManager: CodeSuggestionsStateManager;

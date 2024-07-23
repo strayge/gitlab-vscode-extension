@@ -1,4 +1,3 @@
-import { toggleCodeSuggestions } from './toggle';
 import {
   AiAssistedCodeSuggestionsConfiguration,
   getAiAssistedCodeSuggestionsConfiguration,
@@ -7,6 +6,7 @@ import {
 import { CodeSuggestionsStateManager } from '../code_suggestions_state_manager';
 import { createFakePartial } from '../../test_utils/create_fake_partial';
 import { disabledForSessionPolicy } from '../state_policy/disabled_for_session_policy';
+import { toggleCodeSuggestions } from './toggle';
 
 jest.mock('../state_policy/disabled_for_session_policy');
 jest.mock('../../utils/extension_configuration', () => ({

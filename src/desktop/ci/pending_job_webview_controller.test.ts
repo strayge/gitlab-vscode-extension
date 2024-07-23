@@ -1,17 +1,16 @@
 import * as vscode from 'vscode';
 import { cancelJob, executeJob, retryJob } from '../commands/job_actions';
 import { TreeState } from '../current_branch_refresher';
-import { asMock } from '../test_utils/as_mock';
 import { job, projectInRepository } from '../test_utils/entities';
 import { JobItemModel } from '../tree_view/items/job_item_model';
-import { PendingJobWebviewController } from './pending_job_webview_controller';
 import { createExtensionContext } from '../../common/test_utils/entities';
+import { PendingJobWebviewController } from './pending_job_webview_controller';
 
 jest.mock('../commands/job_actions');
 jest.mock('../gitlab/get_gitlab_service');
 jest.mock('../gitlab/gitlab_project_repository');
 
-const callFirstListener = async (mock: any) => asMock(mock).mock.lastCall[0]();
+const callFirstListener = async (mock: any) => jest.mocked(mock).mock.lastCall[0]();
 
 describe('PendingJobWebviewController', () => {
   let controller: PendingJobWebviewController;
@@ -23,17 +22,20 @@ describe('PendingJobWebviewController', () => {
   });
 
   beforeEach(async () => {
-    asMock(vscode.window.createWebviewPanel).mockImplementation(() => ({
-      webview: {
-        onDidReceiveMessage: jest.fn(),
-        asWebviewUri: jest.fn().mockImplementation(url => url),
-        postMessage: jest.fn(),
-      },
-      onDidDispose: jest.fn(),
-      onDidChangeViewState: jest.fn(),
-      reveal: jest.fn(),
-      dispose: jest.fn(),
-    }));
+    jest.mocked(vscode.window.createWebviewPanel).mockImplementation(
+      () =>
+        ({
+          webview: {
+            onDidReceiveMessage: jest.fn(),
+            asWebviewUri: jest.fn().mockImplementation(url => url),
+            postMessage: jest.fn(),
+          },
+          onDidDispose: jest.fn(),
+          onDidChangeViewState: jest.fn(),
+          reveal: jest.fn(),
+          dispose: jest.fn(),
+        }) as any,
+    );
 
     controller = new PendingJobWebviewController();
     await controller.init(createExtensionContext());
@@ -67,7 +69,7 @@ describe('PendingJobWebviewController', () => {
       const canceledJob: RestJob = { ...job, status: 'canceled' };
       const retriedJob: RestJob = { ...canceledJob, id: canceledJob.id + 1, status: 'pending' };
       const canceledJobModel = new JobItemModel(projectInRepository, canceledJob);
-      asMock(retryJob).mockResolvedValue(retriedJob);
+      jest.mocked(retryJob).mockResolvedValue(retriedJob);
 
       const panel = await controller.waitForPendingJob(canceledJobModel);
       expect(panel.jobItemModel.job.id).toBe(canceledJob.id);
@@ -147,7 +149,7 @@ describe('PendingJobWebviewController', () => {
           jobs: [{ ...job, status: 'running' }],
         });
 
-        expect(asMock(panel.dispose)).not.toBeCalled();
+        expect(jest.mocked(panel.dispose)).not.toBeCalled();
 
         (panel as any).visible = true;
         await callFirstListener(panel.onDidChangeViewState);

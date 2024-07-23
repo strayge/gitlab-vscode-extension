@@ -12,7 +12,6 @@ export class GitLabTelemetryEnvironmentDesktop implements GitLabTelemetryEnviron
     );
   }
 
-  // eslint-disable-next-line class-methods-use-this
   isTelemetryEnabled(): boolean {
     return vscode.env.isTelemetryEnabled;
   }

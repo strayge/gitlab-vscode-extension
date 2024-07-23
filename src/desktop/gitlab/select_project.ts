@@ -4,13 +4,13 @@ import { createRemoteUrlPointers, GitRemoteUrlPointer, GitRepository } from '../
 import { MultipleProjectsItem } from '../tree_view/items/multiple_projects_item';
 import { NoProjectItem } from '../tree_view/items/no_project_item';
 import { ProjectItemModel } from '../tree_view/items/project_item_model';
+import { convertToGitLabProject, getProject } from '../../common/gitlab/api/get_project';
 import { getGitLabServiceForAccount } from './get_gitlab_service';
 import { gitlabProjectRepository } from './gitlab_project_repository';
 import { ProjectInRepository } from './new_project';
 import { pickAccount } from './pick_account';
 import { pickProject } from './pick_project';
 import { convertProjectToSetting, selectedProjectStore } from './selected_project_store';
-import { convertToGitLabProject, getProject } from '../../common/gitlab/api/get_project';
 
 const selectRepository = async (): Promise<GitRepository | undefined> => {
   const options = gitExtensionWrapper.gitRepositories.map(repository => ({

@@ -10,6 +10,6 @@ describe('validateInstanceUrl', () => {
   });
 
   it('returns undefined for valid URL', () => {
-    expect(validateInstanceUrl('https://dev.gitlab.com')).toBeUndefined;
+    expect(validateInstanceUrl('https://dev.gitlab.com')).toBeUndefined();
   });
 });

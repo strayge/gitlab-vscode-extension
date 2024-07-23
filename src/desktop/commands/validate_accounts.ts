@@ -75,7 +75,10 @@ export const validateAccounts = async (showOnlyErrors = false) => {
       { title: 'Authenticate to GitLab.com', command: 'gl.authenticate' },
       { title: 'Add GitLab Account', command: 'gl.addAccount' },
     );
-    command && (await vscode.commands.executeCommand(command.command));
+
+    if (command) {
+      await vscode.commands.executeCommand(command.command);
+    }
     return;
   }
 

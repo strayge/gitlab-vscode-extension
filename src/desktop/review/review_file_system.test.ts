@@ -1,11 +1,10 @@
-import { ReviewFileSystem } from './review_file_system';
-import { ReviewParams, toReviewUri } from './review_uri';
 import { getFileContent } from '../git/get_file_content';
-import { asMock } from '../test_utils/as_mock';
 import { gitlabProjectRepository } from '../gitlab/gitlab_project_repository';
 import { projectInRepository } from '../test_utils/entities';
 import { getGitLabService } from '../gitlab/get_gitlab_service';
 import { MODIFIED } from '../constants';
+import { ReviewParams, toReviewUri } from './review_uri';
+import { ReviewFileSystem } from './review_file_system';
 
 jest.mock('../gitlab/get_gitlab_service');
 jest.mock('../git/get_file_content');
@@ -25,22 +24,22 @@ describe('ReviewFileSystem', () => {
   };
 
   beforeEach(() => {
-    asMock(gitlabProjectRepository.getProjectOrFail).mockReturnValue(projectInRepository);
+    jest.mocked(gitlabProjectRepository.getProjectOrFail).mockReturnValue(projectInRepository);
   });
 
   it('provides file content from a git repository', async () => {
-    asMock(getFileContent).mockReturnValue('Test text');
+    jest.mocked(getFileContent).mockReturnValue('Test text' as any);
 
     const result = await fileSystem.readFile(toReviewUri(reviewUriParams));
     expect(result.toString()).toBe('Test text');
   });
 
   it('falls back to the API provider if file does not exist in the git repository', async () => {
-    asMock(getFileContent).mockReturnValue(null);
+    jest.mocked(getFileContent).mockReturnValue(null as any);
 
-    asMock(getGitLabService).mockReturnValue({
+    jest.mocked(getGitLabService).mockReturnValue({
       getFileContent: () => Promise.resolve(Buffer.from('Api content')),
-    });
+    } as any);
 
     const result = await fileSystem.readFile(toReviewUri(reviewUriParams));
     expect(result.toString()).toBe('Api content');

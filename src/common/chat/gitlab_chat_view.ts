@@ -1,8 +1,8 @@
 import * as vscode from 'vscode';
-import { GitLabChatRecord } from './gitlab_chat_record';
 import { waitForWebview } from '../utils/webviews/wait_for_webview';
 import { log } from '../log';
 import { prepareWebviewSource } from '../utils/webviews/prepare_webview_source';
+import { GitLabChatRecord } from './gitlab_chat_record';
 import { defaultSlashCommands } from './gitlab_chat_slash_commands';
 import type { GitlabChatSlashCommand } from './gitlab_chat_slash_commands';
 

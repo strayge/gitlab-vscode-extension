@@ -4,10 +4,10 @@ import { START_STREAMING_COMMAND } from '@gitlab-org/gitlab-lsp';
 import { ProvideInlineCompletionItemsSignature } from 'vscode-languageclient/lib/common/inlineCompletion';
 import { CodeSuggestionsStateManager } from '../code_suggestions/code_suggestions_state_manager';
 import { createFakePartial } from '../test_utils/create_fake_partial';
-import { LanguageClientMiddleware } from './language_client_middleware';
 import { GitLabPlatformManager } from '../platform/gitlab_platform';
 import { setFakeWorkspaceConfiguration } from '../test_utils/vscode_fakes';
 import { createExtensionContext } from '../test_utils/entities';
+import { LanguageClientMiddleware } from './language_client_middleware';
 
 jest.mock('lodash', () => {
   const allLodash = jest.requireActual('lodash');

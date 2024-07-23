@@ -1,17 +1,16 @@
-import * as vscode from 'vscode';
 import { promises as fs } from 'fs';
-import { applySnippetPatch, NO_PATCH_SNIPPETS_MESSAGE } from './apply_snippet_patch';
+import * as vscode from 'vscode';
 import {
   patchSnippet,
   testSnippet1,
   testSnippet2,
-} from '../../../test/integration/fixtures/graphql/snippets.js';
-import { asMock } from '../test_utils/as_mock';
+} from '../../../test/integration/fixtures/graphql/snippets';
 import { GitLabService } from '../gitlab/gitlab_service';
 import { getLastCommitSha } from '../git/get_last_commit_sha';
 import { getGitLabService } from '../gitlab/get_gitlab_service';
 import { ProjectInRepository } from '../gitlab/new_project';
 import { project } from '../../common/test_utils/entities';
+import { applySnippetPatch, NO_PATCH_SNIPPETS_MESSAGE } from './apply_snippet_patch';
 
 jest.mock('../git/get_last_commit_sha');
 jest.mock('../gitlab/get_gitlab_service');
@@ -22,7 +21,7 @@ describe('apply snippet patch', () => {
   let gitlabService: Partial<GitLabService>;
 
   const getAppliedPatchContent = async () => {
-    const [[patchFile]] = asMock(pointer.repository.rawRepository.apply).mock.calls;
+    const [[patchFile]] = jest.mocked(pointer.repository.rawRepository.apply).mock.calls;
     const patchContent = await fs.readFile(patchFile);
     return patchContent.toString();
   };
@@ -31,11 +30,11 @@ describe('apply snippet patch', () => {
 
   beforeEach(() => {
     gitlabService = {};
-    asMock(getLastCommitSha).mockReturnValue('abcd1234567');
-    asMock(getGitLabService).mockReturnValue(gitlabService);
+    jest.mocked(getLastCommitSha).mockReturnValue('abcd1234567');
+    jest.mocked(getGitLabService).mockReturnValue(gitlabService as any);
 
-    asMock(vscode.window.withProgress).mockImplementation((_, task) => task());
-    asMock(vscode.window.showQuickPick).mockImplementation(options => options[0]);
+    jest.mocked(vscode.window.withProgress).mockImplementation((_, task: any) => task());
+    jest.mocked(vscode.window.showQuickPick).mockImplementation(options => (options as any)[0]);
     fs.unlink = jest.fn();
   });
 

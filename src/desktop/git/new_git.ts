@@ -41,6 +41,8 @@ export const createRemoteUrlPointers = (repository: GitRepository): GitRemoteUrl
 const getRemoteUrlEntries = (remote: Remote): GitRemoteUrlEntry[] => {
   assert(remote.fetchUrl || remote.pushUrl, `git remote ${remote.name} doesn't have any URLs.`);
   if (remote.fetchUrl === remote.pushUrl) {
+    // TODO: Improve non-null assertion here. probably it should be upstream in getVersionAndEdition function
+    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
     return [{ url: remote.fetchUrl!, type: 'both' }];
   }
   const urls = [

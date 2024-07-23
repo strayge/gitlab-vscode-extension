@@ -1,6 +1,6 @@
 import vscode from 'vscode';
-import { accountService } from './account_service';
 import { createOAuthAccount, createTokenAccount } from '../test_utils/entities';
+import { accountService } from './account_service';
 import { removeAccount } from './remove_account';
 
 jest.mock('./account_service');

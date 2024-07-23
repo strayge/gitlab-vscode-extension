@@ -9,8 +9,8 @@ import {
 } from '@snowplow/tracker-core';
 import fetch from 'cross-fetch';
 import { v4 as uuidv4 } from 'uuid';
-import { Emitter } from './emitter';
 import { log } from '../log';
+import { Emitter } from './emitter';
 import { SnowplowOptions } from './snowplow_options';
 
 /**

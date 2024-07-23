@@ -1,8 +1,10 @@
 import * as path from 'path';
-import * as vscode from 'vscode';
 import assert from 'assert';
+import * as vscode from 'vscode';
 import { log } from '../common/log';
 import { handleError } from '../common/errors/handle_error';
+import { waitForWebview } from '../common/utils/webviews/wait_for_webview';
+import { prepareWebviewSource } from '../common/utils/webviews/prepare_webview_source';
 import { isMr } from './utils/is_mr';
 import { makeHtmlLinksAbsolute } from './utils/make_html_links_absolute';
 import { GitLabService } from './gitlab/gitlab_service';
@@ -11,8 +13,6 @@ import { ProjectInRepository } from './gitlab/new_project';
 import { getGitLabService } from './gitlab/get_gitlab_service';
 import { WEBVIEW_WORKFLOW } from './constants';
 import { RepositoryRootWebviewProvider } from './commands/run_with_valid_project';
-import { waitForWebview } from '../common/utils/webviews/wait_for_webview';
-import { prepareWebviewSource } from '../common/utils/webviews/prepare_webview_source';
 
 export type IssuableWebviewPanel = vscode.WebviewPanel & {
   repositoryRoot?: string;
@@ -65,7 +65,6 @@ class IssuableController implements RepositoryRootWebviewProvider {
     }) as IssuableWebviewPanel;
   }
 
-  // eslint-disable-next-line class-methods-use-this
   #createMessageHandler =
     (
       panel: vscode.WebviewPanel,
@@ -121,7 +120,7 @@ class IssuableController implements RepositoryRootWebviewProvider {
   #getIconPathForIssuable(issuable: RestIssuable) {
     const getIconUri = (shade: string, file: string) =>
       vscode.Uri.file(
-        path.join(this.context!.extensionPath, 'src', 'assets', 'images', shade, file),
+        path.join(this.context?.extensionPath || '', 'src', 'assets', 'images', shade, file),
       );
     const lightIssueIcon = getIconUri('light', 'issues.svg');
     const lightMrIcon = getIconUri('light', 'merge_requests.svg');
@@ -167,7 +166,6 @@ class IssuableController implements RepositoryRootWebviewProvider {
     return panel;
   }
 
-  // eslint-disable-next-line class-methods-use-this
   matchesViewType(viewType: string): boolean {
     return viewType === `mainThreadWebview-${WEBVIEW_WORKFLOW}`;
   }

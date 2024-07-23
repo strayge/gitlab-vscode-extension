@@ -7,10 +7,10 @@ import { log } from '../../log';
 import { ifVersionGte } from '../../utils/if_version_gte';
 import { GetRequest } from '../../platform/web_ide';
 import { GitLabPlatformManagerForCodeSuggestions } from '../gitlab_platform_manager_for_code_suggestions';
-import { StatePolicy, VisibleState } from './state_policy';
 import { diffEmitter } from '../diff_emitter';
 import { doNotAwait } from '../../utils/do_not_await';
 import { AI_ASSISTED_CODE_SUGGESTIONS_CONFIG_NAMESPACE } from '../constants';
+import { StatePolicy, VisibleState } from './state_policy';
 
 export const UNSUPPORTED_GITLAB_VERSION: VisibleState =
   'code-suggestions-unsupported-gitlab-version';

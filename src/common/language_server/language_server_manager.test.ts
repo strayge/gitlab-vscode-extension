@@ -2,10 +2,7 @@ import vscode from 'vscode';
 import { BaseLanguageClient } from 'vscode-languageclient';
 import { SUGGESTION_ACCEPTED_COMMAND } from '@gitlab-org/gitlab-lsp';
 import { createFakePartial } from '../test_utils/create_fake_partial';
-import { LanguageClientFactory } from './client_factory';
-import { LanguageServerManager } from './language_server_manager';
 import { createExtensionContext } from '../test_utils/entities';
-import { LanguageClientWrapper } from './language_client_wrapper';
 import { createConfigurationChangeTrigger } from '../test_utils/vscode_fakes';
 import { COMMAND_TOGGLE_CODE_SUGGESTIONS } from '../code_suggestions/commands/toggle';
 import { CodeSuggestionsStateManager } from '../code_suggestions/code_suggestions_state_manager';
@@ -13,6 +10,9 @@ import { CodeSuggestionsGutterIcon } from '../code_suggestions/code_suggestions_
 import { CODE_SUGGESTION_STREAM_ACCEPTED_COMMAND } from '../code_suggestions/commands/code_suggestion_stream_accepted';
 import { GitLabPlatformManagerForCodeSuggestions } from '../code_suggestions/gitlab_platform_manager_for_code_suggestions';
 import { DependencyContainer } from '../dependency_container';
+import { LanguageClientWrapper } from './language_client_wrapper';
+import { LanguageServerManager } from './language_server_manager';
+import { LanguageClientFactory } from './client_factory';
 
 jest.mock('../code_suggestions/code_suggestions_gutter_icon');
 jest.mock('../code_suggestions/code_suggestions_status_bar_item');

@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { createFakePartial } from '../test_utils/create_fake_partial';
 import {
   CODE_SUGGESTIONS_STATUSES,
   CodeSuggestionsStatusBarItem,
@@ -8,7 +9,6 @@ import {
   VisibleCodeSuggestionsState,
 } from './code_suggestions_state_manager';
 import { COMMAND_TOGGLE_CODE_SUGGESTIONS } from './commands/toggle';
-import { createFakePartial } from '../test_utils/create_fake_partial';
 
 jest.mock('./code_suggestions');
 

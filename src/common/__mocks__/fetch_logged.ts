@@ -16,4 +16,5 @@ const fn = jest.fn().mockResolvedValue({
     return DEFAULT_JSON_RESPONSE;
   },
 });
+// eslint-disable-next-line import/no-default-export
 export default fn;

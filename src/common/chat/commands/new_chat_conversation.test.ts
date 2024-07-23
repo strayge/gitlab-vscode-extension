@@ -1,6 +1,6 @@
 import { GitLabChatController } from '../gitlab_chat_controller';
-import { newChatConversation } from './new_chat_conversation';
 import { SPECIAL_MESSAGES } from '../constants';
+import { newChatConversation } from './new_chat_conversation';
 
 describe('newChatConversation', () => {
   let controller: GitLabChatController;

@@ -53,7 +53,7 @@ const findNotification = async (workbench, message) => {
 const waitForNotification = async message => {
   const workbench = await browser.getWorkbench();
 
-  await browser.waitUntil(async () => await findNotification(workbench, message), {
+  await browser.waitUntil(async () => findNotification(workbench, message), {
     timeoutMsg: `Could not find notification: ${message}`,
   });
 };

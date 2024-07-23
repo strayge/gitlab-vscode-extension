@@ -1,11 +1,11 @@
 import * as vscode from 'vscode';
 import { getJobMetadata } from '../../gitlab/ci_status_metadata';
 import { compareBy } from '../../../common/utils/compare_by';
+import { hasDownloadableArtifacts } from '../../utils/has_downloadable_artifacts';
+import { ProjectInRepository } from '../../gitlab/new_project';
 import { JobItemModel } from './job_item_model';
 import { ItemModel } from './item_model';
 import { JobProvider } from './job_provider';
-import { hasDownloadableArtifacts } from '../../utils/has_downloadable_artifacts';
-import { ProjectInRepository } from '../../gitlab/new_project';
 
 const first = <T>(a: T[]): T | undefined => a[0];
 

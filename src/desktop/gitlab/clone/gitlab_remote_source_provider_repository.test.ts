@@ -1,8 +1,8 @@
 import { accountService } from '../../accounts/account_service';
 import { API } from '../../api/git';
-import { GitLabRemoteSourceProviderRepository } from './gitlab_remote_source_provider_repository';
 import { FakeGitExtension } from '../../test_utils/fake_git_extension';
 import { createTokenAccount } from '../../test_utils/entities';
+import { GitLabRemoteSourceProviderRepository } from './gitlab_remote_source_provider_repository';
 
 jest.mock('../../accounts/account_service');
 

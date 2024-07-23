@@ -1,8 +1,10 @@
-const sinon = require('sinon');
 const assert = require('assert');
+const { EOL } = require('os');
+const sinon = require('sinon');
 const vscode = require('vscode');
 const { http, HttpResponse } = require('msw');
-const { EOL } = require('os');
+const { USER_COMMANDS } = require('../../src/desktop/command_names');
+const { fromMergedYamlUri } = require('../../src/desktop/ci/merged_yaml_uri');
 const validCiLintResponse = require('./fixtures/rest/ci_lint_valid.json');
 const invalidCiLintResponse = require('./fixtures/rest/ci_lint_invalid.json');
 const { getServer } = require('./test_infrastructure/mock_server');
@@ -13,8 +15,6 @@ const {
   getRepositoryRoot,
   insertTextIntoActiveEditor,
 } = require('./test_infrastructure/helpers');
-const { USER_COMMANDS } = require('../../src/desktop/command_names');
-const { fromMergedYamlUri } = require('../../src/desktop/ci/merged_yaml_uri');
 
 describe('CI Lint commands', async () => {
   let server;

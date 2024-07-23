@@ -5,9 +5,9 @@ import {
   AI_ASSISTED_CODE_SUGGESTIONS_LANGUAGES,
 } from '../code_suggestions/constants';
 import { CustomQuery } from '../gitlab/custom_query';
-import { getConfigurationTargetForKey } from './get_configuration_target_for_key';
 import { FeatureFlag } from '../feature_flags/constants';
 import { isArrayOfString, isBoolean, isRecordOfStringBoolean, isString } from './type_predicates';
+import { getConfigurationTargetForKey } from './get_configuration_target_for_key';
 
 // These constants represent `settings.json` keys. Other constants belong to `constants.ts`.
 export const GITLAB_DEBUG_MODE = 'gitlab.debug';

@@ -4,9 +4,9 @@ import { activateCommon } from '../common/main';
 import * as featureFlags from '../common/feature_flags';
 import { LanguageServerManager } from '../common/language_server/language_server_manager';
 import { CodeSuggestions } from '../common/code_suggestions/code_suggestions';
+import { WEB_IDE_EXTENSION_ID, WebIDEExtension } from '../common/platform/web_ide';
 import { browserLanguageClientFactory } from './language_server/browser_language_client_factory';
 import { createDependencyContainer } from './dependency_container_browser';
-import { WEB_IDE_EXTENSION_ID, WebIDEExtension } from '../common/platform/web_ide';
 
 export const activate = async (context: vscode.ExtensionContext) => {
   const webIdeExtension =

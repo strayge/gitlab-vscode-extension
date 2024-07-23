@@ -3,9 +3,9 @@ import { groupBy } from 'lodash';
 import { ItemModel } from '../item_model';
 
 import { GqlSecurityFinding } from '../../../gitlab/security_findings/api/get_security_finding_report';
+import { ProjectInRepository } from '../../../gitlab/new_project';
 import { SecurityFindingSeverityGroup } from './security_finding_severity_group_item';
 import { Severity } from './severity_to_icon';
-import { ProjectInRepository } from '../../../gitlab/new_project';
 import { SecurityResultsType } from './constants';
 
 export type SecurityFindingGroupType = 'ADDED' | 'FIXED';

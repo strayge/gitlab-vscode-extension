@@ -1,5 +1,5 @@
-import * as vscode from 'vscode';
 import NodeEmitter from 'events';
+import * as vscode from 'vscode';
 
 /**
  * This is an arbitrary name. The node event emitter supports multiple

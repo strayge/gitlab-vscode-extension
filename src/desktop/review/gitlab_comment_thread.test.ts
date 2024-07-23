@@ -1,15 +1,15 @@
 import * as vscode from 'vscode';
-import { GitLabCommentThread } from './gitlab_comment_thread';
 import {
   discussionOnDiff,
   noteOnDiff,
-} from '../../../test/integration/fixtures/graphql/discussions.js';
-import { GitLabComment } from './gitlab_comment';
+} from '../../../test/integration/fixtures/graphql/discussions';
 import { GitLabService } from '../gitlab/gitlab_service';
 import { mr } from '../test_utils/entities';
 import { GqlTextDiffNote } from '../gitlab/graphql/shared';
 import { GqlTextDiffDiscussion } from '../gitlab/graphql/get_discussions';
 import { cancelFailedComment, CommentWithThread } from '../commands/mr_discussion_commands';
+import { GitLabComment } from './gitlab_comment';
+import { GitLabCommentThread } from './gitlab_comment_thread';
 
 describe('GitLabCommentThread', () => {
   let gitlabCommentThread: GitLabCommentThread;

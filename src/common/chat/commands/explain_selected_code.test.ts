@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import { GitLabChatController } from '../gitlab_chat_controller';
-import { explainSelectedCode } from './explain_selected_code';
 import { createFakePartial } from '../../test_utils/create_fake_partial';
+import { explainSelectedCode } from './explain_selected_code';
 
 let selectedTextValue: string | null = 'selectedText';
 const filenameValue = 'filename';
@@ -20,6 +20,10 @@ describe('explainSelectedCode', () => {
     controller = createFakePartial<GitLabChatController>({
       processNewUserRecord: jest.fn(),
     });
+  });
+
+  afterEach(() => {
+    jest.resetAllMocks();
   });
 
   it('creates new "Explain this code" record', async () => {
@@ -49,6 +53,6 @@ describe('explainSelectedCode', () => {
 
     await explainSelectedCode(controller);
 
-    expect(controller.processNewUserRecord).not.toHaveBeenCalled;
+    expect(controller.processNewUserRecord).not.toHaveBeenCalled();
   });
 });

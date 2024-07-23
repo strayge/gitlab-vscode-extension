@@ -8,12 +8,14 @@
 /* eslint-disable no-bitwise */
 
 import * as vscode from 'vscode';
-import * as ansi from './ansi';
 import { JOB_LOG_URI_SCHEME } from '../constants';
+import * as ansi from './ansi';
 import { fromJobLogUri } from './job_log_uri';
 import { jobLogCache, JobTraceSection } from './job_log_cache';
 
 function upsert<K, V>(map: Map<K, V>, key: K, value: V): V {
+  // TODO: The function is called upsert, but it actually either insert the value, or returns the existing value. Is it intended?
+  // eslint-disable-next-line no-sequences
   return map.get(key) ?? (map.set(key, value), value);
 }
 
@@ -71,7 +73,7 @@ function parseSectionDirective(
     const tokens = rawLine.substring(index).split(':', 3);
     const key = tokens[2]?.split('\r', 2)[0];
 
-    return { time: +tokens[1], key };
+    return { time: Number(tokens[1]), key };
   }
   return null;
 }
@@ -107,7 +109,6 @@ export class AnsiDecorationProvider {
     return undefined;
   }
 
-  // eslint-disable-next-line class-methods-use-this
   async provideDecorationsForPrettifiedAnsi(
     rawJobTrace: string,
     isRunning: boolean,

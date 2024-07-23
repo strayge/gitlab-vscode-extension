@@ -2,14 +2,14 @@ import * as vscode from 'vscode';
 import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
 import { getJobMetadata, getPipelineMetadata } from '../../gitlab/ci_status_metadata';
-import { ItemModel } from './item_model';
-import { StageItemModel } from './stage_item_model';
 import { compareBy } from '../../../common/utils/compare_by';
 import { hasDownloadableArtifacts } from '../../utils/has_downloadable_artifacts';
-import { JobProvider } from './job_provider';
-import { PipelineProvider } from './pipeline_provider';
 import { ProjectInRepository, ProjectInRepositoryProvider } from '../../gitlab/new_project';
 import { openInBrowserCommand } from '../../utils/open_in_browser_command';
+import { ItemModel } from './item_model';
+import { StageItemModel } from './stage_item_model';
+import { JobProvider } from './job_provider';
+import { PipelineProvider } from './pipeline_provider';
 
 dayjs.extend(relativeTime);
 /** removes duplicates based on === equality. Can be replaced with lodash. */

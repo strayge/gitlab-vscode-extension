@@ -1,5 +1,5 @@
-import { hasDownloadableArtifacts } from './has_downloadable_artifacts';
 import { job, artifact } from '../test_utils/entities';
+import { hasDownloadableArtifacts } from './has_downloadable_artifacts';
 
 const traceArtifact = { ...artifact, file_type: 'trace' };
 const metadataArtifact = { ...artifact, file_type: 'metadata' };

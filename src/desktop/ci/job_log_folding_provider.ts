@@ -3,7 +3,6 @@ import { jobLogCache } from './job_log_cache';
 import { fromJobLogUri } from './job_log_uri';
 
 export class JobLogFoldingProvider implements vscode.FoldingRangeProvider {
-  // eslint-disable-next-line class-methods-use-this
   provideFoldingRanges(
     document: vscode.TextDocument,
   ): vscode.ProviderResult<vscode.FoldingRange[]> {

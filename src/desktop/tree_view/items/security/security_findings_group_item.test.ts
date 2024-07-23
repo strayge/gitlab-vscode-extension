@@ -1,9 +1,9 @@
-import { SecurityFindingsGroupItem } from './security_findings_group_item';
 import {
   securityFindingAdded,
   securityFindingFixed,
   projectInRepository,
 } from '../../../test_utils/entities';
+import { SecurityFindingsGroupItem } from './security_findings_group_item';
 
 describe('SecurityFindingsGroupItem', () => {
   describe('tree item', () => {

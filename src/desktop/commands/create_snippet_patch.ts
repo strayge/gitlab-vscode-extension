@@ -1,14 +1,14 @@
-import * as vscode from 'vscode';
 import assert from 'assert';
-import * as openers from './openers';
-import { VISIBILITY_OPTIONS } from './create_snippet';
+import * as vscode from 'vscode';
 import { PATCH_FILE_SUFFIX, PATCH_TITLE_PREFIX } from '../constants';
-import { ProjectCommand } from './run_with_valid_project';
 import { getLastCommitSha } from '../git/get_last_commit_sha';
 import { getTrackingBranchName } from '../git/get_tracking_branch_name';
 import { getGitLabService } from '../gitlab/get_gitlab_service';
 import { Repository } from '../api/git';
 import { getTagsForHead } from '../git/get_tags_for_head';
+import { ProjectCommand } from './run_with_valid_project';
+import * as openers from './openers';
+import { VISIBILITY_OPTIONS } from './create_snippet';
 
 async function getCommitDescriptor(rawRepository: Repository): Promise<string> {
   const commit = getLastCommitSha(rawRepository);

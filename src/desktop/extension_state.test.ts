@@ -1,11 +1,11 @@
 import * as vscode from 'vscode';
+import { Account } from '../common/platform/gitlab_account';
+import { GitLabPlatformManager } from '../common/platform/gitlab_platform';
+import { createFakePartial } from '../common/test_utils/create_fake_partial';
 import { ExtensionState } from './extension_state';
 import { accountService } from './accounts/account_service';
 import { gitExtensionWrapper } from './git/git_extension_wrapper';
-import { Account } from '../common/platform/gitlab_account';
-import { GitLabPlatformManager } from '../common/platform/gitlab_platform';
 import { createTokenAccount } from './test_utils/entities';
-import { createFakePartial } from '../common/test_utils/create_fake_partial';
 
 jest.mock('../common/chat/utils/chat_availability_utils');
 
