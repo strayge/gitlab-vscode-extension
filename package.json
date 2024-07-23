@@ -414,7 +414,7 @@
     "test:integration": "npm run prepare:test:integration && node ./dist-desktop/test/runTest.js",
     "prettier-package-json": "prettier --write package.json",
     "prettier": "prettier --write '**/*.{js,ts,mjs,vue,json,md}'",
-    "autofix": "npm run clean && eslint --fix . && npm run prettier && cd webviews/vue3 && npm run lint && npm run format",
+    "autofix": "npm run clean && eslint --fix . && npm run prettier && npm run --prefix webviews/vue3 autofix",
     "update-ci-variables": "node ./scripts/update_ci_variables.js",
     "create-test-workspace": "npm run build:desktop && node ./scripts/create_workspace_for_test_debugging.js",
     "version": "conventional-changelog -p angular -i CHANGELOG.md -s && git add CHANGELOG.md",
