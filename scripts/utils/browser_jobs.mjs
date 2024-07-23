@@ -1,8 +1,8 @@
 import path from 'node:path';
+import { ENVIRONMENTS } from '../constants.mjs';
 import { root, run } from './run_utils.mjs';
 import { createBrowserPackageJson } from './packages.mjs';
 import { prepareWebviews, generateAssets, writePackageJson, commonJobs } from './common_jobs.mjs';
-import { ENVIRONMENTS } from '../constants.mjs';
 
 const browserWebviews = {
   vue3: [],
@@ -13,7 +13,6 @@ function typecheck(signal) {
   return run('tsc', ['-p', root, '--noEmit'], { cancelSignal: signal });
 }
 
-// eslint-disable-next-line default-param-last
 async function buildExtension(args = [], signal) {
   await typecheck(signal);
   await run(
@@ -48,4 +47,5 @@ export async function buildBrowser() {
   ]);
 }
 
+// eslint-disable-next-line import/no-default-export
 export default {};

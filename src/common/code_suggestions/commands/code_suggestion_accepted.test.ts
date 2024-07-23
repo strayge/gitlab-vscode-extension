@@ -1,9 +1,9 @@
-import { codeSuggestionAccepted } from './code_suggestion_accepted';
 import { codeSuggestionsTelemetry } from '../code_suggestions_telemetry';
 import {
   CodeSuggestionsTelemetryManager,
   CodeSuggestionTelemetryState,
 } from '../code_suggestions_telemetry_manager';
+import { codeSuggestionAccepted } from './code_suggestion_accepted';
 
 jest.mock('../code_suggestions_telemetry_manager', () => ({
   CodeSuggestionsTelemetryManager: {

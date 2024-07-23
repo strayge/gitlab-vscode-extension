@@ -1,8 +1,8 @@
 import * as vscode from 'vscode';
 import { GitLabPlatformManager } from '../platform/gitlab_platform';
 import { gitlabPlatformForAccount, gitlabPlatformForProject } from '../test_utils/entities';
-import { CodeSuggestions } from './code_suggestions';
 import { createFakePartial } from '../test_utils/create_fake_partial';
+import { CodeSuggestions } from './code_suggestions';
 import { CodeSuggestionsStateManager } from './code_suggestions_state_manager';
 
 jest.mock('./code_suggestions_state_manager', () => ({

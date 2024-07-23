@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable @typescript-eslint/no-unused-vars */
-/* eslint-disable class-methods-use-this */
+
 import * as vscode from 'vscode';
 
 export abstract class ReadOnlyFileSystem implements vscode.FileSystemProvider {

@@ -1,4 +1,4 @@
-/* eslint-disable max-classes-per-file, @typescript-eslint/no-explicit-any */
+/* eslint-disable max-classes-per-file */
 import * as vscode from 'vscode';
 import { API, Repository } from '../api/git';
 import { EventEmitter } from './event_emitter';

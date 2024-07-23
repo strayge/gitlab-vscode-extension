@@ -8,12 +8,11 @@ import {
   projectInRepository,
   securityReportComparer,
 } from '../test_utils/entities';
+import { getExtensionConfiguration } from '../../common/utils/extension_configuration';
+import { FeatureFlag, isEnabled } from '../../common/feature_flags';
 import { CurrentBranchDataProvider } from './current_branch_data_provider';
 import { ItemModel } from './items/item_model';
 import { PipelineItemModel } from './items/pipeline_item_model';
-import { asMock } from '../test_utils/as_mock';
-import { getExtensionConfiguration } from '../../common/utils/extension_configuration';
-import { FeatureFlag, isEnabled } from '../../common/feature_flags';
 
 jest.mock('./items/mr_item_model');
 jest.mock('./items/pipeline_item_model');
@@ -46,7 +45,7 @@ describe('CurrentBranchDataProvider', () => {
 
   describe('instance', () => {
     beforeEach(async () => {
-      asMock(getExtensionConfiguration).mockReturnValue({ featureFlags: {} });
+      jest.mocked(getExtensionConfiguration).mockReturnValue({ featureFlags: {} } as any);
       currentBranchProvider = new CurrentBranchDataProvider();
       await currentBranchProvider.refresh(branchState);
       [pipelineItem, mrItem] = (await currentBranchProvider.getChildren(undefined)).filter(

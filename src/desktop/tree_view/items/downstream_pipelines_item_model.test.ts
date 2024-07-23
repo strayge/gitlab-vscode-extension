@@ -1,9 +1,9 @@
-import * as vscode from 'vscode';
 import assert from 'assert';
-import { DownstreamPipelinesItemModel } from './downstream_pipelines_item_model';
+import * as vscode from 'vscode';
 import { pipeline, job, projectInRepository } from '../../test_utils/entities';
-import { PipelineItemModel } from './pipeline_item_model';
 import { VS_COMMANDS } from '../../command_names';
+import { DownstreamPipelinesItemModel } from './downstream_pipelines_item_model';
+import { PipelineItemModel } from './pipeline_item_model';
 
 describe('DownstreamItemModel', () => {
   const bridges: RestBridge[] = [

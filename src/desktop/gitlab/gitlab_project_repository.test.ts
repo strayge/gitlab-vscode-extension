@@ -2,7 +2,6 @@ import { GitExtensionWrapper } from '../git/git_extension_wrapper';
 import { createRemoteUrlPointers, GitRepositoryImpl } from '../git/new_git';
 import { log } from '../../common/log';
 import { AccountService } from '../accounts/account_service';
-import { asMock } from '../test_utils/as_mock';
 import { createTokenAccount } from '../test_utils/entities';
 import { createFakeRepository } from '../test_utils/fake_git_extension';
 import { GitLabProject } from '../../common/platform/gitlab_project';
@@ -261,13 +260,15 @@ describe('gitlab_project_repository', () => {
       it('logs an issue when the remote does not exist', async () => {
         await initializeProjectsWithSetting({ remoteName: 'nonexistent' });
 
-        expect(asMock(log.warn).mock.calls[0][0]).toMatch(/unable to find remote nonexistent/i);
+        expect(jest.mocked(log.warn).mock.calls[0][0]).toMatch(
+          /unable to find remote nonexistent/i,
+        );
       });
 
       it('logs an issue when credentials do not exist', async () => {
         await initializeProjectsWithSetting({ accountId: 'nonexistent' });
 
-        expect(asMock(log.warn).mock.calls[0][0]).toMatch(
+        expect(jest.mocked(log.warn).mock.calls[0][0]).toMatch(
           /unable to find credentials for account nonexistent/i,
         );
       });
@@ -275,7 +276,7 @@ describe('gitlab_project_repository', () => {
       it('logs an issue when project cannot be fetched', async () => {
         await initializeProjectsWithSetting({ namespaceWithPath: 'nonexistent' });
 
-        expect(asMock(log.warn).mock.calls[0][0]).toMatch(
+        expect(jest.mocked(log.warn).mock.calls[0][0]).toMatch(
           /unable to fetch selected project nonexistent/i,
         );
       });
@@ -301,7 +302,7 @@ describe('gitlab_project_repository', () => {
         selectedProjectSettings: [],
         onSelectedProjectsChange: jest.fn(),
       };
-      asMock(tryToGetProjectFromInstance).mockImplementation(fakeGetProject);
+      jest.mocked(tryToGetProjectFromInstance).mockImplementation(fakeGetProject);
       projects = {
         'https://gitlab.com-abc': ['gitlab-org/gitlab-vscode-extension'],
       };

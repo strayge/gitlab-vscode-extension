@@ -1,8 +1,8 @@
 import * as vscode from 'vscode';
-import { AccountService } from './accounts/account_service';
-import { gitExtensionWrapper } from './git/git_extension_wrapper';
 import { GitLabPlatformManager } from '../common/platform/gitlab_platform';
 import { log } from '../common/log';
+import { AccountService } from './accounts/account_service';
+import { gitExtensionWrapper } from './git/git_extension_wrapper';
 
 const openRepositoryCount = (): number => gitExtensionWrapper.gitRepositories.length;
 export class ExtensionState {

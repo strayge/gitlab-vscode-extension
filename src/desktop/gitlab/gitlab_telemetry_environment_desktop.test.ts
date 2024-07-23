@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
-import { GitLabTelemetryEnvironmentDesktop } from './gitlab_telemetry_environment_desktop';
 import { createTelemetryChangeTrigger } from '../../common/test_utils/vscode_fakes';
+import { GitLabTelemetryEnvironmentDesktop } from './gitlab_telemetry_environment_desktop';
 
 describe('GitLabTelemetryEnvironmentDesktop', () => {
   let telemetryEnvironmentDesktop: GitLabTelemetryEnvironmentDesktop;

@@ -1,13 +1,12 @@
-/* eslint-disable class-methods-use-this */
-import * as vscode from 'vscode';
 import assert from 'assert';
-import { fromReviewUri, ReviewParams, isEmptyFileUri } from './review_uri';
+import * as vscode from 'vscode';
 import { gitlabProjectRepository } from '../gitlab/gitlab_project_repository';
 import { getFileContent, getFileSize } from '../git/get_file_content';
 import { ReadOnlyFileSystem } from '../remotefs/readonly_file_system';
 import { getGitLabService } from '../gitlab/get_gitlab_service';
 import { log } from '../../common/log';
 import { ProjectInRepository } from '../gitlab/new_project';
+import { fromReviewUri, ReviewParams, isEmptyFileUri } from './review_uri';
 
 type RegisterOptions = Parameters<typeof vscode.workspace.registerFileSystemProvider>[2];
 

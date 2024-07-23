@@ -64,7 +64,7 @@ async function lintMr() {
     return isConventional(CI_MERGE_REQUEST_TITLE).then(Array.of);
   }
   console.log('INFO: Checking all commits that will be added by this MR.');
-  return Promise.all(commits.map(isConventional));
+  return Promise.all(commits.map(commit => isConventional(commit)));
 }
 
 async function run() {

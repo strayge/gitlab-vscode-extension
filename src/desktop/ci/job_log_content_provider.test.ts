@@ -2,14 +2,13 @@ import { promises as fs } from 'fs';
 import * as path from 'path';
 import { getGitLabService } from '../gitlab/get_gitlab_service';
 import { GitLabService } from '../gitlab/gitlab_service';
-import { asMock } from '../test_utils/as_mock';
+import { gitlabProjectRepository } from '../gitlab/gitlab_project_repository';
+import { job, projectInRepository } from '../test_utils/entities';
+import { BranchState, currentBranchRefresher } from '../current_branch_refresher';
 import { toJobLogUri } from './job_log_uri';
 
 import { JobLogContentProvider } from './job_log_content_provider';
-import { gitlabProjectRepository } from '../gitlab/gitlab_project_repository';
-import { job, projectInRepository } from '../test_utils/entities';
 import { jobLogCache } from './job_log_cache';
-import { BranchState, currentBranchRefresher } from '../current_branch_refresher';
 
 jest.mock('../current_branch_refresher');
 jest.mock('../gitlab/get_gitlab_service');
@@ -29,9 +28,11 @@ describe('JobLogContentProvider', () => {
         return { rawTrace, eTag: '' };
       },
     };
-    asMock(getGitLabService).mockReturnValue(gitlabService);
-    asMock(gitlabProjectRepository.getProjectOrFail).mockReturnValue(projectInRepository);
-    asMock(currentBranchRefresher.getOrRetrieveState).mockReturnValue({ type: 'invalid' });
+    jest.mocked(getGitLabService).mockReturnValue(gitlabService as any);
+    jest.mocked(gitlabProjectRepository.getProjectOrFail).mockReturnValue(projectInRepository);
+    jest
+      .mocked(currentBranchRefresher.getOrRetrieveState)
+      .mockReturnValue({ type: 'invalid' } as any);
   });
 
   afterEach(() => {
@@ -66,7 +67,7 @@ describe('JobLogContentProvider', () => {
       userInitiated: false,
       jobs: [{ ...job, id: 123, status: 'running' }],
     };
-    asMock(currentBranchRefresher.getOrRetrieveState).mockReturnValue(state);
+    jest.mocked(currentBranchRefresher.getOrRetrieveState).mockResolvedValue(state);
 
     await new JobLogContentProvider().provideTextDocumentContent(uri);
 

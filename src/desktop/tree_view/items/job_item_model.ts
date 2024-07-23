@@ -2,14 +2,14 @@ import * as vscode from 'vscode';
 import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
 import { getJobMetadata } from '../../gitlab/ci_status_metadata';
-import { ItemModel } from './item_model';
 import { openInBrowserCommand } from '../../utils/open_in_browser_command';
-import { JobProvider } from './job_provider';
 import { ProjectInRepository } from '../../gitlab/new_project';
 import { hasDownloadableArtifacts } from '../../utils/has_downloadable_artifacts';
 import { toJobLogUri } from '../../ci/job_log_uri';
 import { USER_COMMANDS, VS_COMMANDS } from '../../command_names';
 import { hasTraceAvailable } from '../../utils/has_trace_available';
+import { JobProvider } from './job_provider';
+import { ItemModel } from './item_model';
 
 dayjs.extend(relativeTime);
 
@@ -91,7 +91,6 @@ export class JobItemModel extends ItemModel implements JobProvider {
     return item;
   }
 
-  // eslint-disable-next-line class-methods-use-this
   async getChildren(): Promise<ItemModel[]> {
     return [];
   }

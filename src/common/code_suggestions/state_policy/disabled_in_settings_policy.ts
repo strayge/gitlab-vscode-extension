@@ -1,10 +1,10 @@
 import vscode from 'vscode';
-import { StatePolicy, VisibleState } from './state_policy';
 import {
   AI_ASSISTED_CODE_SUGGESTIONS_MODE,
   getAiAssistedCodeSuggestionsConfiguration,
 } from '../../utils/extension_configuration';
 import { diffEmitter } from '../diff_emitter';
+import { StatePolicy, VisibleState } from './state_policy';
 
 export const DISABLED_VIA_SETTINGS: VisibleState = 'code-suggestions-global-disabled-via-settings';
 

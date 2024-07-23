@@ -3,10 +3,10 @@ import { CS_DISABLED_PROJECT_CHECK_INTERVAL } from '../constants';
 import { getProjectCodeSuggestionsEnabled } from '../api/get_project_code_suggestions_enabled';
 import { GitLabPlatform, GitLabPlatformForProject } from '../../platform/gitlab_platform';
 import { log } from '../../log';
-import { PassiveCache } from './passive_cache';
-import { StatePolicy } from './state_policy';
 import { GitLabPlatformManagerForCodeSuggestions } from '../gitlab_platform_manager_for_code_suggestions';
 import { diffEmitter } from '../diff_emitter';
+import { PassiveCache } from './passive_cache';
+import { StatePolicy } from './state_policy';
 
 export const DISABLED_BY_PROJECT = 'code-suggestions-disabled-by-project';
 

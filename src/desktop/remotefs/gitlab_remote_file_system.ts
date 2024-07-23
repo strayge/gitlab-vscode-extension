@@ -1,5 +1,5 @@
-import * as vscode from 'vscode';
 import assert from 'assert';
+import * as vscode from 'vscode';
 import { REMOTE_URI_SCHEME } from '../constants';
 import { FetchError } from '../../common/errors/fetch_error';
 import { GitLabService } from '../gitlab/gitlab_service';
@@ -7,8 +7,8 @@ import { handleError } from '../../common/errors/handle_error';
 import { accountService } from '../accounts/account_service';
 import { HelpError, README_SECTIONS } from '../errors/help_error';
 import { removeTrailingSlash } from '../utils/remove_trailing_slash';
-import { ReadOnlyFileSystem } from './readonly_file_system';
 import { getGitLabServiceForAccount } from '../gitlab/get_gitlab_service';
+import { ReadOnlyFileSystem } from './readonly_file_system';
 
 export function newGitLabService(instance: vscode.Uri): GitLabService {
   const instanceUrl = removeTrailingSlash(instance.toString());
@@ -184,7 +184,6 @@ export class GitLabRemoteFileSystem extends ReadOnlyFileSystem {
     return Buffer.from(file);
   }
 
-  /* eslint-disable class-methods-use-this */
   async stat(uri: vscode.Uri): Promise<vscode.FileStat> {
     try {
       return await GitLabRemoteFileSystem.stat(uri);
@@ -217,5 +216,4 @@ export class GitLabRemoteFileSystem extends ReadOnlyFileSystem {
       throw e;
     }
   }
-  /* eslint-enable class-methods-use-this */
 }

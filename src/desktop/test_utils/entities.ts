@@ -3,7 +3,6 @@ import { CustomQueryType } from '../../common/gitlab/custom_query_type';
 import { ProjectInRepository } from '../gitlab/new_project';
 import { ReviewParams as ReviewUriParams } from '../review/review_uri';
 import { makeAccountId, OAuthAccount, TokenAccount } from '../../common/platform/gitlab_account';
-import { createFakeRepository } from './fake_git_extension';
 import { GqlSecurityReportFinding } from '../gitlab/graphql/get_security_finding';
 import { GqlProjectWithRepoInfo } from '../gitlab/api/get_projects_with_repository_info';
 import {
@@ -11,6 +10,7 @@ import {
   GqlSecurityFinding,
 } from '../gitlab/security_findings/api/get_security_finding_report';
 import { project } from '../../common/test_utils/entities';
+import { createFakeRepository } from './fake_git_extension';
 
 export const issue: RestIssuable = {
   id: 1,

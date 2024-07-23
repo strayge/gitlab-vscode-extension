@@ -1,13 +1,12 @@
-import { gitlabPlatformManagerDesktop } from './gitlab_platform_desktop';
 import { getActiveProjectOrSelectOne, getActiveProject } from '../commands/run_with_valid_project';
 import { projectInRepository } from '../test_utils/entities';
 import { gqlProject, project } from '../../common/test_utils/entities';
-import { getGitLabService, getGitLabServiceForAccount } from './get_gitlab_service';
-import { asMock } from '../test_utils/as_mock';
 import { GetRequest } from '../../common/platform/web_ide';
-import { pickAccount } from './pick_account';
 import { testCredentials } from '../test_utils/test_credentials';
 import { Credentials } from '../../common/platform/gitlab_account';
+import { pickAccount } from './pick_account';
+import { getGitLabService, getGitLabServiceForAccount } from './get_gitlab_service';
+import { gitlabPlatformManagerDesktop } from './gitlab_platform_desktop';
 
 jest.mock('./pick_account', () => ({
   pickAccount: jest.fn(),
@@ -149,7 +148,7 @@ describe('gitlabPlatformManagerDesktop', () => {
     });
 
     it('calls fetchFromApi', async () => {
-      asMock(getActiveProject).mockResolvedValue(projectInRepository);
+      jest.mocked(getActiveProject).mockReturnValue(projectInRepository);
       const platform = await gitlabPlatformManagerDesktop.getForActiveProject(false);
       const result = await platform?.fetchFromApi(req);
       expect(result).toBe(gqlProject);

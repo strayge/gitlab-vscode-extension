@@ -1,10 +1,10 @@
 import * as vscode from 'vscode';
-import { ItemModel } from './item_model';
 import { ProjectInRepository } from '../../gitlab/new_project';
-import { PipelineItemModel } from './pipeline_item_model';
 import { getPipelineMetadata } from '../../gitlab/ci_status_metadata';
 import { compareBy } from '../../../common/utils/compare_by';
 import { notNullOrUndefined } from '../../../common/utils/not_null_or_undefined';
+import { PipelineItemModel } from './pipeline_item_model';
+import { ItemModel } from './item_model';
 
 export class DownstreamPipelinesItemModel extends ItemModel {
   projectInRepository: ProjectInRepository;

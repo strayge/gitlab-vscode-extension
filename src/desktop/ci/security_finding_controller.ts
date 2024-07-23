@@ -1,6 +1,6 @@
-import * as vscode from 'vscode';
 import * as path from 'path';
 import assert from 'assert';
+import * as vscode from 'vscode';
 import { WEBVIEW_SECURITY_FINDING } from '../constants';
 import { GqlSecurityFinding } from '../gitlab/security_findings/api/get_security_finding_report';
 import { prepareWebviewSource } from '../../common/utils/webviews/prepare_webview_source';
@@ -70,7 +70,7 @@ export class SecurityFindingWebviewController implements RepositoryRootWebviewPr
     const { title } = finding;
     panel.title = title;
     panel.iconPath = vscode.Uri.file(
-      path.join(this.#context!.extensionPath, 'assets', 'images', 'dark', 'vulnerabilities.svg'),
+      path.join(this.#context?.extensionPath, 'assets', 'images', 'dark', 'vulnerabilities.svg'),
     );
 
     panel.webview.html = await prepareWebviewSource(
@@ -105,7 +105,6 @@ export class SecurityFindingWebviewController implements RepositoryRootWebviewPr
     return panel;
   }
 
-  // eslint-disable-next-line class-methods-use-this
   matchesViewType(viewType: string): boolean {
     return viewType === `mainThreadWebview-security`;
   }

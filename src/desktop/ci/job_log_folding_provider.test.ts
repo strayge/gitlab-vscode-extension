@@ -1,10 +1,9 @@
-import * as vscode from 'vscode';
 import { promises as fs } from 'fs';
 import * as path from 'path';
+import * as vscode from 'vscode';
 import { AnsiDecorationProvider } from './ansi_decoration_provider';
 import { jobLogCache } from './job_log_cache';
 import { JobLogFoldingProvider } from './job_log_folding_provider';
-import { asMock } from '../test_utils/as_mock';
 
 describe('JobLogFoldingProvider', () => {
   afterEach(() => {
@@ -13,9 +12,9 @@ describe('JobLogFoldingProvider', () => {
   });
 
   it('returns folding ranges', async () => {
-    asMock(vscode.workspace.openTextDocument).mockResolvedValue({
+    jest.mocked(vscode.workspace.openTextDocument).mockResolvedValue({
       uri: { query: JSON.stringify({ job: 123 }) },
-    });
+    } as any);
 
     const rawTrace = await fs.readFile(
       path.join(__dirname, '..', 'test_utils', 'raw_trace.log'),

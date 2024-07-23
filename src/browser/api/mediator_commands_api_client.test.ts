@@ -1,10 +1,10 @@
 import * as vscode from 'vscode';
-import { MediatorCommandsApiClient } from './mediator_commands_api_client';
 import {
   ApiRequest,
   COMMAND_FETCH_FROM_API,
   COMMAND_MEDIATOR_TOKEN,
 } from '../../common/platform/web_ide';
+import { MediatorCommandsApiClient } from './mediator_commands_api_client';
 
 const TEST_REQUEST: ApiRequest<string> = {
   type: 'rest',

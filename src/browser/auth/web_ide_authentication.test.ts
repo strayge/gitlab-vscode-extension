@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
-import { WebIdeAuthentication } from './web_ide_authentication';
 import { WEB_IDE_AUTH_PROVIDER_ID, WEB_IDE_AUTH_SCOPE } from '../../common/platform/web_ide';
+import { WebIdeAuthentication } from './web_ide_authentication';
 
 const INIT_AUTH_SESSION: vscode.AuthenticationSession = {
   accessToken: 'test-access-token',

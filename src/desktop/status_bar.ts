@@ -1,10 +1,10 @@
-import * as vscode from 'vscode';
 import assert = require('assert');
+import * as vscode from 'vscode';
+import { createStatusBarItem } from '../common/utils/status_bar_item';
 import * as openers from './commands/openers';
 import { PROGRAMMATIC_COMMANDS, USER_COMMANDS } from './command_names';
 import { currentBranchRefresher, TreeState } from './current_branch_refresher';
 import { ProjectInRepository } from './gitlab/new_project';
-import { createStatusBarItem } from '../common/utils/status_bar_item';
 
 // FIXME: if you are touching this configuration statement, move the configuration to extension_configuration.ts
 const {
@@ -93,6 +93,7 @@ export class StatusBar {
           if (selection === 'View in GitLab') {
             await openers.openCurrentPipeline(projectInRepository);
           }
+          return undefined;
         });
     }
 

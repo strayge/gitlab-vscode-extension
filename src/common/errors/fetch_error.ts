@@ -1,9 +1,9 @@
 /* eslint max-classes-per-file: 0 */
 
-import { stackToArray, DetailedError } from './common';
 import { ResponseError } from '../platform/web_ide';
 import { REQUEST_TIMEOUT_MILLISECONDS } from '../constants';
 import { extractURL } from '../utils/extract_url';
+import { stackToArray, DetailedError } from './common';
 
 const getErrorType = (body: string): string | unknown => {
   try {

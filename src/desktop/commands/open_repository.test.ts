@@ -6,8 +6,8 @@ import { pickAccount } from '../gitlab/pick_account';
 import { pickProject } from '../gitlab/pick_project';
 import { accountService } from '../accounts/account_service';
 import { testCredentials } from '../test_utils/test_credentials';
-import { openRepository } from './open_repository';
 import { projectWithRepositoryInfo } from '../test_utils/entities';
+import { openRepository } from './open_repository';
 
 jest.mock('../accounts/account_service');
 jest.mock('../gitlab/pick_account');

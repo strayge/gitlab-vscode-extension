@@ -2,8 +2,8 @@ import * as vscode from 'vscode';
 import { ItemModel } from '../item_model';
 
 import { GqlSecurityFindingReportComparer } from '../../../gitlab/security_findings/api/get_security_finding_report';
-import { SecurityFindingsGroupItem } from './security_findings_group_item';
 import { ProjectInRepository } from '../../../gitlab/new_project';
+import { SecurityFindingsGroupItem } from './security_findings_group_item';
 import { SecurityResultsType, securityResultsLabels } from './constants';
 
 export class SecurityResultsItemModel extends ItemModel {

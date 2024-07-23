@@ -1,7 +1,7 @@
 import { createOAuthAccount } from '../../test_utils/entities';
 import { AccountService } from '../account_service';
-import { GitLabAuthenticationProvider } from './gitlab_authentication_provider';
 import { createExtensionContext } from '../../../common/test_utils/entities';
+import { GitLabAuthenticationProvider } from './gitlab_authentication_provider';
 
 jest.mock('../../commands/openers');
 jest.mock('../../gitlab/gitlab_service');

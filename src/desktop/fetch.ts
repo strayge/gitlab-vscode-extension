@@ -1,9 +1,9 @@
-import * as vscode from 'vscode';
 import https from 'https';
 import http from 'http';
+import * as vscode from 'vscode';
 
-import { getHttpAgentOptions } from './gitlab/http/get_http_agent_options';
 import { log } from '../common/log';
+import { getHttpAgentOptions } from './gitlab/http/get_http_agent_options';
 
 const httpsAgent = new https.Agent(getHttpAgentOptions());
 const httpAgent = new http.Agent(getHttpAgentOptions());

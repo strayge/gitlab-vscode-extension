@@ -18,11 +18,11 @@ import {
 import { GitLabPlatformManagerForCodeSuggestions } from '../code_suggestions/gitlab_platform_manager_for_code_suggestions';
 import { CONFIG_NAMESPACE } from '../constants';
 import { DependencyContainer } from '../dependency_container';
+import { log } from '../log';
 import { LanguageClientFactory } from './client_factory';
 import { getClientContext } from './get_client_context';
 import { LanguageClientMiddleware } from './language_client_middleware';
 import { LanguageClientWrapper } from './language_client_wrapper';
-import { log } from '../log';
 
 export class LanguageServerManager {
   #client: BaseLanguageClient | undefined;

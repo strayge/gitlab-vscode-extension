@@ -1,5 +1,4 @@
 import { GitLabPlatformForAccount, GitLabPlatformManager } from '../platform/gitlab_platform';
-import { GitLabPlatformManagerForCodeSuggestions } from './gitlab_platform_manager_for_code_suggestions';
 import {
   account,
   gitlabPlatformForAccount,
@@ -11,8 +10,9 @@ import {
   getAiAssistedCodeSuggestionsConfiguration,
   setAiAssistedCodeSuggestionsConfiguration,
 } from '../utils/extension_configuration';
-import { GqlCurrentUser } from './api/get_code_suggestions_support';
 import { createFakePartial } from '../test_utils/create_fake_partial';
+import { GqlCurrentUser } from './api/get_code_suggestions_support';
+import { GitLabPlatformManagerForCodeSuggestions } from './gitlab_platform_manager_for_code_suggestions';
 
 jest.mock('../utils/extension_configuration');
 

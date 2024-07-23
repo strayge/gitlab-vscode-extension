@@ -1,11 +1,11 @@
 const assert = require('assert');
 const { graphql, HttpResponse } = require('msw');
-const projectsResponse = require('./fixtures/graphql/projects_with_repository_info.json');
-const { getServer } = require('./test_infrastructure/mock_server');
 const {
   GitLabRemoteSourceProvider,
 } = require('../../src/desktop/gitlab/clone/gitlab_remote_source_provider');
 const { accountService } = require('../../src/desktop/accounts/account_service');
+const projectsResponse = require('./fixtures/graphql/projects_with_repository_info.json');
+const { getServer } = require('./test_infrastructure/mock_server');
 
 const validateRemoteSource = remoteSources => {
   assert.strictEqual(remoteSources.length, 1);

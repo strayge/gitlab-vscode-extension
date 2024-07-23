@@ -3,6 +3,7 @@ const sinon = require('sinon');
 const vscode = require('vscode');
 const simpleGit = require('simple-git');
 const { graphql, HttpResponse } = require('msw');
+const { USER_COMMANDS } = require('../../src/desktop/command_names');
 const {
   snippetsResponse,
   snippetWithOneBlobResponse,
@@ -17,7 +18,6 @@ const {
   getRepositoryRoot,
   updateRepositoryStatus,
 } = require('./test_infrastructure/helpers');
-const { USER_COMMANDS } = require('../../src/desktop/command_names');
 
 describe('Insert snippet', async () => {
   let server;

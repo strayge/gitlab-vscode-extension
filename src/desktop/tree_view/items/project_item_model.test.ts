@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
-import { CustomQueryItemModel } from './custom_query_item_model';
 import { customQuery, projectInRepository } from '../../test_utils/entities';
+import { CustomQueryItemModel } from './custom_query_item_model';
 import { ProjectItemModel } from './project_item_model';
 
 describe('RepositoryItemModel', () => {

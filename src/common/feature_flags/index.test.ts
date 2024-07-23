@@ -3,13 +3,13 @@ import {
   ExtensionConfiguration,
   getExtensionConfiguration,
 } from '../utils/extension_configuration';
+import { createFakePartial } from '../test_utils/create_fake_partial';
 import {
   initializeFeatureFlagContext,
   isEnabled,
   FeatureFlag,
   FEATURE_FLAGS_DEFAULT_VALUES,
 } from './index';
-import { createFakePartial } from '../test_utils/create_fake_partial';
 
 jest.mock('../utils/extension_configuration');
 
@@ -60,7 +60,6 @@ describe('feature_flags/index', () => {
     });
 
     describe('when a feature flag setting changes', () => {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       let onDidChangeConfigurationListener: (e: vscode.ConfigurationChangeEvent) => any;
 
       beforeEach(() => {

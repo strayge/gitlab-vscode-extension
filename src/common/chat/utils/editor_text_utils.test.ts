@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { createFakePartial } from '../../test_utils/create_fake_partial';
 import {
   getActiveEditorText,
   getSelectedText,
@@ -6,7 +7,6 @@ import {
   getTextBeforeSelected,
   getTextAfterSelected,
 } from './editor_text_utils';
-import { createFakePartial } from '../../test_utils/create_fake_partial';
 
 const documentLinesCount = 40;
 const documentLastCharacterNumber = 10;

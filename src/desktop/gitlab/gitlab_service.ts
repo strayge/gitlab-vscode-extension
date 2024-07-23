@@ -1,17 +1,42 @@
 import * as https from 'https';
-import { gql } from 'graphql-request';
-import { HttpsProxyAgent } from 'https-proxy-agent';
 import assert from 'assert';
-import { getUserAgentHeader } from './http/get_user_agent_header';
-import { ensureAbsoluteAvatarUrl } from './ensure_absolute_avatar_url';
+import { HttpsProxyAgent } from 'https-proxy-agent';
+import { gql } from 'graphql-request';
 import { CustomQueryType } from '../../common/gitlab/custom_query_type';
 import { CustomQuery } from '../../common/gitlab/custom_query';
-import { getHttpAgentOptions } from './http/get_http_agent_options';
 import { GitLabProject } from '../../common/platform/gitlab_project';
 import { getRestIdFromGraphQLId } from '../../common/gitlab/api/get_rest_id_from_graphql_id';
 import { UserFriendlyError } from '../errors/user_friendly_error';
-import { getMrPermissionsQuery, MrPermissionsQueryOptions } from './graphql/mr_permission';
-import { GqlBasePosition, GqlGenericNote, GqlNote, Node } from './graphql/shared';
+import { securityReportFinding } from '../test_utils/entities';
+import { removeLeadingSlash } from '../utils/remove_leading_slash';
+import { log } from '../../common/log';
+import { isMr } from '../utils/is_mr';
+import { ifVersionGte } from '../../common/utils/if_version_gte';
+import { UnsupportedVersionError } from '../errors/unsupported_version_error';
+import { OAUTH_CLIENT_ID, OAUTH_REDIRECT_URI, REQUIRED_VERSIONS } from '../constants';
+import { makeMarkdownLinksAbsolute } from '../utils/make_markdown_links_absolute';
+import { makeHtmlLinksAbsolute } from '../utils/make_html_links_absolute';
+import { Credentials } from '../../common/platform/gitlab_account';
+import { createQueryString, QueryValue } from '../../common/utils/create_query_string';
+import { currentUserRequest } from '../../common/gitlab/api/get_current_user';
+import { DefaultApiClient, DefaultApiClientOptions } from '../../common/gitlab/api/api_client';
+import { handleFetchError } from '../../common/errors/handle_fetch_error';
+import { ApiRequest } from '../../common/platform/web_ide';
+import { GqlSecurityReportFinding } from './graphql/get_security_finding';
+import { newCreateNoteMutation, oldCreateNoteMutation } from './graphql/create_note';
+import {
+  getSnippetContentQuery,
+  GetSnippetContentQueryOptions,
+  GqlContentSnippet,
+} from './graphql/get_snippet_content';
+import { createDiffNoteMutation, GqlDiffPositionInput } from './graphql/create_diff_comment';
+import {
+  GetSnippetsQueryOptions,
+  GetSnippetsQueryResult,
+  GqlBlob,
+  GqlSnippet,
+  queryGetSnippets,
+} from './graphql/get_snippets';
 import {
   getIssueDiscussionsQuery,
   getMrDiscussionsQuery,
@@ -20,36 +45,11 @@ import {
   GetDiscussionsQueryResult,
   GqlTextDiffDiscussion,
 } from './graphql/get_discussions';
-import { securityReportFinding } from '../test_utils/entities';
-import {
-  GetSnippetsQueryOptions,
-  GetSnippetsQueryResult,
-  GqlBlob,
-  GqlSnippet,
-  queryGetSnippets,
-} from './graphql/get_snippets';
-import { createDiffNoteMutation, GqlDiffPositionInput } from './graphql/create_diff_comment';
-import { removeLeadingSlash } from '../utils/remove_leading_slash';
-import { log } from '../../common/log';
-import { isMr } from '../utils/is_mr';
-import { ifVersionGte } from '../../common/utils/if_version_gte';
-import {
-  getSnippetContentQuery,
-  GetSnippetContentQueryOptions,
-  GqlContentSnippet,
-} from './graphql/get_snippet_content';
-import { UnsupportedVersionError } from '../errors/unsupported_version_error';
-import { OAUTH_CLIENT_ID, OAUTH_REDIRECT_URI, REQUIRED_VERSIONS } from '../constants';
-import { makeMarkdownLinksAbsolute } from '../utils/make_markdown_links_absolute';
-import { makeHtmlLinksAbsolute } from '../utils/make_html_links_absolute';
-import { Credentials } from '../../common/platform/gitlab_account';
-import { newCreateNoteMutation, oldCreateNoteMutation } from './graphql/create_note';
-import { createQueryString, QueryValue } from '../../common/utils/create_query_string';
-import { GqlSecurityReportFinding } from './graphql/get_security_finding';
-import { currentUserRequest } from '../../common/gitlab/api/get_current_user';
-import { DefaultApiClient, DefaultApiClientOptions } from '../../common/gitlab/api/api_client';
-import { handleFetchError } from '../../common/errors/handle_fetch_error';
-import { ApiRequest } from '../../common/platform/web_ide';
+import { GqlBasePosition, GqlGenericNote, GqlNote, Node } from './graphql/shared';
+import { getMrPermissionsQuery, MrPermissionsQueryOptions } from './graphql/mr_permission';
+import { getHttpAgentOptions } from './http/get_http_agent_options';
+import { getUserAgentHeader } from './http/get_user_agent_header';
+import { ensureAbsoluteAvatarUrl } from './ensure_absolute_avatar_url';
 
 interface CreateNoteResult {
   createNote: {
@@ -401,7 +401,7 @@ export class GitLabService {
     The GraphQL endpoint sends us the note.htmlBody with links that start with `/`.
     This works well for the the GitLab webapp, but in VS Code we need to add the full host.
   */
-  // eslint-disable-next-line class-methods-use-this
+
   #addHostToUrl(
     discussion: GqlDiscussion,
     namespaceWithPath: string,
@@ -428,7 +428,7 @@ export class GitLabService {
     } as GqlDiscussion;
   }
 
-  // eslint-disable-next-line class-methods-use-this,  @typescript-eslint/no-unused-vars
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   async getSecurityFinding(mr: RestMr): Promise<GqlSecurityReportFinding> {
     // TODO - Implement actual graphql query https://gitlab.com/gitlab-org/gitlab/-/issues/408353
     return Promise.resolve(securityReportFinding);
@@ -481,7 +481,7 @@ export class GitLabService {
   async setResolved(replyId: string, resolved: boolean): Promise<void> {
     await this.validateVersion('MR Discussions', REQUIRED_VERSIONS.MR_DISCUSSIONS);
     try {
-      return await this.#apiClient.graphqlRequest<void>(discussionSetResolved, {
+      return await this.#apiClient.graphqlRequest(discussionSetResolved, {
         replyId,
         resolved,
       });
@@ -548,7 +548,7 @@ export class GitLabService {
   async deleteNote(noteId: string): Promise<void> {
     await this.validateVersion('MR Discussions', REQUIRED_VERSIONS.MR_DISCUSSIONS);
     try {
-      await this.#apiClient.graphqlRequest<void>(deleteNoteMutation, {
+      await this.#apiClient.graphqlRequest(deleteNoteMutation, {
         noteId,
       });
     } catch (e) {
@@ -592,7 +592,7 @@ export class GitLabService {
       );
     }
     try {
-      await this.#apiClient.graphqlRequest<void>(updateNoteBodyMutation, {
+      await this.#apiClient.graphqlRequest(updateNoteBodyMutation, {
         noteId: noteGqlId,
         body,
       });
@@ -667,6 +667,8 @@ export class GitLabService {
     requiredVersion: string,
     requireEnterprise: boolean = false,
   ) {
+    // TODO: Improve non-null assertion here. probably it should be upstream in getVersionAndEdition function
+    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
     const currentVersion = (await this.getVersionAndEdition())!;
 
     ifVersionGte(

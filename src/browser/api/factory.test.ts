@@ -1,9 +1,9 @@
 import { NoopAuthentication } from '../auth/noop_authentication';
 import { DefaultApiClient } from '../../common/gitlab/api/api_client';
-import { createApiClient } from './factory';
-import { MediatorCommandsApiClient } from './mediator_commands_api_client';
 import { createFakePartial } from '../../common/test_utils/create_fake_partial';
 import { Authentication } from '../auth';
+import { createApiClient } from './factory';
+import { MediatorCommandsApiClient } from './mediator_commands_api_client';
 
 jest.mock('../../common/gitlab/api/api_client');
 

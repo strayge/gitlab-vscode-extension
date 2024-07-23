@@ -3,11 +3,9 @@ import * as path from 'path';
 import * as vscode from 'vscode';
 import { getGitLabService } from '../gitlab/get_gitlab_service';
 import { GitLabService } from '../gitlab/gitlab_service';
-import { asMock } from '../test_utils/as_mock';
-import { toJobLogUri } from './job_log_uri';
-
 import { gitlabProjectRepository } from '../gitlab/gitlab_project_repository';
 import { projectInRepository } from '../test_utils/entities';
+import { toJobLogUri } from './job_log_uri';
 import { jobLogCache } from './job_log_cache';
 import { saveRawJobTrace } from './save_raw_job_trace';
 
@@ -18,8 +16,8 @@ describe('saveRawJobTrace', () => {
   const uri = toJobLogUri('/repo', 123);
 
   beforeEach(async () => {
-    asMock(vscode.window.showSaveDialog).mockResolvedValue(vscode.Uri.file('job.log'));
-    asMock(gitlabProjectRepository.getProjectOrFail).mockReturnValue(projectInRepository);
+    jest.mocked(vscode.window.showSaveDialog).mockResolvedValue(vscode.Uri.file('job.log'));
+    jest.mocked(gitlabProjectRepository.getProjectOrFail).mockReturnValue(projectInRepository);
   });
 
   afterEach(() => {
@@ -38,7 +36,7 @@ describe('saveRawJobTrace', () => {
         return { rawTrace, eTag: '' };
       },
     };
-    asMock(getGitLabService).mockReturnValue(gitlabService);
+    jest.mocked(getGitLabService).mockReturnValue(gitlabService as any);
     await saveRawJobTrace(uri);
     expect(vscode.workspace.fs.writeFile).toBeCalled();
   });
@@ -49,7 +47,7 @@ describe('saveRawJobTrace', () => {
         return Promise.reject();
       },
     };
-    asMock(getGitLabService).mockReturnValue(gitlabService);
+    jest.mocked(getGitLabService).mockReturnValue(gitlabService as any);
     jobLogCache.set(123, 'content');
 
     await saveRawJobTrace(uri);

@@ -1,20 +1,19 @@
 import * as vscode from 'vscode';
-import { MrItemModel } from './mr_item_model';
 import { mr, projectInRepository } from '../../test_utils/entities';
 import {
   discussionOnDiff,
   noteOnDiffBody,
   multipleNotes,
-} from '../../../../test/integration/fixtures/graphql/discussions.js';
+} from '../../../../test/integration/fixtures/graphql/discussions';
 import * as mrVersion from '../../../../test/integration/fixtures/rest/mr_version.json';
 import { CommentingRangeProvider } from '../../review/commenting_range_provider';
 import { fromReviewUri } from '../../review/review_uri';
 import { DELETED, CHANGE_TYPE_QUERY_KEY, HAS_COMMENTS_QUERY_KEY } from '../../constants';
 import { setSidebarViewState, SidebarViewState } from '../sidebar_view_state';
+import { getGitLabService } from '../../gitlab/get_gitlab_service';
 import { ChangedFolderItem } from './changed_folder_item';
 import { ChangedFileItem } from './changed_file_item';
-import { asMock } from '../../test_utils/as_mock';
-import { getGitLabService } from '../../gitlab/get_gitlab_service';
+import { MrItemModel } from './mr_item_model';
 
 jest.mock('../../gitlab/get_gitlab_service');
 
@@ -35,7 +34,7 @@ describe('MrItemModel', () => {
       getMrDiff: jest.fn().mockResolvedValue({ diffs: [] }),
       canUserCommentOnMr: jest.fn(async () => canUserCommentOnMr),
     };
-    asMock(getGitLabService).mockReturnValue(gitLabService);
+    jest.mocked(getGitLabService).mockReturnValue(gitLabService);
     item = new MrItemModel(mr, projectInRepository);
     commentThread = {} as vscode.CommentThread;
 

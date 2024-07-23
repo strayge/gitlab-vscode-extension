@@ -1,6 +1,6 @@
 import { browser } from '@wdio/globals';
-import { waitForPromptTitleToContain } from './commandPaletteHelpers.js';
-import { dismissAllNotifications, waitForNotification } from './notificationHelpers.js';
+import { waitForPromptTitleToContain } from './command_palette_helpers.js';
+import { dismissAllNotifications, waitForNotification } from './notification_helpers.js';
 
 export const selectPatAuthenticationAndOpenTokenInput = async () => {
   await dismissAllNotifications();

@@ -2,6 +2,7 @@ import * as vscode from 'vscode';
 import { BaseLanguageClient } from 'vscode-languageclient';
 import * as featureFlags from '../feature_flags';
 import { GitLabPlatformManager } from '../platform/gitlab_platform';
+import { log } from '../log';
 import { GitLabPlatformManagerForCodeSuggestions } from './gitlab_platform_manager_for_code_suggestions';
 import { DISABLED_BY_PROJECT, ProjectDisabledPolicy } from './state_policy/project_disabled_policy';
 import { diffEmitter } from './diff_emitter';
@@ -21,7 +22,6 @@ import {
 } from './state_policy/minimal_gitlab_version_policy';
 import { CombinedPolicy } from './state_policy/combined_policy';
 import { LicenseStatusPolicy, NO_LICENSE } from './state_policy/license_status_policy';
-import { log } from '../log';
 import {
   SupportedLanguagePolicy,
   UNSUPPORTED_LANGUAGE,
@@ -122,7 +122,7 @@ export class CodeSuggestionsStateManager {
       } else {
         this.#policies.push(new SupportedLanguagePolicy());
       }
-      await Promise.all(this.#policies.filter(p => !!p.init).map(p => p.init?.()));
+      await Promise.all(this.#policies.filter(p => Boolean(p.init)).map(p => p.init?.()));
     } catch (e) {
       log.error('Code suggestions status bar item failed to initialize due to an error: ', e);
     }
@@ -151,6 +151,7 @@ export class CodeSuggestionsStateManager {
   getVisibleState(): VisibleCodeSuggestionsState {
     const activePolicy = this.#policies.find(p => p.engaged);
     if (activePolicy) {
+      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
       return activePolicy.state!;
     }
 

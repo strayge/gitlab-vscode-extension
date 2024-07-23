@@ -1,10 +1,9 @@
-import { asMock } from '../test_utils/as_mock';
 import { getExtensionConfiguration } from '../../common/utils/extension_configuration';
 import { projectInRepository } from '../test_utils/entities';
-import { getRepositoryRootForUri, runWithValidProject } from './run_with_valid_project';
 import { gitlabProjectRepository } from '../gitlab/gitlab_project_repository';
 import { toJobLogUri } from '../ci/job_log_uri';
 import { toMergedYamlUri } from '../ci/merged_yaml_uri';
+import { getRepositoryRootForUri, runWithValidProject } from './run_with_valid_project';
 
 jest.mock('../gitlab/gitlab_project_repository');
 jest.mock('../../common/utils/extension_configuration');
@@ -12,14 +11,16 @@ jest.mock('../../common/log');
 
 describe('runWithValidProject', () => {
   beforeEach(() => {
-    asMock(getExtensionConfiguration).mockReturnValue({ instanceUrl: 'https://gitlab.com' });
+    jest
+      .mocked(getExtensionConfiguration)
+      .mockReturnValue({ instanceUrl: 'https://gitlab.com' } as any);
   });
 
   describe('with valid project', () => {
     beforeEach(() => {
-      asMock(gitlabProjectRepository.getDefaultAndSelectedProjects).mockReturnValue([
-        projectInRepository,
-      ]);
+      jest
+        .mocked(gitlabProjectRepository.getDefaultAndSelectedProjects)
+        .mockReturnValue([projectInRepository]);
     });
 
     it('injects repository, remote, and GitLab project into the command', async () => {
@@ -50,7 +51,7 @@ describe('runWithValidProject', () => {
 
   describe('without project', () => {
     beforeEach(() => {
-      asMock(gitlabProjectRepository.getDefaultAndSelectedProjects).mockReturnValue([]);
+      jest.mocked(gitlabProjectRepository.getDefaultAndSelectedProjects).mockReturnValue([]);
     });
 
     it('does not run the command', async () => {

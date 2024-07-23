@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
+import { GITLAB_COM_URL } from '../common/constants';
 import { DISMISSED_CODE_SUGGESTIONS_PROMO } from './constants';
 import { accountService } from './accounts/account_service';
-import { GITLAB_COM_URL } from '../common/constants';
 
 const DOCS_LINK = 'https://docs.gitlab.com/ee/user/project/repository/code_suggestions.html';
 

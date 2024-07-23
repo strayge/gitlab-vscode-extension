@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import { GitLabChatController } from '../gitlab_chat_controller';
-import { refactorCode } from './refactorCode';
 import { createFakePartial } from '../../test_utils/create_fake_partial';
+import { refactorCode } from './refactor_code';
 
 let selectedTextValue: string | null = 'selectedText';
 const filenameValue = 'filename';
@@ -20,6 +20,10 @@ describe('refactor', () => {
     controller = createFakePartial<GitLabChatController>({
       processNewUserRecord: jest.fn(),
     });
+  });
+
+  afterEach(() => {
+    jest.resetAllMocks();
   });
 
   it('creates new record with selection', async () => {
@@ -48,6 +52,6 @@ describe('refactor', () => {
 
     await refactorCode(controller);
 
-    expect(controller.processNewUserRecord).not.toHaveBeenCalled;
+    expect(controller.processNewUserRecord).not.toHaveBeenCalled();
   });
 });

@@ -1,12 +1,12 @@
-import * as vscode from 'vscode';
-import * as temp from 'temp';
 import assert from 'assert';
 import { promises as fs } from 'fs';
-import { pickSnippet } from './insert_snippet';
+import * as temp from 'temp';
+import * as vscode from 'vscode';
 import { PATCH_FILE_SUFFIX } from '../constants';
 import { GqlBlob, GqlSnippet } from '../gitlab/graphql/get_snippets';
-import { ProjectCommand } from './run_with_valid_project';
 import { getGitLabService } from '../gitlab/get_gitlab_service';
+import { pickSnippet } from './insert_snippet';
+import { ProjectCommand } from './run_with_valid_project';
 
 const FETCHING_PROJECT_SNIPPETS = 'Fetching all project snippets.';
 export const NO_PATCH_SNIPPETS_MESSAGE =

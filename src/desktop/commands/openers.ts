@@ -1,11 +1,6 @@
 import * as path from 'path';
 import * as vscode from 'vscode';
 import { VS_COMMANDS } from '../command_names';
-import {
-  ProjectCommand,
-  ProjectFileCommand,
-  ProjectInRepositoryAndFile,
-} from './run_with_valid_project';
 import { ifVersionGte } from '../../common/utils/if_version_gte';
 import { GitLabProject } from '../../common/platform/gitlab_project';
 import { ProjectInRepository } from '../gitlab/new_project';
@@ -19,6 +14,11 @@ import { getProjectWithRepositoryInfo } from '../gitlab/api/get_projects_with_re
 import { getPipelineAndMrForBranch } from '../gitlab/get_pipeline_and_mr_for_branch';
 import { getOpenMergeRequestsForBranch } from '../gitlab/api/get_open_merge_requests_for_branch';
 import { currentUserRequest } from '../../common/gitlab/api/get_current_user';
+import {
+  ProjectCommand,
+  ProjectFileCommand,
+  ProjectInRepositoryAndFile,
+} from './run_with_valid_project';
 
 export const openUrl = async (url: string): Promise<void> => {
   // workaround for a VS Code open command bug: https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/issues/44

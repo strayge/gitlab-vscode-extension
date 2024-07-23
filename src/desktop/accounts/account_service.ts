@@ -13,9 +13,9 @@ import {
   OAuthAccount,
   TokenAccount,
 } from '../../common/platform/gitlab_account';
-import { Credentials } from './credentials';
 import { GITLAB_COM_URL } from '../../common/constants';
 import { readSingleLineFromFile, setEnvVariableFromFile } from '../utils/env_var_helpers';
+import { Credentials } from './credentials';
 
 interface TokenSecret {
   token: string;
@@ -198,6 +198,7 @@ export class AccountService {
   async #removeToken(accountId: string) {
     assert(this.context);
     await this.#validateSecretIsUpToDate(accountId);
+    // eslint-disable-next-line @typescript-eslint/no-dynamic-delete
     delete this.secrets[accountId];
     await this.context.secrets.store(SECRETS_KEY, JSON.stringify(this.secrets));
   }
@@ -243,6 +244,7 @@ export class AccountService {
   async removeAccount(accountId: string) {
     assert(this.context);
     const accountMap = this.#accountMap;
+    // eslint-disable-next-line @typescript-eslint/no-dynamic-delete
     delete accountMap[accountId];
 
     await this.context.globalState.update(ACCOUNTS_KEY, accountMap);

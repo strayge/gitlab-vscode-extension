@@ -1,10 +1,10 @@
 import assert from 'assert';
 import { Cable } from '@anycable/core';
-import { GitLabPlatformManagerForChat } from './get_platform_manager_for_chat';
 import { createFakeCable, gitlabPlatformForAccount } from '../test_utils/entities';
+import { createFakePartial } from '../test_utils/create_fake_partial';
+import { GitLabPlatformManagerForChat } from './get_platform_manager_for_chat';
 import { GitLabChatApi, AI_ACTIONS, AI_MESSAGES_QUERY } from './gitlab_chat_api';
 import { API_PULLING } from './api/pulling';
-import { createFakePartial } from '../test_utils/create_fake_partial';
 import { SPECIAL_MESSAGES, PLATFORM_ORIGIN } from './constants';
 
 API_PULLING.interval = 1; // wait only 1ms between pulling attempts.

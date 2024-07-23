@@ -1,13 +1,11 @@
 import * as vscode from 'vscode';
-import { getAiAssistedCodeSuggestionsConfiguration } from '../../utils/extension_configuration';
-import { DISABLED_VIA_SETTINGS, DisabledInSettingsPolicy } from './disabled_in_settings_policy';
 import {
   createConfigurationChangeTrigger,
   createFakeWorkspaceConfiguration,
 } from '../../test_utils/vscode_fakes';
+import { DISABLED_VIA_SETTINGS, DisabledInSettingsPolicy } from './disabled_in_settings_policy';
 
 describe('DisabledInSettingsPolicy', () => {
-  getAiAssistedCodeSuggestionsConfiguration;
   let triggerSettingsRefresh: () => void;
   let policy: DisabledInSettingsPolicy;
 

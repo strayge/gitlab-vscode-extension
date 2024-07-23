@@ -8,7 +8,6 @@ import {
   DidChangeConfigurationNotification,
   GenericNotificationHandler,
 } from 'vscode-languageclient';
-import { LanguageClientWrapper } from './language_client_wrapper';
 import { createFakePartial } from '../test_utils/create_fake_partial';
 import { GitLabPlatformManagerForCodeSuggestions } from '../code_suggestions/gitlab_platform_manager_for_code_suggestions';
 import { GitLabPlatformForAccount } from '../platform/gitlab_platform';
@@ -16,6 +15,7 @@ import { gitlabPlatformForAccount, gitlabPlatformForProject } from '../test_util
 import { CodeSuggestionsStateManager } from '../code_suggestions/code_suggestions_state_manager';
 import { setFakeWorkspaceConfiguration } from '../test_utils/vscode_fakes';
 import { GitLabTelemetryEnvironment } from '../platform/gitlab_telemetry_environment';
+import { LanguageClientWrapper } from './language_client_wrapper';
 
 jest.mock('../code_suggestions/gitlab_platform_manager_for_code_suggestions');
 jest.mock('../log'); // disable logging in tests

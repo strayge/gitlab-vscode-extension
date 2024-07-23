@@ -1,5 +1,5 @@
-const vscode = require('vscode');
 const EventEmitter = require('events');
+const vscode = require('vscode');
 
 /*
   This class replaces the mechanism that the webviews use for sending messages between
@@ -64,7 +64,7 @@ class WebviewMock {
     this.#sandbox.stub(webview.webview, 'onDidReceiveMessage').callsFake(listener => {
       this.#eventEmitter.on('', listener);
 
-      setTimeout(async () => await this.emulateViewMessage({ command: 'appReady' }), 1);
+      setTimeout(async () => this.emulateViewMessage({ command: 'appReady' }), 1);
 
       return { dispose: () => {} };
     });

@@ -3,10 +3,10 @@ import { createFakePartial } from '../../test_utils/create_fake_partial';
 import { gitlabPlatformForAccount } from '../../test_utils/entities';
 import { getSuggestionsAvailability } from '../api/get_code_suggestion_availability';
 import { GitLabPlatformManagerForCodeSuggestions } from '../gitlab_platform_manager_for_code_suggestions';
-import { LicenseStatusPolicy, NO_LICENSE } from './license_status_policy';
-import { StatePolicy } from './state_policy';
 import { createFakeFetchFromApi } from '../../test_utils/create_fake_fetch_from_api';
 import { log } from '../../log';
+import { LicenseStatusPolicy, NO_LICENSE } from './license_status_policy';
+import { StatePolicy } from './state_policy';
 import { createFakePolicy } from './test_utils/create_fake_policy';
 
 jest.mock('../../log');

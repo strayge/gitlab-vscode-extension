@@ -1,5 +1,5 @@
-import * as vscode from 'vscode';
 import * as fs from 'fs';
+import * as vscode from 'vscode';
 import { UserFriendlyError } from '../../errors/user_friendly_error';
 import { handleError } from '../../../common/errors/handle_error';
 

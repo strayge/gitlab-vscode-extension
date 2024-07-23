@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
-import { Authentication } from './authentication';
 import { WEB_IDE_AUTH_PROVIDER_ID, WEB_IDE_AUTH_SCOPE } from '../../common/platform/web_ide';
+import { Authentication } from './authentication';
 
 export const getWebIdeAuthSession = () =>
   vscode.authentication.getSession(WEB_IDE_AUTH_PROVIDER_ID, [WEB_IDE_AUTH_SCOPE], {

@@ -37,7 +37,6 @@ export class GitLabAuthenticationProvider implements vscode.AuthenticationProvid
       .map(convertAccountToAuthenticationSession);
   }
 
-  // eslint-disable-next-line class-methods-use-this
   async createSession(/* scopes: readonly string[] */): Promise<vscode.AuthenticationSession> {
     // This would show to 3rd party extensions depending on our Auth provider.
     throw new Error(

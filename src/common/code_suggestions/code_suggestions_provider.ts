@@ -2,6 +2,13 @@ import * as vscode from 'vscode';
 import fetch from '../fetch_logged';
 import { log } from '../log';
 import { GITLAB_COM_URL, REQUEST_TIMEOUT_MILLISECONDS } from '../constants';
+import { GitLabProject } from '../platform/gitlab_project';
+import { isEnabled, FeatureFlag } from '../feature_flags';
+import { prettyJson } from '../utils/json';
+import { PostRequest } from '../platform/web_ide';
+import { GitLabPlatformBase } from '../platform/gitlab_platform';
+import { getAIAssistedCodeSuggestionsLanguages } from '../utils/extension_configuration';
+import { TimeoutError } from '../errors/fetch_error';
 import { CodeSuggestionsTokenManager, CompletionToken } from './code_suggestions_token_manager';
 import { CircuitBreaker } from './circuit_breaker';
 import {
@@ -10,17 +17,13 @@ import {
   Telemetry,
   codeSuggestionsTelemetry,
 } from './code_suggestions_telemetry';
-import { GitLabProject } from '../platform/gitlab_project';
-import { isEnabled, FeatureFlag } from '../feature_flags';
 import { CodeSuggestionsStateManager } from './code_suggestions_state_manager';
 import {
   MODEL_GATEWAY_AI_ASSISTED_CODE_SUGGESTIONS_API_URL,
   GITLAB_AI_ASSISTED_CODE_SUGGESTIONS_API_PATH,
   CODE_SUGGESTIONS_MIN_LENGTH,
 } from './constants';
-import { prettyJson } from '../utils/json';
 import { COMMAND_CODE_SUGGESTION_ACCEPTED } from './commands/code_suggestion_accepted';
-import { PostRequest } from '../platform/web_ide';
 import { LegacyApiFallbackConfig } from './legacy_api_fallback_config';
 import { GitLabPlatformManagerForCodeSuggestions } from './gitlab_platform_manager_for_code_suggestions';
 import {
@@ -28,13 +31,10 @@ import {
   CodeSuggestionsTelemetryManager,
   RejectCodeSuggestionReason,
 } from './code_suggestions_telemetry_manager';
-import { GitLabPlatformBase } from '../platform/gitlab_platform';
 import {
   DefaultCodeSuggestionsChangeTracker,
   SuggestionChangeType,
 } from './code_suggestions_changes_tracker';
-import { getAIAssistedCodeSuggestionsLanguages } from '../utils/extension_configuration';
-import { TimeoutError } from '../errors/fetch_error';
 
 export const CIRCUIT_BREAK_INTERVAL_MS = 10000;
 export const MAX_ERRORS_BEFORE_CIRCUIT_BREAK = 4;

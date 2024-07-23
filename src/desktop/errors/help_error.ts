@@ -36,7 +36,7 @@ export class HelpError extends Error implements UiError {
   }
 
   async showUi(): Promise<void> {
-    const shouldShow = !!(await vscode.window.showErrorMessage(this.message, 'Show Help'));
+    const shouldShow = Boolean(await vscode.window.showErrorMessage(this.message, 'Show Help'));
 
     if (shouldShow) {
       await showMarkdownPreview(this.options.section);

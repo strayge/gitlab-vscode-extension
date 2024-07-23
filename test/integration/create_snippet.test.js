@@ -1,5 +1,6 @@
 const sinon = require('sinon');
 const vscode = require('vscode');
+const { USER_COMMANDS } = require('../../src/desktop/command_names');
 const { getServer, createPostEndpoint } = require('./test_infrastructure/mock_server');
 const { GITLAB_URL } = require('./test_infrastructure/constants');
 const {
@@ -8,7 +9,6 @@ const {
   simulateQuickPickChoice,
   getRepositoryRoot,
 } = require('./test_infrastructure/helpers');
-const { USER_COMMANDS } = require('../../src/desktop/command_names');
 
 describe('Create snippet', async () => {
   let server;

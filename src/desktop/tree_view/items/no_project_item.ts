@@ -1,5 +1,5 @@
-import vscode from 'vscode';
 import path from 'path';
+import vscode from 'vscode';
 import { GitRepository } from '../../git/new_git';
 import { USER_COMMANDS } from '../../command_names';
 

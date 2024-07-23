@@ -1,9 +1,9 @@
-import { SecurityResultsItemModel } from './security_results_item_model';
 import { securityReportComparer, projectInRepository } from '../../../test_utils/entities';
 import {
   GqlSecurityFinding,
   GqlSecurityFindingReportComparer,
 } from '../../../gitlab/security_findings/api/get_security_finding_report';
+import { SecurityResultsItemModel } from './security_results_item_model';
 
 describe('SecurityResultsItemModel', () => {
   describe('tree item', () => {

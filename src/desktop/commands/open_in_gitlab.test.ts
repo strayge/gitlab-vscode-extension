@@ -2,10 +2,10 @@ import * as vscode from 'vscode';
 import { mr, pipeline, job, issue, projectInRepository } from '../test_utils/entities';
 import { IssueItem } from '../tree_view/items/issue_item';
 import { MrItemModel } from '../tree_view/items/mr_item_model';
-import { openInGitLab, copyLinkToClipboard } from './open_in_gitlab';
-import * as openers from './openers';
 import { PipelineItemModel } from '../tree_view/items/pipeline_item_model';
 import { JobItemModel } from '../tree_view/items/job_item_model';
+import { openInGitLab, copyLinkToClipboard } from './open_in_gitlab';
+import * as openers from './openers';
 
 const openUrlSpy = jest.spyOn(openers, 'openUrl');
 

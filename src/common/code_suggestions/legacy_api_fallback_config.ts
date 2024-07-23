@@ -1,7 +1,7 @@
 import { coerce, gte, valid } from 'semver';
 import { GetRequest } from '../platform/web_ide';
-import { NEW_CODE_SUGGESTION_GITLAB_RELEASE } from './constants';
 import { log } from '../log';
+import { NEW_CODE_SUGGESTION_GITLAB_RELEASE } from './constants';
 import { GitLabPlatformManagerForCodeSuggestions } from './gitlab_platform_manager_for_code_suggestions';
 
 export class LegacyApiFallbackConfig {

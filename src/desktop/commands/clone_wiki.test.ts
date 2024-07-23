@@ -1,8 +1,8 @@
 import * as vscode from 'vscode';
-import { cloneWiki } from './clone_wiki';
 import { pickAccount } from '../gitlab/pick_account';
 import { pickProject } from '../gitlab/pick_project';
 import { createTokenAccount, projectWithRepositoryInfo } from '../test_utils/entities';
+import { cloneWiki } from './clone_wiki';
 
 jest.mock('../gitlab/pick_account');
 jest.mock('../gitlab/pick_project');

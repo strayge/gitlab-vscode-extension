@@ -3,6 +3,11 @@ import {
   GitLabPlatformForProject,
   GitLabPlatformManager,
 } from '../platform/gitlab_platform';
+import { account, gitlabPlatformForAccount } from '../test_utils/entities';
+import { Account } from '../platform/gitlab_account';
+import { createFakePartial } from '../test_utils/create_fake_partial';
+import { GitLabProject } from '../platform/gitlab_project';
+import { getChatSupport, ChatSupportResponseInterface } from './api/get_chat_support';
 import {
   GitLabEnvironment,
   GitLabPlatformManagerForChat,
@@ -11,11 +16,6 @@ import {
   GITLAB_DEVELOPMENT_URL,
   GITLAB_STAGING_URL,
 } from './get_platform_manager_for_chat';
-import { account, gitlabPlatformForAccount } from '../test_utils/entities';
-import { Account } from '../platform/gitlab_account';
-import { createFakePartial } from '../test_utils/create_fake_partial';
-import { getChatSupport, ChatSupportResponseInterface } from './api/get_chat_support';
-import { GitLabProject } from '../platform/gitlab_project';
 
 jest.mock('../utils/extension_configuration');
 jest.mock('./api/get_chat_support', () => ({

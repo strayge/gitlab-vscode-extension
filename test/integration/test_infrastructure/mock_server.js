@@ -1,9 +1,9 @@
 const { setupServer } = require('msw/node');
 const { http, graphql, HttpResponse } = require('msw');
-const { API_URL_PREFIX } = require('./constants');
 const projectResponse = require('../fixtures/graphql/project.json');
 const versionResponse = require('../fixtures/rest/version.json');
 const userResponse = require('../fixtures/rest/user.json');
+const { API_URL_PREFIX } = require('./constants');
 
 const createJsonEndpoint = (path, response) =>
   http.get(`${API_URL_PREFIX}${path}`, () => HttpResponse.json(response, { status: 200 }));

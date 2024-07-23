@@ -111,12 +111,14 @@ const connectHunks = (parsedHunks: HunkLine[][]): HunkLine[] =>
     ? []
     : parsedHunks.reduce((acc, hunk) => [
         ...acc,
+        // TODO: improve non-null-assertion below
+        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
         ...createUnchangedLinesBetweenHunks(last(acc)!, first(hunk)!),
         ...hunk,
       ]);
 
 const addUnchangedLinesToBeginning = (lines: HunkLine[]): HunkLine[] => {
-  if (isEmpty(lines) || first(lines)!.oldLine === 1) return lines;
+  if (isEmpty(lines) || first(lines)?.oldLine === 1) return lines;
   return connectHunks([[{ type: UNCHANGED, oldLine: 1, newLine: 1 }], lines]);
 };
 

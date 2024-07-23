@@ -1,6 +1,7 @@
 import path from 'node:path';
 import fs from 'node:fs';
 import { copyFile } from 'node:fs/promises';
+import { ENVIRONMENTS } from '../constants.mjs';
 import { root, run } from './run_utils.mjs';
 import { createDesktopPackageJson } from './packages.mjs';
 import {
@@ -10,7 +11,6 @@ import {
   commonJobs,
   copyStaticProjectFiles,
 } from './common_jobs.mjs';
-import { ENVIRONMENTS } from '../constants.mjs';
 
 const desktopWebviews = {
   vue3: ['issuable'],
@@ -28,7 +28,6 @@ export async function compileSource() {
   await run('tsc', ['-p', root]);
 }
 
-// eslint-disable-next-line default-param-last
 export async function buildExtension(args = [], signal) {
   await run(
     'esbuild',

@@ -55,6 +55,7 @@ export class TokenExchangeService {
     log.info(`Refreshing expired token for account ${latestAccount.id}.`);
     log.debug(`Refreshing expired token for account ${serializeAccountSafe(latestAccount)}.`);
     const refresh = this.#refreshToken(latestAccount).finally(() => {
+      // eslint-disable-next-line @typescript-eslint/no-dynamic-delete
       delete this.#refreshesInProgress[accountId];
     });
     this.#refreshesInProgress[accountId] = refresh;

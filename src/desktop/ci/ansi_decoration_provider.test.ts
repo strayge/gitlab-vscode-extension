@@ -1,6 +1,6 @@
-import * as vscode from 'vscode';
 import { promises as fs } from 'fs';
 import * as path from 'path';
+import * as vscode from 'vscode';
 import { AnsiDecorationProvider } from './ansi_decoration_provider';
 
 describe('AnsiDecorationProvider', () => {

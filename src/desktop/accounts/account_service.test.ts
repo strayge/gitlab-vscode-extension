@@ -1,9 +1,9 @@
 import { createOAuthAccount, createTokenAccount } from '../test_utils/entities';
 import { SecretStorage } from '../../common/test_utils/secret_storage';
 import { Account, OAuthAccount } from '../../common/platform/gitlab_account';
-import { AccountService } from './account_service';
 import { InMemoryMemento } from '../../../test/integration/test_infrastructure/in_memory_memento';
 import * as envVariableUtils from '../utils/env_var_helpers';
+import { AccountService } from './account_service';
 
 const ACCOUNTS_KEY = 'glAccounts';
 const SECRETS_KEY = 'gitlab-tokens';

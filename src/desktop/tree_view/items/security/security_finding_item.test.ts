@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
-import { SecurityFindingItem } from './security_finding_item';
 import { securityFindingFixed, projectInRepository } from '../../../test_utils/entities';
+import { SecurityFindingItem } from './security_finding_item';
 import { severityToIcon, Severity } from './severity_to_icon';
 
 const TEST_FINDING = securityFindingFixed[0];

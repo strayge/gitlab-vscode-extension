@@ -1,7 +1,7 @@
 import { BaseLanguageClient } from 'vscode-languageclient';
 import { CancellationToken } from 'vscode';
-import { createStreamIterator, STREAM_QUEUE_TIMEOUT_MS } from './create_stream_iterator';
 import { createFakePartial } from '../test_utils/create_fake_partial';
+import { createStreamIterator, STREAM_QUEUE_TIMEOUT_MS } from './create_stream_iterator';
 
 const mockCleanupFn = jest.fn();
 const mockOnNotification = jest.fn();
@@ -37,7 +37,7 @@ describe('Create Stream Iterator', () => {
 
   describe('stream cleanup', () => {
     const notificationData = { id: streamId, completion: 'hello', done: false };
-    let sendNotification: (_args: typeof notificationData) => void | undefined;
+    let sendNotification: (_args: typeof notificationData) => undefined;
 
     beforeEach(() => {
       mockOnNotification.mockImplementation((_, _callback) => {
@@ -112,11 +112,7 @@ describe('Create Stream Iterator', () => {
       done,
     });
 
-    let sendNotification: (_args: {
-      id: string;
-      completion: string;
-      done: boolean;
-    }) => void | undefined;
+    let sendNotification: (_args: { id: string; completion: string; done: boolean }) => undefined;
 
     beforeEach(() => {
       mockOnNotification.mockImplementation((_, _callback) => {

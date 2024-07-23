@@ -1,5 +1,5 @@
-const vscode = require('vscode');
 const assert = require('assert');
+const vscode = require('vscode');
 const sinon = require('sinon');
 const { graphql, HttpResponse } = require('msw');
 // const proxyquire = require('proxyquire');
@@ -11,6 +11,7 @@ const {
 const {
   GitLabPlatformManagerForChat,
 } = require('../../src/common/chat/get_platform_manager_for_chat');
+const { API_PULLING } = require('../../src/common/chat/api/pulling');
 const {
   newPromptResponse,
   newMessageResponse,
@@ -20,8 +21,6 @@ const {
 const { WebviewMock } = require('./test_infrastructure/webview_mock');
 
 const { getServer } = require('./test_infrastructure/mock_server');
-
-const { API_PULLING } = require('../../src/common/chat/api/pulling');
 
 API_PULLING.interval = 1; // wait only 1ms between pulling attempts.
 

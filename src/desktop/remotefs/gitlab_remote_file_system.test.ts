@@ -2,7 +2,6 @@ import * as vscode from 'vscode';
 import { FetchError } from '../../common/errors/fetch_error';
 import { GitLabService } from '../gitlab/gitlab_service';
 import { accountService } from '../accounts/account_service';
-import { asMock } from '../test_utils/as_mock';
 import { createTokenAccount } from '../test_utils/entities';
 import { GitLabRemoteFileSystem } from './gitlab_remote_file_system';
 
@@ -90,33 +89,42 @@ describe('GitLabRemoteFileSystem', () => {
     accountService.getInstanceUrls = () => instanceUrls;
     accountService.getOneAccountForInstance = () => createTokenAccount();
 
-    asMock(GitLabService).mockImplementation(() => ({
-      async getTree(
-        path: string,
-        ref: string,
-        projectId: number | string,
-      ): Promise<RestRepositoryTreeEntry[]> {
-        const proj = getProjectInfo(undefined, projectId);
-        if (!proj.trees || !(path in proj.trees)) return [];
-        return proj.trees[path];
-      },
+    jest.mocked(GitLabService).mockImplementation(
+      () =>
+        ({
+          async getTree(
+            path: string,
+            ref: string,
+            projectId: number | string,
+          ): Promise<RestRepositoryTreeEntry[]> {
+            const proj = getProjectInfo(undefined, projectId);
+            if (!proj.trees || !(path in proj.trees)) return [];
+            return proj.trees[path];
+          },
 
-      async getFile(
-        path: string,
-        ref: string,
-        projectId: number | string,
-      ): Promise<RestRepositoryFile> {
-        const proj = getProjectInfo(undefined, projectId);
-        if (!proj.files || !(path in proj.files)) throw newFetchError(undefined, 404, 'not found');
-        return proj.files[path];
-      },
+          async getFile(
+            path: string,
+            ref: string,
+            projectId: number | string,
+          ): Promise<RestRepositoryFile> {
+            const proj = getProjectInfo(undefined, projectId);
+            if (!proj.files || !(path in proj.files))
+              throw newFetchError(undefined, 404, 'not found');
+            return proj.files[path];
+          },
 
-      async getFileContent(path: string, ref: string, projectId: number | string): Promise<string> {
-        const proj = getProjectInfo(undefined, projectId);
-        if (!proj.files || !(path in proj.files)) throw newFetchError(undefined, 404, 'not found');
-        return proj.files[path].content;
-      },
-    }));
+          async getFileContent(
+            path: string,
+            ref: string,
+            projectId: number | string,
+          ): Promise<string> {
+            const proj = getProjectInfo(undefined, projectId);
+            if (!proj.files || !(path in proj.files))
+              throw newFetchError(undefined, 404, 'not found');
+            return proj.files[path].content;
+          },
+        }) as any,
+    );
   });
 
   describe('parseUri', () => {

@@ -1,12 +1,13 @@
+/* eslint-disable @typescript-eslint/no-dynamic-delete */
 import * as vscode from 'vscode';
 import { DO_NOT_SHOW_VERSION_WARNING } from '../constants';
-import { setupVersionCheck, instanceUrlsWithShownWarnings } from './check_version';
 import { log } from '../log';
-import SpyInstance = jest.SpyInstance;
 import { createExtensionContext, gitlabPlatformForProject } from '../test_utils/entities';
 import { createFakePartial } from '../test_utils/create_fake_partial';
 import { GitLabPlatformManager } from '../platform/gitlab_platform';
 import { ApiRequest } from '../platform/web_ide';
+import { setupVersionCheck, instanceUrlsWithShownWarnings } from './check_version';
+import SpyInstance = jest.SpyInstance;
 
 describe('Check GitLab instance version', () => {
   let context: any;

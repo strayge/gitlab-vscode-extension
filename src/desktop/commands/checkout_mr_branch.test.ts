@@ -1,12 +1,11 @@
 import * as vscode from 'vscode';
 import { MrItemModel } from '../tree_view/items/mr_item_model';
-import { checkoutMrBranch } from './checkout_mr_branch';
 import { mr, projectInRepository } from '../test_utils/entities';
 import { GitErrorCodes, Repository } from '../api/git';
 import { getLastCommitSha } from '../git/get_last_commit_sha';
 import { checkout } from '../git/checkout';
-import { asMock } from '../test_utils/as_mock';
 import { ProjectInRepository } from '../gitlab/new_project';
+import { checkoutMrBranch } from './checkout_mr_branch';
 
 jest.mock('../git/get_last_commit_sha');
 jest.mock('../git/checkout');
@@ -19,7 +18,7 @@ describe('checkout MR branch', () => {
 
   beforeEach(() => {
     fetch = jest.fn();
-    asMock(getLastCommitSha).mockReturnValue(mr.sha);
+    jest.mocked(getLastCommitSha).mockReturnValue(mr.sha);
     testProjectInRepo = {
       ...projectInRepository,
       pointer: {
@@ -65,13 +64,13 @@ describe('checkout MR branch', () => {
     });
 
     it('rejects with an error if error occurred', async () => {
-      asMock(checkout).mockRejectedValue(new Error('error'));
+      jest.mocked(checkout).mockRejectedValue(new Error('error'));
 
       await expect(checkoutMrBranch(mrItemModel)).rejects.toEqual(new Error('error'));
     });
 
     it('handles errors from the Git Extension', async () => {
-      asMock(checkout).mockRejectedValue({
+      jest.mocked(checkout).mockRejectedValue({
         gitErrorCode: GitErrorCodes.DirtyWorkTree,
         stderr: 'Git standard output',
       });
@@ -85,7 +84,7 @@ describe('checkout MR branch', () => {
     });
 
     it('warns user that their local branch is not in sync', async () => {
-      asMock(getLastCommitSha).mockReturnValue('abdef'); // simulate local sha being different from mr.sha
+      jest.mocked(getLastCommitSha).mockReturnValue('abdef'); // simulate local sha being different from mr.sha
 
       await checkoutMrBranch(mrItemModel);
 

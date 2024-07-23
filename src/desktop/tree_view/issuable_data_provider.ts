@@ -1,10 +1,10 @@
 import * as vscode from 'vscode';
-import { ItemModel } from './items/item_model';
 import { extensionState } from '../extension_state';
 import { gitExtensionWrapper } from '../git/git_extension_wrapper';
 import { getExtensionConfiguration } from '../../common/utils/extension_configuration';
-import { onSidebarViewStateChange } from './sidebar_view_state';
 import { gitlabProjectRepository } from '../gitlab/gitlab_project_repository';
+import { onSidebarViewStateChange } from './sidebar_view_state';
+import { ItemModel } from './items/item_model';
 import { MultipleProjectsItem } from './items/multiple_projects_item';
 import { NoProjectItem } from './items/no_project_item';
 import { ProjectItemModel } from './items/project_item_model';
@@ -43,12 +43,10 @@ export class IssuableDataProvider implements vscode.TreeDataProvider<ItemModel |
     return children;
   }
 
-  // eslint-disable-next-line class-methods-use-this
   getParent(): null {
     return null;
   }
 
-  // eslint-disable-next-line class-methods-use-this
   getTreeItem(item: vscode.TreeItem | ItemModel) {
     if (item instanceof ItemModel) return item.getTreeItem();
     return item;

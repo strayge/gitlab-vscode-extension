@@ -1,5 +1,5 @@
-import { handleFetchError } from './handle_fetch_error';
 import { createFakeResponse } from '../test_utils/create_fake_response';
+import { handleFetchError } from './handle_fetch_error';
 
 const TEST_URL = 'https://example.com/api/v4/project';
 const TEST_RESOURCE_NAME = 'project';

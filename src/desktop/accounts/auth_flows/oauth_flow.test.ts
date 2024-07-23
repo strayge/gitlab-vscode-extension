@@ -1,14 +1,14 @@
 import assert from 'assert';
 import vscode from 'vscode';
-import { GitLabService } from '../../gitlab/gitlab_service';
+import { ExchangeTokenResponse, GitLabService } from '../../gitlab/gitlab_service';
 import { GitLabUriHandler } from '../../gitlab_uri_handler';
 import { openUrl } from '../../commands/openers';
-import { asMock } from '../../test_utils/as_mock';
 import { createFakeFetchFromApi } from '../../../common/test_utils/create_fake_fetch_from_api';
 import { currentUserRequest } from '../../../common/gitlab/api/get_current_user';
 import { doNotAwait } from '../../../common/utils/do_not_await';
-import { OAuthFlow } from './oauth_flow';
 import { GITLAB_COM_URL } from '../../../common/constants';
+import { Credentials } from '../../../common/platform/gitlab_account';
+import { OAuthFlow } from './oauth_flow';
 
 jest.mock('../../commands/openers');
 jest.mock('../../gitlab/gitlab_service');
@@ -38,25 +38,30 @@ describe('OAuthFlow', () => {
 
   beforeEach(async () => {
     uriHandler = new GitLabUriHandler();
-    asMock(GitLabService.exchangeToken).mockReturnValue({ access_token: 'test_token' });
-    asMock(GitLabService).mockImplementation(
-      ({ instanceUrl, token }: { instanceUrl: string; token: string }) => {
-        assert.strictEqual(instanceUrl, 'https://gitlab.com');
-        assert.strictEqual(token, 'test_token');
-        return {
-          fetchFromApi: createFakeFetchFromApi({
-            request: currentUserRequest,
-            response: { id: 123, username: 'test_user' },
-          }),
-        };
-      },
-    );
+    const exchangeToken: ExchangeTokenResponse = {
+      access_token: 'test_token',
+      expires_in: 7200,
+      refresh_token: '**********',
+      created_at: 0,
+    };
+
+    jest.mocked(GitLabService.exchangeToken).mockResolvedValue(exchangeToken);
+    jest.mocked(GitLabService).mockImplementation(({ instanceUrl, token }: Credentials) => {
+      assert.strictEqual(instanceUrl, 'https://gitlab.com');
+      assert.strictEqual(token, 'test_token');
+      return {
+        fetchFromApi: createFakeFetchFromApi({
+          request: currentUserRequest,
+          response: { id: 123, username: 'test_user' },
+        }),
+      } as GitLabService;
+    });
   });
 
   describe('authenticate', () => {
     describe('when user authenticates the request', () => {
       beforeEach(() => {
-        asMock(openUrl).mockImplementationOnce(async urlString => {
+        jest.mocked(openUrl).mockImplementationOnce(async urlString => {
           uriHandler.fire(vscode.Uri.parse(fakeOAuthService(urlString)));
         });
       });
@@ -80,7 +85,7 @@ describe('OAuthFlow', () => {
 
     describe('when user does not authenticate the request', () => {
       beforeEach(() => {
-        asMock(openUrl).mockImplementation(async () => {
+        jest.mocked(openUrl).mockImplementation(async () => {
           /* noop */
         });
       });

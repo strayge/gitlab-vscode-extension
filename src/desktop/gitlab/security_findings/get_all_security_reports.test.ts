@@ -1,4 +1,3 @@
-import { getAllSecurityReports } from './get_all_security_reports';
 import {
   securityReportComparer,
   securityFindingFixed,
@@ -8,6 +7,7 @@ import {
 import { project } from '../../../common/test_utils/entities';
 import { GitLabService } from '../gitlab_service';
 import { log } from '../../../common/log';
+import { ApiRequest } from '../../../common/platform/web_ide';
 import {
   GetSecurityFindingsReportQuery,
   reportTypes,
@@ -16,7 +16,7 @@ import {
   SecurityReportStatus,
   GqlSecurityReport,
 } from './api/get_security_finding_report';
-import { ApiRequest } from '../../../common/platform/web_ide';
+import { getAllSecurityReports } from './get_all_security_reports';
 
 jest.mock('../gitlab_service');
 jest.mock('../../../common/log');

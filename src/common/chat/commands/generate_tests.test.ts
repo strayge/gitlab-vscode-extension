@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import { GitLabChatController } from '../gitlab_chat_controller';
-import { generateTests } from './generate_tests';
 import { createFakePartial } from '../../test_utils/create_fake_partial';
+import { generateTests } from './generate_tests';
 
 let selectedTextValue: string | null = 'selectedText';
 const filenameValue = 'filename';
@@ -20,6 +20,10 @@ describe('generateTests', () => {
     controller = createFakePartial<GitLabChatController>({
       processNewUserRecord: jest.fn(),
     });
+  });
+
+  afterEach(() => {
+    jest.resetAllMocks();
   });
 
   it('creates new "Generate tests" record with selection', async () => {
@@ -48,6 +52,6 @@ describe('generateTests', () => {
 
     await generateTests(controller);
 
-    expect(controller.processNewUserRecord).not.toHaveBeenCalled;
+    expect(controller.processNewUserRecord).not.toHaveBeenCalled();
   });
 });

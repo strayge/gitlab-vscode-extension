@@ -1,13 +1,13 @@
-import * as vscode from 'vscode';
 import path from 'path';
+import * as vscode from 'vscode';
 import { GitRepository } from '../git/new_git';
 import { ProjectInRepository } from '../gitlab/new_project';
 
 import * as testEntities from '../test_utils/entities';
 import { createFakeRepository } from '../test_utils/fake_git_extension';
-import { copyLinkToActiveFile } from './openers';
 import { Repository } from '../api/git';
 import { WarningError } from '../errors/warning_error';
+import { copyLinkToActiveFile } from './openers';
 
 const TEST_HASH = 'abcdefg';
 

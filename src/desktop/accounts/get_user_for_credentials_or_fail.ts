@@ -4,10 +4,10 @@ import { InsufficientScopesError } from '../errors/insufficient_scopes_error';
 import { UserFriendlyError } from '../errors/user_friendly_error';
 import { personalAccessTokenDetailsRequest } from '../gitlab/api/get_personal_access_token_details';
 import { GitLabService } from '../gitlab/gitlab_service';
-import { Credentials } from './credentials';
 import { validateGitLabVersion } from '../../common/gilab/check_version';
 import { log } from '../../common/log';
 import { HelpError, README_SECTIONS } from '../errors/help_error';
+import { Credentials } from './credentials';
 
 export const getUserForCredentialsOrFail = async (credentials: Credentials): Promise<RestUser> => {
   const gitlabService = new GitLabService(credentials);

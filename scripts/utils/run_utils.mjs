@@ -1,6 +1,6 @@
-import { execa } from 'execa';
 import { fileURLToPath } from 'node:url';
 import { resolve, dirname } from 'node:path';
+import { execa } from 'execa';
 
 const dir = dirname(fileURLToPath(import.meta.url));
 export const root = resolve(dir, '..', '..');

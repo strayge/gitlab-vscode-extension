@@ -1,5 +1,5 @@
-import { openGitLabChat } from './open_gitlab_chat';
 import { GitLabChatController } from '../gitlab_chat_controller';
+import { openGitLabChat } from './open_gitlab_chat';
 
 describe('openGitLabChat', () => {
   let controller: GitLabChatController;

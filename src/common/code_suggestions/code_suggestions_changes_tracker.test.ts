@@ -1,10 +1,10 @@
 import * as vscode from 'vscode';
+import { createFakePartial } from '../test_utils/create_fake_partial';
 import {
   DefaultCodeSuggestionsChangeTracker,
   SuggestionChangeType,
   CodeSuggestionsChangeTracker,
 } from './code_suggestions_changes_tracker';
-import { createFakePartial } from '../test_utils/create_fake_partial';
 
 describe('CodeSuggestionsChangeTracker', () => {
   let subject: CodeSuggestionsChangeTracker;

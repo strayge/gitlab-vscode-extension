@@ -4,9 +4,9 @@ import {
   CODE_SUGGESTIONS_CATEGORY,
 } from '@gitlab-org/gitlab-lsp';
 import { BaseLanguageClient } from 'vscode-languageclient';
-import { codeSuggestionStreamAccepted } from './code_suggestion_stream_accepted';
 import { CompletionStream } from '../../language_server/completion_stream';
 import { createFakePartial } from '../../test_utils/create_fake_partial';
+import { codeSuggestionStreamAccepted } from './code_suggestion_stream_accepted';
 
 describe('codeSuggestionStreamAccepted command', () => {
   const stream = createFakePartial<CompletionStream>({

@@ -1,5 +1,4 @@
 import * as vscode from 'vscode';
-import { StatePolicy, VisibleState } from './state_policy';
 import { diffEmitter } from '../diff_emitter';
 import { AI_ASSISTED_CODE_SUGGESTIONS_LANGUAGES } from '../constants';
 import {
@@ -7,6 +6,7 @@ import {
   AI_ASSISTED_CODE_SUGGESTIONS_USER_LANGUAGES,
   getAIAssistedCodeSuggestionsLanguages,
 } from '../../utils/extension_configuration';
+import { StatePolicy, VisibleState } from './state_policy';
 
 export const UNSUPPORTED_LANGUAGE: VisibleState = 'code-suggestions-document-unsupported-language';
 

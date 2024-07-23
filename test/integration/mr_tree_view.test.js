@@ -3,17 +3,16 @@ const path = require('path').posix;
 const vscode = require('vscode');
 const { graphql, HttpResponse } = require('msw');
 
-const { getServer, createJsonEndpoint } = require('./test_infrastructure/mock_server');
-
 const {
   setSidebarViewState,
   SidebarViewState,
 } = require('../../src/desktop/tree_view/sidebar_view_state');
 const { IssuableDataProvider } = require('../../src/desktop/tree_view/issuable_data_provider');
 const { MrItemModel } = require('../../src/desktop/tree_view/items/mr_item_model');
-
 const { ChangedFolderItem } = require('../../src/desktop/tree_view/items/changed_folder_item');
 const { ChangedFileItem } = require('../../src/desktop/tree_view/items/changed_file_item');
+const { gitlabProjectRepository } = require('../../src/desktop/gitlab/gitlab_project_repository');
+const { getServer, createJsonEndpoint } = require('./test_infrastructure/mock_server');
 
 const openMergeRequestResponse = require('./fixtures/rest/open_mr.json');
 const versionsResponse = require('./fixtures/rest/versions.json');
@@ -25,7 +24,6 @@ const nestFolders = require('./fixtures/rest/mr_versions/nest_folders.json');
 const onlyRootFiles = require('./fixtures/rest/mr_versions/only_root_files.json');
 const multiFiles = require('./fixtures/rest/mr_versions/multi_files.json');
 const { getRepositoryRoot } = require('./test_infrastructure/helpers');
-const { gitlabProjectRepository } = require('../../src/desktop/gitlab/gitlab_project_repository');
 
 const fileTestCase = (changedFileItem, filename, filepath) => {
   // this test case ensures file items list in the tree view is as same as they are in the list view

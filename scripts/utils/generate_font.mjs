@@ -16,7 +16,6 @@ function getUnicodeCharacterFromConfigEntry(entry) {
   return String.fromCodePoint(character);
 }
 
-// eslint-disable-next-line import/prefer-default-export
 export async function generateFont(packageJson, targetDirectory) {
   /*
    * the contributes.icons is an object like this one:

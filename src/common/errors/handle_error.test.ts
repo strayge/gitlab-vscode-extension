@@ -1,8 +1,8 @@
 import * as vscode from 'vscode';
 import { initializeLogging } from '../log';
+import { COMMAND_SHOW_OUTPUT } from '../show_output_command';
 import { handleError } from './handle_error';
 import { UiError } from './ui_error';
-import { COMMAND_SHOW_OUTPUT } from '../show_output_command';
 
 const waitForPromises = () => new Promise(process.nextTick);
 

@@ -1,14 +1,14 @@
-import type { Variables, RequestDocument } from 'graphql-request';
+import type * as https from 'https';
 import { GraphQLClient } from 'graphql-request';
 import type { HttpsProxyAgent } from 'https-proxy-agent';
-import type * as https from 'https';
+import type { Variables, RequestDocument } from 'graphql-request';
 import { ApiRequest, fetchFromApi } from '../../platform/web_ide';
-import { connectToCable } from './action_cable';
 import fetch from '../../fetch_logged';
 import { QueryValue, createQueryString } from '../../utils/create_query_string';
 import { handleFetchError } from '../../errors/handle_fetch_error';
 import { REQUEST_TIMEOUT_MILLISECONDS } from '../../constants';
 import { TimeoutError } from '../../errors/fetch_error';
+import { connectToCable } from './action_cable';
 
 export interface ApiClient {
   readonly fetchFromApi: fetchFromApi;

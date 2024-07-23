@@ -1,7 +1,7 @@
-import * as vscode from 'vscode';
 import * as path from 'path';
 import assert from 'assert';
 import { promises as fs } from 'fs';
+import * as vscode from 'vscode';
 import { VS_COMMANDS } from '../command_names';
 import { fromReviewUri, isEmptyFileUri } from '../review/review_uri';
 import { removeLeadingSlash } from '../utils/remove_leading_slash';

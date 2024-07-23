@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
-import { GitLabTelemetryEnvironmentBrowser } from './gitlab_telemetry_environment_browser';
 import { WebIDEExtension } from '../common/platform/web_ide';
 import { createFakePartial } from '../common/test_utils/create_fake_partial';
+import { GitLabTelemetryEnvironmentBrowser } from './gitlab_telemetry_environment_browser';
 
 describe('GitLabTelemetryEnvironmentBrowser', () => {
   describe('isTelemetryEnabled', () => {

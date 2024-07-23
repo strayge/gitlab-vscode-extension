@@ -1,8 +1,8 @@
 import vscode from 'vscode';
-import { Flow } from './flow';
 import { Account, makeAccountId } from '../../../common/platform/gitlab_account';
 import { openUrl } from '../../commands/openers';
 import { getUserForCredentialsOrFail } from '../get_user_for_credentials_or_fail';
+import { Flow } from './flow';
 
 export const ENTER_TOKEN_CHOICE = {
   label: 'Enter an existing token',

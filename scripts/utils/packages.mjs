@@ -1,6 +1,6 @@
-import lodash from 'lodash';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import lodash from 'lodash';
 import { root } from './run_utils.mjs';
 
 const packageJson = () => JSON.parse(readFileSync(join(root, 'package.json')));

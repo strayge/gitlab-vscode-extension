@@ -1,7 +1,7 @@
 import vscode from 'vscode';
 import { BaseLanguageClient } from 'vscode-languageclient';
-import { createStreamIterator } from './create_stream_iterator';
 import { log } from '../log';
+import { createStreamIterator } from './create_stream_iterator';
 
 type IteratorType = ReturnType<typeof createStreamIterator>;
 

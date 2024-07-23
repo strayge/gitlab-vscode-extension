@@ -1,5 +1,5 @@
-import * as vscode from 'vscode';
 import assert from 'assert';
+import * as vscode from 'vscode';
 import { SinonSandbox } from 'sinon';
 import { GitExtension, Repository } from '../../../src/desktop/api/git';
 

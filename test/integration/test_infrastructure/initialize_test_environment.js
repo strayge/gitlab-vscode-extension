@@ -8,15 +8,15 @@ const {
 const { selectedProjectStore } = require('../../../src/desktop/gitlab/selected_project_store');
 const { accountService } = require('../../../src/desktop/accounts/account_service');
 const { issuableController } = require('../../../src/desktop/issuable_controller');
-const { GITLAB_URL } = require('./constants');
-const { InMemoryMemento } = require('./in_memory_memento');
-const { getServer } = require('./mock_server');
 const {
   registerRepositoryRootProvider,
 } = require('../../../src/desktop/commands/run_with_valid_project');
 const {
   pendingWebviewController,
 } = require('../../../src/desktop/ci/pending_job_webview_controller');
+const { GITLAB_URL } = require('./constants');
+const { InMemoryMemento } = require('./in_memory_memento');
+const { getServer } = require('./mock_server');
 
 const rejectAfter = (reason, durationInMs) =>
   new Promise((res, rej) => {

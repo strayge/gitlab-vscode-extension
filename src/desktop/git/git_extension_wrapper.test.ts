@@ -1,8 +1,8 @@
 import * as vscode from 'vscode';
-import { GitExtensionWrapper } from './git_extension_wrapper';
 import { GitLabRemoteSourceProviderRepository } from '../gitlab/clone/gitlab_remote_source_provider_repository';
 import { gitlabCredentialsProvider } from '../gitlab/clone/gitlab_credentials_provider';
 import { createFakeRepository, FakeGitExtension } from '../test_utils/fake_git_extension';
+import { GitExtensionWrapper } from './git_extension_wrapper';
 import { GitRepositoryImpl } from './new_git';
 
 jest.mock('../gitlab/clone/gitlab_credentials_provider');

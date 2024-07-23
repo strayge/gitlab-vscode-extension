@@ -1,6 +1,4 @@
 import * as vscode from 'vscode';
-import { openCurrentPipeline } from './openers';
-import { ProjectCommand } from './run_with_valid_project';
 import { USER_COMMANDS } from '../command_names';
 import { getGitLabService } from '../gitlab/get_gitlab_service';
 import { getTrackingBranchName } from '../git/get_tracking_branch_name';
@@ -9,6 +7,8 @@ import { JobProvider } from '../tree_view/items/job_provider';
 import { PipelineProvider } from '../tree_view/items/pipeline_provider';
 import { ProjectInRepositoryProvider } from '../gitlab/new_project';
 import { DetachedHeadError } from '../errors/detached_head_error';
+import { ProjectCommand } from './run_with_valid_project';
+import { openCurrentPipeline } from './openers';
 
 type PipelineAction = 'view' | 'download' | 'create' | 'retry' | 'cancel';
 

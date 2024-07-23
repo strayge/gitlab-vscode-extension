@@ -1,9 +1,8 @@
 import { getGitLabService } from '../gitlab/get_gitlab_service';
 import { job, projectInRepository } from '../test_utils/entities';
 import { GitLabService } from '../gitlab/gitlab_service';
-import { asMock } from '../test_utils/as_mock';
-import { cancelJob, executeJob, retryJob } from './job_actions';
 import { JobItemModel } from '../tree_view/items/job_item_model';
+import { cancelJob, executeJob, retryJob } from './job_actions';
 
 jest.mock('../gitlab/get_gitlab_service');
 
@@ -22,7 +21,7 @@ describe('retryOrCancelJobItemModel', () => {
   const model = new JobItemModel(projectInRepository, job);
 
   beforeEach(() => {
-    asMock(getGitLabService).mockReturnValue(gitlabService);
+    jest.mocked(getGitLabService).mockReturnValue(gitlabService as any);
   });
 
   afterEach(() => {

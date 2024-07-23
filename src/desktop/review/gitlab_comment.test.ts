@@ -1,8 +1,8 @@
 import vscode from 'vscode';
+import { noteOnDiff } from '../../../test/integration/fixtures/graphql/discussions';
+import { GqlTextDiffNote } from '../gitlab/graphql/shared';
 import { GitLabComment } from './gitlab_comment';
 import { GitLabCommentThread } from './gitlab_comment_thread';
-import { noteOnDiff } from '../../../test/integration/fixtures/graphql/discussions.js';
-import { GqlTextDiffNote } from '../gitlab/graphql/shared';
 
 describe('GitLabComment', () => {
   let comment: GitLabComment;

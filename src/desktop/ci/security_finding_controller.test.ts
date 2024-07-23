@@ -1,5 +1,4 @@
 import * as vscode from 'vscode';
-import { asMock } from '../test_utils/as_mock';
 import {
   securityReportFinding,
   projectInRepository,
@@ -10,8 +9,8 @@ import { GitLabService } from '../gitlab/gitlab_service';
 import { getSecurityFinding } from '../gitlab/security_findings/api/get_security_finding';
 import { getGitLabService } from '../gitlab/get_gitlab_service';
 import { createFakePartial } from '../../common/test_utils/create_fake_partial';
-import { SecurityFindingWebviewController } from './security_finding_controller';
 import { createExtensionContext } from '../../common/test_utils/entities';
+import { SecurityFindingWebviewController } from './security_finding_controller';
 
 jest.mock('../../common/utils/webviews/wait_for_webview');
 jest.mock('../../common/utils/webviews/prepare_webview_source', () => ({
@@ -30,14 +29,17 @@ describe('SecurityFindingWebviewController', () => {
   let controller: SecurityFindingWebviewController;
 
   beforeEach(async () => {
-    asMock(vscode.window.createWebviewPanel).mockImplementation(() => ({
-      webview: {
-        onDidReceiveMessage: jest.fn(),
-        postMessage: jest.fn(),
-      },
-      onDidDispose: jest.fn(),
-      reveal: jest.fn(),
-    }));
+    jest.mocked(vscode.window.createWebviewPanel).mockImplementation(
+      () =>
+        ({
+          webview: {
+            onDidReceiveMessage: jest.fn(),
+            postMessage: jest.fn(),
+          },
+          onDidDispose: jest.fn(),
+          reveal: jest.fn(),
+        }) as any,
+    );
 
     jest.mocked(getGitLabService).mockImplementation(() =>
       createFakePartial<GitLabService>({

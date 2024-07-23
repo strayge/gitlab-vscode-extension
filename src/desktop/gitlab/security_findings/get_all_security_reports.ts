@@ -1,13 +1,13 @@
 import { GitLabProject } from '../../../common/platform/gitlab_project';
 import { GitLabService } from '../gitlab_service';
 import { log } from '../../../common/log';
+import { REQUIRED_VERSIONS } from '../../constants';
 import {
   GqlSecurityFindingReportComparer,
   getSecurityFindingsReport,
   GetSecurityFindingsReportQuery,
   reportTypes,
 } from './api/get_security_finding_report';
-import { REQUIRED_VERSIONS } from '../../constants';
 
 /**
  * Merges added and fixed findings from from the two reports.

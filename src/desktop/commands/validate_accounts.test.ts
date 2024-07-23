@@ -1,13 +1,13 @@
 import * as vscode from 'vscode';
 import { Account } from '../../common/platform/gitlab_account';
 import { accountService } from '../accounts/account_service';
-import { validateAccounts } from './validate_accounts';
 import { RefreshingGitLabService } from '../gitlab/refreshing_gitlab_service';
 import { createFakePartial } from '../../common/test_utils/create_fake_partial';
 import { FetchError } from '../../common/errors/fetch_error';
 import { account } from '../../common/test_utils/entities';
 import { handleError } from '../../common/errors/handle_error';
 import { createOAuthAccount } from '../test_utils/entities';
+import { validateAccounts } from './validate_accounts';
 
 jest.mock('../gitlab/refreshing_gitlab_service');
 jest.mock('../../common/errors/handle_error');

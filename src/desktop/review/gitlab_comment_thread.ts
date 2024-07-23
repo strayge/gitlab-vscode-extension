@@ -1,10 +1,10 @@
-import * as vscode from 'vscode';
 import assert from 'assert';
+import * as vscode from 'vscode';
 import { GitLabService } from '../gitlab/gitlab_service';
 // FIXME: Remove this cyclic dependency
-import { GitLabComment } from './gitlab_comment'; // eslint-disable-line import/no-cycle
 import { GqlTextDiffDiscussion } from '../gitlab/graphql/get_discussions';
 import { GqlNote, GqlTextDiffNote } from '../gitlab/graphql/shared';
+import { GitLabComment } from './gitlab_comment'; // eslint-disable-line import/no-cycle
 
 const firstNoteFrom = (discussion: GqlTextDiffDiscussion): GqlTextDiffNote => {
   const note = discussion.notes.nodes[0];

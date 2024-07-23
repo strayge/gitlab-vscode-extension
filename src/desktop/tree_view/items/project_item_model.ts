@@ -1,8 +1,8 @@
 import * as vscode from 'vscode';
-import { CustomQueryItemModel } from './custom_query_item_model';
 import { CustomQuery } from '../../../common/gitlab/custom_query';
-import { ItemModel } from './item_model';
 import { ProjectInRepository } from '../../gitlab/new_project';
+import { CustomQueryItemModel } from './custom_query_item_model';
+import { ItemModel } from './item_model';
 
 export class ProjectItemModel extends ItemModel {
   readonly projectInRepository: ProjectInRepository;

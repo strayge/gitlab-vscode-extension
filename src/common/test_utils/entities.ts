@@ -5,10 +5,10 @@ import { GqlProject, convertToGitLabProject } from '../gitlab/api/get_project';
 import { Account } from '../platform/gitlab_account';
 import { GitLabPlatformForAccount, GitLabPlatformForProject } from '../platform/gitlab_platform';
 import { GitLabProject } from '../platform/gitlab_project';
+import { connectToCable } from '../gitlab/api/action_cable';
 import { createFakeFetchFromApi } from './create_fake_fetch_from_api';
 import { SecretStorage } from './secret_storage';
 import { createFakePartial } from './create_fake_partial';
-import { connectToCable } from '../gitlab/api/action_cable';
 
 export const gqlProject: GqlProject = {
   id: 'gid://gitlab/Project/5261717',

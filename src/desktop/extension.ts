@@ -1,5 +1,17 @@
 import vscode from 'vscode';
 import { install as installSourceMapSupport } from 'source-map-support';
+import { initializeLogging } from '../common/log';
+import { handleError } from '../common/errors/handle_error';
+import { doNotAwait } from '../common/utils/do_not_await';
+import {
+  getExtensionConfiguration,
+  GITLAB_DEBUG_MODE,
+} from '../common/utils/extension_configuration';
+import * as featureFlags from '../common/feature_flags';
+import { activateCommon } from '../common/main';
+import { wrapCommandWithCatch } from '../common/utils/wrap_command_with_catch';
+import { LanguageServerManager } from '../common/language_server/language_server_manager';
+import { CodeSuggestions } from '../common/code_suggestions/code_suggestions';
 import * as openers from './commands/openers';
 import * as tokenInput from './accounts/remove_account';
 import { accountService } from './accounts/account_service';
@@ -12,8 +24,6 @@ import { validateCiConfig, showMergedCiConfig } from './commands/ci_config_lint_
 import { issuableController } from './issuable_controller';
 import { issuableDataProvider } from './tree_view/issuable_data_provider';
 import { currentBranchDataProvider } from './tree_view/current_branch_data_provider';
-import { initializeLogging } from '../common/log';
-import { handleError } from '../common/errors/handle_error';
 import { ReviewFileSystem } from './review/review_file_system';
 import { GqlSecurityFinding } from './gitlab/security_findings/api/get_security_finding_report';
 import { ProjectInRepository } from './gitlab/new_project';
@@ -57,7 +67,6 @@ import {
 } from './commands/run_with_valid_project';
 import { triggerPipelineAction } from './commands/trigger_pipeline_action';
 import { setSidebarViewState, SidebarViewState } from './tree_view/sidebar_view_state';
-import { doNotAwait } from '../common/utils/do_not_await';
 import { gitlabProjectRepository } from './gitlab/gitlab_project_repository';
 import {
   assignProject,
@@ -75,11 +84,6 @@ import { migrateCredentials } from './accounts/credentials_migrator';
 import { gitlabUriHandler } from './gitlab_uri_handler';
 import { AuthenticateCommand } from './accounts/authenticate_command';
 import { GitLabAuthenticationProvider } from './accounts/oauth/gitlab_authentication_provider';
-import {
-  getExtensionConfiguration,
-  GITLAB_DEBUG_MODE,
-} from '../common/utils/extension_configuration';
-import * as featureFlags from '../common/feature_flags';
 import { setupYamlSupport } from './yaml_support';
 import { cancelJob, executeJob, retryJob } from './commands/job_actions';
 import { MergedYamlContentProvider } from './ci/merged_yaml_content_provider';
@@ -92,10 +96,6 @@ import { scrollToBottom } from './ci/scroll_to_bottom_command';
 import { pendingWebviewController } from './ci/pending_job_webview_controller';
 import { securityFindingWebviewController } from './ci/security_finding_controller';
 import { JobItemModel } from './tree_view/items/job_item_model';
-import { activateCommon } from '../common/main';
-import { wrapCommandWithCatch } from '../common/utils/wrap_command_with_catch';
-import { LanguageServerManager } from '../common/language_server/language_server_manager';
-import { CodeSuggestions } from '../common/code_suggestions/code_suggestions';
 import { desktopLanguageClientFactory } from './language_server/desktop_language_client_factory';
 import { createDependencyContainer } from './dependency_container_desktop';
 import { validateAccounts } from './commands/validate_accounts';

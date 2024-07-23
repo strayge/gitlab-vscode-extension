@@ -22,4 +22,5 @@ async function fetchLogged(input: RequestInfo | URL, init?: RequestInit): Promis
   }
 }
 
+// eslint-disable-next-line import/no-default-export
 export default fetchLogged;
