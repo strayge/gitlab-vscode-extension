@@ -1,3 +1,15 @@
+# [5.0.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v4.21.0...v5.0.0) (2024-07-23)
+
+
+### Features
+
+* consolidate authentication methods into one command ([c21c63e](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/c21c63e3df8c318e67ebf13af1a3b193e44609b2))
+* remove the VS Code Auth provider in favor of custom OAuth flow ([67e6663](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/67e6663f0149356cd88d62d91794fcd60166af4b))
+  - This is a **breaking** change in a sense that if any 3rd party extension relied on the `gitlab` authentication provider, it will temporarily stop working.
+  - More information in [!1778](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/merge_requests/1778).
+
+
+
 # [4.21.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v4.20.0...v4.21.0) (2024-07-16)
 
 
