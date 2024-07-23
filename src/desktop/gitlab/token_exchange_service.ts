@@ -1,19 +1,8 @@
 import assert from 'assert';
-import {
-  Account,
-  makeAccountId,
-  OAuthAccount,
-  serializeAccountSafe,
-} from '../../common/platform/gitlab_account';
+import { Account, OAuthAccount, serializeAccountSafe } from '../../common/platform/gitlab_account';
 import { accountService, AccountService } from '../accounts/account_service';
-import { GITLAB_COM_URL } from '../../common/constants';
 import { log } from '../../common/log';
-import {
-  AuthorizationCodeTokenExchangeParams,
-  ExchangeTokenResponse,
-  GitLabService,
-} from './gitlab_service';
-import { currentUserRequest } from '../../common/gitlab/api/get_current_user';
+import { createExpiresTimestamp, GitLabService } from './gitlab_service';
 
 /**
   We'll refresh the token 40s before it expires. On two hours it won't make a difference and
@@ -36,9 +25,6 @@ const needsRefresh = (account: Account) => {
   );
 };
 
-const createExpiresTimestamp = (etr: ExchangeTokenResponse): number =>
-  etr.created_at + etr.expires_in;
-
 export class TokenExchangeService {
   #accountService: AccountService;
 
@@ -46,34 +32,6 @@ export class TokenExchangeService {
 
   constructor(as = accountService) {
     this.#accountService = as;
-  }
-
-  async createOAuthAccountFromCode(
-    params: AuthorizationCodeTokenExchangeParams & { scopes: readonly string[] },
-  ): Promise<OAuthAccount> {
-    const { code, codeVerifier } = params;
-    const tokenResponse = await GitLabService.exchangeToken({
-      instanceUrl: GITLAB_COM_URL,
-      grantType: 'authorization_code',
-      code,
-      codeVerifier,
-    });
-    const user = await new GitLabService({
-      instanceUrl: GITLAB_COM_URL,
-      token: tokenResponse.access_token,
-    }).fetchFromApi(currentUserRequest);
-    const account: OAuthAccount = {
-      instanceUrl: GITLAB_COM_URL,
-      token: tokenResponse.access_token,
-      refreshToken: tokenResponse.refresh_token,
-      expiresAtTimestampInSeconds: createExpiresTimestamp(tokenResponse),
-      id: makeAccountId(GITLAB_COM_URL, user.id),
-      type: 'oauth',
-      username: user.username,
-      scopes: [...params.scopes],
-    };
-    await this.#accountService.addAccount(account);
-    return account;
   }
 
   async refreshIfNeeded(accountId: string): Promise<Account> {

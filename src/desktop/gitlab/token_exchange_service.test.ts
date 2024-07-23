@@ -2,7 +2,7 @@ import { ExtensionContext } from 'vscode';
 import { AccountService } from '../accounts/account_service';
 import { asMock } from '../test_utils/as_mock';
 import { createOAuthAccount, createTokenAccount } from '../test_utils/entities';
-import { GitLabService } from './gitlab_service';
+import { createExpiresTimestamp, GitLabService } from './gitlab_service';
 import { TokenExchangeService } from './token_exchange_service';
 import { createExtensionContext } from '../../common/test_utils/entities';
 
@@ -22,6 +22,9 @@ describe('TokenExchangeService', () => {
       extensionContext = createExtensionContext();
       await accountService.init(extensionContext);
       tokenExchangeService = new TokenExchangeService(accountService);
+      jest
+        .mocked(createExpiresTimestamp)
+        .mockImplementation(jest.requireActual('./gitlab_service').createExpiresTimestamp);
     });
     it('returns unchanged TokenAccount', async () => {
       const tokenAccount = createTokenAccount();
