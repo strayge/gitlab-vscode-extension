@@ -83,6 +83,10 @@ export interface ExchangeTokenResponse {
   created_at: number;
 }
 
+/** creates expires timestamp for OAuth account */
+export const createExpiresTimestamp = (etr: ExchangeTokenResponse): number =>
+  etr.created_at + etr.expires_in;
+
 export interface AuthorizationCodeTokenExchangeParams {
   instanceUrl: string;
   code: string;

@@ -9,7 +9,7 @@ import { GITLAB_COM_URL } from '../../common/constants';
 import { validateInstanceUrl } from '../utils/validate_instance_url';
 import { Flow } from './auth_flows/flow';
 import { createPatFlow } from './auth_flows/pat_flow';
-import { createOAuthFlow } from './auth_flows/oauth_flow';
+import { OAuthFlow } from './auth_flows/oauth_flow';
 import { removeTrailingSlash } from '../utils/remove_trailing_slash';
 
 export const MANUAL_INSTANCE_URL_CHOICE = 'Manually enter instance URL';
@@ -19,7 +19,7 @@ export class AuthenticateCommand {
 
   #accountService: AccountService;
 
-  #flows: Flow[] = [createOAuthFlow(), createPatFlow()];
+  #flows: Flow[] = [new OAuthFlow(), createPatFlow()];
 
   constructor(gitExtensionWrapper: GitExtensionWrapper, accountService: AccountService) {
     this.#gitExtensionWrapper = gitExtensionWrapper;
