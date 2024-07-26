@@ -2,8 +2,14 @@ import assert from 'assert';
 import { Cable } from '@anycable/core';
 import { createFakeCable, gitlabPlatformForAccount } from '../test_utils/entities';
 import { createFakePartial } from '../test_utils/create_fake_partial';
+import { GitLabVersionResponse } from '../gilab/check_version';
 import { GitLabPlatformManagerForChat } from './get_platform_manager_for_chat';
-import { GitLabChatApi, AI_ACTIONS, AI_MESSAGES_QUERY } from './gitlab_chat_api';
+import {
+  GitLabChatApi,
+  AI_MESSAGES_QUERY,
+  CHAT_INPUT_TEMPLATE_17_2_AND_EARLIER,
+  CHAT_INPUT_TEMPLATE_17_3_AND_LATER,
+} from './gitlab_chat_api';
 import { API_PULLING } from './api/pulling';
 import { SPECIAL_MESSAGES, PLATFORM_ORIGIN } from './constants';
 
@@ -41,9 +47,10 @@ const mockGetProjectGqlId = jest.fn(
 
 describe('GitLabChatApi', () => {
   let makeApiRequest: jest.Mock;
-  let manager;
+  let manager: GitLabPlatformManagerForChat;
   let cable: Cable;
   let gitlabChatApi: GitLabChatApi;
+  let versionResponse: () => Promise<GitLabVersionResponse>;
 
   const createManager = (
     queryContent = mockedQueryResponse,
@@ -51,7 +58,12 @@ describe('GitLabChatApi', () => {
   ): GitLabPlatformManagerForChat => {
     makeApiRequest = jest.fn(async <T>(params: any): Promise<T> => {
       let response;
-      if (params?.query === AI_ACTIONS.chat) {
+      if (params.path === '/version') {
+        response = (await versionResponse()) as T;
+      } else if (
+        params?.query === CHAT_INPUT_TEMPLATE_17_2_AND_EARLIER.query ||
+        params?.query === CHAT_INPUT_TEMPLATE_17_3_AND_LATER.query
+      ) {
         response = mutationContent as T;
       } else {
         response = queryContent as T;
@@ -73,6 +85,11 @@ describe('GitLabChatApi', () => {
     cable = createFakeCable();
     manager = createManager(mockedQueryResponse);
     gitlabChatApi = new GitLabChatApi(manager);
+    versionResponse = () =>
+      Promise.resolve({
+        version: '17.3.0',
+        enterprise: true,
+      });
   });
 
   describe('getAiMessage', () => {
@@ -133,9 +150,59 @@ describe('GitLabChatApi', () => {
 
       expect(response.aiAction).toBe(mockedMutationResponse.aiAction);
 
-      const [[aiActionMutation]] = makeApiRequest.mock.calls;
+      const [, [aiActionMutation]] = makeApiRequest.mock.calls;
 
-      expect(aiActionMutation.query).toBe(AI_ACTIONS.chat);
+      expect(aiActionMutation.query).toBe(CHAT_INPUT_TEMPLATE_17_3_AND_LATER.query);
+      expect(aiActionMutation.variables.currentFileContext).toStrictEqual(undefined);
+      expect(aiActionMutation.variables.resourceId).toBe('gid://gitlab/Project/123');
+      expect(aiActionMutation.variables.platformOrigin).toBe(PLATFORM_ORIGIN);
+    });
+
+    it('omits the platform origin field for chat mutation for GitLab 17.2 and earlier', async () => {
+      versionResponse = () =>
+        Promise.resolve({
+          version: '17.2.0',
+          enterprise: true,
+        });
+      const response = await gitlabChatApi.processNewUserPrompt(mockPrompt);
+
+      expect(response.aiAction).toBe(mockedMutationResponse.aiAction);
+
+      const [, [aiActionMutation]] = makeApiRequest.mock.calls;
+
+      expect(aiActionMutation.query).toBe(CHAT_INPUT_TEMPLATE_17_2_AND_EARLIER.query);
+      expect(aiActionMutation.variables.currentFileContext).toStrictEqual(undefined);
+      expect(aiActionMutation.variables.resourceId).toBe('gid://gitlab/Project/123');
+      expect(aiActionMutation.variables.platformOrigin).toBe(undefined);
+    });
+
+    it('sends the platform origin field for chat mutation for GitLab 17.3 and later', async () => {
+      const response = await gitlabChatApi.processNewUserPrompt(mockPrompt);
+
+      expect(response.aiAction).toBe(mockedMutationResponse.aiAction);
+
+      const [, [aiActionMutation]] = makeApiRequest.mock.calls;
+
+      expect(aiActionMutation.query).toBe(CHAT_INPUT_TEMPLATE_17_3_AND_LATER.query);
+      expect(aiActionMutation.variables.currentFileContext).toStrictEqual(undefined);
+      expect(aiActionMutation.variables.resourceId).toBe('gid://gitlab/Project/123');
+      expect(aiActionMutation.variables.platformOrigin).toBe(PLATFORM_ORIGIN);
+
+      // Make an additional call to verify we don't duplicate the version request.
+      await gitlabChatApi.processNewUserPrompt(mockPrompt);
+      expect(makeApiRequest).toHaveBeenCalledTimes(3);
+    });
+
+    it('sends the platform origin field for chat mutation when version query fails', async () => {
+      versionResponse = () => Promise.reject();
+
+      const response = await gitlabChatApi.processNewUserPrompt(mockPrompt);
+
+      expect(response.aiAction).toBe(mockedMutationResponse.aiAction);
+
+      const [, [aiActionMutation]] = makeApiRequest.mock.calls;
+
+      expect(aiActionMutation.query).toBe(CHAT_INPUT_TEMPLATE_17_3_AND_LATER.query);
       expect(aiActionMutation.variables.currentFileContext).toStrictEqual(undefined);
       expect(aiActionMutation.variables.resourceId).toBe('gid://gitlab/Project/123');
       expect(aiActionMutation.variables.platformOrigin).toBe(PLATFORM_ORIGIN);
@@ -146,7 +213,7 @@ describe('GitLabChatApi', () => {
 
       await gitlabChatApi.processNewUserPrompt(mockPrompt);
 
-      const [[aiActionMutation]] = makeApiRequest.mock.calls;
+      const [, [aiActionMutation]] = makeApiRequest.mock.calls;
 
       expect(aiActionMutation.variables.resourceId).toBe(null);
       expect(aiActionMutation.variables.platformOrigin).toBe(PLATFORM_ORIGIN);
@@ -164,9 +231,9 @@ describe('GitLabChatApi', () => {
 
       expect(response.aiAction).toBe(mockedMutationResponse.aiAction);
 
-      const [[aiActionMutation]] = makeApiRequest.mock.calls;
+      const [, [aiActionMutation]] = makeApiRequest.mock.calls;
 
-      expect(aiActionMutation.query).toBe(AI_ACTIONS.chat);
+      expect(aiActionMutation.query).toBe(CHAT_INPUT_TEMPLATE_17_3_AND_LATER.query);
       expect(aiActionMutation.variables.currentFileContext).toStrictEqual(fileContext);
       expect(aiActionMutation.variables.resourceId).toBe('gid://gitlab/Project/123');
       expect(aiActionMutation.variables.platformOrigin).toBe(PLATFORM_ORIGIN);
@@ -176,13 +243,71 @@ describe('GitLabChatApi', () => {
   describe('cleanChat', () => {
     it('sends the correct variables to chat mutation', async () => {
       await gitlabChatApi.cleanChat();
+
       expect(makeApiRequest).toHaveBeenCalledWith({
-        query: AI_ACTIONS.chat,
+        query: CHAT_INPUT_TEMPLATE_17_3_AND_LATER.query,
         type: 'graphql',
         variables: {
           currentFileContext: undefined,
           question: SPECIAL_MESSAGES.CLEAN,
           resourceId: 'gid://gitlab/Project/123',
+          platformOrigin: PLATFORM_ORIGIN,
+        },
+      });
+    });
+
+    it('omits the platform origin field for chat mutation for GitLab 17.2 and earlier', async () => {
+      versionResponse = () =>
+        Promise.resolve({
+          version: '17.2.0',
+          enterprise: true,
+        });
+
+      await gitlabChatApi.cleanChat();
+      expect(makeApiRequest).toHaveBeenCalledWith({
+        query: CHAT_INPUT_TEMPLATE_17_2_AND_EARLIER.query,
+        type: 'graphql',
+        variables: {
+          currentFileContext: undefined,
+          question: SPECIAL_MESSAGES.CLEAN,
+          resourceId: 'gid://gitlab/Project/123',
+        },
+      });
+    });
+
+    it('sends the platform origin for chat mutation for GitLab 17.3 and later', async () => {
+      await gitlabChatApi.cleanChat();
+
+      expect(makeApiRequest).toHaveBeenCalledWith({
+        query: CHAT_INPUT_TEMPLATE_17_3_AND_LATER.query,
+        type: 'graphql',
+        variables: {
+          currentFileContext: undefined,
+          question: SPECIAL_MESSAGES.CLEAN,
+          resourceId: 'gid://gitlab/Project/123',
+          platformOrigin: PLATFORM_ORIGIN,
+        },
+      });
+
+      // Make an additional call to verify we don't duplicate the version request.
+      await gitlabChatApi.cleanChat();
+
+      expect(makeApiRequest).toHaveBeenCalledTimes(3);
+    });
+
+    it('sends the platform origin for chat mutation when version check fails', async () => {
+      versionResponse = () => Promise.reject();
+
+      await gitlabChatApi.cleanChat();
+
+      expect(makeApiRequest).toHaveBeenCalledWith({
+        query: CHAT_INPUT_TEMPLATE_17_3_AND_LATER.query,
+        type: 'graphql',
+        variables: {
+          currentFileContext: undefined,
+          question: SPECIAL_MESSAGES.CLEAN,
+          resourceId: 'gid://gitlab/Project/123',
+          platformOrigin: PLATFORM_ORIGIN,
         },
       });
     });
