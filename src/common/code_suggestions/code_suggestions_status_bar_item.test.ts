@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import { createFakePartial } from '../test_utils/create_fake_partial';
+import { SHOW_QUICK_PICK_MENU } from '../duo_quick_pick/commands/show_quick_pick_menu';
 import {
   CODE_SUGGESTIONS_STATUSES,
   CodeSuggestionsStatusBarItem,
@@ -8,7 +9,6 @@ import {
   CodeSuggestionsStateManager,
   VisibleCodeSuggestionsState,
 } from './code_suggestions_state_manager';
-import { COMMAND_TOGGLE_CODE_SUGGESTIONS } from './commands/toggle';
 
 jest.mock('./code_suggestions');
 
@@ -60,7 +60,7 @@ describe('code suggestions status bar item', () => {
     },
   );
 
-  it('uses correct command for toggling', () => {
-    expect(fakeStatusBarItem.command).toBe(COMMAND_TOGGLE_CODE_SUGGESTIONS);
+  it('uses correct command for toggling showing the quick pick menu', () => {
+    expect(fakeStatusBarItem.command).toBe(SHOW_QUICK_PICK_MENU);
   });
 });

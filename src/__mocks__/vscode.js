@@ -166,4 +166,5 @@ module.exports = {
   SymbolInformation: jest.fn(),
   InlayHint: jest.fn(),
   CancellationError: jest.fn(),
+  QuickPickItemKind: { Separator: -1 },
 };

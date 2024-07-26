@@ -5,6 +5,7 @@ import { createFakePartial } from '../test_utils/create_fake_partial';
 import { createExtensionContext } from '../test_utils/entities';
 import { createConfigurationChangeTrigger } from '../test_utils/vscode_fakes';
 import { COMMAND_TOGGLE_CODE_SUGGESTIONS } from '../code_suggestions/commands/toggle';
+import { SHOW_QUICK_PICK_MENU } from '../duo_quick_pick/commands/show_quick_pick_menu';
 import { CodeSuggestionsStateManager } from '../code_suggestions/code_suggestions_state_manager';
 import { CodeSuggestionsGutterIcon } from '../code_suggestions/code_suggestions_gutter_icon';
 import { CODE_SUGGESTION_STREAM_ACCEPTED_COMMAND } from '../code_suggestions/commands/code_suggestion_stream_accepted';
@@ -129,6 +130,13 @@ describe('LanguageServerManager', () => {
   it('registers the command to toggle code suggestions on/off', () => {
     expect(vscode.commands.registerCommand).toHaveBeenCalledWith(
       COMMAND_TOGGLE_CODE_SUGGESTIONS,
+      expect.any(Function),
+    );
+  });
+
+  it('registers the command to show the quick pick menu', () => {
+    expect(vscode.commands.registerCommand).toHaveBeenCalledWith(
+      SHOW_QUICK_PICK_MENU,
       expect.any(Function),
     );
   });
