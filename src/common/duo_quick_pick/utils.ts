@@ -7,7 +7,10 @@ import {
   DISABLE_CODE_SUGGESTIONS,
 } from './constants';
 
-const generateQuickPickItem = (label: string, description?: string): vscode.QuickPickItem => ({
+export const generateQuickPickItem = (
+  label: string,
+  description?: string,
+): vscode.QuickPickItem => ({
   label,
   description,
 });

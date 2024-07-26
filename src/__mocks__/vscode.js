@@ -85,6 +85,7 @@ module.exports = {
       writeText: jest.fn(),
     },
     onDidChangeTelemetryEnabled: jest.fn(),
+    openExternal: jest.fn(),
   },
   CommentMode: { Editing: 0, Preview: 1 },
   StatusBarAlignment: { Left: 0 },

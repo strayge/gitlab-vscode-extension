@@ -1,4 +1,8 @@
-import { generateCodeSuggestionsStatusItem, generateCodeSuggestionsToggleItem } from './utils';
+import {
+  generateCodeSuggestionsStatusItem,
+  generateCodeSuggestionsToggleItem,
+  generateQuickPickItem,
+} from './utils';
 import {
   CODE_SUGGESTIONS_ENABLED,
   CODE_SUGGESTIONS_DISABLED,
@@ -8,6 +12,21 @@ import {
 } from './constants';
 
 describe('Quick Pick Utils', () => {
+  const label = 'some label';
+
+  describe('generateQuickPickItem', () => {
+    it('should generate a QuickPickItem with a label if only a label is provided', () => {
+      const result = generateQuickPickItem(label);
+      expect(result).toEqual({ label });
+    });
+
+    it('should generate a QuickPickItem with a label and a description', () => {
+      const description = 'some description';
+      const result = generateQuickPickItem(label, description);
+      expect(result).toEqual({ label, description });
+    });
+  });
+
   describe('generateCodeSuggestionsStatusItem', () => {
     it('should generate a QuickPickItem for enabled code suggestions', () => {
       const result = generateCodeSuggestionsStatusItem(true);
