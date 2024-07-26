@@ -1,7 +1,9 @@
 import * as vscode from 'vscode';
 import { GitLabPlatformManager } from '../platform/gitlab_platform';
 import { gitlabPlatformForAccount, gitlabPlatformForProject } from '../test_utils/entities';
+import { SHOW_QUICK_PICK_MENU } from '../duo_quick_pick/commands/show_quick_pick_menu';
 import { createFakePartial } from '../test_utils/create_fake_partial';
+import { COMMAND_TOGGLE_CODE_SUGGESTIONS } from './commands/toggle';
 import { CodeSuggestions } from './code_suggestions';
 import { CodeSuggestionsStateManager } from './code_suggestions_state_manager';
 
@@ -54,6 +56,22 @@ describe('CodeSuggestions', () => {
 
   afterEach(() => {
     codeSuggestions.dispose();
+  });
+
+  describe('command registration', () => {
+    it('registers the command to toggle code suggestions on/off', () => {
+      expect(vscode.commands.registerCommand).toHaveBeenCalledWith(
+        COMMAND_TOGGLE_CODE_SUGGESTIONS,
+        expect.any(Function),
+      );
+    });
+
+    it('registers the command to show the quick pick menu', () => {
+      expect(vscode.commands.registerCommand).toHaveBeenCalledWith(
+        SHOW_QUICK_PICK_MENU,
+        expect.any(Function),
+      );
+    });
   });
 
   describe('code suggestions registration', () => {

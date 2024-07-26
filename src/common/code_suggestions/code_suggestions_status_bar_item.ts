@@ -1,10 +1,10 @@
 import * as vscode from 'vscode';
 import { StatusBarItemUI, createStatusBarItem } from '../utils/status_bar_item';
+import { SHOW_QUICK_PICK_MENU } from '../duo_quick_pick/commands/show_quick_pick_menu';
 import {
   CodeSuggestionsStateManager,
   VisibleCodeSuggestionsState,
 } from './code_suggestions_state_manager';
-import { COMMAND_TOGGLE_CODE_SUGGESTIONS } from './commands/toggle';
 
 export const CODE_SUGGESTIONS_STATUSES: Record<VisibleCodeSuggestionsState, StatusBarItemUI> = {
   [VisibleCodeSuggestionsState.LOADING]: {
@@ -83,6 +83,6 @@ function createCodeSuggestionStatusBarItem() {
     id: 'gl.status.code_suggestions',
     name: 'GitLab Workflow: Code Suggestions',
     initialText: '$(gitlab-code-suggestions-disabled)',
-    command: COMMAND_TOGGLE_CODE_SUGGESTIONS,
+    command: SHOW_QUICK_PICK_MENU,
   });
 }

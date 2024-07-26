@@ -1,6 +1,10 @@
 import * as vscode from 'vscode';
 import { log } from '../log';
 import { GitLabPlatformManager } from '../platform/gitlab_platform';
+import {
+  SHOW_QUICK_PICK_MENU,
+  showDuoQuickPickMenu,
+} from '../duo_quick_pick/commands/show_quick_pick_menu';
 import { CodeSuggestionsProvider } from './code_suggestions_provider';
 import { CodeSuggestionsStateManager } from './code_suggestions_state_manager';
 import { CodeSuggestionsStatusBarItem } from './code_suggestions_status_bar_item';
@@ -33,6 +37,9 @@ export class CodeSuggestions {
       platformManagerForCodeSuggestions,
       vscode.commands.registerCommand(COMMAND_TOGGLE_CODE_SUGGESTIONS, () =>
         toggleCodeSuggestions({ stateManager: this.stateManager }),
+      ),
+      vscode.commands.registerCommand(SHOW_QUICK_PICK_MENU, () =>
+        showDuoQuickPickMenu({ stateManager: this.stateManager }),
       ),
     );
 

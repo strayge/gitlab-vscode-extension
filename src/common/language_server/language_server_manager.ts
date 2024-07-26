@@ -19,6 +19,10 @@ import { GitLabPlatformManagerForCodeSuggestions } from '../code_suggestions/git
 import { CONFIG_NAMESPACE } from '../constants';
 import { DependencyContainer } from '../dependency_container';
 import { log } from '../log';
+import {
+  SHOW_QUICK_PICK_MENU,
+  showDuoQuickPickMenu,
+} from '../duo_quick_pick/commands/show_quick_pick_menu';
 import { LanguageClientFactory } from './client_factory';
 import { getClientContext } from './get_client_context';
 import { LanguageClientMiddleware } from './language_client_middleware';
@@ -93,6 +97,9 @@ export class LanguageServerManager {
       ),
       vscode.commands.registerCommand(COMMAND_TOGGLE_CODE_SUGGESTIONS, () =>
         toggleCodeSuggestions({ stateManager }),
+      ),
+      vscode.commands.registerCommand(SHOW_QUICK_PICK_MENU, () =>
+        showDuoQuickPickMenu({ stateManager }),
       ),
       vscode.commands.registerCommand(
         CODE_SUGGESTION_STREAM_ACCEPTED_COMMAND,
