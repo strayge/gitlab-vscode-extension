@@ -114,7 +114,6 @@ export class LanguageServerManager {
       }),
       gitLabTelemetryEnvironment.onDidChangeTelemetryEnabled(this.#wrapper.syncConfig),
       gitLabPlatformManager.onAccountChange(this.#wrapper.syncConfig),
-      gitLabPlatformManager.onAccountChange(this.#wrapper.syncConfig),
 
       statusBarItem,
       gutterIcon,
