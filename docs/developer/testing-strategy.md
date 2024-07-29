@@ -121,16 +121,13 @@ F[VS Code displays the items in the Tree View]
 
 We are making a trade-off. Because we don't access the extension through the `extension.js`.`activate()` entry function, we'll have less confidence in the extension setup. After changing the configuration (e.g. the way we register commands), we'll have to test the change manually. In return, we get much simpler, reliable, and faster testing.
 
-### E2E tests
+### End-to-End tests
 
-The current set of E2E tests are designed to test a small subset of end to end user flows to detect regressions that the integration and unit tests would not pick-up. They require a valid access token so the extension can communicate with `gitlab.com`. These tests will ensure that extension functionality is "plugged in" to VS Code for key user workflows. They are not intended to test every possible user flow in the extension.
+The current set of end-to-end tests are designed to test a small subset of end-to-end user flows to detect regressions that the integration and unit tests may not pick up.
+They require a valid personal access token so the extension can communicate with `gitlab.com`. These tests will ensure that the extension functionality is "plugged in" to VS Code for key user workflows.
+They are not intended to test every possible user flow in the extension.
 
-They are currently allowed to fail for two reasons:
-
-- So non-project members (e.g. community contributors) can have a passing pipeline. (they will not have access to the token in CI)
-- To gauge reliability over time, to ensure the tests are reliable before blocking MRs
-
-The E2E tests are part of a separate test job in CI and are invoked only when running `npm run test:e2e`
+In CI, the end-to-end tests are a separate job and are invoked only when running `npm run test:e2e`, failure in this job will block a merge request from being able to be merged.
 
 To run locally, see [`test/e2e/README.md`](../../test/e2e/README.md).
 
@@ -143,6 +140,18 @@ end
 C --> F
 F[GitLab.com]
 ```
+
+#### Debugging End-to-End tests
+
+If an end-to-end test fails in a merge request, it is worth retrying in case of a network or upstream intermittent failure.
+If failures persist, view the Allure report in the job artifacts and view the job log. The WebdriverIO logs are output to the job logs which can be useful in determining the reason for the failure.
+It may also help to view the latest scheduled pipeline results, to ensure failures are not also occurring in the `main` branch.
+
+#### Scheduled pipelines
+
+Using the `main` branch, the end-to-end tests are run daily against GitLab.com in a scheduled pipeline.
+
+The latest result can be viewed on the [Pipeline schedules page.](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/pipeline_schedules)
 
 ## What tests are we going to write
 
