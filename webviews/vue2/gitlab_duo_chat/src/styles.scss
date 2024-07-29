@@ -79,11 +79,16 @@ a,
     color: var(--glDuoChat-textLink-foreground-active);
   }
 }
-pre.code {
+// This `.duo-chat-message` style overrides the gitlab-ui style for chat message that's ATM incompatible with VS Code
+.duo-chat-message pre {
   @include gl-shadow-none;
-  background: var(--glDuoChat-textPreformat-background);
+  background-color: var(--glDuoChat-textPreformat-background);
   color: var(--glDuoChat-textPreformat-foreground);
   border-radius: var(--glDuoChat-border-radius);
+}
+.duo-chat-message pre code  {
+  background-color: inherit;
+  color: inherit;
 }
 
 // gitlab-ui utils overrides
