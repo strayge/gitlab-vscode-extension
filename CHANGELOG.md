@@ -1,3 +1,17 @@
+# [5.2.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.1.0...v5.2.0) (2024-07-30)
+
+
+### Bug Fixes
+
+* **chat:** styling of in-progress code blocks ([11be499](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/11be49996859f046d0f5051448bce03d8b0add0d))
+
+
+### Features
+
+* syntax highlighting for gitlab duo chat ([98f3dce](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/98f3dce54facb65eb170026fa96dc453bc01dfea))
+
+
+
 # [5.1.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.0.0...v5.1.0) (2024-07-26)
 
 
