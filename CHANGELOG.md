@@ -1,3 +1,26 @@
+# [5.1.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.0.0...v5.1.0) (2024-07-26)
+
+
+### Bug Fixes
+
+* Omit invalid chat input field for GitLab 17.2 and earlier ([0a903aa](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/0a903aa78b762fe2c8216ba14dc32c6d10e05b47))
+
+
+### Features
+
+* add code suggestions quick pick menu ([67416ad](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/67416ad9ae679de1fb73a1fd5dbffd3c4e04ecca))
+
+
+
+## [5.0.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.0.0...v5.0.1) (2024-07-26)
+
+
+### Bug Fixes
+
+* Omit invalid chat input field for GitLab 17.2 and earlier ([0a903aa](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/0a903aa78b762fe2c8216ba14dc32c6d10e05b47))
+
+
+
 # [5.0.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v4.21.0...v5.0.0) (2024-07-23)
 
 
