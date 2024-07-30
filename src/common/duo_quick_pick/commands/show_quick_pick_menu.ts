@@ -1,8 +1,17 @@
 import vscode from 'vscode';
-import { generateCodeSuggestionsStatusItem, generateCodeSuggestionsToggleItem } from '../utils';
+import {
+  generateCodeSuggestionsStatusItem,
+  generateCodeSuggestionsToggleItem,
+  generateQuickPickItem,
+} from '../utils';
 import {
   CODE_SUGGESTIONS_DISABLED_NOTIFICATION,
   NO_ACTIVE_EDITOR_NOTIFICATION,
+  DOCUMENTATION,
+  DOCUMENTATION_URL,
+  GITLAB_FORUM,
+  GITLAB_FORUM_DESCRIPTION,
+  GITLAB_FORUM_URL,
 } from '../constants';
 import { CodeSuggestionsStateManager } from '../../code_suggestions/code_suggestions_state_manager';
 import { COMMAND_TOGGLE_CODE_SUGGESTIONS } from '../../code_suggestions/commands/toggle';
@@ -20,6 +29,8 @@ const focusActiveEditor = (codeSuggestionsEnabled: boolean) => {
 };
 
 const toggleCodeSuggestions = () => vscode.commands.executeCommand(COMMAND_TOGGLE_CODE_SUGGESTIONS);
+const openDocumentation = () => vscode.env.openExternal(vscode.Uri.parse(DOCUMENTATION_URL));
+const openGitLabForum = () => vscode.env.openExternal(vscode.Uri.parse(GITLAB_FORUM_URL));
 
 export const showDuoQuickPickMenu = async ({
   stateManager,
@@ -30,9 +41,18 @@ export const showDuoQuickPickMenu = async ({
   const separatorItem = { label: '', kind: vscode.QuickPickItemKind.Separator };
   const codeSuggestionsStatusItem = generateCodeSuggestionsStatusItem(codeSuggestionsEnabled);
   const codeSuggestionsToggleItem = generateCodeSuggestionsToggleItem(codeSuggestionsEnabled);
+  const documentationItem = generateQuickPickItem(DOCUMENTATION);
+  const gitlabForumItem = generateQuickPickItem(GITLAB_FORUM, GITLAB_FORUM_DESCRIPTION);
   const quickPick = vscode.window.createQuickPick();
 
-  quickPick.items = [codeSuggestionsStatusItem, separatorItem, codeSuggestionsToggleItem];
+  quickPick.items = [
+    codeSuggestionsStatusItem,
+    separatorItem,
+    codeSuggestionsToggleItem,
+    separatorItem,
+    documentationItem,
+    gitlabForumItem,
+  ];
 
   quickPick.onDidChangeSelection(async selection => {
     switch (selection[0]) {
@@ -41,6 +61,12 @@ export const showDuoQuickPickMenu = async ({
         break;
       case codeSuggestionsToggleItem:
         await toggleCodeSuggestions();
+        break;
+      case documentationItem:
+        await openDocumentation();
+        break;
+      case gitlabForumItem:
+        await openGitLabForum();
         break;
       default:
         break;

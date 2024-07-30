@@ -33,13 +33,17 @@ describe('show duo quick pick menu command', () => {
   afterEach(() => jest.clearAllMocks());
 
   it('should create a QuickPick with correct items', async () => {
+    const separator = { label: '', kind: vscode.QuickPickItemKind.Separator };
     const items = [
       {
         label: '$(gitlab-code-suggestions-enabled) GitLab Duo Code Suggestions: Enabled',
         description: 'Code completion + generation',
       },
-      { label: '', kind: vscode.QuickPickItemKind.Separator },
+      separator,
       { label: 'Disable Code Suggestions' },
+      separator,
+      { label: 'Documentation' },
+      { label: 'GitLab Forum', description: 'Help and feedback' },
     ];
     expect(vscode.window.createQuickPick).toHaveBeenCalled();
     expect(mockQuickPick.items).toEqual(items);
@@ -68,6 +72,22 @@ describe('show duo quick pick menu command', () => {
 
     expect(vscode.commands.executeCommand).toHaveBeenCalledWith(COMMAND_TOGGLE_CODE_SUGGESTIONS);
     expect(mockQuickPick.hide).toHaveBeenCalled();
+  });
+
+  it('should handle selection of the Documentation item', async () => {
+    const documentationUrl = 'https://docs.gitlab.com/ee/user/gitlab_duo/';
+    const selectionCallback = (mockQuickPick.onDidChangeSelection as jest.Mock).mock.calls[0][0];
+    await selectionCallback([mockQuickPick.items[4]]);
+
+    expect(vscode.env.openExternal).toHaveBeenCalledWith(vscode.Uri.parse(documentationUrl));
+  });
+
+  it('should handle selection of the GitLab Forum item', async () => {
+    const forumUrl = 'https://forum.gitlab.com/c/gitlab-duo/52';
+    const selectionCallback = (mockQuickPick.onDidChangeSelection as jest.Mock).mock.calls[0][0];
+    await selectionCallback([mockQuickPick.items[5]]);
+
+    expect(vscode.env.openExternal).toHaveBeenCalledWith(vscode.Uri.parse(forumUrl));
   });
 
   it('should dispose QuickPick on hide', async () => {
