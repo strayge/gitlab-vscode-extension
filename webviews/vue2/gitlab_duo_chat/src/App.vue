@@ -1,6 +1,7 @@
 <script>
 import { GlDuoChat } from '@gitlab/ui';
 import { SPECIAL_MESSAGES } from './constants';
+import renderGFM from './render_gfm';
 
 const vscode = acquireVsCodeApi();
 const i18n = {
@@ -56,6 +57,9 @@ export default {
         promptDraft: newVal,
       });
     },
+  },
+  provide: {
+    renderGFM, // Provide the renderGFM function to the GlDuoChat component
   },
   methods: {
     handleExtensionMessageEvent(event) {
