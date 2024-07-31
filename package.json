@@ -453,7 +453,7 @@
     "mocha-junit-reporter": "^2.2.1",
     "msw": "^2.3.2",
     "prettier": "^3.3.3",
-    "rimraf": "^5.0.9",
+    "rimraf": "^5.0.10",
     "simple-git": "^3.25.0",
     "sinon": "^18.0.0",
     "ts-jest": "^29.2.3",
