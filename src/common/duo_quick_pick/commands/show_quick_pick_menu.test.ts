@@ -1,7 +1,9 @@
 import vscode from 'vscode';
 import { CodeSuggestionsStateManager } from '../../code_suggestions/code_suggestions_state_manager';
 import { COMMAND_TOGGLE_CODE_SUGGESTIONS } from '../../code_suggestions/commands/toggle';
+import { COMMAND_TOGGLE_CODE_SUGGESTIONS_FOR_LANGUAGE } from '../../code_suggestions/commands/toggle_language';
 import { createFakePartial } from '../../test_utils/create_fake_partial';
+import * as utils from '../utils';
 import { showDuoQuickPickMenu } from './show_quick_pick_menu';
 
 describe('show duo quick pick menu command', () => {
@@ -118,5 +120,36 @@ describe('show duo quick pick menu command', () => {
     expect(vscode.window.showInformationMessage).toHaveBeenCalledWith(
       'No active editor. Open a file to use Duo Code Suggestions.',
     );
+  });
+
+  describe('code suggestions language toggle', () => {
+    const toggleItemMock = { label: 'Enable Code Suggestions for javascript' };
+
+    beforeEach(async () => {
+      jest.spyOn(utils, 'generateCodeSuggestionsLangToggleItem').mockReturnValue(toggleItemMock);
+
+      await showDuoQuickPickMenu({ stateManager: mockStateManager });
+    });
+
+    it('should add a language toggle at index 2 when CS are enabled globally', () => {
+      expect(mockQuickPick.items[2]).toEqual(toggleItemMock);
+    });
+
+    it('should handle selection of the language toggle', async () => {
+      const selectionCallback = jest.mocked(mockQuickPick.onDidChangeSelection).mock.calls[0][0];
+      await selectionCallback([mockQuickPick.items[2]]);
+
+      expect(vscode.commands.executeCommand).toHaveBeenCalledWith(
+        COMMAND_TOGGLE_CODE_SUGGESTIONS_FOR_LANGUAGE,
+      );
+      expect(mockQuickPick.hide).toHaveBeenCalled();
+    });
+
+    it('should not add a language toggle at index 2 when item is not generated', async () => {
+      jest.spyOn(utils, 'generateCodeSuggestionsLangToggleItem').mockReturnValue(undefined);
+      await showDuoQuickPickMenu({ stateManager: mockStateManager });
+
+      expect(mockQuickPick.items[2]).not.toEqual(toggleItemMock);
+    });
   });
 });
