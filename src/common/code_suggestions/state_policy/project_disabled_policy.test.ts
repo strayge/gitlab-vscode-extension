@@ -41,32 +41,53 @@ describe('ProjectDisabledPolicy', () => {
     vscode.window.activeTextEditor = te;
   });
 
-  it('is not engaged when platform is missing', async () => {
-    platform = undefined;
+  describe("when license check can't be performed", () => {
+    it('is not engaged when platform is missing', async () => {
+      platform = undefined;
 
-    await policy.init();
+      await policy.init();
 
-    expect(policy.engaged).toBe(false);
-    expect(executeCommandSpy).toHaveBeenCalledTimes(1);
-    expect(executeCommandSpy).toHaveBeenCalledWith(
-      'setContext',
-      'gitlab:chatAvailableForProject',
-      true,
-    );
-  });
+      expect(policy.engaged).toBe(false);
+      expect(executeCommandSpy).toHaveBeenCalledTimes(1);
+      expect(executeCommandSpy).toHaveBeenCalledWith(
+        'setContext',
+        'gitlab:chatAvailableForProject',
+        true,
+      );
+    });
 
-  it('is not engaged when there is no active text editor', async () => {
-    vscode.window.activeTextEditor = undefined;
+    it('is not engaged when there is no active text editor', async () => {
+      vscode.window.activeTextEditor = undefined;
 
-    await policy.init();
+      await policy.init();
 
-    expect(policy.engaged).toBe(false);
-    expect(executeCommandSpy).toHaveBeenCalledTimes(1);
-    expect(executeCommandSpy).toHaveBeenCalledWith(
-      'setContext',
-      'gitlab:chatAvailableForProject',
-      true,
-    );
+      expect(policy.engaged).toBe(false);
+      expect(executeCommandSpy).toHaveBeenCalledTimes(1);
+      expect(executeCommandSpy).toHaveBeenCalledWith(
+        'setContext',
+        'gitlab:chatAvailableForProject',
+        true,
+      );
+    });
+
+    it('handles GraphQL errors gracefully', async () => {
+      if (platform) {
+        platform.fetchFromApi = jest.fn(() => {
+          throw new Error('GraphQL error');
+        });
+      }
+
+      await policy.init();
+
+      expect(policy.engaged).toBe(false);
+
+      expect(executeCommandSpy).toHaveBeenCalledTimes(1);
+      expect(executeCommandSpy).toHaveBeenLastCalledWith(
+        'setContext',
+        'gitlab:chatAvailableForProject',
+        true,
+      );
+    });
   });
 
   it('is engaged if the API responded false', async () => {
@@ -164,25 +185,6 @@ describe('ProjectDisabledPolicy', () => {
     expect(listener).toHaveBeenCalledWith(false);
 
     expect(executeCommandSpy).toHaveBeenCalledTimes(2);
-    expect(executeCommandSpy).toHaveBeenLastCalledWith(
-      'setContext',
-      'gitlab:chatAvailableForProject',
-      true,
-    );
-  });
-
-  it('handles GraphQL errors gracefully', async () => {
-    if (platform) {
-      platform.fetchFromApi = jest.fn(() => {
-        throw new Error('GraphQL error');
-      });
-    }
-
-    await policy.init();
-
-    expect(policy.engaged).toBe(false);
-
-    expect(executeCommandSpy).toHaveBeenCalledTimes(1);
     expect(executeCommandSpy).toHaveBeenLastCalledWith(
       'setContext',
       'gitlab:chatAvailableForProject',
