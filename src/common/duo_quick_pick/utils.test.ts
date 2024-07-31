@@ -1,6 +1,13 @@
+import vscode from 'vscode';
+import {
+  getAiAssistedCodeSuggestionsConfiguration,
+  AiAssistedCodeSuggestionsConfiguration,
+} from '../utils/extension_configuration';
+import { createFakePartial } from '../test_utils/create_fake_partial';
 import {
   generateCodeSuggestionsStatusItem,
   generateCodeSuggestionsToggleItem,
+  generateCodeSuggestionsLangToggleItem,
   generateQuickPickItem,
 } from './utils';
 import {
@@ -10,6 +17,8 @@ import {
   ENABLE_CODE_SUGGESTIONS,
   DISABLE_CODE_SUGGESTIONS,
 } from './constants';
+
+jest.mock('../utils/extension_configuration');
 
 describe('Quick Pick Utils', () => {
   const label = 'some label';
@@ -54,6 +63,70 @@ describe('Quick Pick Utils', () => {
     it('should generate a QuickPickItem to enable code suggestions when disabled', () => {
       const result = generateCodeSuggestionsToggleItem(false);
       expect(result).toEqual({ label: ENABLE_CODE_SUGGESTIONS });
+    });
+  });
+
+  describe('generateCodeSuggestionsLangToggleItem', () => {
+    beforeEach(() => {
+      jest.mocked(getAiAssistedCodeSuggestionsConfiguration).mockReturnValue(
+        createFakePartial<AiAssistedCodeSuggestionsConfiguration>({
+          enabledSupportedLanguages: { javascript: false },
+          additionalLanguages: [],
+        }),
+      );
+
+      vscode.window.activeTextEditor = createFakePartial<vscode.TextEditor>({
+        document: createFakePartial<vscode.TextDocument>({
+          languageId: 'javascript',
+        }),
+      });
+    });
+
+    it('should return undefined when code suggestions is globally disabled', () => {
+      const result = generateCodeSuggestionsLangToggleItem(false);
+      expect(result).toBeUndefined();
+    });
+
+    it('should return undefined when no active editor is open', () => {
+      vscode.window.activeTextEditor = undefined;
+
+      const result = generateCodeSuggestionsLangToggleItem(true);
+      expect(result).toBeUndefined();
+    });
+
+    it('should return "Enable" item when language is not enabled', () => {
+      const result = generateCodeSuggestionsLangToggleItem(true);
+      expect(result).toEqual({
+        label: `${ENABLE_CODE_SUGGESTIONS} for javascript`,
+      });
+    });
+
+    it('should return "Disable" item when language is enabled', () => {
+      jest.mocked(getAiAssistedCodeSuggestionsConfiguration).mockReturnValue(
+        createFakePartial<AiAssistedCodeSuggestionsConfiguration>({
+          enabledSupportedLanguages: { javascript: true },
+          additionalLanguages: [],
+        }),
+      );
+
+      const result = generateCodeSuggestionsLangToggleItem(true);
+      expect(result).toEqual({
+        label: `${DISABLE_CODE_SUGGESTIONS} for javascript`,
+      });
+    });
+
+    it('should return "Disable" item when language is in additionalLanguages', () => {
+      jest.mocked(getAiAssistedCodeSuggestionsConfiguration).mockReturnValue(
+        createFakePartial<AiAssistedCodeSuggestionsConfiguration>({
+          enabledSupportedLanguages: {},
+          additionalLanguages: ['javascript'],
+        }),
+      );
+
+      const result = generateCodeSuggestionsLangToggleItem(true);
+      expect(result).toEqual({
+        label: `${DISABLE_CODE_SUGGESTIONS} for javascript`,
+      });
     });
   });
 });

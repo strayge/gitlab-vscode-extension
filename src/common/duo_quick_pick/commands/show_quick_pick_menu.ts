@@ -2,6 +2,7 @@ import vscode from 'vscode';
 import {
   generateCodeSuggestionsStatusItem,
   generateCodeSuggestionsToggleItem,
+  generateCodeSuggestionsLangToggleItem,
   generateQuickPickItem,
 } from '../utils';
 import {
@@ -15,6 +16,7 @@ import {
 } from '../constants';
 import { CodeSuggestionsStateManager } from '../../code_suggestions/code_suggestions_state_manager';
 import { COMMAND_TOGGLE_CODE_SUGGESTIONS } from '../../code_suggestions/commands/toggle';
+import { COMMAND_TOGGLE_CODE_SUGGESTIONS_FOR_LANGUAGE } from '../../code_suggestions/commands/toggle_language';
 
 export const SHOW_QUICK_PICK_MENU = 'gl.showDuoQuickPickMenu';
 
@@ -29,6 +31,8 @@ const focusActiveEditor = (codeSuggestionsEnabled: boolean) => {
 };
 
 const toggleCodeSuggestions = () => vscode.commands.executeCommand(COMMAND_TOGGLE_CODE_SUGGESTIONS);
+const toggleCodeSuggestionsForLanguage = () =>
+  vscode.commands.executeCommand(COMMAND_TOGGLE_CODE_SUGGESTIONS_FOR_LANGUAGE);
 const openDocumentation = () => vscode.env.openExternal(vscode.Uri.parse(DOCUMENTATION_URL));
 const openGitLabForum = () => vscode.env.openExternal(vscode.Uri.parse(GITLAB_FORUM_URL));
 
@@ -41,11 +45,12 @@ export const showDuoQuickPickMenu = async ({
   const separatorItem = { label: '', kind: vscode.QuickPickItemKind.Separator };
   const codeSuggestionsStatusItem = generateCodeSuggestionsStatusItem(codeSuggestionsEnabled);
   const codeSuggestionsToggleItem = generateCodeSuggestionsToggleItem(codeSuggestionsEnabled);
+  const codeSuggestionsLanguageToggleItem =
+    generateCodeSuggestionsLangToggleItem(codeSuggestionsEnabled);
   const documentationItem = generateQuickPickItem(DOCUMENTATION);
   const gitlabForumItem = generateQuickPickItem(GITLAB_FORUM, GITLAB_FORUM_DESCRIPTION);
   const quickPick = vscode.window.createQuickPick();
-
-  quickPick.items = [
+  const quickPickItems = [
     codeSuggestionsStatusItem,
     separatorItem,
     codeSuggestionsToggleItem,
@@ -54,6 +59,12 @@ export const showDuoQuickPickMenu = async ({
     gitlabForumItem,
   ];
 
+  if (codeSuggestionsLanguageToggleItem) {
+    quickPickItems.splice(2, 0, codeSuggestionsLanguageToggleItem);
+  }
+
+  quickPick.items = quickPickItems;
+
   quickPick.onDidChangeSelection(async selection => {
     switch (selection[0]) {
       case codeSuggestionsStatusItem:
@@ -61,6 +72,9 @@ export const showDuoQuickPickMenu = async ({
         break;
       case codeSuggestionsToggleItem:
         await toggleCodeSuggestions();
+        break;
+      case codeSuggestionsLanguageToggleItem:
+        await toggleCodeSuggestionsForLanguage();
         break;
       case documentationItem:
         await openDocumentation();
