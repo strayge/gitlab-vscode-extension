@@ -1,3 +1,17 @@
+# [5.3.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.2.0...v5.3.0) (2024-07-31)
+
+
+### Bug Fixes
+
+* fix misconfigured highlight.js ([7d75ddd](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/7d75ddd137ac0e56038697cea4cb234acee815e0))
+
+
+### Features
+
+* add docs and forum links to quick pick menu ([94da24d](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/94da24da0b0cdbefd790e451400a43258a0a7d01))
+
+
+
 # [5.2.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.1.0...v5.2.0) (2024-07-30)
 
 
