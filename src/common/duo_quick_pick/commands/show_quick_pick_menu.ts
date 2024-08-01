@@ -1,4 +1,5 @@
 import vscode from 'vscode';
+import { VS_COMMANDS } from '../../command_names';
 import {
   generateCodeSuggestionsStatusItem,
   generateCodeSuggestionsToggleItem,
@@ -8,6 +9,8 @@ import {
 import {
   CODE_SUGGESTIONS_DISABLED_NOTIFICATION,
   NO_ACTIVE_EDITOR_NOTIFICATION,
+  DUO_SETTINGS,
+  GITLAB_WORKFLOW_SETTINGS_ANCHOR,
   DOCUMENTATION,
   DOCUMENTATION_URL,
   GITLAB_FORUM,
@@ -33,6 +36,8 @@ const focusActiveEditor = (codeSuggestionsEnabled: boolean) => {
 const toggleCodeSuggestions = () => vscode.commands.executeCommand(COMMAND_TOGGLE_CODE_SUGGESTIONS);
 const toggleCodeSuggestionsForLanguage = () =>
   vscode.commands.executeCommand(COMMAND_TOGGLE_CODE_SUGGESTIONS_FOR_LANGUAGE);
+const openDuoSettings = () =>
+  vscode.commands.executeCommand(VS_COMMANDS.OPEN_SETTINGS, GITLAB_WORKFLOW_SETTINGS_ANCHOR);
 const openDocumentation = () => vscode.env.openExternal(vscode.Uri.parse(DOCUMENTATION_URL));
 const openGitLabForum = () => vscode.env.openExternal(vscode.Uri.parse(GITLAB_FORUM_URL));
 
@@ -47,6 +52,7 @@ export const showDuoQuickPickMenu = async ({
   const codeSuggestionsToggleItem = generateCodeSuggestionsToggleItem(codeSuggestionsEnabled);
   const codeSuggestionsLanguageToggleItem =
     generateCodeSuggestionsLangToggleItem(codeSuggestionsEnabled);
+  const duoSettingsItem = generateQuickPickItem(DUO_SETTINGS);
   const documentationItem = generateQuickPickItem(DOCUMENTATION);
   const gitlabForumItem = generateQuickPickItem(GITLAB_FORUM, GITLAB_FORUM_DESCRIPTION);
   const quickPick = vscode.window.createQuickPick();
@@ -55,6 +61,7 @@ export const showDuoQuickPickMenu = async ({
     separatorItem,
     codeSuggestionsToggleItem,
     separatorItem,
+    duoSettingsItem,
     documentationItem,
     gitlabForumItem,
   ];
@@ -75,6 +82,9 @@ export const showDuoQuickPickMenu = async ({
         break;
       case codeSuggestionsLanguageToggleItem:
         await toggleCodeSuggestionsForLanguage();
+        break;
+      case duoSettingsItem:
+        await openDuoSettings();
         break;
       case documentationItem:
         await openDocumentation();

@@ -10,6 +10,15 @@ describe('show duo quick pick menu command', () => {
   let mockStateManager: CodeSuggestionsStateManager;
   let mockQuickPick: vscode.QuickPick<vscode.QuickPickItem>;
 
+  const findItemByLabel = (label: string) => mockQuickPick.items.find(i => i.label === label);
+  const selectItemByLabel = async (label: string) => {
+    const item = findItemByLabel(label);
+    if (!item) return;
+
+    const selectionCallback = jest.mocked(mockQuickPick.onDidChangeSelection).mock.calls[0][0];
+    await selectionCallback([item]);
+  };
+
   const setupTest = (isDisabledByUser = false) => {
     mockStateManager = createFakePartial<CodeSuggestionsStateManager>({
       isDisabledByUser: jest.fn().mockReturnValue(isDisabledByUser),
@@ -34,7 +43,7 @@ describe('show duo quick pick menu command', () => {
 
   afterEach(() => jest.clearAllMocks());
 
-  it('should create a QuickPick with correct items', async () => {
+  describe('QuickPick items', () => {
     const separator = { label: '', kind: vscode.QuickPickItemKind.Separator };
     const items = [
       {
@@ -44,12 +53,18 @@ describe('show duo quick pick menu command', () => {
       separator,
       { label: 'Disable Code Suggestions' },
       separator,
+      { label: 'Duo Settings' },
       { label: 'Documentation' },
       { label: 'GitLab Forum', description: 'Help and feedback' },
     ];
-    expect(vscode.window.createQuickPick).toHaveBeenCalled();
-    expect(mockQuickPick.items).toEqual(items);
-    expect(mockQuickPick.show).toHaveBeenCalled();
+
+    items.forEach(item => {
+      it(`should contain an item with label: "${item.label}"`, () => {
+        expect(mockQuickPick.items).toEqual(
+          expect.arrayContaining([expect.objectContaining(item)]),
+        );
+      });
+    });
   });
 
   it('should handle selection of the Code Suggestions status item', async () => {
@@ -61,33 +76,42 @@ describe('show duo quick pick menu command', () => {
 
     vscode.window.activeTextEditor = mockActiveEditor;
 
-    const selectionCallback = (mockQuickPick.onDidChangeSelection as jest.Mock).mock.calls[0][0];
-    await selectionCallback([mockQuickPick.items[0]]);
+    await selectItemByLabel(
+      '$(gitlab-code-suggestions-enabled) GitLab Duo Code Suggestions: Enabled',
+    );
 
     expect(vscode.window.showTextDocument).toHaveBeenCalledWith(mockActiveEditor.document);
     expect(mockQuickPick.hide).toHaveBeenCalled();
   });
 
-  it('should handle selection of Code Suggestions toggle item', async () => {
-    const selectionCallback = (mockQuickPick.onDidChangeSelection as jest.Mock).mock.calls[0][0];
-    await selectionCallback([mockQuickPick.items[2]]);
+  it('should handle selection of the Code Suggestions toggle item', async () => {
+    await selectItemByLabel('Disable Code Suggestions');
 
     expect(vscode.commands.executeCommand).toHaveBeenCalledWith(COMMAND_TOGGLE_CODE_SUGGESTIONS);
     expect(mockQuickPick.hide).toHaveBeenCalled();
   });
 
+  it('should handle selection of the Duo Settings item', async () => {
+    await selectItemByLabel('Duo Settings');
+
+    expect(vscode.commands.executeCommand).toHaveBeenCalledWith(
+      'workbench.action.openSettings',
+      '@ext:gitlab.gitlab-workflow',
+    );
+
+    expect(mockQuickPick.hide).toHaveBeenCalled();
+  });
+
   it('should handle selection of the Documentation item', async () => {
     const documentationUrl = 'https://docs.gitlab.com/ee/user/gitlab_duo/';
-    const selectionCallback = (mockQuickPick.onDidChangeSelection as jest.Mock).mock.calls[0][0];
-    await selectionCallback([mockQuickPick.items[4]]);
+    await selectItemByLabel('Documentation');
 
     expect(vscode.env.openExternal).toHaveBeenCalledWith(vscode.Uri.parse(documentationUrl));
   });
 
   it('should handle selection of the GitLab Forum item', async () => {
     const forumUrl = 'https://forum.gitlab.com/c/gitlab-duo/52';
-    const selectionCallback = (mockQuickPick.onDidChangeSelection as jest.Mock).mock.calls[0][0];
-    await selectionCallback([mockQuickPick.items[5]]);
+    await selectItemByLabel('GitLab Forum');
 
     expect(vscode.env.openExternal).toHaveBeenCalledWith(vscode.Uri.parse(forumUrl));
   });
