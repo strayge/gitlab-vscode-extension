@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { VS_COMMANDS } from '../command_names';
+import { VS_COMMANDS } from '../../common/command_names';
 import { job, artifact, projectInRepository } from '../test_utils/entities';
 import { JobItemModel } from '../tree_view/items/job_item_model';
 import { StageItemModel } from '../tree_view/items/stage_item_model';

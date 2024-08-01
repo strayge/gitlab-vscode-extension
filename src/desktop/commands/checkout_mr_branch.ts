@@ -1,7 +1,7 @@
 import assert from 'assert';
 import * as vscode from 'vscode';
 import { MrItemModel } from '../tree_view/items/mr_item_model';
-import { VS_COMMANDS } from '../command_names';
+import { VS_COMMANDS } from '../../common/command_names';
 import { getLastCommitSha } from '../git/get_last_commit_sha';
 import { checkout } from '../git/checkout';
 

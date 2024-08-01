@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { VS_COMMANDS } from '../command_names';
+import { VS_COMMANDS } from '../../common/command_names';
 import { JobProvider } from '../tree_view/items/job_provider';
 import { isArtifactDownloadable } from '../utils/is_artifact_downloadable';
 

@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { VS_COMMANDS } from '../command_names';
+import { VS_COMMANDS } from '../../common/command_names';
 import { contextUtils } from '../utils/context_utils';
 import { UiError } from '../../common/errors/ui_error';
 

@@ -1,6 +1,6 @@
 import * as fs from 'fs';
 import * as vscode from 'vscode';
-import { VS_COMMANDS } from '../command_names';
+import { VS_COMMANDS } from '../../common/command_names';
 import { toReviewUri } from '../review/review_uri';
 import { mrVersion, projectInRepository, reviewUriParams } from '../test_utils/entities';
 import { mrCache } from '../gitlab/mr_cache';

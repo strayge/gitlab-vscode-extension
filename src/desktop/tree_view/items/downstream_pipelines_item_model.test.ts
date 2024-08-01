@@ -1,7 +1,7 @@
 import assert from 'assert';
 import * as vscode from 'vscode';
 import { pipeline, job, projectInRepository } from '../../test_utils/entities';
-import { VS_COMMANDS } from '../../command_names';
+import { VS_COMMANDS } from '../../../common/command_names';
 import { DownstreamPipelinesItemModel } from './downstream_pipelines_item_model';
 import { PipelineItemModel } from './pipeline_item_model';
 

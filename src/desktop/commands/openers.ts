@@ -1,6 +1,6 @@
 import * as path from 'path';
 import * as vscode from 'vscode';
-import { VS_COMMANDS } from '../command_names';
+import { VS_COMMANDS } from '../../common/command_names';
 import { ifVersionGte } from '../../common/utils/if_version_gte';
 import { GitLabProject } from '../../common/platform/gitlab_project';
 import { ProjectInRepository } from '../gitlab/new_project';
