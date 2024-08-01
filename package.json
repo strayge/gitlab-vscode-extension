@@ -394,6 +394,20 @@
           "fontPath": "./assets/gitlab_icons.woff",
           "fontCharacter": "\\eA05"
         }
+      },
+      "gitlab-duo-chat-enabled": {
+        "description": "GitLab Duo Chat Enabled",
+        "default": {
+          "fontPath": "./assets/gitlab_icons.woff",
+          "fontCharacter": "\\eA06"
+        }
+      },
+      "gitlab-duo-chat-disabled": {
+        "description": "GitLab Duo Chat Disabled",
+        "default": {
+          "fontPath": "./assets/gitlab_icons.woff",
+          "fontCharacter": "\\eA07"
+        }
       }
     }
   },
