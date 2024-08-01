@@ -1,7 +1,7 @@
 import { promises as fs } from 'fs';
 import * as path from 'path';
 import * as vscode from 'vscode';
-import { VS_COMMANDS } from '../command_names';
+import { VS_COMMANDS } from '../../common/command_names';
 import { contextUtils } from '../utils/context_utils';
 import { HelpError, README_SECTIONS } from './help_error';
 

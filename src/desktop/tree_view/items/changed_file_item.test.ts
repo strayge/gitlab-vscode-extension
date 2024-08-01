@@ -1,4 +1,4 @@
-import { VS_COMMANDS } from '../../command_names';
+import { VS_COMMANDS } from '../../../common/command_names';
 import {
   ADDED,
   CHANGE_TYPE_QUERY_KEY,

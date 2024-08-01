@@ -1,7 +1,7 @@
 import { posix as path } from 'path';
 import * as vscode from 'vscode';
 import { isEmptyFileUri, toReviewUri, ChangeType } from '../../review/review_uri';
-import { VS_COMMANDS } from '../../command_names';
+import { VS_COMMANDS } from '../../../common/command_names';
 import {
   ADDED,
   DELETED,

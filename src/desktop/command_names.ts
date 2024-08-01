@@ -67,11 +67,3 @@ export const USER_COMMANDS = {
 export const PROGRAMMATIC_COMMANDS = {
   SHOW_RICH_CONTENT: 'gl.showRichContent',
 };
-
-export const VS_COMMANDS = {
-  DIFF: 'vscode.diff',
-  OPEN: 'vscode.open',
-  GIT_SHOW_OUTPUT: 'git.showOutput',
-  GIT_CLONE: 'git.clone',
-  MARKDOWN_SHOW_PREVIEW: 'markdown.showPreview',
-};
