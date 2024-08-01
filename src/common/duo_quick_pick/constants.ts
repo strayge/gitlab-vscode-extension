@@ -5,6 +5,7 @@ export const CODE_SUGGESTIONS_DISABLED =
 export const CODE_SUGGESTIONS_DESCRIPTION = 'Code completion + generation';
 export const ENABLE_CODE_SUGGESTIONS = 'Enable Code Suggestions';
 export const DISABLE_CODE_SUGGESTIONS = 'Disable Code Suggestions';
+export const DUO_SETTINGS = 'Duo Settings';
 export const DOCUMENTATION = 'Documentation';
 export const GITLAB_FORUM = 'GitLab Forum';
 export const GITLAB_FORUM_DESCRIPTION = 'Help and feedback';
@@ -16,3 +17,5 @@ export const NO_ACTIVE_EDITOR_NOTIFICATION =
   'No active editor. Open a file to use Duo Code Suggestions.';
 export const CODE_SUGGESTIONS_DISABLED_NOTIFICATION =
   'GitLab Duo Code Suggestions is currently disabled.';
+
+export const GITLAB_WORKFLOW_SETTINGS_ANCHOR = '@ext:gitlab.gitlab-workflow';
