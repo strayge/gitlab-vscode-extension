@@ -85,6 +85,8 @@ a,
   background-color: var(--glDuoChat-textPreformat-background);
   color: var(--glDuoChat-textPreformat-foreground);
   border-radius: var(--glDuoChat-border-radius);
+  // FIXME: this is a temporary fix that should be removed once https://gitlab.com/gitlab-org/gitlab-ui/-/issues/2810 is done
+  padding: 12px;
 }
 .duo-chat-message pre code  {
   background-color: inherit;
