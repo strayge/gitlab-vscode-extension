@@ -1,3 +1,18 @@
+# [5.4.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.3.0...v5.4.0) (2024-08-05)
+
+
+### Bug Fixes
+
+* add padding around Duo Chat code blocks ([535765b](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/535765bfd5732f3ff19aece8ddbe7ca5224f64e6))
+
+
+### Features
+
+* add Duo Settings item to the quick pick menu ([18abe16](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/18abe16a88c1f4c18491e9340b88fd0d7df4bd41))
+* add language toggle item to quick pick menu ([38db63f](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/38db63f05abfbf4a1e32ffae84bb4d9304e8fa38))
+
+
+
 # [5.3.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.2.0...v5.3.0) (2024-07-31)
 
 
