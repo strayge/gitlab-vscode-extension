@@ -54,6 +54,10 @@ export async function copyNodeModules() {
   await run('cp', ['-R', path.join(root, 'node_modules'), path.join(root, 'dist-desktop')]);
 }
 
+export async function copyWalkthroughs() {
+  await run('cp', ['-R', path.join(root, 'walkthroughs'), path.join(root, 'dist-desktop')]);
+}
+
 export function watchWebviews(signal) {
   const targets = Object.keys(desktopWebviews);
   targets.forEach(async target => {
@@ -77,6 +81,7 @@ export async function buildDesktop() {
     prepareWebviews(desktopWebviews, ENVIRONMENTS.DESKTOP),
     copyPendingJobAssets(),
     copyStaticProjectFiles(ENVIRONMENTS.DESKTOP),
+    copyWalkthroughs(),
     checkAndBuildExtension(['--minify']),
     generateAssets(packageJson, ENVIRONMENTS.DESKTOP),
   ]);
@@ -90,6 +95,7 @@ export async function watchDesktop(signal) {
   await compileSource();
   await writePackageJson(packageJson, ENVIRONMENTS.DESKTOP);
   copyStaticProjectFiles(ENVIRONMENTS.DESKTOP);
+  copyWalkthroughs();
   await buildExtension(['--watch'], signal);
 }
 
