@@ -1,7 +1,10 @@
 import vscode from 'vscode';
+import { CONFIG_NAMESPACE } from '../../constants';
 import { VS_COMMANDS } from '../../command_names';
+import { COMMAND_OPEN_GITLAB_CHAT } from '../../chat/commands/open_gitlab_chat';
 import {
   generateCodeSuggestionsStatusItem,
+  generateDuoChatStatusItem,
   generateCodeSuggestionsToggleItem,
   generateCodeSuggestionsLangToggleItem,
   generateQuickPickItem,
@@ -9,6 +12,7 @@ import {
 import {
   CODE_SUGGESTIONS_DISABLED_NOTIFICATION,
   NO_ACTIVE_EDITOR_NOTIFICATION,
+  DUO_CHAT_DISABLED_NOTIFICATION,
   DUO_SETTINGS,
   GITLAB_WORKFLOW_SETTINGS_ANCHOR,
   DOCUMENTATION,
@@ -33,6 +37,14 @@ const focusActiveEditor = (codeSuggestionsEnabled: boolean) => {
   return vscode.window.showTextDocument(activeEditor.document);
 };
 
+const openDuoChat = () => {
+  const workspaceConfig = vscode.workspace.getConfiguration(CONFIG_NAMESPACE);
+  const duoChatEnabled = workspaceConfig?.duoChat?.enabled;
+  if (!duoChatEnabled) return vscode.window.showInformationMessage(DUO_CHAT_DISABLED_NOTIFICATION);
+
+  return vscode.commands.executeCommand(COMMAND_OPEN_GITLAB_CHAT);
+};
+
 const toggleCodeSuggestions = () => vscode.commands.executeCommand(COMMAND_TOGGLE_CODE_SUGGESTIONS);
 const toggleCodeSuggestionsForLanguage = () =>
   vscode.commands.executeCommand(COMMAND_TOGGLE_CODE_SUGGESTIONS_FOR_LANGUAGE);
@@ -49,6 +61,7 @@ export const showDuoQuickPickMenu = async ({
   const codeSuggestionsEnabled = !stateManager.isDisabledByUser();
   const separatorItem = { label: '', kind: vscode.QuickPickItemKind.Separator };
   const codeSuggestionsStatusItem = generateCodeSuggestionsStatusItem(codeSuggestionsEnabled);
+  const duoChatStatusItem = generateDuoChatStatusItem();
   const codeSuggestionsToggleItem = generateCodeSuggestionsToggleItem(codeSuggestionsEnabled);
   const codeSuggestionsLanguageToggleItem =
     generateCodeSuggestionsLangToggleItem(codeSuggestionsEnabled);
@@ -58,7 +71,9 @@ export const showDuoQuickPickMenu = async ({
   const quickPick = vscode.window.createQuickPick();
   const quickPickItems = [
     codeSuggestionsStatusItem,
+    duoChatStatusItem,
     separatorItem,
+    ...(codeSuggestionsLanguageToggleItem ? [codeSuggestionsLanguageToggleItem] : []),
     codeSuggestionsToggleItem,
     separatorItem,
     duoSettingsItem,
@@ -66,16 +81,15 @@ export const showDuoQuickPickMenu = async ({
     gitlabForumItem,
   ];
 
-  if (codeSuggestionsLanguageToggleItem) {
-    quickPickItems.splice(2, 0, codeSuggestionsLanguageToggleItem);
-  }
-
   quickPick.items = quickPickItems;
 
   quickPick.onDidChangeSelection(async selection => {
     switch (selection[0]) {
       case codeSuggestionsStatusItem:
         await focusActiveEditor(codeSuggestionsEnabled);
+        break;
+      case duoChatStatusItem:
+        await openDuoChat();
         break;
       case codeSuggestionsToggleItem:
         await toggleCodeSuggestions();

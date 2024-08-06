@@ -1,14 +1,17 @@
 import vscode from 'vscode';
 import { CodeSuggestionsStateManager } from '../../code_suggestions/code_suggestions_state_manager';
+import { COMMAND_OPEN_GITLAB_CHAT } from '../../chat/commands/open_gitlab_chat';
 import { COMMAND_TOGGLE_CODE_SUGGESTIONS } from '../../code_suggestions/commands/toggle';
 import { COMMAND_TOGGLE_CODE_SUGGESTIONS_FOR_LANGUAGE } from '../../code_suggestions/commands/toggle_language';
 import { createFakePartial } from '../../test_utils/create_fake_partial';
+import { createFakeWorkspaceConfiguration } from '../../test_utils/vscode_fakes';
 import * as utils from '../utils';
 import { showDuoQuickPickMenu } from './show_quick_pick_menu';
 
 describe('show duo quick pick menu command', () => {
   let mockStateManager: CodeSuggestionsStateManager;
   let mockQuickPick: vscode.QuickPick<vscode.QuickPickItem>;
+  const duoChatLabel = '$(gitlab-duo-chat-enabled) GitLab Duo Chat: Enabled';
 
   const findItemByLabel = (label: string) => mockQuickPick.items.find(i => i.label === label);
   const selectItemByLabel = async (label: string) => {
@@ -33,6 +36,8 @@ describe('show duo quick pick menu command', () => {
       dispose: jest.fn(),
     });
 
+    jest.spyOn(utils, 'generateDuoChatStatusItem').mockReturnValue({ label: duoChatLabel });
+
     (vscode.window.createQuickPick as jest.Mock).mockReturnValue(mockQuickPick);
   };
 
@@ -50,6 +55,7 @@ describe('show duo quick pick menu command', () => {
         label: '$(gitlab-code-suggestions-enabled) GitLab Duo Code Suggestions: Enabled',
         description: 'Code completion + generation',
       },
+      { label: duoChatLabel },
       separator,
       { label: 'Disable Code Suggestions' },
       separator,
@@ -81,6 +87,28 @@ describe('show duo quick pick menu command', () => {
     );
 
     expect(vscode.window.showTextDocument).toHaveBeenCalledWith(mockActiveEditor.document);
+    expect(mockQuickPick.hide).toHaveBeenCalled();
+  });
+
+  it('should show information message when GitLab Duo Chat is not enabled', async () => {
+    await showDuoQuickPickMenu({ stateManager: mockStateManager });
+    await selectItemByLabel(duoChatLabel);
+
+    expect(vscode.window.showInformationMessage).toHaveBeenCalledWith(
+      'GitLab Duo Chat is currently disabled.',
+    );
+    expect(vscode.commands.executeCommand).not.toHaveBeenCalledWith(COMMAND_OPEN_GITLAB_CHAT);
+  });
+
+  it('should handle selection of the GitLab Duo Chat status item', async () => {
+    jest
+      .mocked(vscode.workspace.getConfiguration)
+      .mockReturnValue(createFakeWorkspaceConfiguration({ duoChat: { enabled: true } }));
+
+    await showDuoQuickPickMenu({ stateManager: mockStateManager });
+    await selectItemByLabel(duoChatLabel);
+
+    expect(vscode.commands.executeCommand).toHaveBeenCalledWith(COMMAND_OPEN_GITLAB_CHAT);
     expect(mockQuickPick.hide).toHaveBeenCalled();
   });
 
@@ -156,12 +184,12 @@ describe('show duo quick pick menu command', () => {
     });
 
     it('should add a language toggle at index 2 when CS are enabled globally', () => {
-      expect(mockQuickPick.items[2]).toEqual(toggleItemMock);
+      expect(mockQuickPick.items[3]).toEqual(toggleItemMock);
     });
 
     it('should handle selection of the language toggle', async () => {
       const selectionCallback = jest.mocked(mockQuickPick.onDidChangeSelection).mock.calls[0][0];
-      await selectionCallback([mockQuickPick.items[2]]);
+      await selectionCallback([mockQuickPick.items[3]]);
 
       expect(vscode.commands.executeCommand).toHaveBeenCalledWith(
         COMMAND_TOGGLE_CODE_SUGGESTIONS_FOR_LANGUAGE,
