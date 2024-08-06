@@ -18,7 +18,7 @@
   --glDuoChat-border-color: var(--vscode-widget-border, var(--vscode-editorWidget-border));
   --glDuoChat-shadow: var(--vscode-widget-shadow);
 
-  --glDuoChat-alert-foreground: var(--vscode-sideBarSectionHeader-foreground);
+  --glDuoChat-alert-foreground: var(--vscode-sideBarTitle-foreground);
   --glDuoChat-alert-background: var(--vscode-sideBarSectionHeader-background);
   --glDuoChat-alert-border-color: var(--vscode-sideBarSectionHeader-border);
 
@@ -97,8 +97,9 @@ a,
 .gl-alert-body {
   color: var(--glDuoChat-feedback-alert-color);
 }
-
-.gl-drawer .gl-drawer-header-sticky {
+// TODO: Remove .gl-drawer once @gitlab/ui is upgraded to v87 or later.
+// https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/merge_requests/1760#note_2022529088
+.gl-drawer .gl-drawer-header-sticky, .duo-chat-drawer .duo-chat-drawer-header-sticky {
   background-color: var(--glDuoChat-background-alternative);
 }
 .drawer-title {
@@ -164,6 +165,7 @@ a,
 .gl-button.gl-button.btn-dashed,
 .gl-button.gl-button.btn-block.btn-default,
 .gl-button.gl-button.btn-block.btn-dashed {
+  background-color: var(--glDuoChat-button-background);
   .gl-icon {
     color: var(--glDuoChat-button-foreground);
   }
@@ -421,6 +423,11 @@ a,
 .duo-chat-loader {
   color: var(--glDuoChat-foreground);
 }
+.duo-chat .duo-chat-drawer-body-scrim-on-footer {
+  &::before {
+    background: linear-gradient(to bottom, rgba(255,255,255,0), var(--glDuoChat-background))
+  }
+}
 .legal-warning {
   @include gl-border-t-none;
   background: var(--glDuoChat-alert-background);
@@ -428,10 +435,23 @@ a,
   border-color: var(--glDuoChat-alert-border-color);
   padding-top: 0.5em;
   padding-bottom: 0.5em;
-}
 
-.duo-chat copy-code .gl-button.gl-button.btn-default {
-  @include gl-bg-transparent;
+  .gl-alert-body {
+    color: var(--glDuoChat-alert-foreground);
+  }
+}
+.duo-chat copy-code {
+  background-color: var(--glDuoChat-background);
+  margin-right: 0px;
+
+  .gl-button.gl-button.btn-default {
+    background: var(--glDuoChat-textPreformat-background);
+
+    &:hover, .gl-icon {
+      background: var(--glDuoChat-textPreformat-background);
+      color: var(--glDuoChat-textPreformat-foreground);
+    }
+  }
 }
 .slash-commands {
   background-color: var(--glDuoChat-list-background);
