@@ -412,6 +412,19 @@ describe('GitLabChatController', () => {
 
         expect(vscode.window.showErrorMessage).toHaveBeenCalledWith('Error: test problem');
       });
+
+      it('clears local chatHistory state', async () => {
+        controller.chatHistory.push(
+          new GitLabChatRecord({ role: 'user', content: 'ping' }),
+          new GitLabChatRecord({ role: 'assistant', content: 'pong' }),
+        );
+
+        await controller.viewMessageHandler({
+          eventType: 'cleanChat',
+        });
+
+        expect(controller.chatHistory).toHaveLength(0);
+      });
     });
   });
 });

@@ -66,6 +66,7 @@ export class GitLabChatController implements vscode.WebviewViewProvider {
             // messages yet. Will be handled aas part of https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/issues/1065
             // Hence for now we handle it on the client
             await this.#view.cleanChat();
+            this.chatHistory.length = 0;
           }
         } catch (err) {
           log.error(err.toString());
