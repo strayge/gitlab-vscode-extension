@@ -6,7 +6,7 @@
       "script": "watch:desktop",
       "isBackground": true,
       "group": "build",
-      "problemMatcher": ["$esbuild-watch"],
+      "problemMatcher": ["$esbuild-watch", "$tsc-watch"],
       "label": "Build and watch desktop sources"
     },
     {
