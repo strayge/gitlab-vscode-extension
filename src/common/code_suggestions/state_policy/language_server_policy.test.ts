@@ -10,10 +10,11 @@ describe('LanguageServerPolicy', () => {
     onNotification: mockOnNotification,
     sendNotification: jest.fn(),
   });
-  let sendNotification: (params: CodeSuggestionsLSState) => Promise<void>;
+  let sendNotification: (params: CodeSuggestionsLSState) => void;
   const engageListener = jest.fn();
 
   beforeEach(async () => {
+    jest.resetAllMocks();
     policy = new LanguageServerPolicy(client);
     mockOnNotification.mockImplementation((_, _callback) => {
       sendNotification = _callback;
@@ -23,17 +24,41 @@ describe('LanguageServerPolicy', () => {
     policy.onEngagedChange(engageListener);
   });
 
-  it('is engaged when LS notifies about the code suggestions state change with NON-empty state', async () => {
-    await sendNotification(UNSUPPORTED_LANGUAGE);
+  it('is engaged when LS notifies about the code suggestions state change with NON-empty state', () => {
+    sendNotification(UNSUPPORTED_LANGUAGE);
 
     expect(policy.engaged).toBe(true);
-    expect(engageListener).toHaveBeenCalledWith(true);
+    expect(policy.state).toBe(UNSUPPORTED_LANGUAGE);
   });
 
-  it('is NOT engaged when LS notifies about the code suggestions state with an empty state', async () => {
-    await sendNotification(undefined);
+  it('is NOT engaged when LS notifies about the code suggestions state with an empty state', () => {
+    sendNotification(undefined);
 
     expect(policy.engaged).toBe(false);
-    expect(engageListener).toHaveBeenCalledWith(false);
+    expect(policy.state).toBe(undefined);
+  });
+
+  it('fires onEngagedChange after updating the policy', () => {
+    engageListener.mockImplementation(() => {
+      expect(policy.engaged).toBe(true);
+      expect(policy.state).toBe(UNSUPPORTED_LANGUAGE);
+    });
+
+    expect(engageListener).not.toHaveBeenCalled();
+
+    sendNotification(UNSUPPORTED_LANGUAGE);
+
+    expect(engageListener).toHaveBeenCalledTimes(1);
+  });
+
+  it('fires onEngagedChange only when state changes', () => {
+    sendNotification(undefined);
+    sendNotification(undefined);
+    sendNotification(UNSUPPORTED_LANGUAGE); // triggers change -> true
+    sendNotification(UNSUPPORTED_LANGUAGE);
+    sendNotification('some-new-state' as CodeSuggestionsLSState); // triggers change -> true
+    sendNotification(undefined); // triggers change -> false
+
+    expect(engageListener.mock.calls).toEqual([[true], [true], [false]]);
   });
 });
