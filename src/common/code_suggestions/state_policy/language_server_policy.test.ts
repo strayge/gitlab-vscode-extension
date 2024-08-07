@@ -6,6 +6,7 @@ import { LanguageServerPolicy, UNSUPPORTED_LANGUAGE } from './language_server_po
 describe('LanguageServerPolicy', () => {
   let policy: LanguageServerPolicy;
   const mockOnNotification = jest.fn();
+  const mockOnNotificationDisposable = jest.fn();
   const client = createFakePartial<BaseLanguageClient>({
     onNotification: mockOnNotification,
     sendNotification: jest.fn(),
@@ -18,6 +19,7 @@ describe('LanguageServerPolicy', () => {
     policy = new LanguageServerPolicy(client);
     mockOnNotification.mockImplementation((_, _callback) => {
       sendNotification = _callback;
+      return { dispose: mockOnNotificationDisposable };
     });
     await policy.init();
 
@@ -60,5 +62,13 @@ describe('LanguageServerPolicy', () => {
     sendNotification(undefined); // triggers change -> false
 
     expect(engageListener.mock.calls).toEqual([[true], [true], [false]]);
+  });
+
+  it('disposes the client notification disposable', () => {
+    expect(mockOnNotificationDisposable).not.toHaveBeenCalled();
+
+    policy.dispose();
+
+    expect(mockOnNotificationDisposable).toHaveBeenCalledTimes(1);
   });
 });

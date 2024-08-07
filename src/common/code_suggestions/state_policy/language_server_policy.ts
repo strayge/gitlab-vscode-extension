@@ -24,15 +24,17 @@ export class LanguageServerPolicy implements StatePolicy {
   }
 
   async init() {
-    this.#client.onNotification(CodeSuggestionAvailabilityStateChange, newState => {
-      const changed = newState !== this.state;
-      this.state = newState;
-      this.engaged = Boolean(newState);
+    this.#subscriptions.push(
+      this.#client.onNotification(CodeSuggestionAvailabilityStateChange, newState => {
+        const changed = newState !== this.state;
+        this.state = newState;
+        this.engaged = Boolean(newState);
 
-      if (changed) {
-        this.#eventEmitter.fire(this.engaged);
-      }
-    });
+        if (changed) {
+          this.#eventEmitter.fire(this.engaged);
+        }
+      }),
+    );
   }
 
   onEngagedChange = this.#eventEmitter.event;
