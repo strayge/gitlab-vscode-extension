@@ -21,7 +21,7 @@ import { createFakePolicy } from './state_policy/test_utils/create_fake_policy';
 import { LicenseStatusPolicy } from './state_policy/license_status_policy';
 import { ProjectDisabledPolicy } from './state_policy/project_disabled_policy';
 import { MissingAccountPolicy } from './state_policy/missing_account_policy';
-import { SupportedLanguagePolicy } from './state_policy/supported_language_policy';
+import { LanguagePolicy } from './state_policy/language_policy';
 import { LanguageServerPolicy } from './state_policy/language_server_policy';
 
 jest.mock('./gitlab_platform_manager_for_code_suggestions');
@@ -29,7 +29,7 @@ jest.mock('../feature_flags');
 jest.mock('./state_policy/license_status_policy');
 jest.mock('./state_policy/project_disabled_policy.ts');
 jest.mock('./state_policy/minimal_gitlab_version_policy.ts');
-jest.mock('./state_policy/supported_language_policy.ts');
+jest.mock('./state_policy/language_policy.ts');
 jest.mock('./state_policy/language_server_policy.ts');
 jest.mock('./state_policy/missing_account_policy.ts');
 jest.useFakeTimers();
@@ -42,7 +42,7 @@ describe('Code suggestions state manager', () => {
   let licensePolicyMock: StatePolicy;
   let projectDisabledPolicyMock: StatePolicy;
   let minimalGitLabVersionPolicyMock: StatePolicy;
-  let supportedLanguagePolicyMock: StatePolicy;
+  let languagePolicyMock: StatePolicy;
   let languageServerPolicyMock: StatePolicy;
   let missingAccountPolicyMock: StatePolicy;
   let client: BaseLanguageClient;
@@ -64,8 +64,8 @@ describe('Code suggestions state manager', () => {
     );
     jest.mocked(LicenseStatusPolicy).mockReturnValue(licensePolicyMock as LicenseStatusPolicy);
 
-    supportedLanguagePolicyMock = createFakePolicy(
-      jest.requireActual('./state_policy/supported_language_policy').UNSUPPORTED_LANGUAGE,
+    languagePolicyMock = createFakePolicy(
+      jest.requireActual('./state_policy/language_policy').UNSUPPORTED_LANGUAGE,
     );
 
     missingAccountPolicyMock = createFakePolicy(
@@ -84,9 +84,7 @@ describe('Code suggestions state manager', () => {
       .mocked(MissingAccountPolicy)
       .mockReturnValue(missingAccountPolicyMock as MissingAccountPolicy);
 
-    jest
-      .mocked(SupportedLanguagePolicy)
-      .mockReturnValue(supportedLanguagePolicyMock as SupportedLanguagePolicy);
+    jest.mocked(LanguagePolicy).mockReturnValue(languagePolicyMock as LanguagePolicy);
 
     jest
       .mocked(LanguageServerPolicy)
@@ -116,7 +114,7 @@ describe('Code suggestions state manager', () => {
       projectDisabledPolicyMock,
       minimalGitLabVersionPolicyMock,
       languageServerPolicyMock,
-      supportedLanguagePolicyMock,
+      languagePolicyMock,
       minimalGitLabVersionPolicyMock,
       missingAccountPolicyMock,
     ];
@@ -164,8 +162,8 @@ describe('Code suggestions state manager', () => {
     it('the visible state is updated when policy initialization completes successfully', async () => {
       const visibleStateChangeListener = jest.fn();
       // Have a policy that returns early, and engages
-      supportedLanguagePolicyMock.init = jest.fn(async () => {
-        supportedLanguagePolicyMock.engaged = true;
+      languagePolicyMock.init = jest.fn(async () => {
+        languagePolicyMock.engaged = true;
       });
       // Have a policy that returns late
       licensePolicyMock.init = jest.fn(async () => {
@@ -241,8 +239,8 @@ describe('Code suggestions state manager', () => {
 
     const supportedLanguageClientPolicy = {
       mutation: async () => {
-        supportedLanguagePolicyMock.engaged = true;
-        jest.mocked(supportedLanguagePolicyMock.onEngagedChange).mock.calls[0][0](true);
+        languagePolicyMock.engaged = true;
+        jest.mocked(languagePolicyMock.onEngagedChange).mock.calls[0][0](true);
       },
       expectedState: VisibleCodeSuggestionsState.UNSUPPORTED_LANGUAGE,
     };

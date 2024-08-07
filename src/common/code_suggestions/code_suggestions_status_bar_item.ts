@@ -15,6 +15,10 @@ export const CODE_SUGGESTIONS_STATUSES: Record<VisibleCodeSuggestionsState, Stat
     text: '$(gitlab-code-suggestions-disabled)',
     tooltip: 'Code suggestions are disabled',
   },
+  [VisibleCodeSuggestionsState.DISABLED_LANGUAGE_VIA_SETTINGS]: {
+    text: '$(gitlab-code-suggestions-disabled)',
+    tooltip: 'Code suggestions are disabled for this language',
+  },
   [VisibleCodeSuggestionsState.READY]: {
     text: '$(gitlab-code-suggestions-enabled)',
     tooltip: 'Code suggestions are enabled',

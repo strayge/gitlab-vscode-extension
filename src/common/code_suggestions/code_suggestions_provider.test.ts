@@ -37,21 +37,21 @@ import {
   CodeSuggestionTelemetryState,
 } from './code_suggestions_telemetry_manager';
 import { LicenseStatusPolicy } from './state_policy/license_status_policy';
-import { SupportedLanguagePolicy } from './state_policy/supported_language_policy';
+import { LanguagePolicy } from './state_policy/language_policy';
 import { createFakePolicy } from './state_policy/test_utils/create_fake_policy';
 import { disabledForSessionPolicy } from './state_policy/disabled_for_session_policy';
 
 jest.mock('./state_policy/license_status_policy');
-jest.mock('./state_policy/supported_language_policy');
+jest.mock('./state_policy/language_policy');
 
 const licensePolicyMock = createFakePolicy(
   jest.requireActual('./state_policy/license_status_policy').NO_LICENSE,
 );
-const supportedLanguagePolicyMock = createFakePolicy(
-  jest.requireActual('./state_policy/supported_language_policy').UNSUPPORTED_LANGUAGE,
+const languagePolicyMock = createFakePolicy(
+  jest.requireActual('./state_policy/language_policy').UNSUPPORTED_LANGUAGE,
 );
 (LicenseStatusPolicy as jest.Mock).mockImplementation(() => licensePolicyMock);
-(SupportedLanguagePolicy as jest.Mock).mockImplementation(() => supportedLanguagePolicyMock);
+(LanguagePolicy as jest.Mock).mockImplementation(() => languagePolicyMock);
 
 jest.mock('../log');
 jest.mock('../fetch_logged');

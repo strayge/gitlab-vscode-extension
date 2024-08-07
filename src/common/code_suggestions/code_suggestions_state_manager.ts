@@ -23,9 +23,10 @@ import {
 import { CombinedPolicy } from './state_policy/combined_policy';
 import { LicenseStatusPolicy, NO_LICENSE } from './state_policy/license_status_policy';
 import {
-  SupportedLanguagePolicy,
+  LanguagePolicy,
+  DISABLED_LANGUAGE_VIA_SETTINGS,
   UNSUPPORTED_LANGUAGE,
-} from './state_policy/supported_language_policy';
+} from './state_policy/language_policy';
 import { LanguageServerPolicy } from './state_policy/language_server_policy';
 
 type ValueOf<T> = T[keyof T];
@@ -33,6 +34,7 @@ type ValueOf<T> = T[keyof T];
 export type VisibleCodeSuggestionsState = ValueOf<typeof VisibleCodeSuggestionsState>;
 export const VisibleCodeSuggestionsState = {
   DISABLED_VIA_SETTINGS,
+  DISABLED_LANGUAGE_VIA_SETTINGS,
   DISABLED_BY_USER,
   NO_ACCOUNT,
   NO_LICENSE,
@@ -120,7 +122,7 @@ export class CodeSuggestionsStateManager {
         // as the LanguageServerWebIDE FF is set to `false` by default
         this.#policies.push(new LanguageServerPolicy(this.#client));
       } else {
-        this.#policies.push(new SupportedLanguagePolicy());
+        this.#policies.push(new LanguagePolicy());
       }
       await Promise.all(this.#policies.filter(p => Boolean(p.init)).map(p => p.init?.()));
     } catch (e) {
