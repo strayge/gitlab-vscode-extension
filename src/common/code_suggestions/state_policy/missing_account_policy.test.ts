@@ -6,15 +6,15 @@ import { MissingAccountPolicy, NO_ACCOUNT } from './missing_account_policy';
 
 describe('MissingAccountPolicy', () => {
   let gitlabPlatform: GitLabPlatform | undefined;
-  let onPlatformChange = jest.fn();
+  let onAccountChange = jest.fn();
   let policy: MissingAccountPolicy;
 
   beforeEach(() => {
-    onPlatformChange = jest.fn();
+    onAccountChange = jest.fn();
 
     const manager = createFakePartial<GitLabPlatformManagerForCodeSuggestions>({
       getGitLabPlatform: async () => gitlabPlatform,
-      onPlatformChange,
+      onAccountChange,
     });
     policy = new MissingAccountPolicy(manager);
   });
@@ -49,11 +49,11 @@ describe('MissingAccountPolicy', () => {
 
     expect(listener).not.toHaveBeenCalled();
 
-    onPlatformChange.mock.calls[0][0](gitlabPlatformForAccount); // account added
+    onAccountChange.mock.calls[0][0](gitlabPlatformForAccount); // account added
 
     expect(listener).toHaveBeenCalledWith(false);
 
-    onPlatformChange.mock.calls[0][0](undefined); // account removed
+    onAccountChange.mock.calls[0][0](undefined); // account removed
 
     expect(listener).toHaveBeenCalledWith(true);
   });

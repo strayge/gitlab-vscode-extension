@@ -27,7 +27,7 @@ describe('MinimumGitLabVersionPolicy', () => {
 
   const suggestionsPlatformManager = createFakePartial<GitLabPlatformManagerForCodeSuggestions>({
     getGitLabPlatform: jest.fn().mockResolvedValue(gitlabPlatformForProject),
-    onPlatformChange: jest.fn(),
+    onAccountChange: jest.fn(),
   });
 
   beforeEach(async () => {

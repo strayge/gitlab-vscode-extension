@@ -47,7 +47,7 @@ export class MinimumGitLabVersionPolicy implements StatePolicy {
     this.#userDisabledPolicy = userDisabledPolicy;
 
     this.#subscriptions.push(
-      this.#codeSuggestionsPlatformManager.onPlatformChange(async () => {
+      this.#codeSuggestionsPlatformManager.onAccountChange(async () => {
         await this.#checkCodeSuggestionsVersion();
       }),
       vscode.workspace.onDidChangeConfiguration(async e => {

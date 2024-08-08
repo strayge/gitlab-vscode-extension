@@ -36,7 +36,7 @@ export class LicenseStatusPolicy implements StatePolicy {
   constructor(manager: GitLabPlatformManagerForCodeSuggestions, dependencies: StatePolicy[]) {
     this.#manager = manager;
     this.#dependency = new CombinedPolicy(...dependencies);
-    this.#manager.onPlatformChange(this.#updateEngaged);
+    this.#manager.onAccountChange(this.#updateEngaged);
     this.#subscriptions.push(
       this.#dependency.onEngagedChange(async () => {
         const platform = await this.#manager.getGitLabPlatform();

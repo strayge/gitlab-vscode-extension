@@ -36,7 +36,7 @@ export class GitLabPlatformManagerForCodeSuggestions {
 
   #subscriptions: vscode.Disposable[] = [];
 
-  #onPlatformChangeEmitter = diffEmitter(
+  #onAccountChangeEmitter = diffEmitter(
     new vscode.EventEmitter<GitLabPlatform | undefined>(),
     arePlatformsEqual,
   );
@@ -44,9 +44,9 @@ export class GitLabPlatformManagerForCodeSuggestions {
   constructor(platformManager: GitLabPlatformManager) {
     this.#platformManager = platformManager;
     this.#subscriptions.push(
-      this.#onPlatformChangeEmitter,
+      this.#onAccountChangeEmitter,
       this.#platformManager.onAccountChange(async () => {
-        this.#onPlatformChangeEmitter.fire(await this.getGitLabPlatform());
+        this.#onAccountChangeEmitter.fire(await this.getGitLabPlatform());
       }),
     );
   }
@@ -107,7 +107,7 @@ export class GitLabPlatformManagerForCodeSuggestions {
     return preferredPlatform;
   }
 
-  onPlatformChange = this.#onPlatformChangeEmitter.event;
+  onAccountChange = this.#onAccountChangeEmitter.event;
 
   dispose() {
     this.#subscriptions.forEach(s => s.dispose());

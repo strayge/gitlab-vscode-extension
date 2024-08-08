@@ -44,7 +44,7 @@ describe('LanguageServerManager', () => {
 
     platformManager = createFakePartial<GitLabPlatformManagerForCodeSuggestions>({
       getGitLabPlatform: jest.fn(),
-      onPlatformChange: jest.fn(),
+      onAccountChange: jest.fn(),
       dispose: jest.fn(),
     });
     jest.mocked(LanguageClientWrapper).mockReturnValue(clientWrapper);

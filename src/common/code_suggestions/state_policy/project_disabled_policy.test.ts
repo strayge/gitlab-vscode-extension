@@ -35,7 +35,7 @@ describe('ProjectDisabledPolicy', () => {
 
     manager = createFakePartial<GitLabPlatformManagerForCodeSuggestions>({
       getGitLabPlatform: async () => platform,
-      onPlatformChange: jest.fn(),
+      onAccountChange: jest.fn(),
     });
     policy = new ProjectDisabledPolicy(manager);
     vscode.window.activeTextEditor = te;
@@ -154,7 +154,7 @@ describe('ProjectDisabledPolicy', () => {
     policy.onEngagedChange(listener);
 
     // simulate platform change
-    await jest.mocked(manager.onPlatformChange).mock.calls[0][0](platform);
+    await jest.mocked(manager.onAccountChange).mock.calls[0][0](platform);
 
     expect(listener).toHaveBeenCalledWith(false);
 
