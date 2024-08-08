@@ -39,7 +39,7 @@ export class ProjectDisabledPolicy implements StatePolicy {
   constructor(manager: GitLabPlatformManagerForCodeSuggestions) {
     this.#manager = manager;
     this.#subscriptions.push(
-      this.#manager.onPlatformChange(async platform => {
+      this.#manager.onAccountChange(async platform => {
         await this.#checkIfGitLabProjectDisabled(platform, vscode.window.activeTextEditor);
         await setChatAvailableForProject(this.#isDisabled);
       }),

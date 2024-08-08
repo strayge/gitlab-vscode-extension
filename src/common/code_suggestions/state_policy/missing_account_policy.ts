@@ -16,7 +16,7 @@ export class MissingAccountPolicy implements StatePolicy {
 
   constructor(manager: GitLabPlatformManagerForCodeSuggestions) {
     this.#manager = manager;
-    this.#manager.onPlatformChange(platform => {
+    this.#manager.onAccountChange(platform => {
       this.#isMissingAccount = !platform;
       this.#eventEmitter.fire(this.engaged);
     });

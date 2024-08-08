@@ -35,7 +35,7 @@ describe('LicenseStatusPolicy', () => {
     setLicenseAvailable(false);
     manager = createFakePartial<GitLabPlatformManagerForCodeSuggestions>({
       getGitLabPlatform: async () => platform,
-      onPlatformChange: jest.fn(),
+      onAccountChange: jest.fn(),
     });
   });
 
@@ -55,7 +55,7 @@ describe('LicenseStatusPolicy', () => {
     });
 
     it('does not call API when platform changes', async () => {
-      await jest.mocked(manager.onPlatformChange).mock.calls[0][0](platform);
+      await jest.mocked(manager.onAccountChange).mock.calls[0][0](platform);
 
       expect(platform?.fetchFromApi).not.toHaveBeenCalled();
     });
@@ -95,13 +95,13 @@ describe('LicenseStatusPolicy', () => {
     it('reacts on platform change', async () => {
       setLicenseAvailable(false);
 
-      await jest.mocked(manager.onPlatformChange).mock.calls[0][0](platform);
+      await jest.mocked(manager.onAccountChange).mock.calls[0][0](platform);
 
       expect(policy.engaged).toBe(true);
     });
 
     it('engages when all accounts are removed (platform is undefined)', async () => {
-      await jest.mocked(manager.onPlatformChange).mock.calls[0][0](undefined);
+      await jest.mocked(manager.onAccountChange).mock.calls[0][0](undefined);
 
       expect(policy.engaged).toBe(true);
     });
