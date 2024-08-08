@@ -4,6 +4,7 @@ import { activateCommon } from '../common/main';
 import * as featureFlags from '../common/feature_flags';
 import { LanguageServerManager } from '../common/language_server/language_server_manager';
 import { CodeSuggestions } from '../common/code_suggestions/code_suggestions';
+import { setupWebviews } from '../common/webview';
 import { WEB_IDE_EXTENSION_ID, WebIDEExtension } from '../common/platform/web_ide';
 import { browserLanguageClientFactory } from './language_server/browser_language_client_factory';
 import { createDependencyContainer } from './dependency_container_browser';
@@ -28,11 +29,13 @@ export const activate = async (context: vscode.ExtensionContext) => {
   await activateCommon(context, dependencyContainer, outputChannel);
 
   if (featureFlags.isEnabled(featureFlags.FeatureFlag.LanguageServerWebIDE)) {
-    await new LanguageServerManager(
+    const manager = new LanguageServerManager(
       context,
       browserLanguageClientFactory,
       dependencyContainer,
-    ).startLanguageServer();
+    );
+    await manager.startLanguageServer();
+    context.subscriptions.push(await setupWebviews(manager));
   } else {
     const codeSuggestions = new CodeSuggestions(context, dependencyContainer.gitLabPlatformManager);
     await codeSuggestions.init();
