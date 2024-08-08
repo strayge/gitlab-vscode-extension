@@ -1,4 +1,5 @@
 import { Server, createServer } from 'http';
+import { AddressInfo } from 'net';
 import { DefaultApiClient } from './api_client';
 
 const TEST_RESPONSE_JSON = { foo: 123 };
@@ -11,7 +12,7 @@ describe('DefaultApiClient timeouts', () => {
   function getApiClient() {
     const { DefaultApiClient: MockedApiClient } = require('./api_client'); // eslint-disable-line global-require,  @typescript-eslint/no-var-requires
     return new MockedApiClient({
-      instanceUrl: `http://localhost:${(server.address() as any).port}`,
+      instanceUrl: `http://localhost:${(server.address() as AddressInfo).port}`,
     });
   }
 

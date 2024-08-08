@@ -1,6 +1,7 @@
 import { ExtensionContext } from 'vscode';
 import { createTokenAccount, user } from '../test_utils/entities';
 import { SecretStorage } from '../../common/test_utils/secret_storage';
+import { createFakePartial } from '../../common/test_utils/create_fake_partial';
 import { AccountService } from './account_service';
 import { Credentials } from './credentials';
 import { migrateCredentials } from './credentials_migrator';
@@ -14,7 +15,7 @@ const TOKENS_KEY = 'glTokens';
 const MIGRATED_CREDENTIALS = 'glMigratedCredentials';
 
 describe('CredentialsMigrator', () => {
-  let globalStateContent: Record<string, any>;
+  let globalStateContent: Record<string, unknown>;
   let accountService: AccountService;
   let fakeContext: ExtensionContext;
   let users: Record<string, RestUser>;
@@ -27,15 +28,19 @@ describe('CredentialsMigrator', () => {
 
   beforeEach(async () => {
     globalStateContent = { [TOKENS_KEY]: [], [MIGRATED_CREDENTIALS]: [] };
-    fakeContext = {
+    fakeContext = createFakePartial<ExtensionContext>({
       globalState: {
-        get: (key: string, defaultVal: any) => globalStateContent[key] || defaultVal,
-        update: async (key: string, value: any) => {
+        get: jest
+          .fn()
+          .mockImplementation(
+            (key: string, defaultVal: unknown) => globalStateContent[key] || defaultVal,
+          ),
+        update: async (key: string, value: unknown) => {
           globalStateContent[key] = value;
         },
       },
       secrets: new SecretStorage(),
-    } as unknown as ExtensionContext;
+    });
     users = {};
     accountService = new AccountService();
     await accountService.init(fakeContext);

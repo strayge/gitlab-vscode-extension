@@ -1,4 +1,3 @@
-import { getExtensionConfiguration } from '../../common/utils/extension_configuration';
 import { projectInRepository } from '../test_utils/entities';
 import { gitlabProjectRepository } from '../gitlab/gitlab_project_repository';
 import { toJobLogUri } from '../ci/job_log_uri';
@@ -10,12 +9,6 @@ jest.mock('../../common/utils/extension_configuration');
 jest.mock('../../common/log');
 
 describe('runWithValidProject', () => {
-  beforeEach(() => {
-    jest
-      .mocked(getExtensionConfiguration)
-      .mockReturnValue({ instanceUrl: 'https://gitlab.com' } as any);
-  });
-
   describe('with valid project', () => {
     beforeEach(() => {
       jest

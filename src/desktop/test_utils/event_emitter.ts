@@ -15,7 +15,7 @@ const EVENT_NAME = 'test-event';
 export class EventEmitter<T> implements vscode.EventEmitter<T> {
   eventEmitter: NodeEmitter = new NodeEmitter();
 
-  event = (listener: (e: T) => any, thisArgs: any = {}): vscode.Disposable => {
+  event = (listener: <V>(e: T) => V, thisArgs: unknown = {}): vscode.Disposable => {
     const nodeListener = (e: T) => listener.bind(thisArgs)(e);
     this.eventEmitter.on(EVENT_NAME, nodeListener);
     return {

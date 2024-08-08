@@ -4,6 +4,8 @@ import { ExtensionConfiguration, getExtensionConfiguration } from './utils/exten
 
 jest.mock('./utils/extension_configuration');
 
+type LogLevels = keyof typeof log;
+
 describe('logging', () => {
   afterEach(() => {
     expect.hasAssertions();
@@ -38,10 +40,13 @@ describe('logging', () => {
       ${'info'}  | ${'info'}
       ${'warn'}  | ${'warning'}
       ${'error'} | ${'error'}
-    `('it handles log level "$logLevel"', ({ methodName, logLevel }) => {
-      (log as any)[methodName]('message');
-      expect(getLoggedMessage()).toContain(`[${logLevel}]: message`);
-    });
+    `(
+      'it handles log level "$logLevel"',
+      ({ methodName, logLevel }: { methodName: LogLevels; logLevel: string }) => {
+        log[methodName]('message');
+        expect(getLoggedMessage()).toContain(`[${logLevel}]: message`);
+      },
+    );
 
     it('does not log debug messages if debug mode is disabled', () => {
       jest

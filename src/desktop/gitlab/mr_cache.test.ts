@@ -1,5 +1,7 @@
+import { createFakePartial } from '../../common/test_utils/create_fake_partial';
 import { mr, mrVersion, projectInRepository } from '../test_utils/entities';
 import { getGitLabService } from './get_gitlab_service';
+import { GitLabService } from './gitlab_service';
 import { MrCacheImpl } from './mr_cache';
 
 jest.mock('./get_gitlab_service');
@@ -14,9 +16,11 @@ describe('MrCacheImpl', () => {
   });
 
   it('fetches MR versions when we reload MR', async () => {
-    jest.mocked(getGitLabService).mockReturnValue({
-      getMrDiff: async () => mrVersion,
-    } as any);
+    jest.mocked(getGitLabService).mockReturnValue(
+      createFakePartial<GitLabService>({
+        getMrDiff: async () => mrVersion,
+      }),
+    );
 
     const result = await mrCache.reloadMr(mr, projectInRepository);
 
@@ -24,9 +28,11 @@ describe('MrCacheImpl', () => {
   });
 
   it('returns MR when it was cached', async () => {
-    jest.mocked(getGitLabService).mockReturnValue({
-      getMrDiff: async () => mrVersion,
-    } as any);
+    jest.mocked(getGitLabService).mockReturnValue(
+      createFakePartial<GitLabService>({
+        getMrDiff: async () => mrVersion,
+      }),
+    );
 
     await mrCache.reloadMr(mr, projectInRepository);
 

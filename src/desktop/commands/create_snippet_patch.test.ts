@@ -5,8 +5,11 @@ import { getTrackingBranchName } from '../git/get_tracking_branch_name';
 import { getLastCommitSha } from '../git/get_last_commit_sha';
 import { getGitLabService } from '../gitlab/get_gitlab_service';
 import { ProjectInRepository } from '../gitlab/new_project';
+import { createFakePartial } from '../../common/test_utils/create_fake_partial';
+import { GitLabService } from '../gitlab/gitlab_service';
 import { openUrl } from './openers';
 import { createSnippetPatch } from './create_snippet_patch';
+import { VisibilityItem } from './create_snippet';
 
 jest.mock('../git/git_extension_wrapper');
 jest.mock('./openers');
@@ -25,11 +28,15 @@ describe('create snippet patch', () => {
     createSnippet = jest.fn();
     jest.mocked(getTrackingBranchName).mockResolvedValue('tracking-branch-name');
     jest.mocked(getLastCommitSha).mockReturnValue('abcd1234567');
-    jest.mocked(getGitLabService).mockReturnValue({ createSnippet } as any);
+    jest
+      .mocked(getGitLabService)
+      .mockReturnValue(createFakePartial<GitLabService>({ createSnippet }));
     jest.mocked(vscode.window.showInputBox).mockResolvedValue('snippet_name');
     jest
       .mocked(vscode.window.showQuickPick)
-      .mockImplementation((options: any) => options.filter((o: any) => o.type === 'private').pop());
+      .mockImplementation(async options =>
+        (await options).filter(o => (o as VisibilityItem).type === 'private').pop(),
+      );
     jest.mocked(createSnippet).mockResolvedValue({
       web_url: SNIPPET_URL,
     });

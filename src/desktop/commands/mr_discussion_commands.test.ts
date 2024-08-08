@@ -12,6 +12,8 @@ import { FAILED_COMMENT_CONTEXT, SYNCED_COMMENT_CONTEXT } from '../constants';
 import { mrCache } from '../gitlab/mr_cache';
 import { getGitLabService } from '../gitlab/get_gitlab_service';
 import { gitlabProjectRepository } from '../gitlab/gitlab_project_repository';
+import { createFakePartial } from '../../common/test_utils/create_fake_partial';
+import { GitLabService } from '../gitlab/gitlab_service';
 import {
   deleteComment,
   createComment,
@@ -142,9 +144,11 @@ describe('MR discussion commands', () => {
         mockedCreateDiffNote = jest.fn().mockResolvedValue(discussionOnDiff);
         jest.mocked(gitlabProjectRepository.getProjectOrFail).mockReturnValue(projectInRepository);
         jest.mocked(mrCache.getMr).mockReturnValue({ mr, mrVersion: customMrVersion });
-        jest.mocked(getGitLabService).mockReturnValue({
-          createDiffNote: mockedCreateDiffNote,
-        } as any);
+        jest.mocked(getGitLabService).mockReturnValue(
+          createFakePartial<GitLabService>({
+            createDiffNote: mockedCreateDiffNote,
+          }),
+        );
       });
 
       it.each`

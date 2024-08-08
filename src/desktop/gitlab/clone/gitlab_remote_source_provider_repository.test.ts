@@ -4,7 +4,11 @@ import { FakeGitExtension } from '../../test_utils/fake_git_extension';
 import { createTokenAccount } from '../../test_utils/entities';
 import { GitLabRemoteSourceProviderRepository } from './gitlab_remote_source_provider_repository';
 
-jest.mock('../../accounts/account_service');
+jest.mock('../../accounts/account_service', () => ({
+  accountService: {
+    onDidChange: jest.fn(),
+  },
+}));
 
 describe('GitLabRemoteSourceProviderRepository', () => {
   let fakeExtension: FakeGitExtension;
@@ -12,9 +16,12 @@ describe('GitLabRemoteSourceProviderRepository', () => {
 
   beforeEach(async () => {
     fakeExtension = new FakeGitExtension();
-    (accountService as any).onDidChange = (listener: () => unknown, bindThis: unknown) => {
+    jest.mocked(accountService.onDidChange).mockImplementation((listener, bindThis) => {
       tokenChangeListener = () => listener.call(bindThis);
-    };
+      return {
+        dispose: jest.fn(),
+      };
+    });
   });
 
   it('remote source provider created for new token', async () => {

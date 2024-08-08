@@ -3,6 +3,7 @@ import { gitlabProjectRepository } from '../gitlab/gitlab_project_repository';
 import { projectInRepository } from '../test_utils/entities';
 import { getGitLabService } from '../gitlab/get_gitlab_service';
 import { GitLabService } from '../gitlab/gitlab_service';
+import { createFakePartial } from '../../common/test_utils/create_fake_partial';
 import { JobLogRefresher } from './job_log_refresher';
 import { jobLogCache } from './job_log_cache';
 
@@ -25,10 +26,10 @@ describe('JobLogRefresher', () => {
   });
 
   it('updates the cache', async () => {
-    const gitlabService: Partial<GitLabService> = {
+    const gitlabService = createFakePartial<GitLabService>({
       getJobTrace: jest.fn().mockResolvedValue({ rawTrace: 'new trace', eTag: 'eTag 2' }),
-    };
-    jest.mocked(getGitLabService).mockReturnValue(gitlabService as any);
+    });
+    jest.mocked(getGitLabService).mockReturnValue(gitlabService);
 
     jobLogCache.setForRunning('root', 123, 'raw trace', 'eTag');
 

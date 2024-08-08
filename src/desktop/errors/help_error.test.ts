@@ -3,6 +3,7 @@ import * as path from 'path';
 import * as vscode from 'vscode';
 import { VS_COMMANDS } from '../../common/command_names';
 import { contextUtils } from '../utils/context_utils';
+import { createFakePartial } from '../../common/test_utils/create_fake_partial';
 import { HelpError, README_SECTIONS } from './help_error';
 
 describe('HelpError', () => {
@@ -11,7 +12,9 @@ describe('HelpError', () => {
       contextUtils.init({
         extensionUri: vscode.Uri.parse(`file:///path/to/extension`),
       } as vscode.ExtensionContext);
-      jest.mocked(vscode.window.showErrorMessage).mockResolvedValue('Show Help' as any);
+      jest
+        .mocked(vscode.window.showErrorMessage)
+        .mockResolvedValue(createFakePartial<vscode.MessageItem>({ title: 'Show Help' }));
     });
 
     it('opens the file', async () => {

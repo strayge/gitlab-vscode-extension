@@ -60,7 +60,7 @@ describe('feature_flags/index', () => {
     });
 
     describe('when a feature flag setting changes', () => {
-      let onDidChangeConfigurationListener: (e: vscode.ConfigurationChangeEvent) => any;
+      let onDidChangeConfigurationListener: (e: vscode.ConfigurationChangeEvent) => unknown;
 
       beforeEach(() => {
         jest.mocked(vscode.workspace.onDidChangeConfiguration).mockImplementationOnce(listener => {

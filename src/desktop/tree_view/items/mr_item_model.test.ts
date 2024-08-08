@@ -11,37 +11,40 @@ import { fromReviewUri } from '../../review/review_uri';
 import { DELETED, CHANGE_TYPE_QUERY_KEY, HAS_COMMENTS_QUERY_KEY } from '../../constants';
 import { setSidebarViewState, SidebarViewState } from '../sidebar_view_state';
 import { getGitLabService } from '../../gitlab/get_gitlab_service';
+import { GitLabService } from '../../gitlab/gitlab_service';
+import { createFakePartial } from '../../../common/test_utils/create_fake_partial';
 import { ChangedFolderItem } from './changed_folder_item';
 import { ChangedFileItem } from './changed_file_item';
 import { MrItemModel } from './mr_item_model';
 
 jest.mock('../../gitlab/get_gitlab_service');
 
-const createCommentControllerMock = vscode.comments.createCommentController as jest.Mock;
+const createCommentControllerMock = vscode.comments
+  .createCommentController as jest.Mock<vscode.CommentController>;
 
 describe('MrItemModel', () => {
   let item: MrItemModel;
   let commentThread: vscode.CommentThread;
   let canUserCommentOnMr = false;
-  let commentController: any;
-  let gitLabService: any;
+  let commentController: vscode.CommentController;
+  let gitLabService: GitLabService;
 
   const createCommentThreadMock = jest.fn();
 
   beforeEach(() => {
-    gitLabService = {
+    gitLabService = createFakePartial<GitLabService>({
       getDiscussions: jest.fn().mockResolvedValue([discussionOnDiff, multipleNotes]),
       getMrDiff: jest.fn().mockResolvedValue({ diffs: [] }),
       canUserCommentOnMr: jest.fn(async () => canUserCommentOnMr),
-    };
+    });
     jest.mocked(getGitLabService).mockReturnValue(gitLabService);
     item = new MrItemModel(mr, projectInRepository);
     commentThread = {} as vscode.CommentThread;
 
-    commentController = {
+    commentController = createFakePartial<vscode.CommentController>({
       createCommentThread: createCommentThreadMock.mockReturnValue(commentThread),
       dispose: jest.fn(),
-    };
+    });
     createCommentControllerMock.mockReturnValue(commentController);
   });
 

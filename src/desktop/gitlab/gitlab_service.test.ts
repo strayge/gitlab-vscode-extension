@@ -5,7 +5,10 @@ import { DEFAULT_FETCH_RESPONSE } from '../../common/__mocks__/fetch_logged';
 import { CustomQueryType } from '../../common/gitlab/custom_query_type';
 import { CustomQuery } from '../../common/gitlab/custom_query';
 import { externalStatus, mr, securityReportFinding } from '../test_utils/entities';
-import { getExtensionConfiguration } from '../../common/utils/extension_configuration';
+import {
+  ExtensionConfiguration,
+  getExtensionConfiguration,
+} from '../../common/utils/extension_configuration';
 import { testCredentials } from '../test_utils/test_credentials';
 import { getProject } from '../../common/gitlab/api/get_project';
 import { gqlProject, project } from '../../common/test_utils/entities';
@@ -27,11 +30,14 @@ jest.mock('./http/get_http_agent_options');
 jest.mock('../../common/gitlab/api/action_cable');
 
 const crossFetchCallArgument = () => (fetch as jest.Mock).mock.calls[0][0];
-const crossFetchResponse = (response?: unknown, headers?: Record<string, unknown>) => ({
-  ok: true,
-  headers: new Map(Object.entries(headers ?? {})),
-  json: async () => response,
-});
+const crossFetchResponse = (response?: unknown, headers?: Record<string, string>) =>
+  createFakePartial<Response>({
+    ok: true,
+    headers: createFakePartial<Headers>({
+      get: (name: string) => headers?.[name] ?? null,
+    }),
+    json: async () => response,
+  });
 
 describe('gitlab_service', () => {
   let service: GitLabService;
@@ -51,9 +57,11 @@ describe('gitlab_service', () => {
       ${'https://test.com/gitlab/'} | ${'https://test.com/gitlab/api/graphql'}
     `('creates endpoint url from $instanceUrl', async ({ instanceUrl, endpointUrl }) => {
       service = new GitLabService(testCredentials(instanceUrl));
-      jest.mocked(GraphQLClient).mockReturnValue({
-        request: async () => ({ project: gqlProject }),
-      } as any);
+      jest.mocked(GraphQLClient).mockReturnValue(
+        createFakePartial<GraphQLClient>({
+          request: async () => ({ project: gqlProject }),
+        }),
+      );
 
       await service.fetchFromApi(getProject('group/project'));
 
@@ -149,7 +157,7 @@ describe('gitlab_service', () => {
 
   describe('getTree', () => {
     beforeEach(() => {
-      jest.mocked(fetch).mockResolvedValue(crossFetchResponse([]) as any);
+      jest.mocked(fetch).mockResolvedValue(crossFetchResponse([]));
     });
     it('constructs the correct URL', async () => {
       await service.getTree('foo', 'bar', 12345);
@@ -170,8 +178,8 @@ describe('gitlab_service', () => {
 
   describe('fetchIssueables', () => {
     beforeEach(() => {
-      jest.mocked(fetch).mockResolvedValue(crossFetchResponse([]) as any);
-      jest.mocked(getExtensionConfiguration).mockReturnValue({} as any);
+      jest.mocked(fetch).mockResolvedValue(crossFetchResponse([]));
+      jest.mocked(getExtensionConfiguration).mockReturnValue({} as ExtensionConfiguration);
     });
 
     afterEach(() => {
@@ -210,7 +218,8 @@ describe('gitlab_service', () => {
     };
 
     const getFetchedUrl = () => jest.mocked(fetch).mock.calls[0][0];
-    const getFetchedParams = () => new URLSearchParams(jest.mocked(fetch).mock.calls[0][0] as any);
+    const getFetchedParams = () =>
+      new URLSearchParams(jest.mocked(fetch).mock.calls[0][0].toString());
 
     describe('handles types', () => {
       it.each`
@@ -425,7 +434,7 @@ describe('gitlab_service', () => {
 
   describe('fetchFromApi', () => {
     beforeEach(() => {
-      jest.mocked(fetch).mockResolvedValue(crossFetchResponse() as any);
+      jest.mocked(fetch).mockResolvedValue(crossFetchResponse());
     });
 
     describe('with GET request', () => {
@@ -470,7 +479,7 @@ describe('gitlab_service', () => {
 
   describe('fetchAllPages', () => {
     it('handles a non-empty query', async () => {
-      jest.mocked(fetch).mockResolvedValue(crossFetchResponse() as any);
+      jest.mocked(fetch).mockResolvedValue(crossFetchResponse());
       await service.fetchAllPages('/project', { foo: 'bar' });
       expect(fetch).toHaveBeenCalledWith(
         'https://gitlab.example.com/api/v4/project?foo=bar',
@@ -479,11 +488,11 @@ describe('gitlab_service', () => {
     });
 
     it('handles pagination', async () => {
-      jest.mocked(fetch).mockImplementation(url => {
+      jest.mocked(fetch).mockImplementation(async url => {
         if (url === 'https://gitlab.example.com/api/v4/project')
-          return crossFetchResponse(['a', 'b'], { 'x-total-pages': 2 }) as any;
+          return crossFetchResponse(['a', 'b'], { 'x-total-pages': '2' });
         if (url === 'https://gitlab.example.com/api/v4/project?page=2')
-          return crossFetchResponse(['c', 'd'], { 'x-total-pages': 2 });
+          return crossFetchResponse(['c', 'd'], { 'x-total-pages': '2' });
         throw new Error(`unexpected URL: ${url}`);
       });
       await expect(service.fetchAllPages('/project')).resolves.toEqual(['a', 'b', 'c', 'd']);
@@ -506,7 +515,7 @@ describe('gitlab_service', () => {
   describe('getExternalStatusForCommit', () => {
     it('sets the stage', async () => {
       expect(externalStatus.stage).not.toBe('external');
-      jest.mocked(fetch).mockResolvedValue(crossFetchResponse([externalStatus]) as any);
+      jest.mocked(fetch).mockResolvedValue(crossFetchResponse([externalStatus]));
       const result = await service.getExternalStatusForCommit('aaaaaaaa', null, 1);
       expect(result[0].stage).toBe('external');
     });
@@ -514,11 +523,13 @@ describe('gitlab_service', () => {
 
   describe('exchangeToken', () => {
     it('fails when the request fails with invalid grant', async () => {
-      jest.mocked(fetch).mockResolvedValue({
-        ok: false,
-        status: 400,
-        text: async () => `{ "error": "invalid_grant" }`,
-      } as any);
+      jest.mocked(fetch).mockResolvedValue(
+        createFakePartial<Response>({
+          ok: false,
+          status: 400,
+          text: async () => `{ "error": "invalid_grant" }`,
+        }),
+      );
 
       const result = GitLabService.exchangeToken({
         instanceUrl: 'https://gitlab.com',
@@ -535,11 +546,13 @@ describe('gitlab_service', () => {
     });
 
     it('fails with generic error when the request fails', async () => {
-      jest.mocked(fetch).mockResolvedValue({
-        ok: false,
-        status: 400,
-        text: async () => `{ "reason": "error" }`,
-      } as any);
+      jest.mocked(fetch).mockResolvedValue(
+        createFakePartial<Response>({
+          ok: false,
+          status: 400,
+          text: async () => `{ "reason": "error" }`,
+        }),
+      );
 
       const result = GitLabService.exchangeToken({
         instanceUrl: 'https://gitlab.com',

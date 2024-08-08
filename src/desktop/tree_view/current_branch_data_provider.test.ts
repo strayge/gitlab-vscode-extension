@@ -8,8 +8,12 @@ import {
   projectInRepository,
   securityReportComparer,
 } from '../test_utils/entities';
-import { getExtensionConfiguration } from '../../common/utils/extension_configuration';
+import {
+  ExtensionConfiguration,
+  getExtensionConfiguration,
+} from '../../common/utils/extension_configuration';
 import { FeatureFlag, isEnabled } from '../../common/feature_flags';
+import { createFakePartial } from '../../common/test_utils/create_fake_partial';
 import { CurrentBranchDataProvider } from './current_branch_data_provider';
 import { ItemModel } from './items/item_model';
 import { PipelineItemModel } from './items/pipeline_item_model';
@@ -19,7 +23,13 @@ jest.mock('./items/pipeline_item_model');
 jest.mock('../../common/utils/extension_configuration');
 jest.mock('../../common/feature_flags');
 
-const isItemModel = (object: any): object is ItemModel => typeof object.dispose === 'function';
+const isItemModel = (object: unknown): object is ItemModel => {
+  if (object !== null && typeof object === 'object' && 'dispose' in object) {
+    return typeof (object as ItemModel).dispose === 'function';
+  }
+  return false;
+};
+
 const branchState: BranchState = {
   type: 'branch',
   mr,
@@ -45,7 +55,9 @@ describe('CurrentBranchDataProvider', () => {
 
   describe('instance', () => {
     beforeEach(async () => {
-      jest.mocked(getExtensionConfiguration).mockReturnValue({ featureFlags: {} } as any);
+      jest
+        .mocked(getExtensionConfiguration)
+        .mockReturnValue(createFakePartial<ExtensionConfiguration>({ featureFlags: {} }));
       currentBranchProvider = new CurrentBranchDataProvider();
       await currentBranchProvider.refresh(branchState);
       [pipelineItem, mrItem] = (await currentBranchProvider.getChildren(undefined)).filter(

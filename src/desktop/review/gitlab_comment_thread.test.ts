@@ -7,6 +7,7 @@ import { GitLabService } from '../gitlab/gitlab_service';
 import { mr } from '../test_utils/entities';
 import { GqlTextDiffNote } from '../gitlab/graphql/shared';
 import { GqlTextDiffDiscussion } from '../gitlab/graphql/get_discussions';
+import { createFakePartial } from '../../common/test_utils/create_fake_partial';
 import { cancelFailedComment, CommentWithThread } from '../commands/mr_discussion_commands';
 import { GitLabComment } from './gitlab_comment';
 import { GitLabCommentThread } from './gitlab_comment_thread';
@@ -40,20 +41,17 @@ describe('GitLabCommentThread', () => {
   });
 
   const createGitLabCommentThread = (discussion: GqlTextDiffDiscussion) => {
-    vsCommentThread = {
-      uri: {} as any,
-      range: {} as any,
-      comments: {} as any,
+    vsCommentThread = createFakePartial<vscode.CommentThread>({
       collapsibleState: vscode.CommentThreadCollapsibleState.Collapsed,
       canReply: true,
       dispose: jest.fn(),
-    };
-    gitlabService = {
+    });
+    gitlabService = createFakePartial<GitLabService>({
       setResolved: jest.fn(),
       deleteNote: jest.fn(),
       updateNoteBody: jest.fn(),
       createNote: jest.fn(),
-    } as unknown as GitLabService;
+    });
     gitlabCommentThread = new GitLabCommentThread(vsCommentThread, discussion, gitlabService, mr);
   };
 

@@ -88,6 +88,7 @@ describe('AuthenticateCommand', () => {
         jest.mocked(oauthFlow.supportsGitLabInstance).mockReturnValue(false);
         jest
           .mocked(vscode.window.showQuickPick)
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
           .mockResolvedValue(MANUAL_INSTANCE_URL_CHOICE as any);
         jest.mocked(vscode.window.showInputBox).mockResolvedValue('https://gitlab.com/');
         // simulate API returning user for the instance url and token

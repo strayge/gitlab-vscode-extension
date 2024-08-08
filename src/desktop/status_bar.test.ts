@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import { project } from '../common/test_utils/entities';
+import { createFakePartial } from '../common/test_utils/create_fake_partial';
 import { pipeline, mr, issue, job } from './test_utils/entities';
 import { USER_COMMANDS } from './command_names';
 import { BranchState } from './current_branch_refresher';
@@ -8,11 +9,13 @@ import { ProjectInRepository } from './gitlab/new_project';
 jest.mock('./git/git_extension_wrapper');
 jest.mock('./extension_state');
 
-jest.mocked(vscode.workspace.getConfiguration).mockReturnValue({
-  showStatusBarLinks: true,
-  showIssueLinkOnStatusBar: true,
-  showMrStatusOnStatusBar: true,
-} as any);
+jest.mocked(vscode.workspace.getConfiguration).mockReturnValue(
+  createFakePartial<vscode.WorkspaceConfiguration>({
+    showStatusBarLinks: true,
+    showIssueLinkOnStatusBar: true,
+    showMrStatusOnStatusBar: true,
+  }),
+);
 
 // StatusBar needs to be imported after we mock the configuration because it uses the configuration
 // during module initialization

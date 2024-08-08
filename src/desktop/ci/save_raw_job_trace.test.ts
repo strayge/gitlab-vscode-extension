@@ -5,6 +5,7 @@ import { getGitLabService } from '../gitlab/get_gitlab_service';
 import { GitLabService } from '../gitlab/gitlab_service';
 import { gitlabProjectRepository } from '../gitlab/gitlab_project_repository';
 import { projectInRepository } from '../test_utils/entities';
+import { createFakePartial } from '../../common/test_utils/create_fake_partial';
 import { toJobLogUri } from './job_log_uri';
 import { jobLogCache } from './job_log_cache';
 import { saveRawJobTrace } from './save_raw_job_trace';
@@ -31,23 +32,23 @@ describe('saveRawJobTrace', () => {
       'utf-8',
     );
 
-    const gitlabService: Partial<GitLabService> = {
+    const gitlabService = createFakePartial<GitLabService>({
       async getJobTrace(): Promise<{ rawTrace: string; eTag: string }> {
         return { rawTrace, eTag: '' };
       },
-    };
-    jest.mocked(getGitLabService).mockReturnValue(gitlabService as any);
+    });
+    jest.mocked(getGitLabService).mockReturnValue(gitlabService);
     await saveRawJobTrace(uri);
     expect(vscode.workspace.fs.writeFile).toBeCalled();
   });
 
   it('saves the log from the cache', async () => {
-    const gitlabService: Partial<GitLabService> = {
+    const gitlabService = createFakePartial<GitLabService>({
       getJobTrace(): Promise<{ rawTrace: string; eTag: string }> {
         return Promise.reject();
       },
-    };
-    jest.mocked(getGitLabService).mockReturnValue(gitlabService as any);
+    });
+    jest.mocked(getGitLabService).mockReturnValue(gitlabService);
     jobLogCache.set(123, 'content');
 
     await saveRawJobTrace(uri);

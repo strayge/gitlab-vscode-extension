@@ -3,6 +3,8 @@ import { gitlabProjectRepository } from '../gitlab/gitlab_project_repository';
 import { projectInRepository } from '../test_utils/entities';
 import { getGitLabService } from '../gitlab/get_gitlab_service';
 import { MODIFIED } from '../constants';
+import { createFakePartial } from '../../common/test_utils/create_fake_partial';
+import { GitLabService } from '../gitlab/gitlab_service';
 import { ReviewParams, toReviewUri } from './review_uri';
 import { ReviewFileSystem } from './review_file_system';
 
@@ -28,18 +30,20 @@ describe('ReviewFileSystem', () => {
   });
 
   it('provides file content from a git repository', async () => {
-    jest.mocked(getFileContent).mockReturnValue('Test text' as any);
+    jest.mocked(getFileContent).mockResolvedValue(Buffer.from('Test text', 'utf-8'));
 
     const result = await fileSystem.readFile(toReviewUri(reviewUriParams));
     expect(result.toString()).toBe('Test text');
   });
 
   it('falls back to the API provider if file does not exist in the git repository', async () => {
-    jest.mocked(getFileContent).mockReturnValue(null as any);
+    jest.mocked(getFileContent).mockResolvedValue(null);
 
-    jest.mocked(getGitLabService).mockReturnValue({
-      getFileContent: () => Promise.resolve(Buffer.from('Api content')),
-    } as any);
+    jest.mocked(getGitLabService).mockReturnValue(
+      createFakePartial<GitLabService>({
+        getFileContent: () => Promise.resolve(Buffer.from('Api content')),
+      }),
+    );
 
     const result = await fileSystem.readFile(toReviewUri(reviewUriParams));
     expect(result.toString()).toBe('Api content');

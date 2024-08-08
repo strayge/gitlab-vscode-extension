@@ -3,6 +3,7 @@ import { getGitLabService } from '../gitlab/get_gitlab_service';
 import { gitlabProjectRepository } from '../gitlab/gitlab_project_repository';
 import { GitLabService, ValidationResponse } from '../gitlab/gitlab_service';
 import { projectInRepository } from '../test_utils/entities';
+import { createFakePartial } from '../../common/test_utils/create_fake_partial';
 import { MergedYamlContentProvider } from './merged_yaml_content_provider';
 import { toMergedYamlUri } from './merged_yaml_uri';
 
@@ -18,18 +19,18 @@ describe('MergedYamlContentProvider', () => {
     initial: content,
   });
 
-  const gitlabService: Partial<GitLabService> = {
+  const gitlabService = createFakePartial<GitLabService>({
     async validateCIConfig(): Promise<ValidationResponse> {
       return { valid: true, errors: [], merged_yaml: remoteContent };
     },
-  };
+  });
 
   beforeEach(() => {
-    jest.mocked(getGitLabService).mockReturnValue(gitlabService as any);
+    jest.mocked(getGitLabService).mockReturnValue(gitlabService);
     jest.mocked(gitlabProjectRepository.getProjectOrFail).mockReturnValue(projectInRepository);
     jest
       .mocked(vscode.workspace.onDidCloseTextDocument)
-      .mockImplementation((() => undefined) as any);
+      .mockImplementation(() => ({ dispose: jest.fn() }));
   });
 
   afterEach(() => {
@@ -37,9 +38,6 @@ describe('MergedYamlContentProvider', () => {
   });
 
   it('loads the initial content', async () => {
-    jest
-      .mocked(vscode.workspace.onDidOpenTextDocument)
-      .mockImplementation((() => undefined) as any);
     const provider = new MergedYamlContentProvider();
 
     const cancel = new vscode.CancellationTokenSource();
@@ -50,15 +48,15 @@ describe('MergedYamlContentProvider', () => {
   it('contacts the GitLab service on changes', async () => {
     jest
       .mocked(vscode.workspace.onDidOpenTextDocument)
-      .mockImplementation((cb: any) => cb({ uri }));
-    jest.mocked(vscode.workspace.createFileSystemWatcher).mockImplementation(
-      () =>
-        ({
-          onDidChange(cb: () => unknown) {
-            // Call the file change callback immediately.
-            cb();
-          },
-        }) as any,
+      .mockImplementation(cb => cb(createFakePartial<vscode.TextDocument>({ uri })));
+    jest.mocked(vscode.workspace.createFileSystemWatcher).mockImplementation(() =>
+      createFakePartial<vscode.FileSystemWatcher>({
+        onDidChange(cb) {
+          // Call the file change callback immediately.
+          cb({} as vscode.Uri);
+          return { dispose: jest.fn() };
+        },
+      }),
     );
     const provider = new MergedYamlContentProvider();
 

@@ -3,6 +3,7 @@ import { gitExtensionWrapper } from '../git/git_extension_wrapper';
 import { gitlabProjectRepository } from '../gitlab/gitlab_project_repository';
 import { gitRepository } from '../test_utils/entities';
 import { IssuableDataProvider } from './issuable_data_provider';
+import { ItemModel } from './items/item_model';
 
 jest.mock('../extension_state');
 jest.mock('../gitlab/gitlab_project_repository');
@@ -25,7 +26,11 @@ describe('Issuable Data Provider', () => {
       .mocked(gitlabProjectRepository.getSelectedOrDefaultForRepository)
       .mockReturnValue(undefined);
     const children = await provider.getChildren(undefined);
+    const firstChild = children[0];
     expect(children.length).toBe(1);
-    expect((children[0] as any).label).toMatch(/no GitLab project/);
+    if (firstChild instanceof ItemModel) {
+      throw new Error('firstChild should not be an ItemModel');
+    }
+    expect(firstChild.label).toMatch(/no GitLab project/);
   });
 });

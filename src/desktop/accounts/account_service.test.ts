@@ -1,8 +1,10 @@
+import { ExtensionContext } from 'vscode';
 import { createOAuthAccount, createTokenAccount } from '../test_utils/entities';
 import { SecretStorage } from '../../common/test_utils/secret_storage';
 import { Account, OAuthAccount } from '../../common/platform/gitlab_account';
 import { InMemoryMemento } from '../../../test/integration/test_infrastructure/in_memory_memento';
 import * as envVariableUtils from '../utils/env_var_helpers';
+import { createFakePartial } from '../../common/test_utils/create_fake_partial';
 import { AccountService } from './account_service';
 
 const ACCOUNTS_KEY = 'glAccounts';
@@ -11,15 +13,15 @@ const SECRETS_KEY = 'gitlab-tokens';
 describe('AccountService', () => {
   let accountService: AccountService;
   let secrets: SecretStorage;
-  let fakeContext: any;
+  let fakeContext: ExtensionContext;
 
   beforeEach(async () => {
     secrets = new SecretStorage();
-    fakeContext = {
+    fakeContext = createFakePartial<ExtensionContext>({
       globalState: new InMemoryMemento(),
       secrets,
-    };
-    fakeContext.globalState.update(ACCOUNTS_KEY, {});
+    });
+    await fakeContext.globalState.update(ACCOUNTS_KEY, {});
     accountService = new AccountService();
     await accountService.init(fakeContext);
   });
@@ -86,8 +88,7 @@ describe('AccountService', () => {
     await accountService.addAccount(account);
     // this simulates a situation when a different extension removed account
     // but the account service cache would still have secrets stored in cache
-    fakeContext.globalState.update(ACCOUNTS_KEY, {});
-    fakeContext.secrets = new SecretStorage();
+    await fakeContext.globalState.update(ACCOUNTS_KEY, {});
 
     // if the token was identical, the cache integrity check wouldn't fail
     // and we wouldn't test that we refresh the cache beforehand

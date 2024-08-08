@@ -3,6 +3,8 @@ import { showQuickPick } from '../utils/show_quickpick';
 import { GitLabProject } from '../../common/platform/gitlab_project';
 import { convertToGitLabProject } from '../../common/gitlab/api/get_project';
 import { gqlProject } from '../../common/test_utils/entities';
+import { createFakePartial } from '../../common/test_utils/create_fake_partial';
+import { GraphQLRequest } from '../../common/platform/web_ide';
 import { GitLabService } from './gitlab_service';
 import { pickProject } from './pick_project';
 
@@ -22,8 +24,8 @@ describe('pickProject', () => {
     createProject('c/d'),
     createProject('e/f'),
   ];
-  const partialGitLabService = {
-    fetchFromApi: async (r: any) => {
+  const gitLabService = createFakePartial<GitLabService>({
+    fetchFromApi: jest.fn().mockImplementation(async <T>(r: GraphQLRequest<T>) => {
       if (r.variables.namespaceWithPath) {
         return {
           project: projects.find(p => p.namespaceWithPath === r.variables.namespaceWithPath),
@@ -32,14 +34,15 @@ describe('pickProject', () => {
       if (r.variables.search) {
         return {
           projects: {
-            nodes: projects.filter(p => p.namespaceWithPath.indexOf(r.variables.search) >= 0),
+            nodes: projects.filter(
+              p => p.namespaceWithPath.indexOf(r.variables.search as string) >= 0,
+            ),
           },
         };
       }
       return { projects: { nodes: projects } };
-    },
-  };
-  const gitLabService = partialGitLabService as GitLabService;
+    }),
+  });
 
   const alwaysPickOptionN = (n: number, v?: string) => {
     (showQuickPick as jest.Mock).mockImplementation(async picker => {

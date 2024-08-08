@@ -33,7 +33,7 @@ describe('downloadArtifacts', () => {
   it('displays the artifacts in a picker', async () => {
     await downloadArtifacts(new JobItemModel(projectInRepository, multipleJob));
     expect(vscode.window.showQuickPick).toBeCalled();
-    const items = (jest.mocked(vscode.window.showQuickPick).mock.lastCall as any)[0];
+    const items = await jest.mocked(vscode.window.showQuickPick).mock.lastCall![0];
     expect(items).toHaveLength(2);
     expect(items[0].label).toBe('$(file) cobertura');
     expect(items[1].label).toBe('$(file) junit');
@@ -44,7 +44,7 @@ describe('downloadArtifacts', () => {
       new StageItemModel(projectInRepository, 'test', [archiveJob, multipleJob]),
     );
     expect(vscode.window.showQuickPick).toBeCalled();
-    const items = (jest.mocked(vscode.window.showQuickPick).mock.lastCall as any)[0];
+    const items = await jest.mocked(vscode.window.showQuickPick).mock.lastCall![0];
     expect(items).toHaveLength(3);
     expect(items[0].label).toBe('$(file-zip) test 3:archive');
     expect(items[1].label).toBe('$(file) test 1:cobertura');
@@ -61,6 +61,7 @@ describe('downloadArtifacts', () => {
   });
 
   it('downloads the selected artifact', async () => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     jest.mocked(vscode.window.showQuickPick).mockImplementation(options => (options as any)[1]);
     await downloadArtifacts(
       new StageItemModel(projectInRepository, 'test', [junitJob, multipleJob]),

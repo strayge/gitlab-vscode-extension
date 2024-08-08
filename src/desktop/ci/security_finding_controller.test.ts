@@ -29,16 +29,15 @@ describe('SecurityFindingWebviewController', () => {
   let controller: SecurityFindingWebviewController;
 
   beforeEach(async () => {
-    jest.mocked(vscode.window.createWebviewPanel).mockImplementation(
-      () =>
-        ({
-          webview: {
-            onDidReceiveMessage: jest.fn(),
-            postMessage: jest.fn(),
-          },
-          onDidDispose: jest.fn(),
-          reveal: jest.fn(),
-        }) as any,
+    jest.mocked(vscode.window.createWebviewPanel).mockImplementation(() =>
+      createFakePartial<vscode.WebviewPanel>({
+        webview: {
+          onDidReceiveMessage: jest.fn(),
+          postMessage: jest.fn(),
+        },
+        onDidDispose: jest.fn(),
+        reveal: jest.fn(),
+      }),
     );
 
     jest.mocked(getGitLabService).mockImplementation(() =>

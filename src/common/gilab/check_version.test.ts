@@ -10,8 +10,8 @@ import { setupVersionCheck, instanceUrlsWithShownWarnings } from './check_versio
 import SpyInstance = jest.SpyInstance;
 
 describe('Check GitLab instance version', () => {
-  let context: any;
-  let getVersionMock: SpyInstance<Promise<unknown>, [request: ApiRequest<unknown>], any>;
+  let context: vscode.ExtensionContext;
+  let getVersionMock: SpyInstance<Promise<unknown>, [request: ApiRequest<unknown>], unknown>;
   let accountChangeListener: () => void;
 
   const platformManager = createFakePartial<GitLabPlatformManager>({
