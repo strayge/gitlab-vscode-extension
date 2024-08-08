@@ -302,10 +302,19 @@
         "command": "gl.restartLanguageServer",
         "title": "Restart GitLab Language Server",
         "category": "GitLab"
+      },
+      {
+        "command": "gl.showDuoWorkflowWebview",
+        "title": "Show Duo Workflow",
+        "category": "GitLab"
       }
     ],
     "menus": {
       "commandPalette": [
+        {
+          "command": "gl.showDuoWorkflowWebview",
+          "when": "gitlab.featureFlags.languageServerWebviews"
+        },
         {
           "command": "gl.selectProjectForRepository",
           "when": "false"

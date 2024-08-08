@@ -52,7 +52,13 @@
           "type": "webview",
           "id": "gl.chatView",
           "name": "",
-          "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable && gitlab:chatAvailableForProject"
+          "when": "!gitlab.featureFlags.languageServerWebviews && config.gitlab.duoChat.enabled && gitlab:chatAvailable && gitlab:chatAvailableForProject"
+        },
+        {
+          "type": "webview",
+          "id": "gl.webview.chat",
+          "name": "",
+          "when": "gitlab.featureFlags.languageServerWebviews"
         }
       ]
     },

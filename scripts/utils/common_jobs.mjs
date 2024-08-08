@@ -22,6 +22,7 @@ const copyLanguageServerAssets = env => {
     [
       path.join(basePath, platformDirectory, '**', 'main-bundle.*'),
       path.join(basePath, '**', '*.wasm'),
+      path.join(basePath, 'webviews', '**', '*.*'),
     ],
     {
       windowsPathsNoEscape: true,

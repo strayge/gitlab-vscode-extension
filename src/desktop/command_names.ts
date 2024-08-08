@@ -59,6 +59,7 @@ export const USER_COMMANDS = {
   AUTHENTICATE: 'gl.authenticate',
   VIEW_SECURITY_FINDING: 'gl.viewSecurityFinding',
   RESTART_LANGUAGE_SERVER: 'gl.restartLanguageServer',
+  SHOW_DUO_WORKFLOW_WEBVIEW: 'gl.showDuoWorkflowWebview',
 };
 
 /*

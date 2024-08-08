@@ -10,3 +10,7 @@ export const DO_NOT_SHOW_VERSION_WARNING = 'DO_NOT_SHOW_VERSION_WARNING';
 export const MINIMUM_VERSION = '16.1.0';
 
 export const REQUEST_TIMEOUT_MILLISECONDS = 25000;
+
+// Webview IDs
+export const DUO_WORKFLOW_WEBVIEW_ID = 'duo-workflow';
+export const DUO_CHAT_WEBVIEW_ID = 'chat';

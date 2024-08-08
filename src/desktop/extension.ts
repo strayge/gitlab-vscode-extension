@@ -12,6 +12,9 @@ import { activateCommon } from '../common/main';
 import { wrapCommandWithCatch } from '../common/utils/wrap_command_with_catch';
 import { LanguageServerManager } from '../common/language_server/language_server_manager';
 import { CodeSuggestions } from '../common/code_suggestions/code_suggestions';
+import { setupWebviews } from '../common/webview';
+import { createShowLsWebviewCommand } from '../common/webview/show_ls_webview';
+import { DUO_WORKFLOW_WEBVIEW_ID } from '../common/constants';
 import * as openers from './commands/openers';
 import * as tokenInput from './accounts/remove_account';
 import { accountService } from './accounts/account_service';
@@ -111,6 +114,10 @@ const registerCommands = (
 ) => {
   const authenticateCommand = new AuthenticateCommand(gitExtensionWrapper, accountService);
   const commands = {
+    [USER_COMMANDS.SHOW_DUO_WORKFLOW_WEBVIEW]: createShowLsWebviewCommand(
+      DUO_WORKFLOW_WEBVIEW_ID,
+      languageServerManager,
+    ),
     [USER_COMMANDS.SHOW_ISSUES_ASSIGNED_TO_ME]: runWithValidProject(openers.showIssues),
     [USER_COMMANDS.SHOW_MERGE_REQUESTS_ASSIGNED_TO_ME]: runWithValidProject(
       openers.showMergeRequests,
@@ -296,6 +303,7 @@ export const activate = async (context: vscode.ExtensionContext) => {
       dependencyContainer,
     );
     await languageServerManager.startLanguageServer();
+    context.subscriptions.push(await setupWebviews(languageServerManager));
   } else {
     const codeSuggestions = new CodeSuggestions(context, dependencyContainer.gitLabPlatformManager);
     await codeSuggestions.init();
