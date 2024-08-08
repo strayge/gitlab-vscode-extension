@@ -1,9 +1,10 @@
 /* eslint-disable max-classes-per-file */
 import * as vscode from 'vscode';
-import { API, Repository } from '../api/git';
+import { API, CredentialsProvider, RemoteSourceProvider, Repository } from '../api/git';
 import { EventEmitter } from './event_emitter';
 
-const removeFromArray = (array: any[], element: any): any[] => array.filter(el => el !== element);
+const removeFromArray = <T>(array: Array<T>, element: T): Array<T> =>
+  array.filter(el => el !== element);
 
 export interface FakeRepositoryOptions {
   rootUriPath: string;
@@ -37,9 +38,9 @@ export const createFakeRepository = (options: Partial<FakeRepositoryOptions> = {
  * and validating arguments of function calls.
  */
 class FakeGitApi {
-  credentialsProviders: any[] = [];
+  credentialsProviders: CredentialsProvider[] = [];
 
-  remoteSourceProviders: any[] = [];
+  remoteSourceProviders: RemoteSourceProvider[] = [];
 
   repositories: Repository[] = [];
 
@@ -51,7 +52,7 @@ class FakeGitApi {
 
   onDidCloseRepository = this.onDidCloseRepositoryEmitter.event;
 
-  registerCredentialsProvider(provider: any) {
+  registerCredentialsProvider(provider: CredentialsProvider) {
     this.credentialsProviders.push(provider);
     return {
       dispose: () => {
@@ -64,7 +65,7 @@ class FakeGitApi {
     return this.repositories.find(r => r.rootUri.toString() === uri.toString());
   }
 
-  registerRemoteSourceProvider(provider: any) {
+  registerRemoteSourceProvider(provider: RemoteSourceProvider) {
     this.remoteSourceProviders.push(provider);
     return {
       dispose: () => {
@@ -82,7 +83,7 @@ class FakeGitApi {
 export class FakeGitExtension {
   enabled = true;
 
-  enablementListeners: (() => any)[] = [];
+  enablementListeners: (<T>() => T)[] = [];
 
   gitApi = new FakeGitApi();
 

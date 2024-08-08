@@ -1,5 +1,6 @@
 import vscode, { Extension } from 'vscode';
 import { InMemoryMemento } from '../../test/integration/test_infrastructure/in_memory_memento';
+import { createFakePartial } from '../common/test_utils/create_fake_partial';
 import { setupYamlSupport } from './yaml_support';
 import { DO_NOT_SHOW_YAML_SUGGESTION } from './constants';
 
@@ -15,12 +16,12 @@ describe('yaml support', () => {
 
   let fileName: string;
 
-  let triggerOnDidOpenDocumentEvent: any;
+  let triggerOnDidOpenDocumentEvent: () => void;
 
-  let context: any;
+  let context: vscode.ExtensionContext;
 
-  let onDidOpenTextDocument: any;
-  let showInformationMessage: any;
+  let onDidOpenTextDocument: jest.Mock;
+  let showInformationMessage: jest.Mock;
   const setup = async () => {
     setupYamlSupport(context);
     await triggerOnDidOpenDocumentEvent?.();
@@ -28,9 +29,9 @@ describe('yaml support', () => {
 
   beforeEach(() => {
     fileName = '';
-    context = {
+    context = createFakePartial<vscode.ExtensionContext>({
       globalState: new InMemoryMemento(),
-    } as unknown as vscode.ExtensionContext;
+    });
     onDidOpenTextDocument = jest.fn(cb => {
       triggerOnDidOpenDocumentEvent = () => cb({ fileName });
     });

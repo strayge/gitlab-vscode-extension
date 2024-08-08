@@ -6,6 +6,7 @@ import { ExtensionState } from './extension_state';
 import { accountService } from './accounts/account_service';
 import { gitExtensionWrapper } from './git/git_extension_wrapper';
 import { createTokenAccount } from './test_utils/entities';
+import { GitRepository } from './git/new_git';
 
 jest.mock('../common/chat/utils/chat_availability_utils');
 
@@ -20,7 +21,7 @@ jest.mock('../common/chat/get_platform_manager_for_chat', () => ({
 describe('extension_state', () => {
   let extensionState: ExtensionState;
   let mockedAccounts: Account[];
-  let mockedRepositories: any[];
+  let mockedRepositories: GitRepository[];
   let manager: GitLabPlatformManager;
 
   beforeEach(() => {
@@ -65,7 +66,7 @@ describe('extension_state', () => {
     extensionState.onDidChangeValid(listener);
     // setting tokens and repositories makes extension state valid
     mockedAccounts = [createTokenAccount()];
-    mockedRepositories = ['repository'];
+    mockedRepositories = [{ rootFsPath: 'repository' } as GitRepository];
 
     await extensionState.updateExtensionStatus();
 

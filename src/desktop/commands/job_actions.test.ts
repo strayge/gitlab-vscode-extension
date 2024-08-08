@@ -2,6 +2,7 @@ import { getGitLabService } from '../gitlab/get_gitlab_service';
 import { job, projectInRepository } from '../test_utils/entities';
 import { GitLabService } from '../gitlab/gitlab_service';
 import { JobItemModel } from '../tree_view/items/job_item_model';
+import { createFakePartial } from '../../common/test_utils/create_fake_partial';
 import { cancelJob, executeJob, retryJob } from './job_actions';
 
 jest.mock('../gitlab/get_gitlab_service');
@@ -12,16 +13,16 @@ describe('retryOrCancelJobItemModel', () => {
     retry: 'pending',
     play: 'pending',
   };
-  const gitlabService: Partial<GitLabService> = {
+  const gitlabService = createFakePartial<GitLabService>({
     async cancelOrRetryJob(action: string, _, inputJob: RestJob): Promise<RestJob> {
       return { ...inputJob, status: mockActions[action] ?? 'skipped' };
     },
-  };
+  });
 
   const model = new JobItemModel(projectInRepository, job);
 
   beforeEach(() => {
-    jest.mocked(getGitLabService).mockReturnValue(gitlabService as any);
+    jest.mocked(getGitLabService).mockReturnValue(gitlabService);
   });
 
   afterEach(() => {

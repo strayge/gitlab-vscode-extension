@@ -50,7 +50,7 @@ describe('PAT flow', () => {
     describe('user wants to create a token', () => {
       beforeEach(() => {
         // simulate user saying they want to enter existing token
-        jest.mocked(vscode.window.showQuickPick).mockResolvedValue(CREATE_TOKEN_CHOICE as any);
+        jest.mocked(vscode.window.showQuickPick).mockResolvedValue(CREATE_TOKEN_CHOICE);
         // simulate API returning user for the instance url and token
         mockResponses({ currentUser: user, scopesResponse: { scopes: ['api'] } });
       });
@@ -73,7 +73,7 @@ describe('PAT flow', () => {
     describe('user has a token', () => {
       beforeEach(() => {
         // simulate user saying they want to enter existing token
-        jest.mocked(vscode.window.showQuickPick).mockResolvedValue(ENTER_TOKEN_CHOICE as any);
+        jest.mocked(vscode.window.showQuickPick).mockResolvedValue(ENTER_TOKEN_CHOICE);
       });
 
       it('authenticates', async () => {

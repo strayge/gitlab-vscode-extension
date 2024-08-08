@@ -5,9 +5,9 @@ import { GITLAB_COM_URL } from '../common/constants';
 import * as openers from './commands/openers';
 import { ProjectCommand } from './commands/run_with_valid_project';
 
-type SearchLevel = 'project' | 'instance';
+export type SearchLevel = 'project' | 'instance';
 
-interface SearchLevelItem extends vscode.QuickPickItem {
+export interface SearchLevelItem extends vscode.QuickPickItem {
   searchLevel: SearchLevel;
 }
 

@@ -1,9 +1,12 @@
 import vscode from 'vscode';
 import { expect } from '@jest/globals';
+import { createFakePartial } from '../common/test_utils/create_fake_partial';
 import {
   showAdvancedSearchInput,
   showMergeRequestSearchInput,
   showIssueSearchInput,
+  SearchLevelItem,
+  SearchLevel,
 } from './search_input';
 import { projectInRepository } from './test_utils/entities';
 import * as openers from './commands/openers';
@@ -116,15 +119,16 @@ describe('search input', () => {
     jest.mocked(vscode.window.showInputBox).mockImplementation(async () => searchInput);
   };
 
-  const mockAdvanceSearchQuickPicks = (searchLevel: string, searchScope: string) =>
+  const mockAdvanceSearchQuickPicks = (searchLevel: SearchLevel, searchScope: string) =>
     jest
       .mocked(vscode.window.showQuickPick)
-      .mockReturnValueOnce(
-        Promise.resolve({
+      .mockResolvedValueOnce(
+        createFakePartial<SearchLevelItem>({
           searchLevel,
-        } as any),
+        }),
       )
-      .mockReturnValueOnce(Promise.resolve(searchScope) as any);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      .mockResolvedValueOnce(searchScope as any); // showQuickPick has a bunch of overloads, somehow Thenable<string> return type is not picked up here as a valid one.
 
   beforeEach(() => {
     jest.mocked(vscode.window.showInputBox).mockImplementation(async () => 'my awesome search');

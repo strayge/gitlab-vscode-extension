@@ -1,4 +1,8 @@
-import { getExtensionConfiguration } from '../common/utils/extension_configuration';
+import {
+  ExtensionConfiguration,
+  getExtensionConfiguration,
+} from '../common/utils/extension_configuration';
+import { createFakePartial } from '../common/test_utils/create_fake_partial';
 import { BranchState, CurrentBranchRefresher, TagState } from './current_branch_refresher';
 import {
   pipeline,
@@ -14,6 +18,7 @@ import { getTrackingBranchName } from './git/get_tracking_branch_name';
 import { getTagsForHead } from './git/get_tags_for_head';
 import { getPipelineAndMrForBranch } from './gitlab/get_pipeline_and_mr_for_branch';
 import { getAllSecurityReports } from './gitlab/security_findings/get_all_security_reports';
+import { GitLabService } from './gitlab/gitlab_service';
 
 jest.mock('../common/utils/extension_configuration');
 jest.mock('./gitlab/get_gitlab_service');
@@ -24,7 +29,9 @@ jest.mock('./gitlab/security_findings/get_all_security_reports');
 
 describe('CurrentBranchRefrehser', () => {
   beforeEach(() => {
-    jest.mocked(getExtensionConfiguration).mockReturnValue({ featureFlags: {} } as any);
+    jest
+      .mocked(getExtensionConfiguration)
+      .mockReturnValue(createFakePartial<ExtensionConfiguration>({ featureFlags: {} }));
   });
 
   describe('invalid state', () => {
@@ -34,9 +41,6 @@ describe('CurrentBranchRefrehser', () => {
     });
 
     it('returns invalid state if fetching the mr and pipelines fails', async () => {
-      jest.mocked(getGitLabService).mockReturnValue({
-        getPipelineAndMrForCurrentBranch: () => Promise.reject(new Error()),
-      } as any);
       jest.mocked(getTrackingBranchName).mockResolvedValue('branch');
       const state = await CurrentBranchRefresher.getState(projectInRepository, false);
       expect(state.type).toBe('invalid');
@@ -45,14 +49,16 @@ describe('CurrentBranchRefrehser', () => {
 
   describe('valid state', () => {
     beforeEach(() => {
-      jest.mocked(getGitLabService).mockReturnValue({
-        getMrClosingIssues: () => [{ iid: 123 }],
-        getSingleProjectIssue: () => issue,
-        getJobsForPipeline: () => [job],
-        getTriggerJobsForPipeline: () => [],
-        getExternalStatusForCommit: () => [externalStatus],
-        fetchFromApi: () => [pipeline],
-      } as any);
+      jest.mocked(getGitLabService).mockReturnValue(
+        createFakePartial<GitLabService>({
+          getMrClosingIssues: async () => [createFakePartial<MinimalRestIssuable>({ iid: 123 })],
+          getSingleProjectIssue: async () => issue,
+          getJobsForPipeline: async () => [job],
+          getTriggerJobsForPipeline: async () => [],
+          getExternalStatusForCommit: async () => [externalStatus],
+          fetchFromApi: async <T>() => [pipeline] as unknown as T,
+        }),
+      );
 
       jest.mocked(getPipelineAndMrForBranch).mockResolvedValue({ pipeline, mr });
     });

@@ -7,7 +7,7 @@ const TextDocument = class {
     this.lineCount = text.split('\n').length;
   }
 
-  text: any;
+  text: string;
 
   lineCount: number;
 

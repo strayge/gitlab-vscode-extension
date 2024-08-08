@@ -4,7 +4,7 @@ import { getGitLabService } from '../gitlab/get_gitlab_service';
 import * as openers from './openers';
 import { ProjectCommand } from './run_with_valid_project';
 
-type VisibilityItem = vscode.QuickPickItem & { type: SnippetVisibility };
+export type VisibilityItem = vscode.QuickPickItem & { type: SnippetVisibility };
 
 const PRIVATE_VISIBILITY_ITEM: VisibilityItem = {
   label: '$(lock) Private',

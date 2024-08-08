@@ -1,3 +1,4 @@
+import { createFakePartial } from '../../common/test_utils/create_fake_partial';
 import { getGitLabService } from '../gitlab/get_gitlab_service';
 import { GitLabService } from '../gitlab/gitlab_service';
 import { job, pipeline, projectInRepository } from '../test_utils/entities';
@@ -8,12 +9,12 @@ jest.mock('../gitlab/get_gitlab_service');
 
 describe('retryOrCancelPipeline', () => {
   const item = new PipelineItemModel(projectInRepository, pipeline, [job]);
-  const gitLabService: Partial<GitLabService> = {
+  const gitLabService = createFakePartial<GitLabService>({
     cancelOrRetryPipeline: jest.fn(),
-  };
+  });
 
   beforeEach(() => {
-    jest.mocked(getGitLabService).mockReturnValue(gitLabService as any);
+    jest.mocked(getGitLabService).mockReturnValue(gitLabService);
   });
 
   afterEach(() => {

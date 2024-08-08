@@ -56,7 +56,7 @@ describe('GitLabChatApi', () => {
     queryContent = mockedQueryResponse,
     mutationContent = mockedMutationResponse,
   ): GitLabPlatformManagerForChat => {
-    makeApiRequest = jest.fn(async <T>(params: any): Promise<T> => {
+    makeApiRequest = jest.fn(async <T>(params: { path?: string; query?: string }): Promise<T> => {
       let response;
       if (params.path === '/version') {
         response = (await versionResponse()) as T;

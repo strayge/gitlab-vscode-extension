@@ -86,8 +86,17 @@ const {
 } = jest.requireMock('./code_suggestions_telemetry_manager').CodeSuggestionsTelemetryManager;
 
 const crossFetchCalls = () => jest.mocked(fetch).mock.calls;
-const lastFetchCallBody = () =>
-  JSON.parse((jest.mocked(fetch).mock.calls as any)[crossFetchCalls().length - 1][1].body);
+const lastFetchCallBody = () => {
+  const { calls } = jest.mocked(fetch).mock;
+  const t = calls[crossFetchCalls().length - 1];
+  if (!t[1] || !t[1].body) {
+    return undefined;
+  }
+
+  const body = t[1].body.toString();
+
+  return JSON.parse(body);
+};
 
 const mockPrompt = 'const areaOfCube = ';
 const mockDocumentPartial: Partial<vscode.TextDocument> = {
@@ -129,17 +138,15 @@ const token = {
   created_at: 0,
 };
 
-const crossFetchResponse = (
-  ok: boolean,
-  status: number,
-  response?: unknown,
-  headers?: Record<string, unknown>,
-) => ({
-  ok,
-  status,
-  headers: new Map(Object.entries(headers ?? {})),
-  text: async () => response,
-});
+const crossFetchResponse = (ok: boolean, status: number) =>
+  createFakePartial<Response>({
+    ok,
+    status,
+    headers: createFakePartial<Headers>({
+      get: () => 'application/json',
+    }),
+    text: async () => '',
+  });
 
 function createManager(
   platformProject?: GitLabProject,
@@ -195,9 +202,7 @@ const filterCodeSuggestionRequest = ([request]: ApiRequest<unknown>[]) =>
   request.path === GITLAB_AI_ASSISTED_CODE_SUGGESTIONS_API_PATH;
 
 const codeSuggestionMonolithCalls = (mocked: jest.Mock) =>
-  jest
-    .mocked(mocked)
-    .mock.calls.filter(filterCodeSuggestionRequest) as unknown as PostRequest<unknown>[][];
+  jest.mocked(mocked).mock.calls.filter(filterCodeSuggestionRequest) as PostRequest<unknown>[][];
 
 describe('CodeSuggestionsProvider', () => {
   let stateManager: CodeSuggestionsStateManager;
@@ -512,10 +517,12 @@ describe('CodeSuggestionsProvider', () => {
     let glcp: CodeSuggestionsProvider;
 
     beforeEach(async () => {
-      jest.mocked(vscode.workspace.getConfiguration).mockReturnValue({
-        enabled: true,
-        get: jest.fn(),
-      } as unknown as vscode.WorkspaceConfiguration);
+      jest.mocked(vscode.workspace.getConfiguration).mockReturnValue(
+        createFakePartial<vscode.WorkspaceConfiguration>({
+          enabled: true,
+          get: jest.fn(),
+        }),
+      );
 
       stateManager = new CodeSuggestionsStateManager(platformManager, context);
       await stateManager.init();
@@ -598,7 +605,11 @@ describe('CodeSuggestionsProvider', () => {
     });
 
     it('sends model information with the telemetry', async () => {
-      jest.mocked(fetch).mockResolvedValue({ ok: true, json: async () => mockCompletions } as any);
+      jest
+        .mocked(fetch)
+        .mockResolvedValue(
+          createFakePartial<Response>({ ok: true, json: async () => mockCompletions }),
+        );
       await getCompletionsWithDefaultArgs(glcp);
       await getCompletionsWithDefaultArgs(glcp);
 
@@ -609,7 +620,11 @@ describe('CodeSuggestionsProvider', () => {
     });
 
     it('sends experiments information with the telemetry', async () => {
-      jest.mocked(fetch).mockResolvedValue({ ok: true, json: async () => mockCompletions } as any);
+      jest
+        .mocked(fetch)
+        .mockResolvedValue(
+          createFakePartial<Response>({ ok: true, json: async () => mockCompletions }),
+        );
       await getCompletionsWithDefaultArgs(glcp);
       await getCompletionsWithDefaultArgs(glcp);
 
@@ -810,7 +825,7 @@ describe('CodeSuggestionsProvider', () => {
     });
 
     it('should send a state of error when the request errors out', async () => {
-      jest.mocked(fetch).mockResolvedValueOnce(crossFetchResponse(false, 403) as any);
+      jest.mocked(fetch).mockResolvedValueOnce(crossFetchResponse(false, 403));
       await getCompletionsWithDefaultArgs(glcp);
 
       expect(setSuggestionStatusCode.mock.calls[0]).toEqual(['123', 403]);

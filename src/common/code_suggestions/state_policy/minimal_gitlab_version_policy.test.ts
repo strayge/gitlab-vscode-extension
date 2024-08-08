@@ -18,7 +18,7 @@ import {
 
 describe('MinimumGitLabVersionPolicy', () => {
   let policy: MinimumGitLabVersionPolicy;
-  let context: any;
+  let context: vscode.ExtensionContext;
   const userDisabledPolicy = createFakePartial<StatePolicy>({
     engaged: false,
   });

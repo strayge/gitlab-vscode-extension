@@ -3,7 +3,8 @@ import * as vscode from 'vscode';
 import { VS_COMMANDS } from '../../common/command_names';
 import { toReviewUri } from '../review/review_uri';
 import { mrVersion, projectInRepository, reviewUriParams } from '../test_utils/entities';
-import { mrCache } from '../gitlab/mr_cache';
+import { CachedMr, mrCache } from '../gitlab/mr_cache';
+import { createFakePartial } from '../../common/test_utils/create_fake_partial';
 import { gitlabProjectRepository } from '../gitlab/gitlab_project_repository';
 import { openMrFile } from './open_mr_file';
 
@@ -19,7 +20,7 @@ jest.mock('fs', () => ({
 describe('openMrFile', () => {
   beforeEach(() => {
     jest.mocked(gitlabProjectRepository.getProjectOrFail).mockReturnValue(projectInRepository);
-    jest.mocked(mrCache.getMr).mockReturnValue({ mrVersion } as any);
+    jest.mocked(mrCache.getMr).mockReturnValue(createFakePartial<CachedMr>({ mrVersion }));
     jest.mocked(fs.promises.access).mockResolvedValue(undefined);
   });
 

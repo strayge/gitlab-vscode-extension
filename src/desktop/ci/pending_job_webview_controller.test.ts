@@ -4,12 +4,15 @@ import { TreeState } from '../current_branch_refresher';
 import { job, projectInRepository } from '../test_utils/entities';
 import { JobItemModel } from '../tree_view/items/job_item_model';
 import { createExtensionContext } from '../../common/test_utils/entities';
+import { createFakePartial } from '../../common/test_utils/create_fake_partial';
+import { asMutable } from '../../common/test_utils/types';
 import { PendingJobWebviewController } from './pending_job_webview_controller';
 
 jest.mock('../commands/job_actions');
 jest.mock('../gitlab/get_gitlab_service');
 jest.mock('../gitlab/gitlab_project_repository');
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 const callFirstListener = async (mock: any) => jest.mocked(mock).mock.lastCall[0]();
 
 describe('PendingJobWebviewController', () => {
@@ -22,19 +25,18 @@ describe('PendingJobWebviewController', () => {
   });
 
   beforeEach(async () => {
-    jest.mocked(vscode.window.createWebviewPanel).mockImplementation(
-      () =>
-        ({
-          webview: {
-            onDidReceiveMessage: jest.fn(),
-            asWebviewUri: jest.fn().mockImplementation(url => url),
-            postMessage: jest.fn(),
-          },
-          onDidDispose: jest.fn(),
-          onDidChangeViewState: jest.fn(),
-          reveal: jest.fn(),
-          dispose: jest.fn(),
-        }) as any,
+    jest.mocked(vscode.window.createWebviewPanel).mockImplementation(() =>
+      createFakePartial<vscode.WebviewPanel>({
+        webview: {
+          onDidReceiveMessage: jest.fn(),
+          asWebviewUri: jest.fn().mockImplementation(url => url),
+          postMessage: jest.fn(),
+        },
+        onDidDispose: jest.fn(),
+        onDidChangeViewState: jest.fn(),
+        reveal: jest.fn(),
+        dispose: jest.fn(),
+      }),
     );
 
     controller = new PendingJobWebviewController();
@@ -110,7 +112,7 @@ describe('PendingJobWebviewController', () => {
     });
     it('replaces active panel', async () => {
       const panel = await controller.waitForPendingJob(pendingJobModel);
-      (panel as any).visible = true;
+      asMutable(panel).visible = true;
 
       await controller.refresh({
         ...treeState,
@@ -133,7 +135,7 @@ describe('PendingJobWebviewController', () => {
     describe('replacing webview with job trace', () => {
       it('works for visible tabs', async () => {
         const panel = await controller.waitForPendingJob(pendingJobModel);
-        (panel as any).visible = true;
+        asMutable(panel).visible = true;
 
         await controller.refresh({
           ...treeState,
@@ -151,7 +153,7 @@ describe('PendingJobWebviewController', () => {
 
         expect(jest.mocked(panel.dispose)).not.toBeCalled();
 
-        (panel as any).visible = true;
+        asMutable(panel).visible = true;
         await callFirstListener(panel.onDidChangeViewState);
 
         expect(panel.dispose).toBeCalled();

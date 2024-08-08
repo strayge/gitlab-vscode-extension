@@ -5,6 +5,7 @@ import { GitLabService } from '../gitlab/gitlab_service';
 import { gitlabProjectRepository } from '../gitlab/gitlab_project_repository';
 import { job, projectInRepository } from '../test_utils/entities';
 import { BranchState, currentBranchRefresher } from '../current_branch_refresher';
+import { createFakePartial } from '../../common/test_utils/create_fake_partial';
 import { toJobLogUri } from './job_log_uri';
 
 import { JobLogContentProvider } from './job_log_content_provider';
@@ -23,16 +24,14 @@ describe('JobLogContentProvider', () => {
       'utf-8',
     );
 
-    const gitlabService: Partial<GitLabService> = {
+    const gitlabService = createFakePartial<GitLabService>({
       async getJobTrace(): Promise<{ rawTrace: string; eTag: string }> {
         return { rawTrace, eTag: '' };
       },
-    };
-    jest.mocked(getGitLabService).mockReturnValue(gitlabService as any);
+    });
+    jest.mocked(getGitLabService).mockReturnValue(gitlabService);
     jest.mocked(gitlabProjectRepository.getProjectOrFail).mockReturnValue(projectInRepository);
-    jest
-      .mocked(currentBranchRefresher.getOrRetrieveState)
-      .mockReturnValue({ type: 'invalid' } as any);
+    jest.mocked(currentBranchRefresher.getOrRetrieveState).mockResolvedValue({ type: 'invalid' });
   });
 
   afterEach(() => {
