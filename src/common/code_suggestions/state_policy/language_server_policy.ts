@@ -4,7 +4,6 @@ import {
   CodeSuggestionAvailabilityStateChange,
   CodeSuggestionsLSState,
 } from '@gitlab-org/gitlab-lsp';
-import { diffEmitter } from '../diff_emitter';
 import { StatePolicy } from './state_policy';
 
 export const UNSUPPORTED_LANGUAGE = 'code-suggestions-document-unsupported-language';
@@ -12,7 +11,7 @@ export const UNSUPPORTED_LANGUAGE = 'code-suggestions-document-unsupported-langu
 export class LanguageServerPolicy implements StatePolicy {
   #subscriptions: vscode.Disposable[] = [];
 
-  #eventEmitter = diffEmitter(new vscode.EventEmitter<boolean>());
+  #eventEmitter = new vscode.EventEmitter<boolean>();
 
   #client: BaseLanguageClient;
 
@@ -25,11 +24,17 @@ export class LanguageServerPolicy implements StatePolicy {
   }
 
   async init() {
-    this.#client.onNotification(CodeSuggestionAvailabilityStateChange, state => {
-      this.state = state;
-      this.engaged = Boolean(state);
-      this.#eventEmitter.fire(this.engaged);
-    });
+    this.#subscriptions.push(
+      this.#client.onNotification(CodeSuggestionAvailabilityStateChange, newState => {
+        const changed = newState !== this.state;
+        this.state = newState;
+        this.engaged = Boolean(newState);
+
+        if (changed) {
+          this.#eventEmitter.fire(this.engaged);
+        }
+      }),
+    );
   }
 
   onEngagedChange = this.#eventEmitter.event;
