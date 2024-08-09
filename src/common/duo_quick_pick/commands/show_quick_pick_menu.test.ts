@@ -155,8 +155,9 @@ describe('show duo quick pick menu command', () => {
     setupTest(true);
     await showDuoQuickPickMenu({ stateManager: mockStateManager });
 
-    const selectionCallback = (mockQuickPick.onDidChangeSelection as jest.Mock).mock.calls[0][0];
-    await selectionCallback([mockQuickPick.items[0]]);
+    await selectItemByLabel(
+      '$(gitlab-code-suggestions-disabled) GitLab Duo Code Suggestions: Disabled',
+    );
 
     expect(vscode.window.showInformationMessage).toHaveBeenCalledWith(
       'GitLab Duo Code Suggestions is currently disabled.',
@@ -166,8 +167,9 @@ describe('show duo quick pick menu command', () => {
   it('should show information message when no active editor', async () => {
     vscode.window.activeTextEditor = undefined;
 
-    const selectionCallback = (mockQuickPick.onDidChangeSelection as jest.Mock).mock.calls[0][0];
-    await selectionCallback([mockQuickPick.items[0]]);
+    await selectItemByLabel(
+      '$(gitlab-code-suggestions-enabled) GitLab Duo Code Suggestions: Enabled',
+    );
 
     expect(vscode.window.showInformationMessage).toHaveBeenCalledWith(
       'No active editor. Open a file to use Duo Code Suggestions.',
@@ -183,13 +185,12 @@ describe('show duo quick pick menu command', () => {
       await showDuoQuickPickMenu({ stateManager: mockStateManager });
     });
 
-    it('should add a language toggle at index 2 when CS are enabled globally', () => {
-      expect(mockQuickPick.items[3]).toEqual(toggleItemMock);
+    it('should add a language toggle when Code Suggestions is enabled globally', () => {
+      expect(mockQuickPick.items).toContain(toggleItemMock);
     });
 
     it('should handle selection of the language toggle', async () => {
-      const selectionCallback = jest.mocked(mockQuickPick.onDidChangeSelection).mock.calls[0][0];
-      await selectionCallback([mockQuickPick.items[3]]);
+      await selectItemByLabel(toggleItemMock.label);
 
       expect(vscode.commands.executeCommand).toHaveBeenCalledWith(
         COMMAND_TOGGLE_CODE_SUGGESTIONS_FOR_LANGUAGE,
