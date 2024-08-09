@@ -4,6 +4,7 @@ import {
   AI_ASSISTED_CODE_SUGGESTIONS_CONFIG_NAMESPACE,
   AI_ASSISTED_CODE_SUGGESTIONS_LANGUAGES,
 } from '../code_suggestions/constants';
+import { SECURITY_SCANNER_NAMESPACE } from '../security_scans/constants';
 import { CustomQuery } from '../gitlab/custom_query';
 import { FeatureFlag } from '../feature_flags/constants';
 import { isArrayOfString, isBoolean, isRecordOfStringBoolean, isString } from './type_predicates';
@@ -40,6 +41,11 @@ export interface httpAgentConfiguration {
   ca?: string;
   cert?: string;
   certKey?: string;
+}
+
+export interface SecurityScannerConfiguration {
+  enabled: boolean;
+  serviceUrl: string;
 }
 
 // VS Code returns a value or `null` but undefined is better for using default function arguments
@@ -89,6 +95,14 @@ export function getAiAssistedCodeSuggestionsConfiguration(): AiAssistedCodeSugge
     additionalLanguages: getAdditionalLanguages(aiAssistedCodeSuggestionsConfig),
     enabledSupportedLanguages: getEnabledSupportedLanguages(aiAssistedCodeSuggestionsConfig),
     openTabsContext: booleanOrDefault(aiAssistedCodeSuggestionsConfig.openTabsContext, true),
+  };
+}
+
+export function getSecurityScannerConfiguration(): SecurityScannerConfiguration {
+  const securityScannerConfig = vscode.workspace.getConfiguration(SECURITY_SCANNER_NAMESPACE);
+  return {
+    enabled: securityScannerConfig.enabled ?? false,
+    serviceUrl: securityScannerConfig.serviceUrl ?? '',
   };
 }
 

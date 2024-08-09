@@ -73,11 +73,16 @@ describe('LanguageClientWrapper', () => {
             },
             featureFlags: {
               codeSuggestionsClientDirectToGateway: true,
+              remoteSecurityScans: false,
               streamCodeGenerations: true,
             },
             codeCompletion: {
               additionalLanguages: [],
               disabledSupportedLanguages: [],
+            },
+            securityScannerOptions: {
+              enabled: false,
+              serviceUrl: '',
             },
             openTabsContext: true,
             suggestionsCache: undefined,
@@ -239,6 +244,7 @@ describe('LanguageClientWrapper', () => {
           settings: expect.objectContaining({
             featureFlags: {
               codeSuggestionsClientDirectToGateway: true,
+              remoteSecurityScans: false,
               streamCodeGenerations: false,
             },
           }),
