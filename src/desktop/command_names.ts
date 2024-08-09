@@ -1,3 +1,5 @@
+import { COMMAND_RUN_SECURITY_SCAN } from '../common/security_scans/run_security_scan';
+
 /*
   Commands that can be triggered from the command palette or context menus.
   These commands must be exactly the same as the contributed commands in package.json.
@@ -60,6 +62,7 @@ export const USER_COMMANDS = {
   VIEW_SECURITY_FINDING: 'gl.viewSecurityFinding',
   RESTART_LANGUAGE_SERVER: 'gl.restartLanguageServer',
   SHOW_DUO_WORKFLOW_WEBVIEW: 'gl.showDuoWorkflowWebview',
+  RUN_SECURITY_SCAN: COMMAND_RUN_SECURITY_SCAN,
 };
 
 /*

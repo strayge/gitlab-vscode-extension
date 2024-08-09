@@ -15,6 +15,7 @@ import {
   getAiAssistedCodeSuggestionsConfiguration,
   getHttpAgentConfiguration,
   parseDisabledSupportedLanguages,
+  getSecurityScannerConfiguration,
 } from '../utils/extension_configuration';
 import { log } from '../log';
 import { FeatureFlag, isEnabled } from '../feature_flags';
@@ -75,6 +76,7 @@ export class LanguageClientWrapper {
     const extensionConfiguration = getExtensionConfiguration();
     const httpAgentConfiguration = getHttpAgentConfiguration();
     const codeSuggestionsConfiguration = getAiAssistedCodeSuggestionsConfiguration();
+    const securityScannerConfiguration = getSecurityScannerConfiguration();
     const settings: IClientConfig = {
       baseUrl: platform.account.instanceUrl,
       token: platform.account.token,
@@ -88,6 +90,7 @@ export class LanguageClientWrapper {
           FeatureFlag.CodeSuggestionsClientDirectToGateway,
         ),
         [FeatureFlag.StreamCodeGenerations]: isEnabled(FeatureFlag.StreamCodeGenerations),
+        [FeatureFlag.RemoteSecurityScans]: isEnabled(FeatureFlag.RemoteSecurityScans),
       },
       openTabsContext: codeSuggestionsConfiguration.openTabsContext,
       suggestionsCache: codeSuggestionsConfiguration.suggestionsCache,
@@ -102,6 +105,10 @@ export class LanguageClientWrapper {
       ignoreCertificateErrors: extensionConfiguration.ignoreCertificateErrors,
       httpAgentOptions: {
         ...httpAgentConfiguration,
+      },
+      securityScannerOptions: {
+        enabled: securityScannerConfiguration.enabled,
+        serviceUrl: securityScannerConfiguration.serviceUrl,
       },
     };
 

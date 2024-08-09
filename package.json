@@ -135,6 +135,10 @@
         {
           "command": "gl.toggleCodeSuggestionsForLanguage",
           "when": "config.gitlab.aiAssistedCodeSuggestions.enabled && activeEditor =~ /textFileEditor$/"
+        },
+        {
+          "command": "gl.runSecurityScan",
+          "when": "config.gitlab.securityScans.enabled"
         }
       ],
       "editor/context": [

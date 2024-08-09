@@ -15,6 +15,7 @@ import {
   COMMAND_TOGGLE_CODE_SUGGESTIONS,
   toggleCodeSuggestions,
 } from '../code_suggestions/commands/toggle';
+import { COMMAND_RUN_SECURITY_SCAN, runSecurityScan } from '../security_scans/run_security_scan';
 import { GitLabPlatformManagerForCodeSuggestions } from '../code_suggestions/gitlab_platform_manager_for_code_suggestions';
 import { CONFIG_NAMESPACE } from '../constants';
 import { DependencyContainer } from '../dependency_container';
@@ -106,6 +107,7 @@ export class LanguageServerManager implements WebviewInfoProvider {
         CODE_SUGGESTION_STREAM_ACCEPTED_COMMAND,
         codeSuggestionStreamAccepted(this.#client),
       ),
+      vscode.commands.registerCommand(COMMAND_RUN_SECURITY_SCAN, runSecurityScan(this.#client)),
       vscode.workspace.onDidChangeConfiguration(async e => {
         if (!e.affectsConfiguration(CONFIG_NAMESPACE)) {
           return;
