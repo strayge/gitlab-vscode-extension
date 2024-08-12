@@ -211,6 +211,16 @@
           "type": "string",
           "default": null
         },
+        "gitlab.duoWorkflow.dockerSocket": {
+          "description": "The docker socket to use",
+          "type": "string",
+          "default": "/var/run/docker.sock"
+        },
+        "gitlab.duoWorkflow.server": {
+          "description": "The server and port for duo workflow to use",
+          "type": "string",
+          "default": "host.docker.internal:50052"
+        },
         "gitlab.aiAssistedCodeSuggestions.enabledSupportedLanguages": {
           "description": "Enable Code Suggestions for these languages.",
           "type": "object",

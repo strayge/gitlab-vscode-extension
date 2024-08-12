@@ -93,6 +93,10 @@ describe('LanguageClientWrapper', () => {
               cert: undefined,
               certKey: undefined,
             },
+            duoWorkflowSettings: {
+              dockerSocket: undefined,
+              serverUrl: undefined,
+            },
           },
         },
       );

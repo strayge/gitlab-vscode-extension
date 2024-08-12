@@ -17,6 +17,8 @@ export const AI_ASSISTED_CODE_SUGGESTIONS_SUPPORTED_LANGUAGES =
   'gitlab.aiAssistedCodeSuggestions.enabledSupportedLanguages';
 export const AI_ASSISTED_CODE_SUGGESTIONS_USER_LANGUAGES =
   'gitlab.aiAssistedCodeSuggestions.additionalLanguages';
+export const CONFIG_DW_DOCKER_SOCKET = 'gitlab.duoWorkflow.dockerSocket';
+export const CONFIG_DW_SERVER_URL = 'gitlab.duoWorkflow.server';
 
 export interface ExtensionConfiguration {
   pipelineGitRemoteName?: string;
@@ -26,6 +28,8 @@ export interface ExtensionConfiguration {
   ignoreCertificateErrors: boolean;
   featureFlags: Partial<Record<FeatureFlag, boolean>>;
   customQueries: CustomQuery[];
+  dockerSocket?: string;
+  duoWorkflowServerUrl?: string;
 }
 
 export interface AiAssistedCodeSuggestionsConfiguration {
@@ -64,6 +68,8 @@ export function getExtensionConfiguration(): ExtensionConfiguration {
     ignoreCertificateErrors: workspaceConfig?.ignoreCertificateErrors || false,
     customQueries: workspaceConfig?.customQueries || [],
     trackingUrl: turnNullToUndefined(workspaceConfig?.trackingUrl),
+    dockerSocket: workspaceConfig?.get(CONFIG_DW_DOCKER_SOCKET),
+    duoWorkflowServerUrl: workspaceConfig?.get(CONFIG_DW_SERVER_URL),
   };
 }
 

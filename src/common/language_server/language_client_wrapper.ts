@@ -110,6 +110,10 @@ export class LanguageClientWrapper {
         enabled: securityScannerConfiguration.enabled,
         serviceUrl: securityScannerConfiguration.serviceUrl,
       },
+      duoWorkflowSettings: {
+        dockerSocket: extensionConfiguration.dockerSocket,
+        serverUrl: extensionConfiguration.duoWorkflowServerUrl,
+      },
     };
 
     log.info(`Configuring Language Server - baseUrl: ${platform.account.instanceUrl}`);
