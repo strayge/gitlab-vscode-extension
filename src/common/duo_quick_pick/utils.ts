@@ -24,8 +24,21 @@ const getCurrentFileLanguage = (): string | undefined => {
   return activeEditor ? activeEditor.document.languageId : undefined;
 };
 
-export const generateCodeSuggestionsStatusItem = (enabled: boolean): vscode.QuickPickItem => {
-  const label = enabled ? CODE_SUGGESTIONS_ENABLED : CODE_SUGGESTIONS_DISABLED;
+const isLanguageEnabled = (language: string) => {
+  const { enabledSupportedLanguages, additionalLanguages } =
+    getAiAssistedCodeSuggestionsConfiguration();
+  return enabledSupportedLanguages[language] || additionalLanguages.includes(language);
+};
+
+export const generateCodeSuggestionsStatusItem = (
+  globallyEnabled: boolean,
+): vscode.QuickPickItem => {
+  let isEnabled = globallyEnabled;
+  const language = getCurrentFileLanguage();
+  if (language) {
+    isEnabled = globallyEnabled && isLanguageEnabled(language);
+  }
+  const label = isEnabled ? CODE_SUGGESTIONS_ENABLED : CODE_SUGGESTIONS_DISABLED;
   return generateQuickPickItem(label, CODE_SUGGESTIONS_DESCRIPTION);
 };
 
@@ -44,14 +57,10 @@ export const generateCodeSuggestionsLangToggleItem = (
   globallyEnabled: boolean,
 ): vscode.QuickPickItem | undefined => {
   let quickPickItem;
-  const { enabledSupportedLanguages, additionalLanguages } =
-    getAiAssistedCodeSuggestionsConfiguration();
   const language = getCurrentFileLanguage();
 
   if (globallyEnabled && language) {
-    const languageEnabled =
-      enabledSupportedLanguages[language] || additionalLanguages.includes(language);
-    const action = languageEnabled ? DISABLE_CODE_SUGGESTIONS : ENABLE_CODE_SUGGESTIONS;
+    const action = isLanguageEnabled(language) ? DISABLE_CODE_SUGGESTIONS : ENABLE_CODE_SUGGESTIONS;
     const label = `${action} for ${language}`;
 
     quickPickItem = generateQuickPickItem(label);
