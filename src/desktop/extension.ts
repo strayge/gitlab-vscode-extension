@@ -7,7 +7,7 @@ import {
   getExtensionConfiguration,
   GITLAB_DEBUG_MODE,
 } from '../common/utils/extension_configuration';
-import * as featureFlags from '../common/feature_flags';
+import * as featureFlags from '../common/feature_flags/feature_flag_service';
 import { activateCommon } from '../common/main';
 import { wrapCommandWithCatch } from '../common/utils/wrap_command_with_catch';
 import { LanguageServerManager } from '../common/language_server/language_server_manager';

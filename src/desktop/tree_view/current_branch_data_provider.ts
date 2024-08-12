@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { isEnabled, FeatureFlag } from '../../common/feature_flags';
+import { isEnabled, FeatureFlag } from '../../common/feature_flags/feature_flag_service';
 import {
   TreeState,
   BranchState,

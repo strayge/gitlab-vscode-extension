@@ -3,7 +3,7 @@ import fetch from '../fetch_logged';
 import { log } from '../log';
 import { GITLAB_COM_URL, REQUEST_TIMEOUT_MILLISECONDS } from '../constants';
 import { GitLabProject } from '../platform/gitlab_project';
-import { isEnabled, FeatureFlag } from '../feature_flags';
+import { isEnabled, FeatureFlag } from '../feature_flags/feature_flag_service';
 import { prettyJson } from '../utils/json';
 import { PostRequest } from '../platform/web_ide';
 import { GitLabPlatformBase } from '../platform/gitlab_platform';

@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { initializeFeatureFlagContext } from './feature_flags';
+import { FeatureFlagService } from './feature_flags/feature_flag_service';
 import {
   COMMAND_CODE_SUGGESTION_ACCEPTED,
   codeSuggestionAccepted,
@@ -21,9 +21,11 @@ export const activateCommon = async (
 ) => {
   setupTelemetry(container.gitLabTelemetryEnvironment);
 
+  const featureFlagService = new FeatureFlagService(container.gitLabPlatformManager);
+
   context.subscriptions.push(
     setupVersionCheck(container.gitLabPlatformManager, context),
-    initializeFeatureFlagContext(),
+    await featureFlagService.init(),
   );
 
   const commands = {
