@@ -1,8 +1,10 @@
 import vscode from 'vscode';
 import { BaseLanguageClient } from 'vscode-languageclient';
 import {
-  CodeSuggestionAvailabilityStateChange,
-  CodeSuggestionsLSState,
+  CODE_SUGGESTIONS,
+  StateCheckId,
+  FeatureStateChangeNotificationType,
+  FeatureStateNotificationParams,
 } from '@gitlab-org/gitlab-lsp';
 import { StatePolicy } from './state_policy';
 
@@ -15,7 +17,7 @@ export class LanguageServerPolicy implements StatePolicy {
 
   #client: BaseLanguageClient;
 
-  state: CodeSuggestionsLSState;
+  state?: StateCheckId;
 
   engaged = false;
 
@@ -25,7 +27,8 @@ export class LanguageServerPolicy implements StatePolicy {
 
   async init() {
     this.#subscriptions.push(
-      this.#client.onNotification(CodeSuggestionAvailabilityStateChange, newState => {
+      this.#client.onNotification(FeatureStateChangeNotificationType, params => {
+        const newState = LanguageServerPolicy.#getState(params);
         const changed = newState !== this.state;
         this.state = newState;
         this.engaged = Boolean(newState);
@@ -41,5 +44,11 @@ export class LanguageServerPolicy implements StatePolicy {
 
   dispose(): void {
     this.#subscriptions.forEach(s => s.dispose());
+  }
+
+  static #getState(newState: FeatureStateNotificationParams) {
+    const featureState = newState.find(({ featureId }) => featureId === CODE_SUGGESTIONS);
+
+    return featureState?.engagedChecks[0]?.checkId;
   }
 }

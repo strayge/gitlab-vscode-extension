@@ -1,5 +1,9 @@
 import { BaseLanguageClient } from 'vscode-languageclient';
-import { CodeSuggestionsLSState } from '@gitlab-org/gitlab-lsp';
+import {
+  CODE_SUGGESTIONS,
+  StateCheckId,
+  FeatureStateNotificationParams,
+} from '@gitlab-org/gitlab-lsp';
 import { createFakePartial } from '../../test_utils/create_fake_partial';
 import { LanguageServerPolicy, UNSUPPORTED_LANGUAGE } from './language_server_policy';
 
@@ -11,8 +15,34 @@ describe('LanguageServerPolicy', () => {
     onNotification: mockOnNotification,
     sendNotification: jest.fn(),
   });
-  let sendNotification: (params: CodeSuggestionsLSState) => void;
+  let sendNotification: (params: FeatureStateNotificationParams) => void;
   const engageListener = jest.fn();
+
+  const engagedPolicyParams = createFakePartial<FeatureStateNotificationParams>([
+    {
+      featureId: CODE_SUGGESTIONS,
+      engagedChecks: [
+        {
+          checkId: UNSUPPORTED_LANGUAGE,
+          details: 'test',
+        },
+      ],
+    },
+  ]);
+
+  const anotherEngagedPolicyParams = createFakePartial<FeatureStateNotificationParams>([
+    {
+      featureId: CODE_SUGGESTIONS,
+      engagedChecks: [
+        {
+          checkId: 'test' as StateCheckId,
+          details: 'test',
+        },
+      ],
+    },
+  ]);
+
+  const notEngagedParams = createFakePartial<FeatureStateNotificationParams>([]);
 
   beforeEach(async () => {
     jest.resetAllMocks();
@@ -27,14 +57,15 @@ describe('LanguageServerPolicy', () => {
   });
 
   it('is engaged when LS notifies about the code suggestions state change with NON-empty state', () => {
-    sendNotification(UNSUPPORTED_LANGUAGE);
+    sendNotification(engagedPolicyParams);
 
     expect(policy.engaged).toBe(true);
     expect(policy.state).toBe(UNSUPPORTED_LANGUAGE);
   });
 
   it('is NOT engaged when LS notifies about the code suggestions state with an empty state', () => {
-    sendNotification(undefined);
+    const params = createFakePartial<FeatureStateNotificationParams>([]);
+    sendNotification(params);
 
     expect(policy.engaged).toBe(false);
     expect(policy.state).toBe(undefined);
@@ -48,18 +79,18 @@ describe('LanguageServerPolicy', () => {
 
     expect(engageListener).not.toHaveBeenCalled();
 
-    sendNotification(UNSUPPORTED_LANGUAGE);
+    sendNotification(engagedPolicyParams);
 
     expect(engageListener).toHaveBeenCalledTimes(1);
   });
 
   it('fires onEngagedChange only when state changes', () => {
-    sendNotification(undefined);
-    sendNotification(undefined);
-    sendNotification(UNSUPPORTED_LANGUAGE); // triggers change -> true
-    sendNotification(UNSUPPORTED_LANGUAGE);
-    sendNotification('some-new-state' as CodeSuggestionsLSState); // triggers change -> true
-    sendNotification(undefined); // triggers change -> false
+    sendNotification(notEngagedParams);
+    sendNotification(notEngagedParams);
+    sendNotification(engagedPolicyParams); // triggers change -> true
+    sendNotification(engagedPolicyParams);
+    sendNotification(anotherEngagedPolicyParams); // triggers change -> true
+    sendNotification(notEngagedParams); // triggers change -> false
 
     expect(engageListener.mock.calls).toEqual([[true], [true], [false]]);
   });
