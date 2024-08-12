@@ -51,6 +51,9 @@ export const gitlabPlatformManagerDesktop: GitLabPlatformManager = {
   },
 
   getForActiveAccount: async () => {
+    if (accountService.getAllAccounts().length === 0) {
+      return undefined;
+    }
     const account = await pickAccount();
     if (!account) {
       return undefined;

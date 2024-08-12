@@ -1,6 +1,6 @@
 import vscode from 'vscode';
 import { BaseLanguageClient, DidSaveTextDocumentNotification } from 'vscode-languageclient';
-import * as featureFlags from '../feature_flags';
+import * as featureFlags from '../feature_flags/feature_flag_service';
 import { createFakePartial } from '../test_utils/create_fake_partial';
 import {
   getSecurityScannerConfiguration,
@@ -9,7 +9,7 @@ import {
 import { runSecurityScan } from './run_security_scan';
 
 jest.mock('../utils/extension_configuration');
-jest.mock('../feature_flags');
+jest.mock('../feature_flags/feature_flag_service');
 
 describe('runSecurityScan command', () => {
   let showInformationMessage: jest.Mock;

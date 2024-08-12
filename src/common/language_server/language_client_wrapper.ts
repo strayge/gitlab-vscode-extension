@@ -18,7 +18,7 @@ import {
   getSecurityScannerConfiguration,
 } from '../utils/extension_configuration';
 import { log } from '../log';
-import { FeatureFlag, isEnabled } from '../feature_flags';
+import { FeatureFlag, isEnabled } from '../feature_flags/feature_flag_service';
 import { GitLabTelemetryEnvironment } from '../platform/gitlab_telemetry_environment';
 
 export class LanguageClientWrapper {

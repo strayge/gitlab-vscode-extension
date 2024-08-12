@@ -13,6 +13,10 @@ export enum FeatureFlag {
   LanguageServerWebviews = 'languageServerWebviews',
 }
 
+export enum InstanceFeatureFlag {
+  DuoWorkflow = 'duo_workflow',
+}
+
 // Set the feature flag default value here
 export const FEATURE_FLAGS_DEFAULT_VALUES = {
   [FeatureFlag.RemoteSecurityScans]: false,

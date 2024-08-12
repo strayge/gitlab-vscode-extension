@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import { initializeLogging } from '../common/log';
 import { activateCommon } from '../common/main';
-import * as featureFlags from '../common/feature_flags';
+import * as featureFlags from '../common/feature_flags/feature_flag_service';
 import { LanguageServerManager } from '../common/language_server/language_server_manager';
 import { CodeSuggestions } from '../common/code_suggestions/code_suggestions';
 import { setupWebviews } from '../common/webview';

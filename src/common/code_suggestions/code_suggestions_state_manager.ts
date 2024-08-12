@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import { BaseLanguageClient } from 'vscode-languageclient';
-import * as featureFlags from '../feature_flags';
+import * as featureFlags from '../feature_flags/feature_flag_service';
 import { GitLabPlatformManager } from '../platform/gitlab_platform';
 import { log } from '../log';
 import { GitLabPlatformManagerForCodeSuggestions } from './gitlab_platform_manager_for_code_suggestions';

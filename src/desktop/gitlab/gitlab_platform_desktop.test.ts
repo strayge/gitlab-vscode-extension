@@ -16,6 +16,7 @@ let saasAccount: Credentials | undefined;
 jest.mock('../accounts/account_service', () => ({
   accountService: {
     getSaaSAccount: jest.fn().mockImplementation(() => saasAccount),
+    getAllAccounts: jest.fn().mockImplementation(() => [saasAccount]),
   },
 }));
 

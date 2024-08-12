@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import { BaseLanguageClient } from 'vscode-languageclient';
-import * as featureFlags from '../feature_flags';
+import * as featureFlags from '../feature_flags/feature_flag_service';
 import {
   createConfigurationChangeTrigger,
   createFakeWorkspaceConfiguration,
@@ -25,7 +25,7 @@ import { LanguagePolicy } from './state_policy/language_policy';
 import { LanguageServerPolicy } from './state_policy/language_server_policy';
 
 jest.mock('./gitlab_platform_manager_for_code_suggestions');
-jest.mock('../feature_flags');
+jest.mock('../feature_flags/feature_flag_service');
 jest.mock('./state_policy/license_status_policy');
 jest.mock('./state_policy/project_disabled_policy.ts');
 jest.mock('./state_policy/minimal_gitlab_version_policy.ts');

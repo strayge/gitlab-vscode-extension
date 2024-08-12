@@ -4,7 +4,7 @@ import {
   DidSaveTextDocumentParams,
 } from 'vscode-languageclient';
 import vscode from 'vscode';
-import { isEnabled, FeatureFlag } from '../feature_flags';
+import { isEnabled, FeatureFlag } from '../feature_flags/feature_flag_service';
 import { getSecurityScannerConfiguration } from '../utils/extension_configuration';
 
 export const COMMAND_RUN_SECURITY_SCAN = 'gl.runSecurityScan';
