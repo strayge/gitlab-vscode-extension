@@ -49,6 +49,27 @@ describe('Quick Pick Utils', () => {
       });
     });
 
+    it('should generate a disabled code suggestions status when language disabled', () => {
+      jest.mocked(getAiAssistedCodeSuggestionsConfiguration).mockReturnValue(
+        createFakePartial<AiAssistedCodeSuggestionsConfiguration>({
+          enabledSupportedLanguages: { javascript: false },
+          additionalLanguages: [],
+        }),
+      );
+
+      vscode.window.activeTextEditor = createFakePartial<vscode.TextEditor>({
+        document: createFakePartial<vscode.TextDocument>({
+          languageId: 'javascript',
+        }),
+      });
+
+      const result = generateCodeSuggestionsStatusItem(true);
+      expect(result).toEqual({
+        label: CODE_SUGGESTIONS_DISABLED,
+        description: CODE_SUGGESTIONS_DESCRIPTION,
+      });
+    });
+
     it('should generate a QuickPickItem for disabled code suggestions', () => {
       const result = generateCodeSuggestionsStatusItem(false);
       expect(result).toEqual({
