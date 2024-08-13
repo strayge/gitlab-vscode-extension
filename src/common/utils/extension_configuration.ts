@@ -60,6 +60,8 @@ const booleanOrDefault = (val: unknown, defaultValue: boolean): boolean =>
 
 export function getExtensionConfiguration(): ExtensionConfiguration {
   const workspaceConfig = vscode.workspace.getConfiguration(CONFIG_NAMESPACE);
+  const defaultDockerSocket = '/var/run/docker.sock';
+  const defaultDockerServer = 'host.docker.internal:50052';
 
   return {
     pipelineGitRemoteName: turnNullToUndefined(workspaceConfig?.pipelineGitRemoteName),
@@ -68,8 +70,8 @@ export function getExtensionConfiguration(): ExtensionConfiguration {
     ignoreCertificateErrors: workspaceConfig?.ignoreCertificateErrors || false,
     customQueries: workspaceConfig?.customQueries || [],
     trackingUrl: turnNullToUndefined(workspaceConfig?.trackingUrl),
-    dockerSocket: workspaceConfig?.get(CONFIG_DW_DOCKER_SOCKET),
-    duoWorkflowServerUrl: workspaceConfig?.get(CONFIG_DW_SERVER_URL),
+    dockerSocket: workspaceConfig?.get(CONFIG_DW_DOCKER_SOCKET) || defaultDockerSocket,
+    duoWorkflowServerUrl: workspaceConfig?.get(CONFIG_DW_SERVER_URL) || defaultDockerServer,
   };
 }
 
