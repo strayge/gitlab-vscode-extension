@@ -33,7 +33,8 @@ describe('submitFeedback', () => {
   describe('with feedback', () => {
     it('sends snowplow event', async () => {
       const expected: SubmitFeedbackParams = {
-        extendedTextFeedback: 'Freetext feedback',
+        didWhat: 'didWhat',
+        improveWhat: 'improveWhat',
         feedbackChoices: ['helpful', 'fast'],
         gitlabEnvironment: GitLabEnvironment.GITLAB_COM,
       };
@@ -45,7 +46,8 @@ describe('submitFeedback', () => {
         data: {
           source: 'gitlab-vscode',
           extra: {
-            extended_feedback: expected.extendedTextFeedback,
+            didWhat: expected.didWhat,
+            improveWhat: expected.improveWhat,
           },
           environment: expected.gitlabEnvironment,
         },
@@ -64,7 +66,8 @@ describe('submitFeedback', () => {
 
     it('sends snowplow event when choices are null', async () => {
       const expected: SubmitFeedbackParams = {
-        extendedTextFeedback: 'Freetext feedback',
+        didWhat: 'didWhat',
+        improveWhat: 'improveWhat',
         feedbackChoices: null,
         gitlabEnvironment: GitLabEnvironment.GITLAB_COM,
       };
@@ -76,7 +79,8 @@ describe('submitFeedback', () => {
         data: {
           source: 'gitlab-vscode',
           extra: {
-            extended_feedback: expected.extendedTextFeedback,
+            didWhat: expected.didWhat,
+            improveWhat: expected.improveWhat,
           },
           environment: expected.gitlabEnvironment,
         },
@@ -94,7 +98,8 @@ describe('submitFeedback', () => {
 
     it('sends snowplow event when free text feedback is null', async () => {
       const expected: SubmitFeedbackParams = {
-        extendedTextFeedback: null,
+        didWhat: null,
+        improveWhat: null,
         feedbackChoices: ['helpful', 'fast'],
         gitlabEnvironment: GitLabEnvironment.GITLAB_COM,
       };
@@ -106,7 +111,8 @@ describe('submitFeedback', () => {
         data: {
           source: 'gitlab-vscode',
           extra: {
-            extended_feedback: expected.extendedTextFeedback,
+            didWhat: expected.didWhat,
+            improveWhat: expected.improveWhat,
           },
           environment: expected.gitlabEnvironment,
         },
@@ -126,7 +132,8 @@ describe('submitFeedback', () => {
 
   describe('with empty feedback', () => {
     const emptySubmitFeedbackParams: SubmitFeedbackParams = {
-      extendedTextFeedback: '',
+      didWhat: '',
+      improveWhat: '',
       feedbackChoices: [],
       gitlabEnvironment: GitLabEnvironment.GITLAB_COM,
     };

@@ -46,7 +46,8 @@ export class GitLabChatController implements vscode.WebviewViewProvider {
           const gitlabEnvironment = await this.#manager.getGitLabEnvironment();
 
           await submitFeedback({
-            extendedTextFeedback: message.data.extendedTextFeedback,
+            didWhat: message.data.didWhat,
+            improveWhat: message.data.improveWhat,
             feedbackChoices: message.data.feedbackChoices,
             gitlabEnvironment,
           });
