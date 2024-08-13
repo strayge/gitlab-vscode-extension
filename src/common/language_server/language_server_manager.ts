@@ -122,10 +122,10 @@ export class LanguageServerManager implements WebviewInfoProvider {
       gutterIcon,
       vscode.window.onDidChangeActiveTextEditor(async te => {
         if (te) {
-          await this.#client?.sendNotification(DidChangeDocumentInActiveEditor, {
-            ...te.document,
-            uri: te.document.uri.toString(),
-          });
+          await this.#client?.sendNotification(
+            DidChangeDocumentInActiveEditor,
+            te.document.uri.toString(),
+          );
         }
       }),
     ];

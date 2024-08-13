@@ -1,9 +1,15 @@
 import vscode from 'vscode';
 import { BaseLanguageClient } from 'vscode-languageclient';
-import { SUGGESTION_ACCEPTED_COMMAND } from '@gitlab-org/gitlab-lsp';
+import {
+  DidChangeDocumentInActiveEditor,
+  SUGGESTION_ACCEPTED_COMMAND,
+} from '@gitlab-org/gitlab-lsp';
 import { createFakePartial } from '../test_utils/create_fake_partial';
 import { createExtensionContext } from '../test_utils/entities';
-import { createConfigurationChangeTrigger } from '../test_utils/vscode_fakes';
+import {
+  createConfigurationChangeTrigger,
+  createActiveTextEditorChangeTrigger,
+} from '../test_utils/vscode_fakes';
 import { COMMAND_TOGGLE_CODE_SUGGESTIONS } from '../code_suggestions/commands/toggle';
 import { SHOW_QUICK_PICK_MENU } from '../duo_quick_pick/commands/show_quick_pick_menu';
 import { CodeSuggestionsStateManager } from '../code_suggestions/code_suggestions_state_manager';
@@ -32,6 +38,7 @@ describe('LanguageServerManager', () => {
   let stateManager: CodeSuggestionsStateManager;
   let context: vscode.ExtensionContext;
   let languageServerManager: LanguageServerManager;
+  const triggerActiveTextEditorChange = createActiveTextEditorChangeTrigger();
 
   beforeEach(async () => {
     triggerConfigChange = createConfigurationChangeTrigger();
@@ -49,12 +56,12 @@ describe('LanguageServerManager', () => {
     });
     jest.mocked(LanguageClientWrapper).mockReturnValue(clientWrapper);
     jest.mocked(GitLabPlatformManagerForCodeSuggestions).mockReturnValue(platformManager);
-    jest.mocked(vscode.window.onDidChangeActiveTextEditor).mockReturnValue({
-      dispose: jest.fn(),
-    });
+
     client = createFakePartial<BaseLanguageClient>({
       stop: jest.fn(),
+      sendNotification: jest.fn(),
     });
+
     languageClientFactory = createFakePartial<LanguageClientFactory>({
       createLanguageClient: jest.fn(() => client),
     });
@@ -155,6 +162,14 @@ describe('LanguageServerManager', () => {
     expect(dependencyContainer.gitLabPlatformManager.onAccountChange).toHaveBeenCalledWith(
       clientWrapper.syncConfig,
     );
+  });
+
+  it('registers  change document in active editor', async () => {
+    const uri = 'file://file.js';
+    await triggerActiveTextEditorChange(
+      createFakePartial<vscode.TextEditor>({ document: { uri } }),
+    );
+    expect(client.sendNotification).toHaveBeenCalledWith(DidChangeDocumentInActiveEditor, uri);
   });
 
   it('creates CodeSuggestionsGutterIcon', () => {
