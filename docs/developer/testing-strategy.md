@@ -169,3 +169,29 @@ Another drawback is the learning curve for contributors. The VS Code ecosystem d
 ## Manual testing
 
 When implementing a new feature or a fix, the author of the change must manually test the change (if the test coverage is good, then only the happy path will suffice).
+
+## GraphQL operations
+
+The effective GitLab GraphQL schema available to extension users at runtime may not be what we expect so calls to operations should be written defensively.
+
+Consider the following requirements:
+
+1. Define behavior for the [Minimum supported version](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/blob/main/README.md#minimum-supported-version).
+   - For example if adding an operation using a field introduced GitLab 17.2 and later
+     you **MUST** define behavior for GitLab 17.1 and earlier which will apply for the
+     minimum supported version.
+   - Prefer using the `ifVersionGte` or `validateVersion` helpers instead of catching
+     a `400 Bad Request` to define fallback behavior for earlier releases.
+1. Does the operation use fields that are only available to Enterprise Edition users?
+   - Prefer using the `ifVersionGte` helper's `requireEnterprise` argument to define
+     fallback behavior instead of catching error state for Community Edition users.
+1. Unsupported fields should be omitted.
+   - If a unsupported field is included in a GraphQL operation the entire request will
+     fail with a `400 Bad Request` error returning no data.
+   - This applies to input type and return type fields.
+1. What feature flags should be checked before attempting the operation?
+   - Consider whether settings or feature flag affect availability of an operation.
+     Check these before sending your operation to the server.
+1. Add unit tests to verify the GitLab installation dependent operations for example `platformOrigin` field
+   was added after the `aiAction` operation was in use by existing extension users.
+   (source: [src/common/chat/gitlab_chat_api.test.ts](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/blob/main/src/common/chat/gitlab_chat_api.test.ts))
