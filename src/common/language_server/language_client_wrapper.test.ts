@@ -94,8 +94,8 @@ describe('LanguageClientWrapper', () => {
               certKey: undefined,
             },
             duoWorkflowSettings: {
-              dockerSocket: undefined,
-              serverUrl: undefined,
+              dockerSocket: '/var/run/docker.sock',
+              serverUrl: 'host.docker.internal:50052',
             },
           },
         },
