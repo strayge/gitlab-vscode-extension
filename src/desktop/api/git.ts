@@ -165,6 +165,7 @@ export interface Repository {
   buffer(ref: string, path: string): Promise<Buffer>;
   show(ref: string, path: string): Promise<string>;
   getCommit(ref: string): Promise<Commit>;
+  getRefs(): Promise<Ref[]>;
 
   clean(paths: string[]): Promise<void>;
 
