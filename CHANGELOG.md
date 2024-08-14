@@ -1,3 +1,16 @@
+# [5.6.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.5.0...v5.6.0) (2024-08-14)
+
+
+### Bug Fixes
+
+* Scope duo workflow docker values to all settings ([69d1e72](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/69d1e72b06c529740aab1deb0d28b366c5a2f629))
+
+### GitLab Language Server Features
+
+* Add Workflow goal and execution component ([3cb5d60](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/3cb5d60f3f39e9d686f11f2dede37437747e6284))
+* switching between open tabs adds them to advanced context cache ([c00320a](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/c00320a623eac03c6b97dc61d1c32fa6f3c916da))
+
+
 # [5.5.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.4.0...v5.5.0) (2024-08-14)
 
 
