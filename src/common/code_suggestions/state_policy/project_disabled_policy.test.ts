@@ -5,7 +5,13 @@ import { GitLabPlatformManagerForCodeSuggestions } from '../gitlab_platform_mana
 import { CS_DISABLED_PROJECT_CHECK_INTERVAL } from '../constants';
 import { getProjectCodeSuggestionsEnabled } from '../api/get_project_code_suggestions_enabled';
 import { createFakeFetchFromApi } from '../../test_utils/create_fake_fetch_from_api';
+import {
+  ExtensionConfiguration,
+  getExtensionConfiguration,
+} from '../../utils/extension_configuration';
 import { ProjectDisabledPolicy } from './project_disabled_policy';
+
+jest.mock('../../utils/extension_configuration');
 
 const executeCommandSpy = jest.spyOn(vscode.commands, 'executeCommand');
 
@@ -42,52 +48,69 @@ describe('ProjectDisabledPolicy', () => {
   });
 
   describe("when license check can't be performed", () => {
-    it('is not engaged when platform is missing', async () => {
-      platform = undefined;
-
-      await policy.init();
-
-      expect(policy.engaged).toBe(false);
-      expect(executeCommandSpy).toHaveBeenCalledTimes(1);
-      expect(executeCommandSpy).toHaveBeenCalledWith(
-        'setContext',
-        'gitlab:chatAvailableForProject',
-        true,
-      );
-    });
-
-    it('is not engaged when there is no active text editor', async () => {
-      vscode.window.activeTextEditor = undefined;
-
-      await policy.init();
-
-      expect(policy.engaged).toBe(false);
-      expect(executeCommandSpy).toHaveBeenCalledTimes(1);
-      expect(executeCommandSpy).toHaveBeenCalledWith(
-        'setContext',
-        'gitlab:chatAvailableForProject',
-        true,
-      );
-    });
-
-    it('handles GraphQL errors gracefully', async () => {
-      if (platform) {
-        platform.fetchFromApi = jest.fn(() => {
-          throw new Error('GraphQL error');
+    describe.each`
+      enabledWithoutGitLabProject | shouldBeEngaged
+      ${true}                     | ${false}
+      ${false}                    | ${true}
+    `(
+      'engaged is $shouldBeEngaged when the enabledWithoutGitLabProject setting is $enabledWithoutGitLabProject',
+      ({ enabledWithoutGitLabProject, shouldBeEngaged }) => {
+        beforeEach(() => {
+          jest.mocked(getExtensionConfiguration).mockReturnValue(
+            createFakePartial<ExtensionConfiguration>({
+              duo: { enabledWithoutGitLabProject },
+            }),
+          );
         });
-      }
 
-      await policy.init();
+        it('is not engaged when platform is missing', async () => {
+          platform = undefined;
 
-      expect(policy.engaged).toBe(false);
+          await policy.init();
 
-      expect(executeCommandSpy).toHaveBeenCalledTimes(1);
-      expect(executeCommandSpy).toHaveBeenLastCalledWith(
-        'setContext',
-        'gitlab:chatAvailableForProject',
-        true,
-      );
-    });
+          expect(policy.engaged).toBe(shouldBeEngaged);
+          expect(executeCommandSpy).toHaveBeenCalledTimes(1);
+          expect(executeCommandSpy).toHaveBeenCalledWith(
+            'setContext',
+            'gitlab:chatAvailableForProject',
+            !shouldBeEngaged,
+          );
+        });
+
+        it('is not engaged when there is no active text editor', async () => {
+          vscode.window.activeTextEditor = undefined;
+
+          await policy.init();
+
+          expect(policy.engaged).toBe(shouldBeEngaged);
+          expect(executeCommandSpy).toHaveBeenCalledTimes(1);
+          expect(executeCommandSpy).toHaveBeenCalledWith(
+            'setContext',
+            'gitlab:chatAvailableForProject',
+            !shouldBeEngaged,
+          );
+        });
+
+        it('handles GraphQL errors gracefully', async () => {
+          if (platform) {
+            platform.fetchFromApi = jest.fn(() => {
+              throw new Error('GraphQL error');
+            });
+          }
+
+          await policy.init();
+
+          expect(policy.engaged).toBe(shouldBeEngaged);
+
+          expect(executeCommandSpy).toHaveBeenCalledTimes(1);
+          expect(executeCommandSpy).toHaveBeenLastCalledWith(
+            'setContext',
+            'gitlab:chatAvailableForProject',
+            !shouldBeEngaged,
+          );
+        });
+      },
+    );
   });
 
   it('is engaged if the API responded false', async () => {

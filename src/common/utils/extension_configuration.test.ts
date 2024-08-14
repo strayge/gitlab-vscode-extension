@@ -10,9 +10,26 @@ import {
   setAiAssistedCodeSuggestionsConfiguration,
   parseDisabledSupportedLanguages,
   getAiAssistedCodeSuggestionsConfiguration,
+  getExtensionConfiguration,
 } from './extension_configuration';
 
 describe('utils/extension_configuration', () => {
+  describe('getExtensionConfiguration', () => {
+    it('parses the `duo` config', () => {
+      jest.mocked(vscode.workspace.getConfiguration).mockReturnValue(
+        createFakePartial<vscode.WorkspaceConfiguration>({
+          duo: {
+            enabledWithoutGitlabProject: true,
+          },
+          get: () => {},
+        }),
+      );
+
+      const config = getExtensionConfiguration();
+
+      expect(config.duo.enabledWithoutGitLabProject).toBe(true);
+    });
+  });
   describe('setAiAssistedCodeSuggestionsConfiguration', () => {
     let mockAiConfig: vscode.WorkspaceConfiguration;
 

@@ -19,6 +19,11 @@ export const AI_ASSISTED_CODE_SUGGESTIONS_USER_LANGUAGES =
   'gitlab.aiAssistedCodeSuggestions.additionalLanguages';
 export const CONFIG_DW_DOCKER_SOCKET = 'gitlab.duoWorkflow.dockerSocket';
 export const CONFIG_DW_SERVER_URL = 'gitlab.duoWorkflow.server';
+export const DUO_ENABLE_WITHOUT_GITLAB_PROJECT = 'gitlab.duo.enabledWithoutGitlabProject';
+
+export interface DuoConfiguration {
+  enabledWithoutGitLabProject: boolean;
+}
 
 export interface ExtensionConfiguration {
   pipelineGitRemoteName?: string;
@@ -30,6 +35,7 @@ export interface ExtensionConfiguration {
   customQueries: CustomQuery[];
   dockerSocket?: string;
   duoWorkflowServerUrl?: string;
+  duo: DuoConfiguration;
 }
 
 export interface AiAssistedCodeSuggestionsConfiguration {
@@ -62,6 +68,9 @@ export function getExtensionConfiguration(): ExtensionConfiguration {
   const workspaceConfig = vscode.workspace.getConfiguration(CONFIG_NAMESPACE);
 
   return {
+    duo: {
+      enabledWithoutGitLabProject: workspaceConfig?.duo?.enabledWithoutGitlabProject,
+    },
     pipelineGitRemoteName: turnNullToUndefined(workspaceConfig?.pipelineGitRemoteName),
     featureFlags: workspaceConfig?.featureFlags ?? {},
     debug: workspaceConfig?.debug || false,

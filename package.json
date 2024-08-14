@@ -211,6 +211,11 @@
           "type": "string",
           "default": null
         },
+        "gitlab.duo.enabledWithoutGitlabProject": {
+          "description": "If the extension can't get GitLab project details, should the Duo Features still be enabled? This can happen when you open project but don't have the GitLab account set up in the extension or when you open files that are not versioned in GitLab instance. Disabling this setting is important if you want to enforce the `duoFeaturesEnabled` GitLab project/group setting.",
+          "type": "boolean",
+          "default": true
+        },
         "gitlab.aiAssistedCodeSuggestions.enabledSupportedLanguages": {
           "description": "Enable Code Suggestions for these languages.",
           "type": "object",
