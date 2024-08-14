@@ -5,6 +5,10 @@ import { GitLabPlatform, GitLabPlatformForProject } from '../../platform/gitlab_
 import { log } from '../../log';
 import { GitLabPlatformManagerForCodeSuggestions } from '../gitlab_platform_manager_for_code_suggestions';
 import { diffEmitter } from '../diff_emitter';
+import {
+  DUO_ENABLE_WITHOUT_GITLAB_PROJECT,
+  getExtensionConfiguration,
+} from '../../utils/extension_configuration';
 import { PassiveCache } from './passive_cache';
 import { StatePolicy } from './state_policy';
 
@@ -47,6 +51,13 @@ export class ProjectDisabledPolicy implements StatePolicy {
         await this.#checkIfGitLabProjectDisabled(await this.#manager.getGitLabPlatform(), te);
         await setChatAvailableForProject(this.#isDisabled);
       }),
+      vscode.workspace.onDidChangeConfiguration(async event => {
+        if (!event.affectsConfiguration(DUO_ENABLE_WITHOUT_GITLAB_PROJECT)) {
+          return;
+        }
+        await this.#checkIfGitLabProjectDisabled(await this.#manager.getGitLabPlatform());
+        await setChatAvailableForProject(this.#isDisabled);
+      }),
     );
   }
 
@@ -69,7 +80,7 @@ export class ProjectDisabledPolicy implements StatePolicy {
 
   /** this value is used if we can't contact API (e.g. project is on self-manged.com but the account is for gitlab.com) */
   #isDisabledByDefault(): boolean {
-    return false;
+    return !getExtensionConfiguration().duo.enabledWithoutGitLabProject;
   }
 
   state = DISABLED_BY_PROJECT;

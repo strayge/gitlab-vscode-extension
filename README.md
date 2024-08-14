@@ -217,6 +217,12 @@ Setting this option to `true` enables debug mode. Debug mode improves error stac
 
 Defines the search queries that retrieves the items shown on the GitLab Panel. See [Custom Queries documentation](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/blob/main/docs/user/custom-queries.md) for more details.
 
+**`gitlab.duo.enabledWithoutGitlabProject`** _(default: true)_
+
+If the extension can't get GitLab project details, should the Duo Features still be enabled? This can happen when you open project but don't have the GitLab account set up in the extension or when you open files that are not versioned in GitLab instance.
+
+Disabling this setting is important if you want to enforce the [`duoFeaturesEnabled` GitLab project/group setting](https://docs.gitlab.com/ee/user/gitlab_duo/turn_on_off.html#turn-off-for-a-project).
+
 **`gitlab.aiAssistedCodeSuggestions.enabled`** _(default: true)_
 
 Toggle to enable or disable AI assisted code suggestions.

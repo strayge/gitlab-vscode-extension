@@ -14,8 +14,10 @@ import { ApiRequest, PostRequest } from '../platform/web_ide';
 import { createFakePartial } from '../test_utils/create_fake_partial';
 import {
   AiAssistedCodeSuggestionsConfiguration,
+  ExtensionConfiguration,
   getAiAssistedCodeSuggestionsConfiguration,
   getAIAssistedCodeSuggestionsLanguages,
+  getExtensionConfiguration,
 } from '../utils/extension_configuration';
 import { codeSuggestionsTelemetry, Experiment } from './code_suggestions_telemetry';
 
@@ -55,11 +57,7 @@ const languagePolicyMock = createFakePolicy(
 
 jest.mock('../log');
 jest.mock('../fetch_logged');
-jest.mock('../utils/extension_configuration', () => ({
-  ...jest.requireActual('../utils/extension_configuration'),
-  getAIAssistedCodeSuggestionsLanguages: jest.fn(),
-  getAiAssistedCodeSuggestionsConfiguration: jest.fn(),
-}));
+jest.mock('../utils/extension_configuration');
 
 jest.mock('./code_suggestions_telemetry_manager', () => ({
   CodeSuggestionsTelemetryManager: {
@@ -233,6 +231,13 @@ describe('CodeSuggestionsProvider', () => {
       .mockReturnValue(
         createFakePartial<AiAssistedCodeSuggestionsConfiguration>({ enabled: true }),
       );
+
+    jest.mocked(getExtensionConfiguration).mockReturnValue(
+      createFakePartial<ExtensionConfiguration>({
+        duo: { enabledWithoutGitLabProject: true },
+        featureFlags: {},
+      }),
+    );
 
     stateManager = new CodeSuggestionsStateManager(platformManager, context);
     await stateManager.init();
@@ -517,12 +522,11 @@ describe('CodeSuggestionsProvider', () => {
     let glcp: CodeSuggestionsProvider;
 
     beforeEach(async () => {
-      jest.mocked(vscode.workspace.getConfiguration).mockReturnValue(
-        createFakePartial<vscode.WorkspaceConfiguration>({
-          enabled: true,
-          get: jest.fn(),
-        }),
-      );
+      jest
+        .mocked(getAiAssistedCodeSuggestionsConfiguration)
+        .mockReturnValue(
+          createFakePartial<AiAssistedCodeSuggestionsConfiguration>({ enabled: true }),
+        );
 
       stateManager = new CodeSuggestionsStateManager(platformManager, context);
       await stateManager.init();
