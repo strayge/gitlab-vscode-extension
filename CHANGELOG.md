@@ -1,3 +1,28 @@
+# [5.5.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.4.0...v5.5.0) (2024-08-14)
+
+
+### Bug Fixes
+
+* change deprecated state.refs to getRefs() ([24cfac8](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/24cfac82cd32f8080a3b375b95892fd9bcc1bf81))
+  * Implemented by [Van Anderson](https://gitlab.com/van.m.anderson) with [MR !1846](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/merge_requests/1846) 👍
+* **chat:** fix UI glitches and prepare for gitlab-ui update ([43691bf](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/43691bfe6a3fe5bcac397221883334defbfe242a))
+* ensure cleared Duo Chat does not persist ([accb50d](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/accb50dabfd87fa53c97b703a55abd65a392c8f1))
+* Remove references to `gl.addAccount` command ([c6e6888](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/c6e6888366d04cf78f5d9bebc9dc1d045b201724))
+* render correct CS status (disabled languages) ([859f573](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/859f573271a8918e77240d5e3e71e6ee92eede7e))
+* Send URI instead of document in `DidChangeDocumentInActiveEditor` ([51fc76d](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/51fc76d108cc2a8c0db125903e87e4151e17d659))
+
+
+### Features
+
+* add Duo Chat status item to quick pick menu ([7813d2d](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/7813d2d88488ca68f934a423bab3c8c976ef04c1))
+* add gitlab workflow walkthrough ([8cb0288](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/8cb0288715cb248980e09a8050ccdb4336e8900b))
+* add remote security scanning ([6cdf5a3](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/6cdf5a3966b1981ac78e7dedcbf67f733eafb4f0))
+* improve tooltip text for disabled languages ([ce7b355](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/ce7b355c21277877b7489c2d08db30281b62d5f0))
+* introduce enabledWithoutGitlabProject Duo setting ([8861f62](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/8861f62275b5a011b68578425a72c501447e98f6))
+* **workflow:** added Duo Workflow settings ([48d0c42](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/48d0c422b835fd29d4f67997d1599f726c3901e1))
+
+
+
 # [5.4.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.3.0...v5.4.0) (2024-08-05)
 
 
