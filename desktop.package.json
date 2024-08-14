@@ -1022,7 +1022,7 @@
           {
             "id": "authenticate-with-gitlab",
             "title": "Authenticate with GitLab",
-            "description": "[Sign In](https://gitlab.com/users/sign_in) with your GitLab account to get started.\n\nUsers on a self-managed installation will instead need to [generate a Personal Access Token](https://docs.gitlab.com/ee/user/profile/personal_access_tokens.html#create-a-personal-access-token) with api scope privileges and [add it to your account](command:gl.addAccount).\n\nReview the [setup instructions](https://gitlab.com/gitlab-org/gitlab-vscode-extension#setup) if you're having installation issues. Reach out to your admin if you're unable to access paid features.",
+            "description": "[Sign In](https://gitlab.com/users/sign_in) with your GitLab account to get started.\n\nUsers on a self-managed installation will instead need to [generate a Personal Access Token](https://docs.gitlab.com/ee/user/profile/personal_access_tokens.html#create-a-personal-access-token) with api scope privileges and [authenticate to GitLab](command:gl.authenticate).\n\nReview the [setup instructions](https://gitlab.com/gitlab-org/gitlab-vscode-extension#setup) if you're having installation issues. Reach out to your admin if you're unable to access paid features.",
             "media": { "markdown": "walkthroughs/welcome/authenticate_with_gitlab.md" }
           },
           {

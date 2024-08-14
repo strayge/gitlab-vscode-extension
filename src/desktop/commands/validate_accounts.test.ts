@@ -26,8 +26,7 @@ describe('validateAccounts', () => {
     await validateAccounts();
     expect(vscode.window.showInformationMessage).toHaveBeenCalledWith(
       'No GitLab accounts are set up.',
-      { title: 'Authenticate to GitLab.com', command: 'gl.authenticate' },
-      { title: 'Add GitLab Account', command: 'gl.addAccount' },
+      { title: 'Authenticate to GitLab', command: 'gl.authenticate' },
     );
   });
 
