@@ -17,8 +17,8 @@ export const AI_ASSISTED_CODE_SUGGESTIONS_SUPPORTED_LANGUAGES =
   'gitlab.aiAssistedCodeSuggestions.enabledSupportedLanguages';
 export const AI_ASSISTED_CODE_SUGGESTIONS_USER_LANGUAGES =
   'gitlab.aiAssistedCodeSuggestions.additionalLanguages';
-export const CONFIG_DW_DOCKER_SOCKET = 'gitlab.duoWorkflow.dockerSocket';
-export const CONFIG_DW_SERVER_URL = 'gitlab.duoWorkflow.server';
+export const CONFIG_DW_DOCKER_SOCKET = 'duoWorkflow.dockerSocket';
+export const CONFIG_DW_SERVER_URL = 'duoWorkflow.server';
 export const DUO_ENABLE_WITHOUT_GITLAB_PROJECT = 'gitlab.duo.enabledWithoutGitlabProject';
 
 export interface DuoConfiguration {
