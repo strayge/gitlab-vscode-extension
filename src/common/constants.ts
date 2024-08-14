@@ -13,4 +13,4 @@ export const REQUEST_TIMEOUT_MILLISECONDS = 25000;
 
 // Webview IDs
 export const DUO_WORKFLOW_WEBVIEW_ID = 'duo-workflow';
-export const DUO_CHAT_WEBVIEW_ID = 'chat';
+export const DUO_CHAT_WEBVIEW_ID = 'duo-chat';
