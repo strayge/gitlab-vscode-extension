@@ -1,3 +1,4 @@
+import vscode, { TabGroup } from 'vscode';
 import {
   API_ERROR_NOTIFICATION,
   API_RECOVERY_NOTIFICATION,
@@ -14,7 +15,9 @@ import { GitLabPlatformForAccount } from '../platform/gitlab_platform';
 import { gitlabPlatformForAccount, gitlabPlatformForProject } from '../test_utils/entities';
 import { CodeSuggestionsStateManager } from '../code_suggestions/code_suggestions_state_manager';
 import { setFakeWorkspaceConfiguration } from '../test_utils/vscode_fakes';
+import { asMutable } from '../test_utils/types';
 import { GitLabTelemetryEnvironment } from '../platform/gitlab_telemetry_environment';
+import { log } from '../log';
 import { LanguageClientWrapper } from './language_client_wrapper';
 
 jest.mock('../code_suggestions/gitlab_platform_manager_for_code_suggestions');
@@ -114,6 +117,176 @@ describe('LanguageClientWrapper', () => {
       wrapper.dispose();
 
       expect(client.stop).toHaveBeenCalled();
+    });
+
+    describe('sendOpenTabs', () => {
+      describe('with no open tabs', () => {
+        it('does not send and "textDocument/didOpen" events', async () => {
+          const wrapper = new LanguageClientWrapper(
+            client,
+            fakeManager,
+            stateManager,
+            gitLabTelemetryEnvironment,
+          );
+
+          await wrapper.initAndStart();
+
+          expect(client.sendNotification).not.toHaveBeenCalledWith(
+            expect.objectContaining({
+              method: 'textDocument/didOpen',
+            }),
+            expect.anything(),
+          );
+        });
+      });
+
+      describe('with tab groups and open tabs', () => {
+        beforeEach(() => {
+          const mockTextDocuments = [
+            createFakePartial<vscode.TextDocument>({
+              uri: vscode.Uri.file('/path/to/file1.ts'),
+              getText: () => '',
+            }),
+            createFakePartial<vscode.TextDocument>({
+              uri: vscode.Uri.file('/path/to/file2.ts'),
+              getText: () => '',
+            }),
+            createFakePartial<vscode.TextDocument>({
+              uri: vscode.Uri.file('/path/to/file3.ts'),
+              getText: () => '',
+            }),
+          ];
+
+          jest.mocked(vscode.workspace.openTextDocument).mockImplementation(uri => {
+            let textDocument: vscode.TextDocument | undefined;
+            if (uri instanceof vscode.Uri) {
+              textDocument = mockTextDocuments.find(doc => doc.uri.path === uri.path);
+            } else if (typeof uri === 'string') {
+              textDocument = mockTextDocuments.find(doc => doc.uri.path === uri);
+            }
+            return Promise.resolve(textDocument!);
+          });
+
+          asMutable(vscode.window.tabGroups).all = [
+            createFakePartial<TabGroup>({
+              tabs: [
+                createFakePartial<vscode.Tab>({
+                  input: new vscode.TabInputText(vscode.Uri.file('/path/to/file1.ts')),
+                }),
+                createFakePartial<vscode.Tab>({
+                  input: new vscode.TabInputText(vscode.Uri.file('/path/to/file2.ts')),
+                }),
+              ],
+            }),
+            createFakePartial<TabGroup>({
+              tabs: [
+                createFakePartial<vscode.Tab>({
+                  input: new vscode.TabInputText(vscode.Uri.file('/path/to/file3.ts')),
+                }),
+                createFakePartial<vscode.Tab>({
+                  input: createFakePartial<vscode.TabInputTextDiff>({
+                    original: '/path/to/file4.ts',
+                  }),
+                }),
+              ],
+            }),
+          ];
+        });
+
+        afterEach(() => {
+          asMutable(vscode.window.tabGroups).all = [];
+        });
+
+        it('logs an error when accessing tabs fails', async () => {
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          asMutable(vscode.window.tabGroups).all = null as any; // Force an invalid vscode state
+
+          const wrapper = new LanguageClientWrapper(
+            client,
+            fakeManager,
+            stateManager,
+            gitLabTelemetryEnvironment,
+          );
+
+          await wrapper.initAndStart();
+
+          expect(log.error).toHaveBeenCalledWith(
+            'Failed to send existing open tabs to language server: ',
+            expect.any(Error),
+          );
+        });
+
+        it('logs a warning when sending a document fails', async () => {
+          const error = new Error(`oh no!`);
+          jest.mocked(vscode.workspace.openTextDocument).mockImplementation(uri => {
+            if (uri instanceof vscode.Uri && uri.path === '/path/to/file1.ts') {
+              throw error;
+            }
+            return Promise.resolve(createFakePartial<vscode.TextDocument>({}));
+          });
+          const wrapper = new LanguageClientWrapper(
+            client,
+            fakeManager,
+            stateManager,
+            gitLabTelemetryEnvironment,
+          );
+
+          await wrapper.initAndStart();
+
+          expect(log.warn).toHaveBeenCalledWith(
+            'Failed to send "textDocument.didOpen" event for "file:///path/to/file1.ts"',
+            error,
+          );
+        });
+
+        it('sends "textDocument/didOpen" event for each open document', async () => {
+          const wrapper = new LanguageClientWrapper(
+            client,
+            fakeManager,
+            stateManager,
+            gitLabTelemetryEnvironment,
+          );
+
+          await wrapper.initAndStart();
+
+          expect(client.sendNotification).toHaveBeenCalledWith(
+            expect.objectContaining({
+              method: 'textDocument/didOpen',
+            }),
+            { textDocument: expect.objectContaining({ uri: 'file:///path/to/file1.ts' }) },
+          );
+          expect(client.sendNotification).toHaveBeenCalledWith(
+            expect.objectContaining({
+              method: 'textDocument/didOpen',
+            }),
+            { textDocument: expect.objectContaining({ uri: 'file:///path/to/file2.ts' }) },
+          );
+          expect(client.sendNotification).toHaveBeenCalledWith(
+            expect.objectContaining({
+              method: 'textDocument/didOpen',
+            }),
+            { textDocument: expect.objectContaining({ uri: 'file:///path/to/file3.ts' }) },
+          );
+        });
+
+        it('does not send "textDocument/didOpen" event for unsupported document types', async () => {
+          const wrapper = new LanguageClientWrapper(
+            client,
+            fakeManager,
+            stateManager,
+            gitLabTelemetryEnvironment,
+          );
+
+          await wrapper.initAndStart();
+
+          expect(client.sendNotification).not.toHaveBeenCalledWith(
+            expect.objectContaining({
+              method: 'textDocument/didOpen',
+            }),
+            { textDocument: expect.objectContaining({ original: '/path/to/file4.ts' }) },
+          );
+        });
+      });
     });
 
     describe('inside a GitLab project', () => {

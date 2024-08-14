@@ -7,7 +7,11 @@ import {
   TRACKING_EVENTS,
   TokenCheckResponse,
 } from '@gitlab-org/gitlab-lsp';
-import { BaseLanguageClient, DidChangeConfigurationNotification } from 'vscode-languageclient';
+import {
+  BaseLanguageClient,
+  DidChangeConfigurationNotification,
+  DidOpenTextDocumentNotification,
+} from 'vscode-languageclient';
 import { GitLabPlatformManagerForCodeSuggestions } from '../code_suggestions/gitlab_platform_manager_for_code_suggestions';
 import { CodeSuggestionsStateManager } from '../code_suggestions/code_suggestions_state_manager';
 import {
@@ -65,6 +69,7 @@ export class LanguageClientWrapper {
     await this.#client.start();
     this.#subscriptions.push({ dispose: () => this.#client.stop() });
     await this.syncConfig();
+    await this.#sendOpenTabs();
   }
 
   syncConfig = async () => {
@@ -128,6 +133,46 @@ export class LanguageClientWrapper {
       action: TRACKING_EVENTS.ACCEPTED,
       context: { trackingId, optionId },
     });
+
+  async #sendOpenTabs() {
+    try {
+      const didOpenEvents = vscode.window.tabGroups.all.flatMap(tabGroup =>
+        tabGroup.tabs
+          .filter(tab => tab.input instanceof vscode.TabInputText)
+          .map(tab => {
+            const input = tab.input as vscode.TabInputText;
+
+            return this.#sendDidOpenTextDocumentEvent(input.uri).catch(error => {
+              log.warn(
+                `Failed to send "textDocument.didOpen" event for "${input.uri.toString()}"`,
+                error,
+              );
+              return null;
+            });
+          }),
+      );
+
+      log.debug(
+        `Sending ${didOpenEvents.filter(Boolean).length} existing open text documents to language server`,
+      );
+      await Promise.all(didOpenEvents);
+    } catch (error) {
+      log.error('Failed to send existing open tabs to language server: ', error);
+    }
+  }
+
+  async #sendDidOpenTextDocumentEvent(uri: vscode.Uri) {
+    const textDocument = await vscode.workspace.openTextDocument(uri);
+
+    return this.#client.sendNotification(DidOpenTextDocumentNotification.type, {
+      textDocument: {
+        uri: textDocument.uri.toString(),
+        languageId: textDocument.languageId,
+        version: textDocument.version,
+        text: textDocument.getText(),
+      },
+    });
+  }
 
   dispose = () => {
     this.#subscriptions.forEach(s => s.dispose());

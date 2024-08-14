@@ -3,6 +3,7 @@ const { EventEmitter } = require('../desktop/test_utils/event_emitter');
 const { FileType } = require('../desktop/test_utils/file_type');
 const { FileSystemError } = require('../desktop/test_utils/file_system_error');
 const { Position } = require('../common/test_utils/position');
+const { TabInputText } = require('../common/test_utils/tab_input_text');
 
 const returnsDisposable = () => jest.fn().mockReturnValue({ dispose: jest.fn() });
 
@@ -27,6 +28,7 @@ module.exports = {
     this.supportThemeIcons = supportThemeIcons;
   },
   Uri,
+  TabInputText,
   authentication: {
     getSession: jest.fn(),
     onDidChangeSessions: jest.fn(),
@@ -52,6 +54,7 @@ module.exports = {
     showTextDocument: jest.fn(),
     tabGroups: {
       activeTabGroup: {},
+      all: [],
     },
     createTextEditorDecorationType: jest.fn(),
   },
