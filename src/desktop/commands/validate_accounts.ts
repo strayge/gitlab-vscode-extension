@@ -70,11 +70,10 @@ export const validateAccounts = async (showOnlyErrors = false) => {
   }
 
   if (accounts.length === 0) {
-    const command = await vscode.window.showInformationMessage(
-      'No GitLab accounts are set up.',
-      { title: 'Authenticate to GitLab.com', command: 'gl.authenticate' },
-      { title: 'Add GitLab Account', command: 'gl.addAccount' },
-    );
+    const command = await vscode.window.showInformationMessage('No GitLab accounts are set up.', {
+      title: 'Authenticate to GitLab',
+      command: 'gl.authenticate',
+    });
 
     if (command) {
       await vscode.commands.executeCommand(command.command);
