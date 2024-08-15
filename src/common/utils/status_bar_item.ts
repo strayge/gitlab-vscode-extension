@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 
 export interface StatusBarItemUI {
-  text: string;
+  iconName: string;
   tooltip: string;
 }
 
@@ -11,18 +11,16 @@ export const createStatusBarItem = ({
   name,
   initialText,
   command,
+  alignment,
 }: {
   priority: number;
   id: string;
   name: string;
   initialText: string;
+  alignment: vscode.StatusBarAlignment;
   command?: string | vscode.Command;
 }) => {
-  const statusBarItem = vscode.window.createStatusBarItem(
-    id,
-    vscode.StatusBarAlignment.Left,
-    priority,
-  );
+  const statusBarItem = vscode.window.createStatusBarItem(id, alignment, priority);
   statusBarItem.name = name;
   statusBarItem.text = initialText;
   statusBarItem.show();

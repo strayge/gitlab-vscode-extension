@@ -2,6 +2,7 @@ import * as vscode from 'vscode';
 import { createFakePartial } from '../test_utils/create_fake_partial';
 import { SHOW_QUICK_PICK_MENU } from '../duo_quick_pick/commands/show_quick_pick_menu';
 import {
+  CODE_SUGGESTION_LABEL,
   CODE_SUGGESTIONS_STATUSES,
   CodeSuggestionsStatusBarItem,
 } from './code_suggestions_status_bar_item';
@@ -47,7 +48,9 @@ describe('code suggestions status bar item', () => {
   });
 
   it('renders as disabled by default', () => {
-    expect(fakeStatusBarItem.text).toBe('$(gitlab-code-suggestions-disabled)');
+    expect(fakeStatusBarItem.text).toBe(
+      `$(gitlab-code-suggestions-disabled) ${CODE_SUGGESTION_LABEL}`,
+    );
   });
 
   it.each(Object.values(VisibleCodeSuggestionsState) as VisibleCodeSuggestionsState[])(
@@ -56,7 +59,9 @@ describe('code suggestions status bar item', () => {
       visibleState = state;
       notifyStateChange();
 
-      expect(fakeStatusBarItem.text).toBe(CODE_SUGGESTIONS_STATUSES[state].text);
+      expect(fakeStatusBarItem.text).toBe(
+        `$(${CODE_SUGGESTIONS_STATUSES[state].iconName}) ${CODE_SUGGESTION_LABEL}`,
+      );
     },
   );
 
