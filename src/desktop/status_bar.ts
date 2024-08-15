@@ -147,6 +147,7 @@ export class StatusBar {
         name: 'GitLab Workflow: Pipeline',
         initialText: '$(info) Fetching pipeline...',
         command: USER_COMMANDS.PIPELINE_ACTIONS,
+        alignment: vscode.StatusBarAlignment.Left,
       });
       if (showMrStatusOnStatusBar) {
         this.mrStatusBarItem = createStatusBarItem({
@@ -154,6 +155,7 @@ export class StatusBar {
           id: 'gl.status.mr',
           name: 'GitLab Workflow: Merge Request',
           initialText: '$(info) Finding MR...',
+          alignment: vscode.StatusBarAlignment.Left,
         });
         if (showIssueLinkOnStatusBar) {
           this.mrIssueStatusBarItem = createStatusBarItem({
@@ -161,6 +163,7 @@ export class StatusBar {
             id: 'gl.status.issue',
             name: 'GitLab Workflow: Issue',
             initialText: '$(info) Fetching closing issue...',
+            alignment: vscode.StatusBarAlignment.Left,
           });
         }
       }

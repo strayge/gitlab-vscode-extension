@@ -14,7 +14,7 @@ const waitForDuoSuggestion = async statusBar => {
       const items = await statusBar.getItems();
 
       return items.find(i =>
-        i.includes('gitlab-code-suggestions-loading, Code suggestion is loading...'),
+        i.includes('gitlab-code-suggestions-loading  Duo, Code suggestion is loading...'),
       );
     },
     {
@@ -26,7 +26,7 @@ const waitForDuoSuggestion = async statusBar => {
       const items = await statusBar.getItems();
 
       return items.find(i =>
-        i.includes('gitlab-code-suggestions-enabled, Code suggestions are enabled'),
+        i.includes('gitlab-code-suggestions-enabled  Duo, Code suggestions are enabled'),
       );
     },
     {
