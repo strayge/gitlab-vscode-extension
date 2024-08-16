@@ -6,7 +6,7 @@ import {
 } from '../api/graphql/ai_completion_response_channel';
 import { extractUserId } from '../platform/gitlab_account';
 import { log } from '../log';
-import { versionRequest } from '../gilab/check_version';
+import { versionRequest } from '../gitlab/check_version';
 import { ifVersionGte } from '../utils/if_version_gte';
 import { GitLabPlatformManagerForChat } from './get_platform_manager_for_chat';
 import { GitLabChatFileContext } from './gitlab_chat_file_context';

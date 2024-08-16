@@ -1,5 +1,5 @@
 import vscode from 'vscode';
-import { GitLabVersionResponse, versionRequest } from '../../../common/gilab/check_version';
+import { GitLabVersionResponse, versionRequest } from '../../../common/gitlab/check_version';
 import { currentUserRequest } from '../../../common/gitlab/api/get_current_user';
 import { createFakeFetchFromApi } from '../../../common/test_utils/create_fake_fetch_from_api';
 import { createFakePartial } from '../../../common/test_utils/create_fake_partial';
