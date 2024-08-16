@@ -1,9 +1,10 @@
 import { getActiveProjectOrSelectOne, getActiveProject } from '../commands/run_with_valid_project';
-import { projectInRepository } from '../test_utils/entities';
-import { gqlProject, project } from '../../common/test_utils/entities';
+import { createTokenAccount, projectInRepository } from '../test_utils/entities';
+import { account, gqlProject, project } from '../../common/test_utils/entities';
 import { GetRequest } from '../../common/platform/web_ide';
 import { testCredentials } from '../test_utils/test_credentials';
 import { Credentials } from '../../common/platform/gitlab_account';
+import { accountService } from '../accounts/account_service';
 import { pickAccount } from './pick_account';
 import { getGitLabService, getGitLabServiceForAccount } from './get_gitlab_service';
 import { gitlabPlatformManagerDesktop } from './gitlab_platform_desktop';
@@ -84,18 +85,37 @@ describe('gitlabPlatformManagerDesktop', () => {
   });
 
   describe('getForActiveAccount', () => {
-    it('fetches the platform for active account when an active account exists', async () => {
-      (pickAccount as jest.Mock).mockImplementation(() => testCredentials('https://example.com'));
+    it('returns one account if there is only one', async () => {
+      const platform = await gitlabPlatformManagerDesktop.getForActiveAccount(false);
 
-      const platform = await gitlabPlatformManagerDesktop.getForActiveAccount();
       expect(platform).toBeDefined();
-      expect(pickAccount).toHaveBeenCalledTimes(1);
     });
 
     it('returns undefined when there is no account', async () => {
-      (pickAccount as jest.Mock).mockResolvedValue(undefined);
+      jest.mocked(accountService.getAllAccounts).mockReturnValue([]);
 
-      const platform = await gitlabPlatformManagerDesktop.getForActiveAccount();
+      const platform = await gitlabPlatformManagerDesktop.getForActiveAccount(false);
+
+      expect(platform).toBeUndefined();
+    });
+
+    it('returns undefined when there are multiple accounts and it is not user-initiated', async () => {
+      jest
+        .mocked(accountService.getAllAccounts)
+        .mockReturnValue([createTokenAccount('1'), createTokenAccount('2')]);
+
+      const platform = await gitlabPlatformManagerDesktop.getForActiveAccount(false);
+      expect(platform).toBeUndefined();
+      expect(pickAccount).toHaveBeenCalledTimes(0);
+    });
+
+    it('calls pickAccount when there are multiple accounts and it is user-initiated', async () => {
+      jest
+        .mocked(accountService.getAllAccounts)
+        .mockReturnValue([createTokenAccount('1'), createTokenAccount('2')]);
+      jest.mocked(pickAccount).mockResolvedValue(undefined);
+
+      const platform = await gitlabPlatformManagerDesktop.getForActiveAccount(true);
       expect(platform).toBeUndefined();
       expect(pickAccount).toHaveBeenCalledTimes(1);
     });
@@ -136,12 +156,12 @@ describe('gitlabPlatformManagerDesktop', () => {
 
     describe('with GitLabPlatformForActiveAccount', () => {
       it('calls fetchFromApi', async () => {
-        (pickAccount as jest.Mock).mockImplementation(() => testCredentials('https://example.com'));
+        jest.mocked(accountService.getAllAccounts).mockReturnValue([account]);
         (getGitLabServiceForAccount as jest.Mock).mockReturnValue({
           fetchFromApi: async () => gqlProject,
         });
 
-        const platform = await gitlabPlatformManagerDesktop.getForActiveAccount();
+        const platform = await gitlabPlatformManagerDesktop.getForActiveAccount(false);
         const result = await platform?.fetchFromApi(req);
         expect(result).toBe(gqlProject);
         expect(getGitLabServiceForAccount).toHaveBeenCalledTimes(1);
@@ -165,7 +185,7 @@ describe('gitlabPlatformManagerDesktop', () => {
         connectToCable: async () => connectionMock,
       });
 
-      const platform = await gitlabPlatformManagerDesktop.getForActiveAccount();
+      const platform = await gitlabPlatformManagerDesktop.getForActiveAccount(false);
       const result = await platform?.connectToCable();
       expect(result).toBe(connectionMock);
       expect(getGitLabServiceForAccount).toHaveBeenCalledTimes(1);

@@ -50,8 +50,10 @@ export interface GitLabPlatformManager {
    * This is how we decide what is "active account":
    *  - If the user has signed in to a single GitLab account, it will return that account.
    *  - If the user has signed in to multiple GitLab accounts, a UI picker will request the user to choose the desired account.
+   *
+   * @param userInitiated - Indicates whether the user initiated the action.
    */
-  getForActiveAccount(): Promise<GitLabPlatformForAccount | undefined>;
+  getForActiveAccount(userInitiated: boolean): Promise<GitLabPlatformForAccount | undefined>;
 
   /**
    * onAccountChange indicates that any of the GitLab accounts in the extension has changed.
