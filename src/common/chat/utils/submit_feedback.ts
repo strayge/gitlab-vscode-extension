@@ -6,7 +6,8 @@ const GITLAB_STANDARD_SCHEMA_URL = 'iglu:com.gitlab/gitlab_standard/jsonschema/1
 const IDE_EXTENSION_VERSION_SCHEMA_URL = 'iglu:com.gitlab/ide_extension_version/jsonschema/1-0-0';
 
 function buildStandardContext(
-  extendedTextFeedback: string | null,
+  improveWhat: string | null,
+  didWhat: string | null,
   gitlabEnvironment: GitLabEnvironment,
 ) {
   return {
@@ -14,7 +15,8 @@ function buildStandardContext(
     data: {
       source: 'gitlab-vscode',
       extra: {
-        extended_feedback: extendedTextFeedback,
+        improveWhat,
+        didWhat,
       },
       environment: gitlabEnvironment,
     },
@@ -37,23 +39,25 @@ function buildIdeExtensionContext() {
 }
 
 export type SubmitFeedbackParams = {
-  extendedTextFeedback: string | null;
+  improveWhat: string | null;
+  didWhat: string | null;
   feedbackChoices: string[] | null;
   gitlabEnvironment: GitLabEnvironment;
 };
 
 export const submitFeedback = async ({
-  extendedTextFeedback,
+  didWhat,
+  improveWhat,
   feedbackChoices,
   gitlabEnvironment,
 }: SubmitFeedbackParams) => {
-  const hasFeedback = Boolean(extendedTextFeedback?.length) || Boolean(feedbackChoices?.length);
+  const hasFeedback = Boolean(didWhat) || Boolean(improveWhat) || Boolean(feedbackChoices?.length);
 
   if (!hasFeedback) {
     return;
   }
 
-  const standardContext = buildStandardContext(extendedTextFeedback, gitlabEnvironment);
+  const standardContext = buildStandardContext(improveWhat, didWhat, gitlabEnvironment);
 
   const ideExtensionVersion = buildIdeExtensionContext();
 

@@ -123,12 +123,13 @@ export default {
         this.onSendChatPrompt();
       }
     },
-    onTrackFeedback({ extendedTextFeedback, feedbackChoices } = {}) {
+    onTrackFeedback({ feedbackChoices, didWhat, improveWhat } = {}) {
       window.vsCodeApi.postMessage({
         eventType: 'trackFeedback',
         data: {
-          extendedTextFeedback,
           feedbackChoices,
+          improveWhat,
+          didWhat,
         },
       });
     },

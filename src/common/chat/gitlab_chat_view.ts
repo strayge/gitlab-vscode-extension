@@ -38,8 +38,9 @@ interface NewPromptMessage {
 interface FeedbackMessage {
   eventType: 'trackFeedback';
   data?: {
-    extendedTextFeedback: string | null;
-    feedbackChoices: Array<string> | null;
+    improveWhat: string | null;
+    didWhat: string | null;
+    feedbackChoices: string[] | null;
   };
 }
 

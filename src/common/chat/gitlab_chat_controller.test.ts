@@ -313,7 +313,8 @@ describe('GitLabChatController', () => {
     describe('trackFeedback', () => {
       it('calls submitFeedback when data is present', async () => {
         const expected: SubmitFeedbackParams = {
-          extendedTextFeedback: 'free text',
+          didWhat: 'didWhat',
+          improveWhat: 'improveWhat',
           feedbackChoices: ['choice1', 'choice2'],
           gitlabEnvironment: GitLabEnvironment.GITLAB_COM,
         };
@@ -321,7 +322,8 @@ describe('GitLabChatController', () => {
         await controller.viewMessageHandler({
           eventType: 'trackFeedback',
           data: {
-            extendedTextFeedback: expected.extendedTextFeedback,
+            didWhat: expected.didWhat,
+            improveWhat: expected.improveWhat,
             feedbackChoices: expected.feedbackChoices,
           },
         });
