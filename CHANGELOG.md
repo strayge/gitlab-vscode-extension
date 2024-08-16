@@ -1,3 +1,13 @@
+# [5.7.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.6.0...v5.7.0) (2024-08-16)
+
+
+### Features
+
+* send open tabs to language server on init ([f44a714](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/f44a71405592392f002200e4a7575e9b139aff36))
+* update duo status bar item placement and label ([6af8303](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/6af8303aa2d0bb0160698e51cd45b96148f7ea9c))
+
+
+
 # [5.6.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.5.0...v5.6.0) (2024-08-14)
 
 
