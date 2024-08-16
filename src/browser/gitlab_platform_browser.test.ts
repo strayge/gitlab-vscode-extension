@@ -62,7 +62,7 @@ describe('createGitLabPlatformManagerBrowser', () => {
       let platform: GitLabPlatformForAccount | undefined;
 
       beforeEach(async () => {
-        platform = await manager.getForActiveAccount();
+        platform = await manager.getForActiveAccount(false);
       });
 
       it('forwards all calls to fetchFromApi to the mediator command', async () => {
@@ -145,7 +145,7 @@ describe('createGitLabPlatformManagerBrowser', () => {
 
   describe('connectToCable', () => {
     it('delegates to api/action_cable', async () => {
-      const platform = await manager.getForActiveAccount();
+      const platform = await manager.getForActiveAccount(false);
 
       expect(platform).toBeDefined();
 

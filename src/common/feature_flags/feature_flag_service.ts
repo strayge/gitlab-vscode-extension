@@ -80,7 +80,7 @@ export class FeatureFlagService implements vscode.Disposable {
 
   async #updateInstanceFeatureFlags() {
     const instanceFlags = Object.values(InstanceFeatureFlag);
-    const platform = await this.#manager?.getForActiveAccount();
+    const platform = await this.#manager?.getForActiveAccount(false);
     if (!platform) {
       // disable all flags
       instanceFlags.forEach(async feature => setFeatureFlagContext(feature, false));
