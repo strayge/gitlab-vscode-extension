@@ -1,3 +1,13 @@
+## [5.7.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.7.0...v5.7.1) (2024-08-16)
+
+
+### Bug Fixes
+
+* don't ask user to select account ([92ca27c](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/92ca27cb1d39e1d3a6e5492a8845a00b1227165e))
+* duo chat feedback form not sending text feedback ([7b46dad](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/7b46dad825df70f6b65c7206d7451bf3dc1a522e))
+
+
+
 # [5.7.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.6.0...v5.7.0) (2024-08-16)
 
 
