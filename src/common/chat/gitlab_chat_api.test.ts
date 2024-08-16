@@ -2,7 +2,7 @@ import assert from 'assert';
 import { Cable } from '@anycable/core';
 import { createFakeCable, gitlabPlatformForAccount } from '../test_utils/entities';
 import { createFakePartial } from '../test_utils/create_fake_partial';
-import { GitLabVersionResponse } from '../gilab/check_version';
+import { GitLabVersionResponse } from '../gitlab/check_version';
 import { GitLabPlatformManagerForChat } from './get_platform_manager_for_chat';
 import {
   GitLabChatApi,

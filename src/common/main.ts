@@ -12,7 +12,7 @@ import { COMMAND_SHOW_OUTPUT, createShowOutputCommand } from './show_output_comm
 import { activateChat } from './chat/gitlab_chat';
 import { setupTelemetry } from './snowplow/setup_telemetry';
 import { DependencyContainer } from './dependency_container';
-import { setupVersionCheck } from './gilab/check_version';
+import { setupVersionCheck } from './gitlab/check_version';
 
 export const activateCommon = async (
   context: vscode.ExtensionContext,
