@@ -2,6 +2,7 @@ import vscode, { TabGroup } from 'vscode';
 import {
   API_ERROR_NOTIFICATION,
   API_RECOVERY_NOTIFICATION,
+  DidChangeDocumentInActiveEditor,
   TRACKING_EVENTS,
 } from '@gitlab-org/gitlab-lsp';
 import {
@@ -286,6 +287,32 @@ describe('LanguageClientWrapper', () => {
             { textDocument: expect.objectContaining({ original: '/path/to/file4.ts' }) },
           );
         });
+      });
+    });
+
+    describe('sendActiveDocument', () => {
+      const activeEditorDocumentFileUri = 'file://file.js';
+
+      beforeEach(async () => {
+        vscode.window.activeTextEditor = createFakePartial<vscode.TextEditor>({
+          document: { uri: activeEditorDocumentFileUri },
+        });
+
+        const wrapper = new LanguageClientWrapper(
+          client,
+          fakeManager,
+          stateManager,
+          gitLabTelemetryEnvironment,
+        );
+
+        await wrapper.initAndStart();
+      });
+
+      it('send DidChangeDocumentInActiveEditor event', async () => {
+        expect(client.sendNotification).toHaveBeenCalledWith(
+          DidChangeDocumentInActiveEditor,
+          activeEditorDocumentFileUri,
+        );
       });
     });
 

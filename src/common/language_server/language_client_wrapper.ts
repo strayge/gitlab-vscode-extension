@@ -6,6 +6,7 @@ import {
   TELEMETRY_NOTIFICATION,
   TRACKING_EVENTS,
   TokenCheckResponse,
+  DidChangeDocumentInActiveEditor,
 } from '@gitlab-org/gitlab-lsp';
 import {
   BaseLanguageClient,
@@ -70,6 +71,7 @@ export class LanguageClientWrapper {
     this.#subscriptions.push({ dispose: () => this.#client.stop() });
     await this.syncConfig();
     await this.#sendOpenTabs();
+    await this.#sendActiveDocument();
   }
 
   syncConfig = async () => {
@@ -158,6 +160,15 @@ export class LanguageClientWrapper {
       await Promise.all(didOpenEvents);
     } catch (error) {
       log.error('Failed to send existing open tabs to language server: ', error);
+    }
+  }
+
+  async #sendActiveDocument() {
+    if (vscode.window.activeTextEditor) {
+      await this.#client.sendNotification(
+        DidChangeDocumentInActiveEditor,
+        vscode.window.activeTextEditor.document.uri.toString(),
+      );
     }
   }
 
