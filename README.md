@@ -219,9 +219,13 @@ Defines the search queries that retrieves the items shown on the GitLab Panel. S
 
 **`gitlab.duo.enabledWithoutGitlabProject`** _(default: true)_
 
-If the extension can't get GitLab project details, should the Duo Features still be enabled? This can happen when you open project but don't have the GitLab account set up in the extension or when you open files that are not versioned in GitLab instance.
+Set to `true` to keep GitLab Duo features _enabled_ if the extension can't retrieve the project's `duoFeaturesEnabledForProject` setting. When `false`, all GitLab Duo features are disabled if the extension can't retrieve the project's `duoFeaturesEnabledForProject` setting.
 
-Disabling this setting is important if you want to enforce the [`duoFeaturesEnabled` GitLab project/group setting](https://docs.gitlab.com/ee/user/gitlab_duo/turn_on_off.html#turn-off-for-a-project).
+The `duoFeaturesEnabledForProject` setting is unavailable if:
+
+- The project is not set up in the extension.
+- The project is on a different GitLab instance than your current account.
+- The file or folder you are working with isn't part of any GitLab project you have access to.
 
 **`gitlab.aiAssistedCodeSuggestions.enabled`** _(default: true)_
 
