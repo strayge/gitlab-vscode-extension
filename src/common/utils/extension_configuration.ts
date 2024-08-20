@@ -34,7 +34,6 @@ export interface ExtensionConfiguration {
   featureFlags: Partial<Record<FeatureFlag, boolean>>;
   customQueries: CustomQuery[];
   dockerSocket?: string;
-  duoWorkflowServerUrl?: string;
   duo: DuoConfiguration;
 }
 
@@ -67,7 +66,6 @@ const booleanOrDefault = (val: unknown, defaultValue: boolean): boolean =>
 export function getExtensionConfiguration(): ExtensionConfiguration {
   const workspaceConfig = vscode.workspace.getConfiguration(CONFIG_NAMESPACE);
   const defaultDockerSocket = '/var/run/docker.sock';
-  const defaultDockerServer = 'host.docker.internal:50052';
 
   return {
     duo: {
@@ -80,7 +78,6 @@ export function getExtensionConfiguration(): ExtensionConfiguration {
     customQueries: workspaceConfig?.customQueries || [],
     trackingUrl: turnNullToUndefined(workspaceConfig?.trackingUrl),
     dockerSocket: workspaceConfig?.get(CONFIG_DW_DOCKER_SOCKET) || defaultDockerSocket,
-    duoWorkflowServerUrl: workspaceConfig?.get(CONFIG_DW_SERVER_URL) || defaultDockerServer,
   };
 }
 

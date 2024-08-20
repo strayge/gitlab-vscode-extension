@@ -99,7 +99,6 @@ describe('LanguageClientWrapper', () => {
             },
             duoWorkflowSettings: {
               dockerSocket: '/var/run/docker.sock',
-              serverUrl: 'host.docker.internal:50052',
             },
           },
         },
