@@ -117,7 +117,6 @@ export class LanguageClientWrapper {
       },
       duoWorkflowSettings: {
         dockerSocket: extensionConfiguration.dockerSocket,
-        serverUrl: extensionConfiguration.duoWorkflowServerUrl,
       },
     };
 
