@@ -42,7 +42,7 @@
         {
           "id": "gitlab-duo",
           "title": "GitLab Duo Chat",
-          "icon": "assets/images/light/gitlab-duo.svg"
+          "icon": "assets/icons/gitlab-duo-chat-enabled.svg"
         }
       ]
     },
