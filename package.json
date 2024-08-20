@@ -212,7 +212,7 @@
           "default": null
         },
         "gitlab.duo.enabledWithoutGitlabProject": {
-          "description": "If the extension can't get GitLab project details, should the Duo Features still be enabled? This can happen when you open project but don't have the GitLab account set up in the extension or when you open files that are not versioned in GitLab instance. Disabling this setting is important if you want to enforce the `duoFeaturesEnabled` GitLab project/group setting.",
+          "description": "If the extension can't get GitLab project details, should the GitLab Duo features be enabled? This can happen when you open a project but don't have a GitLab account set up in the extension, or when you open files that are not versioned in a GitLab project. Disable this setting if you want to enforce the `duoFeaturesEnabled` setting for your project or group.",
           "type": "boolean",
           "default": true
         },
