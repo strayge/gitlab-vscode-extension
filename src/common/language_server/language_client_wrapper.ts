@@ -63,6 +63,16 @@ export class LanguageClientWrapper {
       },
     );
 
+    this.#client.onNotification('$/gitlab/openUrl', ({ url }) =>
+      vscode.env.openExternal(url).then(result => {
+        if (!result) {
+          log.warn(`Unable to open URL: ${url}`);
+        }
+
+        return result;
+      }),
+    );
+
     this.#client.onNotification(API_ERROR_NOTIFICATION, () => this.#stateManager.setError(true));
     this.#client.onNotification(API_RECOVERY_NOTIFICATION, () =>
       this.#stateManager.setError(false),
