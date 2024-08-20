@@ -109,7 +109,7 @@ export class CodeSuggestionsStateManager {
         ]),
       );
     }
-    this.#policies.push(new ProjectDisabledPolicy(this.#manager));
+
     this.#subscriptions.push(this.#manager);
     this.#client = client;
   }
@@ -122,6 +122,7 @@ export class CodeSuggestionsStateManager {
         // as the LanguageServerWebIDE FF is set to `false` by default
         this.#policies.push(new LanguageServerPolicy(this.#client));
       } else {
+        this.#policies.push(new ProjectDisabledPolicy(this.#manager));
         this.#policies.push(new LanguagePolicy());
       }
       await Promise.all(this.#policies.filter(p => Boolean(p.init)).map(p => p.init?.()));

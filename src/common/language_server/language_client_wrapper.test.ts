@@ -100,6 +100,9 @@ describe('LanguageClientWrapper', () => {
             duoWorkflowSettings: {
               dockerSocket: '/var/run/docker.sock',
             },
+            duo: {
+              enabledWithoutGitLabProject: undefined,
+            },
           },
         },
       );
