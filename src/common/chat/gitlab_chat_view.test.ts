@@ -130,5 +130,17 @@ describe('GitLabChatView', () => {
         expect(webview.webview.postMessage).toHaveBeenCalledWith({ eventType: 'cleanChat' });
       });
     });
+
+    describe('cancelPrompt', () => {
+      it('sends `cancelPrompt` view message', async () => {
+        const canceledPromptRequestIds = ['requestId1', 'requestId2', 'requestId3'];
+        await view.cancelPrompt(canceledPromptRequestIds);
+
+        expect(webview.webview.postMessage).toHaveBeenCalledWith({
+          eventType: 'cancelPrompt',
+          canceledPromptRequestIds,
+        });
+      });
+    });
   });
 });

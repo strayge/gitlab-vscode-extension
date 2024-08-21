@@ -93,6 +93,11 @@ a,
   color: inherit;
 }
 
+.duo-chat-message .code {
+  background-color: var(--glDuoChat-textPreformat-background);
+  color: var(--glDuoChat-textPreformat-foreground);
+}
+
 // gitlab-ui utils overrides
 .gl-alert-body {
   color: var(--glDuoChat-feedback-alert-color);
@@ -169,7 +174,8 @@ a,
   .gl-icon {
     color: var(--glDuoChat-button-foreground);
   }
-  &:hover {
+  &:hover,
+  &:focus {
     background: var(--glDuoChat-button-background);
     color: var(--glDuoChat-button-foreground);
     .gl-icon {
