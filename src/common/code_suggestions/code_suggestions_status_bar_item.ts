@@ -8,10 +8,6 @@ import {
 
 export const CODE_SUGGESTION_LABEL = 'Duo';
 export const CODE_SUGGESTIONS_STATUSES: Record<VisibleCodeSuggestionsState, StatusBarItemUI> = {
-  [VisibleCodeSuggestionsState.LOADING]: {
-    iconName: 'gitlab-code-suggestions-loading',
-    tooltip: 'Code suggestion is loading...',
-  },
   [VisibleCodeSuggestionsState.DISABLED_VIA_SETTINGS]: {
     iconName: 'gitlab-code-suggestions-disabled',
     tooltip: 'Code suggestions are disabled',
@@ -23,10 +19,6 @@ export const CODE_SUGGESTIONS_STATUSES: Record<VisibleCodeSuggestionsState, Stat
   [VisibleCodeSuggestionsState.READY]: {
     iconName: 'gitlab-code-suggestions-enabled',
     tooltip: 'Code suggestions are enabled',
-  },
-  [VisibleCodeSuggestionsState.ERROR]: {
-    iconName: 'gitlab-code-suggestions-error',
-    tooltip: 'There was an error fetching code suggestions. See extension logs',
   },
   [VisibleCodeSuggestionsState.UNSUPPORTED_LANGUAGE]: {
     iconName: 'gitlab-code-suggestions-disabled',

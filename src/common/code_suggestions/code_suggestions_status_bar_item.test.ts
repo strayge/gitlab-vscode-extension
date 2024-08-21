@@ -53,7 +53,7 @@ describe('code suggestions status bar item', () => {
     );
   });
 
-  it.each(Object.values(VisibleCodeSuggestionsState) as VisibleCodeSuggestionsState[])(
+  it.each(Object.keys(CODE_SUGGESTIONS_STATUSES))(
     'renders state %s',
     (state: VisibleCodeSuggestionsState) => {
       visibleState = state;

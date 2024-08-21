@@ -8,7 +8,6 @@ import {
 
 describe('GitLab Workflow Extension Code Suggestions', async () => {
   let workbench;
-  let statusBar;
   let tab;
 
   before(async () => {
@@ -17,7 +16,6 @@ describe('GitLab Workflow Extension Code Suggestions', async () => {
 
   beforeEach(async () => {
     workbench = await browser.getWorkbench();
-    statusBar = await workbench.getStatusBar();
     const filename = `test-${generateRandomString(7)}.rb`;
     const prompt = await workbench.executeCommand('Create: New File...');
 
@@ -40,7 +38,7 @@ describe('GitLab Workflow Extension Code Suggestions', async () => {
 
     await tab.typeText(codePartial);
 
-    await verifyCodeSuggestion(tab, statusBar, codePartial);
+    await verifyCodeSuggestion(tab, codePartial);
   });
 
   it('generates code given a prompt', async () => {
@@ -49,6 +47,6 @@ describe('GitLab Workflow Extension Code Suggestions', async () => {
     await tab.setText(prompt);
     await browser.keys('Enter');
 
-    await verifyCodeSuggestion(tab, statusBar, prompt);
+    await verifyCodeSuggestion(tab, prompt);
   });
 });

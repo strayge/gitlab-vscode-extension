@@ -1,37 +1,31 @@
 import { browser } from '@wdio/globals';
 
 /**
- * Waits for the code suggestion icon to switch from loading back to enabled.
+ * Waits for the code suggestion gutter icon to switch from loading to enabled.
  * Used by verifyCodeSuggestion()
  *
  * @async
- * @param {Object} statusBar - Status bar object. It is passed for speed so we don't miss the loading icon.
  * @returns {Promise<void>}
  */
-const waitForDuoSuggestion = async statusBar => {
+const waitForDuoSuggestion = async () => {
   await browser.waitUntil(
     async () => {
-      const items = await statusBar.getItems();
-
-      return items.find(i =>
-        i.includes('gitlab-code-suggestions-loading  Duo, Code suggestion is loading...'),
-      );
+      const item = await browser.$$('.glyph-margin-widgets .codicon');
+      return item.length > 0;
     },
     {
       timeoutMsg: `Code suggestions loading icon did not appear.`,
     },
   );
+
   await browser.waitUntil(
     async () => {
-      const items = await statusBar.getItems();
-
-      return items.find(i =>
-        i.includes('gitlab-code-suggestions-enabled  Duo, Code suggestions are enabled'),
-      );
+      const item = await browser.$$('.glyph-margin-widgets .codicon');
+      return item.length === 0;
     },
     {
       timeout: 10000,
-      timeoutMsg: `Code suggestions did not finish.`,
+      timeoutMsg: `Code suggestions did not finish`,
     },
   );
 };
@@ -41,16 +35,15 @@ const waitForDuoSuggestion = async statusBar => {
  *
  * @async
  * @param {Object} tab - The text editor window
- * @param {Object} statusBar - The status bar object
  * @param {string} initialPrompt - The initial prompt text
  * @returns {Promise<void>}
  */
-const verifyCodeSuggestion = async (tab, statusBar, initialPrompt) => {
-  await waitForDuoSuggestion(statusBar);
+const verifyCodeSuggestion = async (tab, initialPrompt) => {
+  await waitForDuoSuggestion();
   await browser.keys('Tab');
 
   const editorText = await tab.getText();
-  const generatedCode = editorText.replace(initialPrompt, '');
+  const generatedCode = editorText.replace(/\s/g, '').replace(initialPrompt.replace(/\s/g, ''), '');
 
   await expect(generatedCode).not.toContain(initialPrompt);
   await expect(generatedCode.length).toBeGreaterThan(1, {
