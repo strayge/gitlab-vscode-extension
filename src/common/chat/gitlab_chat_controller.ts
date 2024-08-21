@@ -10,6 +10,8 @@ import { submitFeedback } from './utils/submit_feedback';
 export class GitLabChatController implements vscode.WebviewViewProvider {
   readonly chatHistory: GitLabChatRecord[];
 
+  readonly #canceledPromptRequestIds: string[];
+
   readonly #view: GitLabChatView;
 
   readonly #api: GitLabChatApi;
@@ -18,7 +20,8 @@ export class GitLabChatController implements vscode.WebviewViewProvider {
 
   constructor(manager: GitLabPlatformManagerForChat, context: vscode.ExtensionContext) {
     this.chatHistory = [];
-    this.#api = new GitLabChatApi(manager);
+    this.#canceledPromptRequestIds = [];
+    this.#api = new GitLabChatApi(manager, this.#canceledPromptRequestIds);
     this.#view = new GitLabChatView(context);
     this.#view.onViewMessage(this.viewMessageHandler.bind(this));
     this.#view.onDidBecomeVisible(this.#restoreHistory.bind(this));
@@ -39,6 +42,11 @@ export class GitLabChatController implements vscode.WebviewViewProvider {
         });
 
         await this.processNewUserRecord(record);
+        break;
+      }
+      case 'cancelPrompt': {
+        this.#canceledPromptRequestIds.push(message.canceledPromptRequestId);
+        await this.#view.cancelPrompt(this.#canceledPromptRequestIds);
         break;
       }
       case 'trackFeedback': {
@@ -109,10 +117,12 @@ export class GitLabChatController implements vscode.WebviewViewProvider {
     try {
       await this.#api.subscribeToUpdates(this.#subscriptionUpdateHandler.bind(this), record.id);
     } catch (err) {
-      log.error(err);
+      log.error('Duo Chat: error connecting to cable socket, refreshing feed via https.', err);
+
+      // Fallback if websocket fails or disabled.
+      // Used in the Web IDE.
+      await Promise.all([this.#refreshRecord(record), this.#refreshRecord(responseRecord)]);
     }
-    // Fallback if websocket fails or disabled.
-    await Promise.all([this.#refreshRecord(record), this.#refreshRecord(responseRecord)]);
   }
 
   async #subscriptionUpdateHandler(data: AiCompletionResponseMessageType) {
@@ -134,6 +144,9 @@ export class GitLabChatController implements vscode.WebviewViewProvider {
   }
 
   async #restoreHistory() {
+    if (this.#canceledPromptRequestIds.length) {
+      await this.#view.cancelPrompt(this.#canceledPromptRequestIds);
+    }
     this.chatHistory.forEach(async record => {
       await this.#view.addRecord(record);
     }, this);

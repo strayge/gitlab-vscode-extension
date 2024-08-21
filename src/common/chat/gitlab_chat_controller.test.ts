@@ -13,6 +13,7 @@ const apiMock = {
   cleanChat: jest.fn(),
   subscribeToUpdates: jest.fn(),
   getGitLabEnvironment: jest.fn(),
+  cancelPrompt: jest.fn(),
 };
 
 jest.mock('./gitlab_chat_api', () => ({
@@ -31,6 +32,7 @@ const viewMock = {
   onDidBecomeVisible: jest.fn(),
   resolveWebviewView: jest.fn(),
   cleanChat: jest.fn(),
+  cancelPrompt: jest.fn(),
 };
 
 jest.mock('./gitlab_chat_view', () => ({
@@ -90,10 +92,16 @@ describe('GitLabChatController', () => {
   });
 
   describe('processNewUserRecord', () => {
-    let record: GitLabChatRecord;
+    let userRecord: GitLabChatRecord;
+    let temporaryAssistantRecord: GitLabChatRecord;
 
     beforeEach(() => {
-      record = new GitLabChatRecord({ role: 'user', content: 'hello' });
+      userRecord = new GitLabChatRecord({ role: 'user', content: 'hello' });
+      temporaryAssistantRecord = new GitLabChatRecord({
+        role: 'assistant',
+        state: 'pending',
+        requestId: 'uniqueId',
+      });
     });
 
     describe('before the api call', () => {
@@ -105,7 +113,7 @@ describe('GitLabChatController', () => {
 
       it('shows the view', async () => {
         try {
-          await controller.processNewUserRecord(record);
+          await controller.processNewUserRecord(userRecord);
         } catch (e) {
           /* empty */
         }
@@ -115,32 +123,16 @@ describe('GitLabChatController', () => {
     });
 
     it('adds both the user prompt and the temporary assistant record', async () => {
-      await controller.processNewUserRecord(record);
+      await controller.processNewUserRecord(userRecord);
 
       expect(viewMock.addRecord).toHaveBeenCalledTimes(2);
-      expect(viewMock.addRecord.mock.calls[0][0]).toEqual(record);
-      expect(viewMock.addRecord.mock.calls[1][0]).toEqual(
-        expect.objectContaining({
-          role: 'assistant',
-          requestId: 'uniqueId',
-          timestamp: Date.parse('2023-01-01 01:01:01'),
-        }),
+      expect(viewMock.addRecord.mock.calls[0][0]).toEqual(userRecord);
+      // check temporary assistant message
+      expect(viewMock.addRecord.mock.calls[1][0].requestId).toEqual(
+        temporaryAssistantRecord.requestId,
       );
-    });
-
-    it('sends updates of the view when API response is received', async () => {
-      await controller.processNewUserRecord(record);
-
-      expect(viewMock.updateRecord).toHaveBeenCalledWith(
-        expect.objectContaining({
-          content: 'api response user',
-          contentHtml: 'html api response user',
-          state: 'ready',
-          role: 'user',
-          requestId: 'uniqueId',
-          timestamp: Date.parse('2023-01-01 01:01:01'),
-        }),
-      );
+      expect(viewMock.addRecord.mock.calls[1][0].role).toEqual(temporaryAssistantRecord.role);
+      expect(viewMock.addRecord.mock.calls[1][0].state).toEqual(temporaryAssistantRecord.state);
     });
 
     describe('with API error on sending the message', () => {
@@ -149,9 +141,9 @@ describe('GitLabChatController', () => {
           .fn()
           .mockRejectedValue({ response: { errors: [{ message: 'testError' }] } });
 
-        await controller.processNewUserRecord(record);
+        await controller.processNewUserRecord(userRecord);
 
-        expect(record.errors).toStrictEqual(['API error: testError']);
+        expect(userRecord.errors).toStrictEqual(['API error: testError']);
         expect(vscode.window.showErrorMessage).toHaveBeenCalledWith('API error: testError');
       });
     });
@@ -159,31 +151,16 @@ describe('GitLabChatController', () => {
     it('fills updated history', async () => {
       expect(controller.chatHistory).toEqual([]);
 
-      await controller.processNewUserRecord(record);
+      await controller.processNewUserRecord(userRecord);
 
-      expect(controller.chatHistory[0]).toEqual(
-        expect.objectContaining({
-          content: 'api response user',
-          contentHtml: 'html api response user',
-          state: 'ready',
-          role: 'user',
-          requestId: 'uniqueId',
-        }),
-      );
-      expect(controller.chatHistory[1]).toEqual(
-        expect.objectContaining({
-          content: 'api response assistant',
-          contentHtml: 'html api response assistant',
-          state: 'ready',
-          role: 'assistant',
-          requestId: 'uniqueId',
-          extras: { sources: ['foo'] },
-        }),
-      );
+      expect(controller.chatHistory[0]).toEqual(userRecord);
+
+      expect(controller.chatHistory[1].role).toEqual(temporaryAssistantRecord.role);
+      expect(controller.chatHistory[1].content).toEqual(temporaryAssistantRecord.content);
     });
 
-    it('does not change record timestamp when api returns an error', async () => {
-      const timestampBefore = record.timestamp;
+    it('does not change userRecord timestamp when api returns an error', async () => {
+      const timestampBefore = userRecord.timestamp;
 
       apiMock.pullAiMessage = jest.fn(() => ({
         type: 'error',
@@ -192,9 +169,9 @@ describe('GitLabChatController', () => {
         role: 'system',
       }));
 
-      await controller.processNewUserRecord(record);
+      await controller.processNewUserRecord(userRecord);
 
-      expect(record.timestamp).toStrictEqual(timestampBefore);
+      expect(userRecord.timestamp).toStrictEqual(timestampBefore);
     });
 
     it('passes active file context to the API', async () => {
@@ -205,9 +182,9 @@ describe('GitLabChatController', () => {
         contentBelowCursor: 'after_text',
       };
 
-      record.context = { currentFile: currentFileContext };
+      userRecord.context = { currentFile: currentFileContext };
 
-      await controller.processNewUserRecord(record);
+      await controller.processNewUserRecord(userRecord);
 
       expect(apiMock.processNewUserPrompt).toHaveBeenCalledWith(
         'hello',
@@ -218,11 +195,11 @@ describe('GitLabChatController', () => {
 
     describe('with newChatConversation command', () => {
       beforeEach(() => {
-        record = new GitLabChatRecord({ role: 'user', content: SPECIAL_MESSAGES.RESET });
+        userRecord = new GitLabChatRecord({ role: 'user', content: SPECIAL_MESSAGES.RESET });
       });
 
-      it('sends only new user record and doesnt wait for response', async () => {
-        await controller.processNewUserRecord(record);
+      it('sends only new user userRecord and doesnt wait for response', async () => {
+        await controller.processNewUserRecord(userRecord);
 
         expect(viewMock.addRecord).toHaveBeenNthCalledWith(
           1,
@@ -248,17 +225,18 @@ describe('GitLabChatController', () => {
   });
 
   describe('message updates subscription', () => {
-    let record: GitLabChatRecord;
+    let userRecord: GitLabChatRecord;
     let chunk: Partial<AiCompletionResponseMessageType>;
     let subscriptionHandler = () => {};
 
     beforeEach(async () => {
-      record = new GitLabChatRecord({ role: 'user', content: 'hello' });
+      userRecord = new GitLabChatRecord({ role: 'user', content: 'hello' });
       chunk = {
         chunkId: 1,
         content: 'chunk #1',
         role: 'assistant',
         timestamp: 'foo',
+        requestId: 'uniqueId',
         errors: [],
       };
       apiMock.subscribeToUpdates.mockImplementation(messageCallback => {
@@ -266,7 +244,7 @@ describe('GitLabChatController', () => {
           messageCallback(chunk);
         };
       });
-      await controller.processNewUserRecord(record);
+      await controller.processNewUserRecord(userRecord);
     });
 
     it('subscribes to the message updates', () => {
@@ -280,17 +258,17 @@ describe('GitLabChatController', () => {
       };
 
       expect(viewMock.addRecord).toHaveBeenCalledTimes(2);
-      expect(viewMock.updateRecord).toHaveBeenCalledTimes(2);
 
       subscriptionHandler();
 
       expect(viewMock.addRecord).toHaveBeenCalledTimes(2);
-      expect(viewMock.updateRecord).toHaveBeenCalledTimes(3);
-      expect(viewMock.updateRecord.mock.calls[2][0]).toEqual(
+      expect(viewMock.updateRecord).toHaveBeenCalledTimes(1);
+      expect(viewMock.updateRecord.mock.calls[0][0]).toEqual(
         expect.objectContaining({
           chunkId: 1,
           content: 'chunk #1',
           state: 'ready',
+          requestId: 'uniqueId',
         }),
       );
     });
@@ -301,11 +279,9 @@ describe('GitLabChatController', () => {
         requestId: 'non-existingId',
       };
 
-      expect(viewMock.updateRecord).toHaveBeenCalledTimes(2);
-
       subscriptionHandler();
 
-      expect(viewMock.updateRecord).toHaveBeenCalledTimes(2);
+      expect(viewMock.updateRecord).toHaveBeenCalledTimes(0);
     });
   });
 
@@ -340,7 +316,7 @@ describe('GitLabChatController', () => {
       });
     });
     describe('newPrompt', () => {
-      it('processes new record', async () => {
+      it('processes new userRecord', async () => {
         controller.processNewUserRecord = jest.fn();
 
         await controller.viewMessageHandler({
@@ -355,6 +331,44 @@ describe('GitLabChatController', () => {
             content: 'hello',
           }),
         );
+      });
+    });
+
+    describe('cancelPrompt', () => {
+      const canceledPromptRequestIds = ['test-request-id-1', 'test-request-id-2'];
+      beforeEach(() => {
+        controller.processNewUserRecord = jest.fn();
+      });
+
+      it('should pass all cancelPrompt IDs to webview when cancelling', async () => {
+        await controller.viewMessageHandler({
+          eventType: 'cancelPrompt',
+          canceledPromptRequestId: canceledPromptRequestIds[0],
+        });
+
+        expect(viewMock.cancelPrompt).toHaveBeenCalledWith([canceledPromptRequestIds[0]]);
+
+        viewMock.cancelPrompt.mockClear();
+
+        await controller.viewMessageHandler({
+          eventType: 'cancelPrompt',
+          canceledPromptRequestId: canceledPromptRequestIds[1],
+        });
+
+        expect(viewMock.cancelPrompt).toHaveBeenCalledWith(canceledPromptRequestIds);
+      });
+
+      it('should send cancelPrompt IDs when refreshing webview', async () => {
+        await controller.viewMessageHandler({
+          eventType: 'cancelPrompt',
+          canceledPromptRequestId: canceledPromptRequestIds[0],
+        });
+
+        viewMock.cancelPrompt.mockClear();
+
+        await controller.resolveWebviewView(viewMock as unknown as vscode.WebviewView);
+
+        expect(viewMock.cancelPrompt).toHaveBeenCalledWith([canceledPromptRequestIds[0]]);
       });
     });
 

@@ -147,10 +147,13 @@ type ChatInputTemplate = {
 export class GitLabChatApi {
   #cachedActionQuery?: ChatInputTemplate = undefined;
 
+  #canceledPromptRequestIds: string[];
+
   #manager: GitLabPlatformManagerForChat;
 
-  constructor(manager: GitLabPlatformManagerForChat) {
+  constructor(manager: GitLabPlatformManagerForChat, canceledPromptRequestIds: string[]) {
     this.#manager = manager;
+    this.#canceledPromptRequestIds = canceledPromptRequestIds;
   }
 
   async processNewUserPrompt(
@@ -220,10 +223,21 @@ export class GitLabChatApi {
         log.info(`CHAT-DEBUG: full message received, ignoring chunk`);
         return;
       }
+      if (this.#canceledPromptRequestIds.includes(msg.requestId)) {
+        log.info(`CHAT-DEBUG: stream cancelled, ignoring chunk`);
+        return;
+      }
       await messageCallback(msg);
     });
     channel.on('fullMessage', async message => {
       fullMessageReceived = true;
+
+      if (this.#canceledPromptRequestIds.includes(message.requestId)) {
+        log.info(`CHAT-DEBUG: stream cancelled, ignoring full message`);
+        cable.disconnect();
+        return;
+      }
+
       await messageCallback(message);
 
       if (subscriptionId) {

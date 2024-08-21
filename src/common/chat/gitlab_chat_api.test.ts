@@ -51,6 +51,7 @@ describe('GitLabChatApi', () => {
   let cable: Cable;
   let gitlabChatApi: GitLabChatApi;
   let versionResponse: () => Promise<GitLabVersionResponse>;
+  let canceledPromptRequestIds: string[];
 
   const createManager = (
     queryContent = mockedQueryResponse,
@@ -84,7 +85,8 @@ describe('GitLabChatApi', () => {
   beforeEach(async () => {
     cable = createFakeCable();
     manager = createManager(mockedQueryResponse);
-    gitlabChatApi = new GitLabChatApi(manager);
+    canceledPromptRequestIds = [];
+    gitlabChatApi = new GitLabChatApi(manager, canceledPromptRequestIds);
     versionResponse = () =>
       Promise.resolve({
         version: '17.3.0',
@@ -115,7 +117,7 @@ describe('GitLabChatApi', () => {
 
     it('returns an error if pulling timeout is reached', async () => {
       manager = createManager(mockedEmptyQueryResponse);
-      gitlabChatApi = new GitLabChatApi(manager);
+      gitlabChatApi = new GitLabChatApi(manager, []);
 
       const response = await gitlabChatApi.pullAiMessage('123', 'assistant');
 
@@ -310,6 +312,26 @@ describe('GitLabChatApi', () => {
           platformOrigin: PLATFORM_ORIGIN,
         },
       });
+    });
+  });
+
+  describe('cancelChat', () => {
+    const createChunkMessage = (chunkId: string, requestId: string) => ({
+      result: { data: { aiCompletionResponse: { role: 'assistant', chunkId, requestId } } },
+    });
+
+    it('does not collect any more chunks from graphql', async () => {
+      const requestId = 'uniqueId';
+      const callback = jest.fn();
+      await gitlabChatApi.subscribeToUpdates(callback, 'xyz');
+      const channel = jest.mocked(cable.subscribe).mock.calls[0][0];
+      channel.receive(createChunkMessage('1', requestId));
+
+      canceledPromptRequestIds.push(requestId);
+
+      channel.receive(createChunkMessage('2', requestId)); // this one gets ignored
+
+      expect(callback).toHaveBeenCalledTimes(1);
     });
   });
 });

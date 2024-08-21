@@ -4,7 +4,7 @@ export const CHAT_MODEL_ROLES = {
   assistant: 'assistant',
 };
 
-export const SPECIAL_MESSAGES = {
+export const MESSAGES_WITHOUT_RESPONSES = {
   CLEAN: '/clean',
   CLEAR: '/clear',
   RESET: '/reset',

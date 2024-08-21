@@ -1,6 +1,6 @@
 <script>
 import { GlDuoChat } from '@gitlab/ui';
-import { SPECIAL_MESSAGES } from './constants';
+import { MESSAGES_WITHOUT_RESPONSES } from './constants';
 import renderGFM from './render_gfm';
 
 const vscode = acquireVsCodeApi();
@@ -30,6 +30,8 @@ export default {
     return {
       chatMessages: [],
       promptDraft: null,
+      canceledPromptRequestIds: [],
+      isLoading: false,
     };
   },
   created() {
@@ -41,9 +43,6 @@ export default {
     window.removeEventListener('message', this.handleExtensionMessageEvent);
   },
   computed: {
-    isLoading() {
-      return this.chatMessages.findIndex(message => message.state === 'pending') >= 0;
-    },
     messages() {
       return this.chatMessages.filter(message => message.state !== 'pending');
     },
@@ -56,6 +55,9 @@ export default {
       window.vsCodeApi.setState({
         promptDraft: newVal,
       });
+    },
+    chatMessages() {
+      this.updateIsLoading();
     },
   },
   provide: {
@@ -72,11 +74,14 @@ export default {
         }
         case 'newRecord': {
           this.newRecord(message.record);
-
           break;
         }
         case 'updateRecord': {
           this.updateRecord(message.record);
+          break;
+        }
+        case 'cancelPrompt': {
+          this.canceledPromptRequestIds = message.canceledPromptRequestIds;
           break;
         }
         default:
@@ -106,9 +111,12 @@ export default {
     },
     onSendChatPrompt(question) {
       const eventType =
-        question === SPECIAL_MESSAGES.CLEAN || question === SPECIAL_MESSAGES.CLEAR
+        question === MESSAGES_WITHOUT_RESPONSES.CLEAN ||
+        question === MESSAGES_WITHOUT_RESPONSES.CLEAR
           ? 'cleanChat'
           : 'newPrompt';
+
+      this.isLoading = !this.isSpecialMessage(question);
 
       window.vsCodeApi.postMessage({
         eventType,
@@ -123,6 +131,24 @@ export default {
         this.onSendChatPrompt();
       }
     },
+    onChatCancel() {
+      const assistantMessage = this.chatMessages[this.chatMessages.length - 1];
+
+      window.vsCodeApi.postMessage({
+        eventType: 'cancelPrompt',
+        canceledPromptRequestId: assistantMessage.requestId,
+      });
+
+      this.isLoading = false;
+    },
+    updateIsLoading() {
+      const lastMessage = this.chatMessages[this.chatMessages.length - 1];
+      const isNotCanceled = !this.canceledPromptRequestIds.includes(lastMessage?.requestId);
+      this.isLoading =
+        lastMessage &&
+        (lastMessage.role === 'user' || (lastMessage.state === 'pending' && isNotCanceled)) &&
+        !this.isSpecialMessage(lastMessage.content);
+    },
     onTrackFeedback({ feedbackChoices, didWhat, improveWhat } = {}) {
       window.vsCodeApi.postMessage({
         eventType: 'trackFeedback',
@@ -132,6 +158,9 @@ export default {
           didWhat,
         },
       });
+    },
+    isSpecialMessage(prompt) {
+      return Object.values(MESSAGES_WITHOUT_RESPONSES).includes(prompt);
     },
   },
 };
@@ -144,6 +173,8 @@ export default {
     :predefined-prompts="$options.i18n.predefinedPrompts"
     :slash-commands="slashCommands"
     :badge-title="null"
+    :canceled-request-ids="canceledPromptRequestIds"
+    @chat-cancel="onChatCancel"
     @send-chat-prompt="onSendChatPrompt"
     @track-feedback="onTrackFeedback"
   />

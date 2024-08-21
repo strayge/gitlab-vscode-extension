@@ -1,6 +1,5 @@
 import WebSocket from 'ws';
 import { createCable } from '@anycable/core';
-import { log } from '../../log';
 import { connectToCable } from './action_cable';
 
 const cableMock = {
@@ -46,13 +45,12 @@ describe('connectToCable', () => {
     });
   });
 
-  it('logs error is connection to cable fails', async () => {
+  it('throws if connection to cable fails', async () => {
     const err = new Error('Foo Bar');
     cableMock.connect = jest.fn(() => {
       throw err;
     });
 
-    await connectToCable('http://foo.bar:3000');
-    expect(log.error).toHaveBeenCalledWith(err);
+    await expect(() => connectToCable('http://foo.bar:3000')).rejects.toThrow('Foo Bar');
   });
 });

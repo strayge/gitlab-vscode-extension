@@ -22,7 +22,12 @@ interface SetLoadingStateCommand {
   isLoading: boolean;
 }
 
-export type ViewCommand = RecordCommand | CleanChatCommand | SetLoadingStateCommand;
+interface CancelPrompt {
+  eventType: 'cancelPrompt';
+  canceledPromptRequestIds: string[];
+}
+
+export type ViewCommand = RecordCommand | CleanChatCommand | SetLoadingStateCommand | CancelPrompt;
 
 interface CleanChatMessage {
   eventType: 'cleanChat';
@@ -33,6 +38,11 @@ interface NewPromptMessage {
   record: {
     content: string;
   };
+}
+
+interface CancelPromptMessage {
+  eventType: 'cancelPrompt';
+  canceledPromptRequestId: string;
 }
 
 interface FeedbackMessage {
@@ -48,7 +58,11 @@ interface WebViewInitialStateInterface {
   slashCommands: GitlabChatSlashCommand[];
 }
 
-export type ViewEmittedMessage = NewPromptMessage | FeedbackMessage | CleanChatMessage;
+export type ViewEmittedMessage =
+  | NewPromptMessage
+  | FeedbackMessage
+  | CleanChatMessage
+  | CancelPromptMessage;
 
 export class GitLabChatView {
   #context: vscode.ExtensionContext;
@@ -110,6 +124,13 @@ export class GitLabChatView {
 
   async cleanChat() {
     await this.#sendChatViewCommand({ eventType: 'cleanChat' });
+  }
+
+  async cancelPrompt(canceledPromptRequestIds: string[]) {
+    await this.#sendChatViewCommand({
+      eventType: 'cancelPrompt',
+      canceledPromptRequestIds,
+    });
   }
 
   async addRecord(record: GitLabChatRecord) {
