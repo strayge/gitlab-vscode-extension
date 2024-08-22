@@ -18,7 +18,7 @@ describe('AI Assist code completion', async () => {
   let server;
   let testFileUri;
   const sandbox = sinon.createSandbox();
-  const config = vscode.workspace.getConfiguration('gitlab.aiAssistedCodeSuggestions');
+  const config = vscode.workspace.getConfiguration('gitlab.duoCodeSuggestions');
   const beginEngine = config.get('engine');
 
   before(async () => {

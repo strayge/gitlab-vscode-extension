@@ -223,20 +223,20 @@ If the extension can't get GitLab project details, should the Duo Features still
 
 Disabling this setting is important if you want to enforce the [`duoFeaturesEnabled` GitLab project/group setting](https://docs.gitlab.com/ee/user/gitlab_duo/turn_on_off.html#turn-off-for-a-project).
 
-**`gitlab.aiAssistedCodeSuggestions.enabled`** _(default: true)_
+**`gitlab.duoCodeSuggestions.enabled`** _(default: true)_
 
 Toggle to enable or disable AI assisted code suggestions.
 
-**`gitlab.aiAssistedCodeSuggestions.openTabsContext`** _(default: true)_
+**`gitlab.duoCodeSuggestions.openTabsContext`** _(default: true)_
 
 Toggle to enable or disable sending of context across open tabs to improve Code Suggestions.
 
-**`gitlab.aiAssistedCodeSuggestions.enabledSupportedLanguages`**
+**`gitlab.duoCodeSuggestions.enabledSupportedLanguages`**
 
 The supported languages for which to enable Code Suggestions.
 By default, all supported languages are enabled.
 
-**`gitlab.aiAssistedCodeSuggestions.additionalLanguages`**
+**`gitlab.duoCodeSuggestions.additionalLanguages`**
 
 (Experimental.) To expand the list of [officially supported languages](https://docs.gitlab.com/ee/user/project/repository/code_suggestions/supported_extensions.html#supported-languages) for Code Suggestions, provide an array of the [language identifiers](https://code.visualstudio.com/docs/languages/identifiers#_known-language-identifiers). This feature is experimental, and the code suggestions quality for the added languages might not be optimal.
 

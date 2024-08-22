@@ -1,11 +1,16 @@
 import * as vscode from 'vscode';
 import { CONFIG_NAMESPACE } from '../constants';
+import { createFakePartial } from './create_fake_partial';
 
 export const createFakeWorkspaceConfiguration = (
   config: Record<string, unknown>,
 ): vscode.WorkspaceConfiguration => {
-  const get = jest.fn(section => config[section]);
-  return { ...config, get, inspect: jest.fn() } as unknown as vscode.WorkspaceConfiguration;
+  return createFakePartial<vscode.WorkspaceConfiguration>({
+    ...config,
+    get: jest.fn(section => config[section]),
+    inspect: jest.fn(),
+    update: jest.fn(),
+  });
 };
 
 export const setFakeWorkspaceConfiguration = (config: Record<string, unknown>) => {

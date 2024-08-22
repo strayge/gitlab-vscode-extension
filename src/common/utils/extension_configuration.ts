@@ -12,11 +12,11 @@ import { getConfigurationTargetForKey } from './get_configuration_target_for_key
 
 // These constants represent `settings.json` keys. Other constants belong to `constants.ts`.
 export const GITLAB_DEBUG_MODE = 'gitlab.debug';
-export const AI_ASSISTED_CODE_SUGGESTIONS_MODE = 'gitlab.aiAssistedCodeSuggestions.enabled';
+export const AI_ASSISTED_CODE_SUGGESTIONS_MODE = 'gitlab.duoCodeSuggestions.enabled';
 export const AI_ASSISTED_CODE_SUGGESTIONS_SUPPORTED_LANGUAGES =
-  'gitlab.aiAssistedCodeSuggestions.enabledSupportedLanguages';
+  'gitlab.duoCodeSuggestions.enabledSupportedLanguages';
 export const AI_ASSISTED_CODE_SUGGESTIONS_USER_LANGUAGES =
-  'gitlab.aiAssistedCodeSuggestions.additionalLanguages';
+  'gitlab.duoCodeSuggestions.additionalLanguages';
 export const CONFIG_DW_DOCKER_SOCKET = 'duoWorkflow.dockerSocket';
 export const CONFIG_DW_SERVER_URL = 'duoWorkflow.server';
 export const DUO_ENABLE_WITHOUT_GITLAB_PROJECT = 'gitlab.duo.enabledWithoutGitlabProject';
@@ -142,7 +142,7 @@ const updateConfig = <T>(config: vscode.WorkspaceConfiguration, key: string, val
 };
 
 /**
- * Set 'gitlab.aiAssistedCodeSuggestions' configuration values from the given object.
+ * Set 'gitlab.duoCodeSuggestions' configuration values from the given object.
  *
  * To remove a configuration key, use `undefined` as the value. This behavior
  * comes from the underlying `WorkspaceConfiguration#update` method.

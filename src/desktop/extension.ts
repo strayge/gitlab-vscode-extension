@@ -15,6 +15,7 @@ import { CodeSuggestions } from '../common/code_suggestions/code_suggestions';
 import { setupWebviews } from '../common/webview';
 import { createShowLsWebviewCommand } from '../common/webview/show_ls_webview';
 import { DUO_WORKFLOW_WEBVIEW_ID } from '../common/constants';
+import { runExtensionConfigurationMigrations } from '../common/utils/extension_configuration_migrations/migrations';
 import * as openers from './commands/openers';
 import * as tokenInput from './accounts/remove_account';
 import { accountService } from './accounts/account_service';
@@ -231,12 +232,15 @@ const activateDebugMode = () => {
  * @param {vscode.ExtensionContext} context
  */
 export const activate = async (context: vscode.ExtensionContext) => {
+  const outputChannel = vscode.window.createOutputChannel('GitLab Workflow');
+  initializeLogging(line => outputChannel.appendLine(line));
+
+  await runExtensionConfigurationMigrations();
+
   activateDebugMode();
   initializeNetworkAgent();
   contextUtils.init(context);
 
-  const outputChannel = vscode.window.createOutputChannel('GitLab Workflow');
-  initializeLogging(line => outputChannel.appendLine(line));
   vscode.workspace.registerFileSystemProvider(
     REVIEW_URI_SCHEME,
     new ReviewFileSystem(),

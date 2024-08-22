@@ -26,7 +26,7 @@ workspace settings (`settings.json`):
 ```json
 {
   "gitlab.featureFlags.languageServer": true,
-  "gitlab.aiAssistedCodeSuggestions.enabled": true
+  "gitlab.duoCodeSuggestions.enabled": true
 }
 ```
 
