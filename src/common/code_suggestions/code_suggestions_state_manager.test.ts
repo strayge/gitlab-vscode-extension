@@ -201,13 +201,6 @@ describe('Code suggestions state manager', () => {
       },
       {
         mutation: () => {
-          projectDisabledPolicyMock.engaged = true;
-          jest.mocked(projectDisabledPolicyMock.onEngagedChange).mock.calls[0][0](true);
-        },
-        expectedState: VisibleCodeSuggestionsState.DISABLED_BY_PROJECT,
-      },
-      {
-        mutation: () => {
           licensePolicyMock.engaged = true;
           jest.mocked(licensePolicyMock.onEngagedChange).mock.calls[0][0](true);
         },
@@ -244,6 +237,14 @@ describe('Code suggestions state manager', () => {
       },
       expectedState: VisibleCodeSuggestionsState.UNSUPPORTED_LANGUAGE,
     };
+    const disabledByProjectPolicy = {
+      mutation: () => {
+        projectDisabledPolicyMock.engaged = true;
+        jest.mocked(projectDisabledPolicyMock.onEngagedChange).mock.calls[0][0](true);
+      },
+      expectedState: VisibleCodeSuggestionsState.DISABLED_BY_PROJECT,
+    };
+
     const lsPolicy = {
       mutation: async () => {
         languageServerPolicyMock.engaged = true;
@@ -266,11 +267,13 @@ describe('Code suggestions state manager', () => {
         mockedPolicies.forEach(policy => {
           jest.mocked(policy).onEngagedChange.mockClear();
         });
-        const clientOrLSPolicy = enabled ? lsPolicy : supportedLanguageClientPolicy;
+        const clientOrLSPolicies = enabled
+          ? [lsPolicy]
+          : [supportedLanguageClientPolicy, disabledByProjectPolicy];
         const lsClient = enabled ? client : undefined;
 
         mutations = [...mutationsFromLeastImportant];
-        mutations.splice(2, 0, clientOrLSPolicy);
+        mutations.splice(2, 0, ...clientOrLSPolicies);
         stateManager = new CodeSuggestionsStateManager(platformManager, context, lsClient);
         await stateManager.init();
       });

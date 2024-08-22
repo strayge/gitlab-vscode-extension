@@ -12,7 +12,7 @@ import {
 import { PassiveCache } from './passive_cache';
 import { StatePolicy } from './state_policy';
 
-export const DISABLED_BY_PROJECT = 'code-suggestions-disabled-by-project';
+export const DISABLED_BY_PROJECT = 'duo-disabled-for-project';
 
 /** can return undefined if the API call failed with something other than 403 error */
 const isDisabledForProject = async (platform: GitLabPlatformForProject) => {

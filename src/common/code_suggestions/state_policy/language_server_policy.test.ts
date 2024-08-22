@@ -1,8 +1,11 @@
+import vscode from 'vscode';
 import { BaseLanguageClient } from 'vscode-languageclient';
 import {
+  CHAT,
   CODE_SUGGESTIONS,
-  StateCheckId,
+  DUO_DISABLED_FOR_PROJECT,
   FeatureStateNotificationParams,
+  StateCheckId,
 } from '@gitlab-org/gitlab-lsp';
 import { createFakePartial } from '../../test_utils/create_fake_partial';
 import { LanguageServerPolicy, UNSUPPORTED_LANGUAGE } from './language_server_policy';
@@ -101,5 +104,53 @@ describe('LanguageServerPolicy', () => {
     policy.dispose();
 
     expect(mockOnNotificationDisposable).toHaveBeenCalledTimes(1);
+  });
+
+  describe('Chat state', () => {
+    it('should run command to disable chat when LS policy is engaged', () => {
+      const chatDisabledParams = createFakePartial<FeatureStateNotificationParams>([
+        {
+          featureId: CHAT,
+          engagedChecks: [
+            {
+              checkId: DUO_DISABLED_FOR_PROJECT,
+            },
+          ],
+        },
+      ]);
+
+      sendNotification(chatDisabledParams);
+
+      expect(vscode.commands.executeCommand).toHaveBeenCalledWith(
+        'setContext',
+        'gitlab:chatAvailableForProject',
+        false,
+      );
+    });
+
+    it('should run command to enable chat when no chat-related policy is engaged', () => {
+      const chatDisabledParams = createFakePartial<FeatureStateNotificationParams>([
+        {
+          featureId: CODE_SUGGESTIONS,
+          engagedChecks: [
+            {
+              checkId: UNSUPPORTED_LANGUAGE,
+            },
+          ],
+        },
+        {
+          featureId: CHAT,
+          engagedChecks: [],
+        },
+      ]);
+
+      sendNotification(chatDisabledParams);
+
+      expect(vscode.commands.executeCommand).toHaveBeenCalledWith(
+        'setContext',
+        'gitlab:chatAvailableForProject',
+        true,
+      );
+    });
   });
 });

@@ -120,6 +120,9 @@ export class LanguageClientWrapper {
       duoWorkflowSettings: {
         dockerSocket: extensionConfiguration.dockerSocket,
       },
+      duo: {
+        enabledWithoutGitlabProject: extensionConfiguration.duo.enabledWithoutGitLabProject,
+      },
     };
 
     log.info(`Configuring Language Server - baseUrl: ${platform.account.instanceUrl}`);

@@ -2,6 +2,7 @@ import vscode from 'vscode';
 import { BaseLanguageClient } from 'vscode-languageclient';
 import {
   CODE_SUGGESTIONS,
+  CHAT,
   StateCheckId,
   FeatureStateChangeNotificationType,
   FeatureStateNotificationParams,
@@ -21,14 +22,16 @@ export class LanguageServerPolicy implements StatePolicy {
 
   engaged = false;
 
+  #isChatEnabled = true;
+
   constructor(client: BaseLanguageClient) {
     this.#client = client;
   }
 
   async init() {
     this.#subscriptions.push(
-      this.#client.onNotification(FeatureStateChangeNotificationType, params => {
-        const newState = LanguageServerPolicy.#getState(params);
+      this.#client.onNotification(FeatureStateChangeNotificationType, async params => {
+        const newState = LanguageServerPolicy.#getCodeSuggestionsState(params);
         const changed = newState !== this.state;
         this.state = newState;
         this.engaged = Boolean(newState);
@@ -36,6 +39,7 @@ export class LanguageServerPolicy implements StatePolicy {
         if (changed) {
           this.#eventEmitter.fire(this.engaged);
         }
+        await this.#setChatState(params);
       }),
     );
   }
@@ -46,9 +50,20 @@ export class LanguageServerPolicy implements StatePolicy {
     this.#subscriptions.forEach(s => s.dispose());
   }
 
-  static #getState(newState: FeatureStateNotificationParams) {
+  static #getCodeSuggestionsState(newState: FeatureStateNotificationParams) {
     const featureState = newState.find(({ featureId }) => featureId === CODE_SUGGESTIONS);
 
     return featureState?.engagedChecks[0]?.checkId;
+  }
+
+  async #setChatState(newState: FeatureStateNotificationParams) {
+    const featureState = newState.find(({ featureId }) => featureId === CHAT);
+
+    const isChatEnabled = !featureState?.engagedChecks[0]?.checkId;
+    await vscode.commands.executeCommand(
+      'setContext',
+      'gitlab:chatAvailableForProject',
+      isChatEnabled,
+    );
   }
 }
