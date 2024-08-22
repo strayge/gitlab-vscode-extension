@@ -134,7 +134,7 @@
         },
         {
           "command": "gl.toggleCodeSuggestionsForLanguage",
-          "when": "config.gitlab.aiAssistedCodeSuggestions.enabled && activeEditor =~ /textFileEditor$/"
+          "when": "config.gitlab.duoCodeSuggestions.enabled && activeEditor =~ /textFileEditor$/"
         },
         {
           "command": "gl.runSecurityScan",
@@ -200,13 +200,13 @@
           "default": false,
           "description": "Turning on debug mode turns on better stack trace resolution (source maps) and shows more detailed logs. Restart the extension after enabling this option."
         },
-        "gitlab.aiAssistedCodeSuggestions.enabled": {
+        "gitlab.duoCodeSuggestions.enabled": {
           "description": "GitLab Duo Code Suggestions",
           "type": "boolean",
           "order": 0,
           "default": true
         },
-        "gitlab.aiAssistedCodeSuggestions.preferredAccount": {
+        "gitlab.duoCodeSuggestions.preferredAccount": {
           "description": "GitLab account to use for code completion",
           "type": "string",
           "default": null
@@ -216,7 +216,7 @@
           "type": "boolean",
           "default": true
         },
-        "gitlab.aiAssistedCodeSuggestions.enabledSupportedLanguages": {
+        "gitlab.duoCodeSuggestions.enabledSupportedLanguages": {
           "description": "Enable Code Suggestions for these languages.",
           "type": "object",
           "order": 1,
@@ -358,7 +358,7 @@
           },
           "additionalProperties": false
         },
-        "gitlab.aiAssistedCodeSuggestions.additionalLanguages": {
+        "gitlab.duoCodeSuggestions.additionalLanguages": {
           "description": "Additional languages to provide code suggestions for.",
           "type": "array",
           "order": 2,

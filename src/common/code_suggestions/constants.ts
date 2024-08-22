@@ -1,7 +1,7 @@
 export const MODEL_GATEWAY_AI_ASSISTED_CODE_SUGGESTIONS_API_URL =
   'https://codesuggestions.gitlab.com/v2/completions';
 export const GITLAB_AI_ASSISTED_CODE_SUGGESTIONS_API_PATH = '/code_suggestions/completions';
-export const AI_ASSISTED_CODE_SUGGESTIONS_CONFIG_NAMESPACE = 'gitlab.aiAssistedCodeSuggestions';
+export const AI_ASSISTED_CODE_SUGGESTIONS_CONFIG_NAMESPACE = 'gitlab.duoCodeSuggestions';
 export const NEW_CODE_SUGGESTION_GITLAB_RELEASE = '16.3.0';
 
 // this list matches predefined list in the model gateway

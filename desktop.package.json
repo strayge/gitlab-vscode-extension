@@ -763,7 +763,7 @@
           "default": true,
           "description": "Enable the \"All Project Merge Requests\" sidebar pane"
         },
-        "gitlab.aiAssistedCodeSuggestions.openTabsContext": {
+        "gitlab.duoCodeSuggestions.openTabsContext": {
           "type": "boolean",
           "default": true,
           "description": "Enable Open Tabs Context to improve Code Suggestions by sharing context across open tabs"
