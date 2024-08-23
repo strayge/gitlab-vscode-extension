@@ -30,7 +30,8 @@ describe('activateChat', () => {
       .mockReturnValueOnce('command2')
       .mockReturnValueOnce('command3')
       .mockReturnValueOnce('command4')
-      .mockReturnValueOnce('command5');
+      .mockReturnValueOnce('command5')
+      .mockReturnValueOnce('command6');
   });
 
   it('registers view provider', async () => {
@@ -68,6 +69,11 @@ describe('activateChat', () => {
     );
     expect(vscode.commands.registerCommand).toHaveBeenNthCalledWith(
       5,
+      'gl.fixCode',
+      expect.any(Function),
+    );
+    expect(vscode.commands.registerCommand).toHaveBeenNthCalledWith(
+      6,
       'gl.newChatConversation',
       expect.any(Function),
     );
@@ -77,6 +83,7 @@ describe('activateChat', () => {
     expect(context.subscriptions[3]).toEqual('command3');
     expect(context.subscriptions[4]).toEqual('command4');
     expect(context.subscriptions[5]).toEqual('command5');
+    expect(context.subscriptions[6]).toEqual('command6');
   });
 
   it('listens to the account changes', async () => {

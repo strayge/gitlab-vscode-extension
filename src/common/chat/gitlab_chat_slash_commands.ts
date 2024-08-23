@@ -30,10 +30,16 @@ const ExplainCommand: GitlabChatSlashCommand = {
   description: 'Explain the selected snippet.',
 };
 
+const FixCommand: GitlabChatSlashCommand = {
+  name: '/fix',
+  description: 'Fix the selected code snippet.',
+};
+
 export const defaultSlashCommands: GitlabChatSlashCommand[] = [
   ResetCommand,
   CleanCommand,
   TestsCommand,
   RefactorCommand,
+  FixCommand,
   ExplainCommand,
 ];

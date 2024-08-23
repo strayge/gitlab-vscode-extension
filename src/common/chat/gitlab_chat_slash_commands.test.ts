@@ -7,6 +7,7 @@ describe('GitLab Chat Slash Commands', () => {
       expect.objectContaining({ name: '/clear' }),
       expect.objectContaining({ name: '/tests' }),
       expect.objectContaining({ name: '/refactor' }),
+      expect.objectContaining({ name: '/fix' }),
       expect.objectContaining({ name: '/explain' }),
     ]);
   });

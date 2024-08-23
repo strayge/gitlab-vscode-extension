@@ -54,4 +54,12 @@ describe('generateTests', () => {
 
     expect(controller.processNewUserRecord).not.toHaveBeenCalled();
   });
+
+  it('does not create new "Generate tests" record if there is no selected text', async () => {
+    selectedTextValue = '';
+
+    await generateTests(controller);
+
+    expect(controller.processNewUserRecord).not.toHaveBeenCalled();
+  });
 });
