@@ -9,7 +9,8 @@ type ChatRecordType =
   | 'explainCode'
   | 'generateTests'
   | 'refactorCode'
-  | 'newConversation';
+  | 'newConversation'
+  | 'fixCode';
 
 type GitLabChatRecordAttributes = {
   chunkId?: number | null;

@@ -89,6 +89,11 @@
         "category": "GitLab Duo"
       },
       {
+        "command": "gl.fixCode",
+        "title": "Fix",
+        "category": "GitLab Duo"
+      },
+      {
         "command": "gl.newChatConversation",
         "title": "Start a new conversation",
         "category": "GitLab Duo Chat"
@@ -160,6 +165,11 @@
         },
         {
           "command": "gl.refactorCode",
+          "group": "navigation",
+          "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable && gitlab:chatAvailableForProject && editorHasSelection"
+        },
+        {
+          "command": "gl.fixCode",
           "group": "navigation",
           "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable && gitlab:chatAvailableForProject && editorHasSelection"
         }

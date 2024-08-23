@@ -55,4 +55,12 @@ describe('explainSelectedCode', () => {
 
     expect(controller.processNewUserRecord).not.toHaveBeenCalled();
   });
+
+  it('does not create new "Explain this code" record if there is no selected text', async () => {
+    selectedTextValue = '';
+
+    await explainSelectedCode(controller);
+
+    expect(controller.processNewUserRecord).not.toHaveBeenCalled();
+  });
 });

@@ -11,6 +11,7 @@ import {
   COMMAND_NEW_CHAT_CONVERSATION,
   newChatConversation,
 } from './commands/new_chat_conversation';
+import { COMMAND_FIX_CODE, fixCode } from './commands/fix_code';
 import { GitLabPlatformManagerForChat } from './get_platform_manager_for_chat';
 import { CHAT_SIDEBAR_VIEW_ID } from './gitlab_chat_view';
 import { COMMAND_REFACTOR_CODE, refactorCode } from './commands/refactor_code';
@@ -55,6 +56,9 @@ export const activateChat = async (
     }),
     vscode.commands.registerCommand(COMMAND_REFACTOR_CODE, async () => {
       await refactorCode(controller);
+    }),
+    vscode.commands.registerCommand(COMMAND_FIX_CODE, async () => {
+      await fixCode(controller);
     }),
     vscode.commands.registerCommand(COMMAND_NEW_CHAT_CONVERSATION, async () => {
       await newChatConversation(controller);

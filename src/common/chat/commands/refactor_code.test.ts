@@ -54,4 +54,12 @@ describe('refactor', () => {
 
     expect(controller.processNewUserRecord).not.toHaveBeenCalled();
   });
+
+  it('does not create new record if there is no selected text', async () => {
+    selectedTextValue = '';
+
+    await refactorCode(controller);
+
+    expect(controller.processNewUserRecord).not.toHaveBeenCalled();
+  });
 });
