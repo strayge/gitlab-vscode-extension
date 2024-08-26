@@ -2,7 +2,6 @@ import * as path from 'node:path';
 import * as fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import simpleGit from 'simple-git';
-// eslint-disable-next-line import/extensions
 import * as sharedConstants from '../test/integration/test_infrastructure/shared_constants.js';
 
 const { REMOTE, DEFAULT_VS_CODE_SETTINGS } = sharedConstants;
