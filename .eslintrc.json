@@ -37,5 +37,13 @@
         ]
       }
     ]
-  }
+  },
+  "overrides": [
+    {
+      "files": ["*.mjs"],
+      "rules": {
+        "import/extensions": ["error", "ignorePackages"]
+      }
+    }
+  ]
 }
