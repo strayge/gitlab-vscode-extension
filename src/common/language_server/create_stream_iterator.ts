@@ -1,5 +1,8 @@
 import { Disposable } from 'vscode';
-import { StreamingCompletionResponse, CancelStreaming } from '@gitlab-org/gitlab-lsp';
+import {
+  StreamingCompletionResponseNotificationType,
+  CancelStreamingNotificationType,
+} from '@gitlab-org/gitlab-lsp';
 import { BaseLanguageClient, CancellationToken } from 'vscode-languageclient';
 import { log } from '../log';
 
@@ -56,7 +59,7 @@ export const createStreamIterator = (
 
       // Cancel the Language Server stream
       // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      client.sendNotification(CancelStreaming, { id: streamId });
+      client.sendNotification(CancelStreamingNotificationType, { id: streamId });
 
       // Unset the loading icon
       onCancelDetached();
@@ -94,29 +97,32 @@ export const createStreamIterator = (
   if (cancellationToken) {
     subscriptions.push(
       cancellationToken.onCancellationRequested(async () => {
-        await client.sendNotification(CancelStreaming, { id: streamId });
+        await client.sendNotification(CancelStreamingNotificationType, { id: streamId });
         onNext({ completion: lastCompletion, done: true, canceled: true });
       }),
     );
   }
 
   subscriptions.push(
-    client.onNotification(StreamingCompletionResponse, ({ id, completion, done }) => {
-      if (id !== streamId) {
-        return;
-      }
+    client.onNotification(
+      StreamingCompletionResponseNotificationType,
+      ({ id, completion, done }) => {
+        if (id !== streamId) {
+          return;
+        }
 
-      let completionValue = completion || '';
+        let completionValue = completion || '';
 
-      if (!completionValue && done) {
-        completionValue = lastCompletion;
-      }
+        if (!completionValue && done) {
+          completionValue = lastCompletion;
+        }
 
-      onNext({
-        completion: completionValue,
-        done,
-      });
-    }),
+        onNext({
+          completion: completionValue,
+          done,
+        });
+      },
+    ),
   );
 
   return {
