@@ -4,7 +4,7 @@ const waitForPromptTitleToContain = async (prompt, title) => {
   await browser.waitUntil(
     async () => {
       const promptText = await prompt.getTitle();
-      return typeof promptText !== 'undefined' && promptText.includes(title);
+      return typeof promptText === 'string' && promptText.includes(title);
     },
     {
       timeout: 15000,

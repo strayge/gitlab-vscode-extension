@@ -2,12 +2,36 @@ import { browser } from '@wdio/globals';
 import { waitForPromptTitleToContain } from './command_palette_helpers.js';
 import { dismissAllNotifications, waitForNotification } from './notification_helpers.js';
 
+/**
+ * Executes the 'GitLab: Authenticate' command. Retries if extension is not loaded yet.
+ *
+ * @async
+ * @returns {prompt}
+ */
+const invokeAuthPrompt = async () => {
+  const workbench = await browser.getWorkbench();
+  let prompt;
+
+  await browser.waitUntil(
+    async () => {
+      prompt = await workbench.executeCommand('GitLab: Authenticate');
+
+      const promptText = await prompt.getTitle();
+      return typeof promptText === 'string' && promptText.includes('Select GitLab instance');
+    },
+    {
+      timeout: 15000,
+      timeoutMsg: `Command palette did not have 'GitLab: Authenticate' after 15 seconds".`,
+    },
+  );
+
+  return prompt;
+};
+
 export const selectPatAuthenticationAndOpenTokenInput = async () => {
   await dismissAllNotifications();
-  const workbench = await browser.getWorkbench();
-  const prompt = await workbench.executeCommand('GitLab: Authenticate');
 
-  await waitForPromptTitleToContain(prompt, 'Select GitLab instance');
+  const prompt = await invokeAuthPrompt();
   await prompt.selectQuickPick('https://gitlab.com');
 
   await waitForPromptTitleToContain(prompt, 'Select authentication method');
