@@ -1,3 +1,23 @@
+# [5.9.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.8.0...v5.9.0) (2024-08-28)
+
+
+### Bug Fixes
+
+* Add Code Suggestion State Check for Status Bar Icon ([ee2472a](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/ee2472a4fe0ab4f5a3896859030ac9d2e9d459bb))
+* Add missing tailwind styles for DuoChat ([09b1a98](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/09b1a987d6fe7795a2ca793d93d0044c0faa4f61))
+
+
+### Features
+
+* add /fix command for GitLab Duo chat ([384708a](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/384708a79f5e6927ac80f51c09a07f60d1b1177b))
+* Add cancelPrompt handlers for DuoChat ([2fadc14](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/2fadc149161a4e6ac7f4083dfff828fd4a32284c))
+* add new chat icon to activity bar ([50f54cd](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/50f54cdb7fe899a8e0e80fc7f36ce9e92d01584a))
+* add notification listener to open URLs ([929144c](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/929144cad55a07fe261f51bb3eee8aa05b83cff7))
+* Remove code suggestions request states from status bar ([52416ae](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/52416ae8895f831950a4b2707e005a3fd24783ee))
+* rename aiAssisted configuration namespace to duo ([9d55361](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/9d55361364c042f564f746b7b84d2e2a9565c848))
+
+
+
 # [5.8.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.7.1...v5.8.0) (2024-08-20)
 
 
