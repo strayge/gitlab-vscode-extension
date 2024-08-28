@@ -54,6 +54,11 @@ export class CodeSuggestionsStatusBarItem {
 
   updateCodeSuggestionsItem(state: VisibleCodeSuggestionsState) {
     if (!this.codeSuggestionsStatusBarItem) return;
+    if (
+      state === VisibleCodeSuggestionsState.LOADING ||
+      state === VisibleCodeSuggestionsState.ERROR
+    )
+      return;
 
     const newUiState = CODE_SUGGESTIONS_STATUSES[state];
 
