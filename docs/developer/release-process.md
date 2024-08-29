@@ -123,6 +123,8 @@ Perform the following steps to release a new version of the extension.
    ```
 
 1. Update the [Release section](#milestone-release-schedule) in the `group::editor extensions` current [milestone planning issue](https://gitlab.com/gitlab-org/editor-extensions/meta/-/issues/?label_name%5B%5D=Planning+Issue).
+1. If this is a [Regular release](#main-releases---two-per-milestone), open an MR to [update GitLab Workflow in the GitLab Web IDE project](https://gitlab.com/gitlab-org/gitlab-web-ide/-/blob/main/docs/dev/development_environment_setup.md?ref_type=heads#updating-gitlab-vscode-extension-project) to the new version.
+   - Before sending the MR to review, perform a smoke test of Workflow features (e.g. Code Suggestions, Duo Chat).
 
 ### Highlighting community contributions in the changelog
 
