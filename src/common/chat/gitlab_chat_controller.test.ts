@@ -6,6 +6,7 @@ import { GitLabEnvironment, GitLabPlatformManagerForChat } from './get_platform_
 import { GitLabChatRecord } from './gitlab_chat_record';
 import { SubmitFeedbackParams, submitFeedback } from './utils/submit_feedback';
 import { SPECIAL_MESSAGES } from './constants';
+import { AIContextManager } from './ai_context_manager';
 
 const apiMock = {
   processNewUserPrompt: jest.fn(),
@@ -41,13 +42,18 @@ jest.mock('./gitlab_chat_view', () => ({
 
 describe('GitLabChatController', () => {
   let controller: GitLabChatController;
+  const aiContextManager = createFakePartial<AIContextManager>({});
 
   beforeEach(() => {
     const platformManager = createFakePartial<GitLabPlatformManagerForChat>({
       getGitLabEnvironment: async () => GitLabEnvironment.GITLAB_COM,
     });
 
-    controller = new GitLabChatController(platformManager, {} as vscode.ExtensionContext);
+    controller = new GitLabChatController(
+      platformManager,
+      {} as vscode.ExtensionContext,
+      aiContextManager,
+    );
     apiMock.processNewUserPrompt = jest.fn().mockResolvedValue({
       aiAction: {
         errors: [],

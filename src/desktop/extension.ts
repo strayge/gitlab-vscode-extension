@@ -16,6 +16,7 @@ import { setupWebviews } from '../common/webview';
 import { createShowLsWebviewCommand } from '../common/webview/show_ls_webview';
 import { DUO_WORKFLOW_WEBVIEW_ID } from '../common/constants';
 import { runExtensionConfigurationMigrations } from '../common/utils/extension_configuration_migrations/migrations';
+import { AIContextManager } from '../common/chat/ai_context_manager';
 import * as openers from './commands/openers';
 import * as tokenInput from './accounts/remove_account';
 import { accountService } from './accounts/account_service';
@@ -300,6 +301,7 @@ export const activate = async (context: vscode.ExtensionContext) => {
   await extensionState.init(accountService, dependencyContainer.gitLabPlatformManager);
 
   let languageServerManager: LanguageServerManager | undefined;
+
   if (featureFlags.isEnabled(featureFlags.FeatureFlag.LanguageServer)) {
     languageServerManager = new LanguageServerManager(
       context,
@@ -316,6 +318,8 @@ export const activate = async (context: vscode.ExtensionContext) => {
 
   registerCommands(context, languageServerManager);
 
+  const aiContextManager = new AIContextManager(languageServerManager);
+
   // we don't want to hold the extension startup by waiting on VS Code and GitLab API
   doNotAwait(
     Promise.all([
@@ -326,7 +330,7 @@ export const activate = async (context: vscode.ExtensionContext) => {
       currentBranchRefresher.refresh(),
       pendingWebviewController.init(context),
       securityFindingWebviewController.init(context),
-      activateCommon(context, dependencyContainer, outputChannel),
+      activateCommon(context, dependencyContainer, outputChannel, aiContextManager),
     ]).catch(e => handleError(e)),
   );
 };

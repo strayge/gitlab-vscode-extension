@@ -3,7 +3,7 @@ import {
   SUGGESTION_ACCEPTED_COMMAND,
 } from '@gitlab-org/gitlab-lsp';
 import vscode from 'vscode';
-import { BaseLanguageClient } from 'vscode-languageclient';
+import { BaseLanguageClient, CancellationToken } from 'vscode-languageclient';
 import { CodeSuggestionsGutterIcon } from '../code_suggestions/code_suggestions_gutter_icon';
 import { CodeSuggestionsStateManager } from '../code_suggestions/code_suggestions_state_manager';
 import { CodeSuggestionsStatusBarItem } from '../code_suggestions/code_suggestions_status_bar_item';
@@ -152,5 +152,32 @@ export class LanguageServerManager implements WebviewInfoProvider {
     }
     this.#subscriptions = [];
     await this.startLanguageServer();
+  }
+
+  /**
+   * Sends a request to the language server.
+   * Returns undefined if the client is not initialized.
+   */
+  async sendRequest<R>(
+    method: string,
+    param?: unknown,
+    token?: CancellationToken,
+  ): Promise<undefined | R> {
+    if (!this.#client) {
+      return undefined;
+    }
+    return this.#client.sendRequest<R>(method, param, token);
+  }
+
+  /**
+   * Sends a notification to the language server.
+   * Returns undefined if the client is not initialized.
+   */
+  async sendNotification(method: string, param?: unknown): Promise<undefined | true> {
+    if (!this.#client) {
+      return undefined;
+    }
+    await this.#client.sendNotification(method, param);
+    return true;
   }
 }

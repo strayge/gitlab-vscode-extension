@@ -13,11 +13,13 @@ import { activateChat } from './chat/gitlab_chat';
 import { setupTelemetry } from './snowplow/setup_telemetry';
 import { DependencyContainer } from './dependency_container';
 import { setupVersionCheck } from './gitlab/check_version';
+import { AIContextManager } from './chat/ai_context_manager';
 
 export const activateCommon = async (
   context: vscode.ExtensionContext,
   container: DependencyContainer,
   outputChannel: vscode.OutputChannel,
+  aiContextManager: AIContextManager,
 ) => {
   setupTelemetry(container.gitLabTelemetryEnvironment);
 
@@ -37,5 +39,5 @@ export const activateCommon = async (
     context.subscriptions.push(vscode.commands.registerCommand(cmdName, cmd));
   });
 
-  await activateChat(context, container.gitLabPlatformManager);
+  await activateChat(context, container.gitLabPlatformManager, aiContextManager);
 };
