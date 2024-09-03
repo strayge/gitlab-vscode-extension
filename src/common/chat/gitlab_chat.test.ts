@@ -4,6 +4,7 @@ import { createFakePartial } from '../test_utils/create_fake_partial';
 import { activateChat } from './gitlab_chat';
 import { GitLabChatController } from './gitlab_chat_controller';
 import { isDuoChatAvailable } from './utils/chat_availability_utils';
+import { AIContextManager } from './ai_context_manager';
 
 jest.mock('vscode');
 jest.mock('./utils/chat_availability_utils');
@@ -11,6 +12,7 @@ jest.mock('./utils/chat_availability_utils');
 describe('activateChat', () => {
   let context: vscode.ExtensionContext;
   let gitlabPlatformManager: GitLabPlatformManager;
+  const aiContextManager = createFakePartial<AIContextManager>({});
 
   beforeEach(() => {
     gitlabPlatformManager = createFakePartial<GitLabPlatformManager>({
@@ -35,7 +37,7 @@ describe('activateChat', () => {
   });
 
   it('registers view provider', async () => {
-    await activateChat(context, gitlabPlatformManager);
+    await activateChat(context, gitlabPlatformManager, aiContextManager);
 
     expect(vscode.window.registerWebviewViewProvider).toHaveBeenCalledWith(
       'gl.chatView',
@@ -44,7 +46,7 @@ describe('activateChat', () => {
   });
 
   it('registers commands', async () => {
-    await activateChat(context, gitlabPlatformManager);
+    await activateChat(context, gitlabPlatformManager, aiContextManager);
 
     expect(vscode.commands.registerCommand).toHaveBeenNthCalledWith(
       1,
@@ -89,7 +91,7 @@ describe('activateChat', () => {
   it('listens to the account changes', async () => {
     jest.mocked(isDuoChatAvailable).mockResolvedValueOnce(true);
 
-    await activateChat(context, gitlabPlatformManager);
+    await activateChat(context, gitlabPlatformManager, aiContextManager);
     expect(gitlabPlatformManager.onAccountChange).toHaveBeenCalled();
   });
 
@@ -100,7 +102,7 @@ describe('activateChat', () => {
     ])('is %s when isDuoChatAvailable is %s', async (available, expected) => {
       jest.mocked(isDuoChatAvailable).mockResolvedValueOnce(available);
 
-      await activateChat(context, gitlabPlatformManager);
+      await activateChat(context, gitlabPlatformManager, aiContextManager);
       expect(vscode.commands.executeCommand).toHaveBeenCalledWith(
         'setContext',
         'gitlab:chatAvailable',

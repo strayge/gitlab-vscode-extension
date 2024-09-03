@@ -16,6 +16,7 @@ import { GitLabPlatformManagerForChat } from './get_platform_manager_for_chat';
 import { CHAT_SIDEBAR_VIEW_ID } from './gitlab_chat_view';
 import { COMMAND_REFACTOR_CODE, refactorCode } from './commands/refactor_code';
 import { isDuoChatAvailable } from './utils/chat_availability_utils';
+import { AIContextManager } from './ai_context_manager';
 
 const setChatAvailable = async (manager: GitLabPlatformManager) => {
   await vscode.commands.executeCommand(
@@ -28,9 +29,10 @@ const setChatAvailable = async (manager: GitLabPlatformManager) => {
 export const activateChat = async (
   context: vscode.ExtensionContext,
   manager: GitLabPlatformManager,
+  aiContextManager: AIContextManager,
 ) => {
   const platformManagerForChat = new GitLabPlatformManagerForChat(manager);
-  const controller = new GitLabChatController(platformManagerForChat, context);
+  const controller = new GitLabChatController(platformManagerForChat, context, aiContextManager);
 
   await setChatAvailable(manager);
 

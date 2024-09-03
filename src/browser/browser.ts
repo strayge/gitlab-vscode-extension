@@ -7,6 +7,7 @@ import { CodeSuggestions } from '../common/code_suggestions/code_suggestions';
 import { setupWebviews } from '../common/webview';
 import { WEB_IDE_EXTENSION_ID, WebIDEExtension } from '../common/platform/web_ide';
 import { runExtensionConfigurationMigrations } from '../common/utils/extension_configuration_migrations/migrations';
+import { AIContextManager } from '../common/chat/ai_context_manager';
 import { browserLanguageClientFactory } from './language_server/browser_language_client_factory';
 import { createDependencyContainer } from './dependency_container_browser';
 
@@ -28,7 +29,9 @@ export const activate = async (context: vscode.ExtensionContext) => {
   await vscode.commands.executeCommand('setContext', 'gitlab:noAccount', false);
   await vscode.commands.executeCommand('setContext', 'gitlab:validState', true);
 
-  await activateCommon(context, dependencyContainer, outputChannel);
+  // TODO: integrate language server into web IDE duo chat
+  const aiContextManager = new AIContextManager();
+  await activateCommon(context, dependencyContainer, outputChannel, aiContextManager);
 
   if (featureFlags.isEnabled(featureFlags.FeatureFlag.LanguageServerWebIDE)) {
     const manager = new LanguageServerManager(

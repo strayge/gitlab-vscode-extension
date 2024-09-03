@@ -6,6 +6,7 @@ import { GitLabChatView, ViewEmittedMessage } from './gitlab_chat_view';
 import { GitLabChatApi } from './gitlab_chat_api';
 import { GitLabPlatformManagerForChat } from './get_platform_manager_for_chat';
 import { submitFeedback } from './utils/submit_feedback';
+import { AIContextManager } from './ai_context_manager';
 
 export class GitLabChatController implements vscode.WebviewViewProvider {
   readonly chatHistory: GitLabChatRecord[];
@@ -18,7 +19,13 @@ export class GitLabChatController implements vscode.WebviewViewProvider {
 
   readonly #manager: GitLabPlatformManagerForChat;
 
-  constructor(manager: GitLabPlatformManagerForChat, context: vscode.ExtensionContext) {
+  readonly #aiContextManager: AIContextManager;
+
+  constructor(
+    manager: GitLabPlatformManagerForChat,
+    context: vscode.ExtensionContext,
+    aiContextManager: AIContextManager,
+  ) {
     this.chatHistory = [];
     this.#canceledPromptRequestIds = [];
     this.#api = new GitLabChatApi(manager, this.#canceledPromptRequestIds);
@@ -26,6 +33,7 @@ export class GitLabChatController implements vscode.WebviewViewProvider {
     this.#view.onViewMessage(this.viewMessageHandler.bind(this));
     this.#view.onDidBecomeVisible(this.#restoreHistory.bind(this));
     this.#manager = manager;
+    this.#aiContextManager = aiContextManager;
   }
 
   async resolveWebviewView(webviewView: vscode.WebviewView) {

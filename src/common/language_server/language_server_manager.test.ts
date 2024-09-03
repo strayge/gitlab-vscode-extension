@@ -60,6 +60,7 @@ describe('LanguageServerManager', () => {
     client = createFakePartial<BaseLanguageClient>({
       stop: jest.fn(),
       sendNotification: jest.fn(),
+      sendRequest: jest.fn(),
     });
 
     languageClientFactory = createFakePartial<LanguageClientFactory>({
@@ -193,6 +194,60 @@ describe('LanguageServerManager', () => {
     it('reinitializes the language server', () => {
       expect(languageClientFactory.createLanguageClient).toHaveBeenCalledTimes(2);
       expect(clientWrapper.initAndStart).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  describe('sendRequest and sendNotification with uninitialized client', () => {
+    let uninitializedLanguageServerManager: LanguageServerManager;
+
+    beforeEach(() => {
+      uninitializedLanguageServerManager = new LanguageServerManager(
+        context,
+        languageClientFactory,
+        dependencyContainer,
+      );
+    });
+
+    it('sendRequest returns undefined if client is not initialized', async () => {
+      const result = await uninitializedLanguageServerManager.sendRequest('testMethod');
+      expect(result).toBeUndefined();
+    });
+
+    it('sendNotification returns undefined if client is not initialized', async () => {
+      const result = await uninitializedLanguageServerManager.sendNotification('testNotification');
+      expect(result).toBeUndefined();
+    });
+  });
+
+  describe('sendRequest', () => {
+    it('sends request to the client if initialized', async () => {
+      const mockResponse = { data: 'test' };
+      jest.mocked(client.sendRequest).mockResolvedValue(mockResponse);
+
+      const result = await languageServerManager.sendRequest('testMethod', { param: 'value' });
+
+      expect(client.sendRequest).toHaveBeenCalledWith('testMethod', { param: 'value' }, undefined);
+      expect(result).toEqual(mockResponse);
+    });
+
+    it('passes cancellation token to the client', async () => {
+      const mockToken = {} as vscode.CancellationToken;
+      await languageServerManager.sendRequest('testMethod', { param: 'value' }, mockToken);
+
+      expect(client.sendRequest).toHaveBeenCalledWith('testMethod', { param: 'value' }, mockToken);
+    });
+  });
+
+  describe('sendNotification', () => {
+    it('sends notification to the client if initialized', async () => {
+      jest.mocked(client.sendNotification).mockResolvedValue(undefined);
+
+      const result = await languageServerManager.sendNotification('testNotification', {
+        param: 'value',
+      });
+
+      expect(client.sendNotification).toHaveBeenCalledWith('testNotification', { param: 'value' });
+      expect(result).toBe(true);
     });
   });
 });
