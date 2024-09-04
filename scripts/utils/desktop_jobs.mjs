@@ -39,6 +39,7 @@ export async function buildExtension(args = [], signal) {
       '--platform=node',
       '--target=node18.17',
       '--sourcemap',
+      '--loader:.html=text',
       ...args,
     ],
     { cancelSignal: signal },
