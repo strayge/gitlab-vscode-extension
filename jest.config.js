@@ -24,6 +24,7 @@ module.exports = {
   transformIgnorePatterns: ['/node_modules/(?!(@anycable/core|nanoevents)/)'],
   transform: {
     '/node_modules/(@anycable/core|nanoevents).+\\.(js|ts)$': 'ts-jest',
+    '^.+\\.html?$': '<rootDir>/jest_html_transformer.js',
   },
   testEnvironment: 'node',
 };

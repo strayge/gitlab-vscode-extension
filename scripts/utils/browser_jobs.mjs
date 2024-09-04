@@ -28,6 +28,7 @@ async function buildExtension(args = [], signal) {
       '--external:path',
       '--format=cjs',
       '--sourcemap',
+      '--loader:.html=text',
       ...args,
     ],
     { cancelSignal: signal },
