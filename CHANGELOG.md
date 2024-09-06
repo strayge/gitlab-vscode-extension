@@ -1,3 +1,17 @@
+# [5.10.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.9.1...v5.10.0) (2024-09-06)
+
+
+### Bug Fixes
+
+* Use metadata.featureFlags gql field for instance feature flags ([ba3b3b0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/ba3b3b0de64e737a9cf8be8cf354803bec213985))
+
+
+### Features
+
+* implement inserting code snippets ([7a80e20](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/7a80e20c70558bd1ba22304a20f98fe20a1a36b8))
+
+
+
 ## [5.9.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.9.0...v5.9.1) (2024-09-04)
 
 
