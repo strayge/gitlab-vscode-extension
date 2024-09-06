@@ -162,6 +162,15 @@ export default {
     isSpecialMessage(prompt) {
       return Object.values(MESSAGES_WITHOUT_RESPONSES).includes(prompt);
     },
+    onInsertCodeSnippet(event) {
+      const snippet = event.detail.code;
+      window.vsCodeApi.postMessage({
+        eventType: 'insertCodeSnippet',
+        data: {
+          snippet,
+        },
+      });
+    },
   },
 };
 </script>
@@ -173,10 +182,12 @@ export default {
     :predefined-prompts="$options.i18n.predefinedPrompts"
     :slash-commands="slashCommands"
     :badge-title="null"
+    :enable-code-insertion="true"
     :canceled-request-ids="canceledPromptRequestIds"
     @chat-cancel="onChatCancel"
     @send-chat-prompt="onSendChatPrompt"
     @track-feedback="onTrackFeedback"
+    @insert-code-snippet="onInsertCodeSnippet"
   />
 </template>
 <style lang="scss">

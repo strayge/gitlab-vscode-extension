@@ -171,4 +171,5 @@ module.exports = {
   InlayHint: jest.fn(),
   CancellationError: jest.fn(),
   QuickPickItemKind: { Separator: -1 },
+  SnippetString: jest.fn(),
 };
