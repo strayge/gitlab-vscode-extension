@@ -49,6 +49,27 @@ export const createConfigurationChangeTrigger = () => {
   };
 };
 
+export const createActiveColorThemeChangeTrigger = () => {
+  const triggers: ((e: vscode.ColorTheme) => void)[] = [];
+
+  jest.mocked(vscode.window.onDidChangeActiveColorTheme).mockImplementation(listener => {
+    triggers.push(listener);
+    return { dispose: () => {} };
+  });
+
+  return async (e: vscode.ColorTheme) => {
+    if (!triggers.length) {
+      throw new Error('no setting change listeners were registered');
+    }
+
+    await Promise.all(
+      triggers.map(async trigger => {
+        await trigger(e);
+      }),
+    );
+  };
+};
+
 export const createActiveTextEditorChangeTrigger = () => {
   let triggerTextEditorChange: ((te: vscode.TextEditor) => Promise<void> | void) | undefined;
 

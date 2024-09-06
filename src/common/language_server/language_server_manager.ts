@@ -25,12 +25,13 @@ import {
   showDuoQuickPickMenu,
 } from '../duo_quick_pick/commands/show_quick_pick_menu';
 import { WebviewInfo, WebviewInfoProvider } from '../webview/webview_info_provider';
+import { WebviewThemePublisher, Theme } from '../webview/theme/types';
 import { LanguageClientFactory } from './client_factory';
 import { getClientContext } from './get_client_context';
 import { LanguageClientMiddleware } from './language_client_middleware';
 import { LanguageClientWrapper } from './language_client_wrapper';
 
-export class LanguageServerManager implements WebviewInfoProvider {
+export class LanguageServerManager implements WebviewInfoProvider, WebviewThemePublisher {
   #client: BaseLanguageClient | undefined;
 
   #wrapper: LanguageClientWrapper | undefined;
@@ -139,6 +140,14 @@ export class LanguageServerManager implements WebviewInfoProvider {
         'Language Server client is not initialized. The manager cannot provide webview info',
       );
     return this.#client.sendRequest<WebviewInfo[]>('$/gitlab/webview-metadata');
+  }
+
+  publishWebviewTheme(theme: Theme): Promise<void> {
+    if (!this.#client) {
+      throw new Error('Language Server client is not initialized. Cannot publish webview theme.');
+    }
+
+    return this.#client.sendNotification('$/gitlab/theme/didChangeTheme', theme);
   }
 
   public async restartLanguageServer() {

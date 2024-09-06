@@ -50,6 +50,7 @@ module.exports = {
     onDidChangeVisibleTextEditors: jest.fn(),
     onDidChangeTextEditorVisibleRanges: jest.fn(),
     onDidChangeActiveTextEditor: jest.fn(),
+    onDidChangeActiveColorTheme: jest.fn(),
     createWebviewPanel: jest.fn(),
     showTextDocument: jest.fn(),
     tabGroups: {
@@ -57,6 +58,7 @@ module.exports = {
       all: [],
     },
     createTextEditorDecorationType: jest.fn(),
+    registerWebviewViewProvider: jest.fn(),
   },
   commands: {
     executeCommand: jest.fn(),
