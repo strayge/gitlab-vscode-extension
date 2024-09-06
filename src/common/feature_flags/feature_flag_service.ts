@@ -3,9 +3,14 @@ import { gql } from 'graphql-request';
 import { log } from '../log';
 import { CONFIG_NAMESPACE } from '../constants';
 import { GraphQLRequest } from '../platform/web_ide';
-import { GitLabPlatformManager, GitLabPlatformForAccount } from '../platform/gitlab_platform';
+import { GitLabPlatformManager } from '../platform/gitlab_platform';
 import { getExtensionConfiguration } from '../utils/extension_configuration';
-import { FEATURE_FLAGS_DEFAULT_VALUES, FeatureFlag, InstanceFeatureFlag } from './constants';
+import {
+  FEATURE_FLAGS_DEFAULT_VALUES,
+  FeatureFlag,
+  INSTANCE_FEATURE_FLAGS,
+  InstanceFeatureFlag,
+} from './constants';
 
 export { FeatureFlag, InstanceFeatureFlag, FEATURE_FLAGS_DEFAULT_VALUES } from './constants';
 
@@ -20,32 +25,39 @@ export function isEnabled(feature: FeatureFlag): boolean {
 const setFeatureFlagContext = (name: string, enabled: boolean) =>
   vscode.commands.executeCommand('setContext', `gitlab.featureFlags.${name}`, enabled);
 
-const queryGetInstanceFlagState = gql`
-  query featureFlagsEnabled($name: String!) {
-    featureFlagEnabled(name: $name)
+const queryGetInstanceFlags = gql`
+  query featureFlagsEnabled($names: [String!]!) {
+    metadata {
+      featureFlags(names: $names) {
+        enabled
+        name
+      }
+    }
   }
 `;
 
-const getInstanceFeatureFlagRequest = (
-  feature: InstanceFeatureFlag | FeatureFlag,
-): GraphQLRequest<InstanceFeatureFlagStateResponseType> => {
+export type InstanceFeatureFlagsResponseType = {
+  metadata?: {
+    featureFlags: { enabled: boolean; name: string }[];
+  };
+};
+
+export const getInstanceFeatureFlagsRequest = (
+  featureNames: InstanceFeatureFlag[],
+): GraphQLRequest<InstanceFeatureFlagsResponseType> => {
   return {
     type: 'graphql',
-    query: queryGetInstanceFlagState,
+    query: queryGetInstanceFlags,
     variables: {
-      name: feature,
+      names: featureNames,
     },
   };
 };
 
-export type InstanceFeatureFlagStateResponseType = {
-  featureFlagEnabled: boolean;
-};
-
 export class FeatureFlagService implements vscode.Disposable {
-  #manager: GitLabPlatformManager;
+  readonly #manager: GitLabPlatformManager;
 
-  #disposables: vscode.Disposable[] = [];
+  readonly #disposables: vscode.Disposable[] = [];
 
   constructor(manager: GitLabPlatformManager) {
     this.#manager = manager;
@@ -53,7 +65,7 @@ export class FeatureFlagService implements vscode.Disposable {
     this.#disposables.push(
       vscode.workspace.onDidChangeConfiguration(async event => {
         if (event.affectsConfiguration(CONFIG_NAMESPACE)) {
-          await this.#updateFeatureFlagContext();
+          this.#updateLocalFeatureFlags();
         }
       }),
       this.#manager.onAccountChange(async () => {
@@ -63,13 +75,9 @@ export class FeatureFlagService implements vscode.Disposable {
   }
 
   async init() {
-    await this.#updateFeatureFlagContext();
-    return this;
-  }
-
-  async #updateFeatureFlagContext() {
     this.#updateLocalFeatureFlags();
     await this.#updateInstanceFeatureFlags();
+    return this;
   }
 
   #updateLocalFeatureFlags() {
@@ -79,34 +87,39 @@ export class FeatureFlagService implements vscode.Disposable {
   }
 
   async #updateInstanceFeatureFlags() {
-    const instanceFlags = Object.values(InstanceFeatureFlag);
-    const platform = await this.#manager?.getForActiveAccount(false);
-    if (!platform) {
-      // disable all flags
-      instanceFlags.forEach(async feature => setFeatureFlagContext(feature, false));
-      return;
-    }
+    const values = await this.#fetchInstanceFeatureFlags(INSTANCE_FEATURE_FLAGS);
 
-    await Promise.all(
-      instanceFlags.map(async f => {
-        const enabled = await this.#isInstanceFlagEnabled(f, platform);
-        await setFeatureFlagContext(f, enabled);
+    return Promise.all(
+      INSTANCE_FEATURE_FLAGS.map(flag => {
+        const enabled = Boolean(values[flag]);
+
+        return setFeatureFlagContext(flag, enabled);
       }),
     );
   }
 
-  async #isInstanceFlagEnabled(
-    feature: InstanceFeatureFlag,
-    platform: GitLabPlatformForAccount,
-  ): Promise<boolean> {
+  async #fetchInstanceFeatureFlags(flags: InstanceFeatureFlag[]): Promise<Record<string, boolean>> {
+    // TODO: We need to check for GitLab instance version 17.4 here
+    const platform = await this.#manager.getForActiveAccount(false);
+
+    if (!platform) {
+      return {};
+    }
+
     try {
-      const { featureFlagEnabled } = await platform.fetchFromApi(
-        getInstanceFeatureFlagRequest(feature),
+      const response = await platform.fetchFromApi(getInstanceFeatureFlagsRequest(flags));
+
+      if (!response.metadata) {
+        return {};
+      }
+
+      return Object.fromEntries(
+        response.metadata.featureFlags.map(({ name, enabled }) => [name, enabled]),
       );
-      return featureFlagEnabled;
     } catch (e) {
       log.error(e);
-      return false;
+
+      return {};
     }
   }
 
