@@ -54,6 +54,13 @@ interface FeedbackMessage {
   };
 }
 
+interface InsertCodeSnippetMessage {
+  eventType: 'insertCodeSnippet';
+  data?: {
+    snippet: string | null;
+  };
+}
+
 interface WebViewInitialStateInterface {
   slashCommands: GitlabChatSlashCommand[];
 }
@@ -62,6 +69,7 @@ export type ViewEmittedMessage =
   | NewPromptMessage
   | FeedbackMessage
   | CleanChatMessage
+  | InsertCodeSnippetMessage
   | CancelPromptMessage;
 
 export class GitLabChatView {

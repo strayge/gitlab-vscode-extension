@@ -292,6 +292,50 @@ describe('GitLabChatController', () => {
   });
 
   describe('viewMessageHandler', () => {
+    describe('insertCodeSnippet', () => {
+      beforeEach(() => {
+        vscode.window.activeTextEditor = createFakePartial<vscode.TextEditor>({
+          insertSnippet: jest.fn(),
+        });
+      });
+      it('calls insertCodeSnippet when data is present', async () => {
+        const snippet = 'const example = "test";';
+        await controller.viewMessageHandler({
+          eventType: 'insertCodeSnippet',
+          data: {
+            snippet,
+          },
+        });
+
+        expect(vscode.window.activeTextEditor?.insertSnippet).toHaveBeenCalledWith(
+          new vscode.SnippetString(snippet),
+        );
+      });
+
+      it('does not call insertCodeSnippet when no data is present', async () => {
+        await controller.viewMessageHandler({
+          eventType: 'insertCodeSnippet',
+        });
+
+        expect(vscode.window.activeTextEditor?.insertSnippet).not.toHaveBeenCalled();
+      });
+
+      it('shows warning message when there is no active editor', async () => {
+        const snippet = 'const example = "test";';
+        vscode.window.activeTextEditor = undefined;
+
+        await controller.viewMessageHandler({
+          eventType: 'insertCodeSnippet',
+          data: {
+            snippet,
+          },
+        });
+
+        expect(vscode.window.showWarningMessage).toHaveBeenCalledWith(
+          "There's no active editor to insert the snippet into.",
+        );
+      });
+    });
     describe('trackFeedback', () => {
       it('calls submitFeedback when data is present', async () => {
         const expected: SubmitFeedbackParams = {

@@ -99,5 +99,27 @@ describe('Duo Chat Vue app', () => {
         });
       },
     );
+
+    it('correctly sends insert code snippet event', () => {
+      createComponent();
+      const duoChat = findDuoChat();
+
+      const codeSnippet = 'const foo = 42';
+      duoChat.vm.$emit(
+        'insert-code-snippet',
+        new CustomEvent('insert-code-snippet', {
+          detail: {
+            code: codeSnippet,
+          },
+        }),
+      );
+
+      expect(vsCodeApi.postMessage).toHaveBeenCalledWith({
+        eventType: 'insertCodeSnippet',
+        data: {
+          snippet: codeSnippet,
+        },
+      });
+    });
   });
 });

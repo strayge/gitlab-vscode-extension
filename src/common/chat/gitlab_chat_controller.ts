@@ -71,6 +71,21 @@ export class GitLabChatController implements vscode.WebviewViewProvider {
 
         break;
       }
+      case 'insertCodeSnippet': {
+        if (message.data && message.data.snippet) {
+          if (!vscode.window.activeTextEditor) {
+            await vscode.window.showWarningMessage(
+              "There's no active editor to insert the snippet into.",
+            );
+            return;
+          }
+          await vscode.window.activeTextEditor.insertSnippet(
+            new vscode.SnippetString(message.data.snippet),
+          );
+        }
+
+        break;
+      }
       case 'cleanChat':
         try {
           const res = await this.#api.cleanChat();
