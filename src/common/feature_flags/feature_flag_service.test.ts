@@ -1,26 +1,39 @@
+import { mapKeys, mapValues } from 'lodash';
 import * as vscode from 'vscode';
 import {
   ExtensionConfiguration,
   getExtensionConfiguration,
 } from '../utils/extension_configuration';
 import { createFakePartial } from '../test_utils/create_fake_partial';
-import { GitLabPlatformManager } from '../platform/gitlab_platform';
+import { GitLabPlatformForAccount, GitLabPlatformManager } from '../platform/gitlab_platform';
 import { gitlabPlatformForAccount } from '../test_utils/entities';
+import {
+  createFakeFetchFromApi,
+  FakeRequestHandler,
+} from '../test_utils/create_fake_fetch_from_api';
 import {
   FeatureFlagService,
   isEnabled,
   FeatureFlag,
-  InstanceFeatureFlag,
   FEATURE_FLAGS_DEFAULT_VALUES,
+  getInstanceFeatureFlagsRequest,
 } from './feature_flag_service';
+import { INSTANCE_FEATURE_FLAGS } from './constants';
 
 jest.mock('../utils/extension_configuration');
 
-const waitForPromises = () => new Promise(process.nextTick);
+const VSCODE_CONTEXT_DEFAULT_LOCAL_FLAGS = mapKeys(
+  FEATURE_FLAGS_DEFAULT_VALUES,
+  (_, name) => `gitlab.featureFlags.${name}`,
+);
+const VSCODE_CONTEXT_DEFAULT_INSTANCE_FLAGS = Object.fromEntries(
+  INSTANCE_FEATURE_FLAGS.map(name => [`gitlab.featureFlags.${name}`, false]),
+);
 
 describe('feature_flags/index', () => {
+  let platform: GitLabPlatformForAccount;
+  let platformManager: GitLabPlatformManager;
   let featureFlagService: FeatureFlagService;
-  let platformManager: GitLabPlatformManager | null;
 
   const mockExtensionConfiguration = (featureFlags = {}) => {
     jest.mocked(getExtensionConfiguration).mockReturnValue(
@@ -33,18 +46,55 @@ describe('feature_flags/index', () => {
     );
   };
 
-  const createPlatformManager = (apiMock = jest.fn()) => {
-    return createFakePartial<GitLabPlatformManager>({
-      onAccountChange: jest.fn(),
-      getForActiveAccount: jest.fn().mockReturnValue({
-        ...gitlabPlatformForAccount,
-        fetchFromApi: apiMock,
-      }),
-    });
+  const setupFetchHandlers = (...requestHandlers: FakeRequestHandler<unknown>[]) => {
+    platform = {
+      ...platform,
+      fetchFromApi: createFakeFetchFromApi(...requestHandlers),
+    };
   };
 
-  afterEach(() => {
-    platformManager = null;
+  const getVSCodeContext = () => {
+    const actualCalls = jest.mocked(vscode.commands.executeCommand).mock.calls;
+    const entries = actualCalls
+      .filter(([command]) => command === 'setContext')
+      .map(([, name, value]) => [name, value]);
+
+    return Object.fromEntries(entries);
+  };
+
+  const triggerDidChangeConfiguration = (e: vscode.ConfigurationChangeEvent) => {
+    const promises = jest
+      .mocked(vscode.workspace.onDidChangeConfiguration)
+      .mock.calls.map(([listener]) => listener(e));
+
+    return Promise.all(promises);
+  };
+
+  const triggerOnAccountChange = () => {
+    const promises = jest
+      .mocked(platformManager.onAccountChange)
+      .mock.calls.map(([listener]) => listener());
+
+    return Promise.all(promises);
+  };
+
+  beforeEach(() => {
+    mockExtensionConfiguration();
+
+    platform = gitlabPlatformForAccount;
+
+    platformManager = createFakePartial<GitLabPlatformManager>({
+      onAccountChange: jest.fn(),
+      getForActiveAccount: jest.fn().mockImplementation(() => Promise.resolve(platform)),
+    });
+
+    featureFlagService = new FeatureFlagService(platformManager);
+  });
+
+  // PLEASE NOTE: We can only query 20 flags at a time so this list shouldn't grow past that.
+  // https://gitlab.com/gitlab-org/gitlab/-/blob/933b5643feebe1feb471be2652d98497c17bc65b/app/graphql/resolvers/app_config/gitlab_instance_feature_flags_resolver.rb#L7
+  it('should not have more than 20 instance flags', () => {
+    expect(INSTANCE_FEATURE_FLAGS.length).toBeLessThanOrEqual(20);
   });
 
   describe('isEnabled', () => {
@@ -68,112 +118,82 @@ describe('feature_flags/index', () => {
   });
 
   describe('FeatureFlagService', () => {
-    it('sets a special context with both the local and instance-level feature flag state', async () => {
-      mockExtensionConfiguration({ [FeatureFlag.TestFlag]: true });
-      platformManager = createPlatformManager();
-      featureFlagService = new FeatureFlagService(platformManager);
-      await featureFlagService.init();
+    describe('with instance flags set', () => {
+      beforeEach(() => {
+        mockExtensionConfiguration({ [FeatureFlag.TestFlag]: true });
+        setupFetchHandlers({
+          request: getInstanceFeatureFlagsRequest(INSTANCE_FEATURE_FLAGS),
+          response: {
+            metadata: {
+              featureFlags: INSTANCE_FEATURE_FLAGS.map(name => ({ name, enabled: true })),
+            },
+          },
+        });
+      });
 
-      Object.values(FeatureFlag).forEach(feature => {
-        expect(vscode.commands.executeCommand).toHaveBeenCalledWith(
-          'setContext',
-          `gitlab.featureFlags.${feature}`,
-          isEnabled(feature as FeatureFlag),
-        );
+      it('sets the local and instance-level feature flag state', async () => {
+        expect(getVSCodeContext()).toEqual({});
+
+        await featureFlagService.init();
+
+        expect(getVSCodeContext()).toEqual({
+          ...VSCODE_CONTEXT_DEFAULT_LOCAL_FLAGS,
+          ...mapValues(VSCODE_CONTEXT_DEFAULT_INSTANCE_FLAGS, () => true),
+          'gitlab.featureFlags.testflag': true,
+        });
       });
     });
 
-    it('sets a special context with instance-level feature flag state', async () => {
-      mockExtensionConfiguration({ [FeatureFlag.TestFlag]: true });
-      platformManager = createPlatformManager(
-        jest.fn().mockResolvedValue({
-          featureFlagEnabled: 'blah-blah',
-        }),
-      );
-      featureFlagService = new FeatureFlagService(platformManager);
-      await featureFlagService.init();
-      await waitForPromises();
+    describe('with instance flags response empty', () => {
+      beforeEach(() => {
+        setupFetchHandlers({
+          request: getInstanceFeatureFlagsRequest(INSTANCE_FEATURE_FLAGS),
+          response: {
+            metadata: {
+              featureFlags: [],
+            },
+          },
+        });
+      });
 
-      Object.values(InstanceFeatureFlag).forEach(feature => {
-        expect(vscode.commands.executeCommand).toHaveBeenCalledWith(
-          'setContext',
-          `gitlab.featureFlags.${feature}`,
-          'blah-blah',
-        );
+      it('sets the local and instance-level feature flag state', async () => {
+        await featureFlagService.init();
+
+        expect(getVSCodeContext()).toEqual({
+          ...VSCODE_CONTEXT_DEFAULT_LOCAL_FLAGS,
+          ...VSCODE_CONTEXT_DEFAULT_INSTANCE_FLAGS,
+        });
       });
     });
 
     describe('when a feature flag setting changes', () => {
-      let onDidChangeConfigurationListener: (e: vscode.ConfigurationChangeEvent) => unknown;
+      it('when affectsConfiguration is false, it does nothing', async () => {
+        await featureFlagService.init();
+        jest.mocked(vscode.commands.executeCommand).mockClear();
 
-      beforeEach(() => {
-        jest.mocked(vscode.workspace.onDidChangeConfiguration).mockImplementationOnce(listener => {
-          onDidChangeConfigurationListener = listener;
+        await triggerDidChangeConfiguration({ affectsConfiguration: () => false });
 
-          return { dispose: () => {} };
-        });
+        expect(getVSCodeContext()).toEqual({});
       });
 
-      it('updates the special feature flag context', async () => {
-        mockExtensionConfiguration();
-        platformManager = createPlatformManager();
-        featureFlagService = new FeatureFlagService(platformManager);
+      it('when affectsConfiguration is true, it resets the local feature flags', async () => {
         await featureFlagService.init();
+        jest.mocked(vscode.commands.executeCommand).mockClear();
 
-        mockExtensionConfiguration({ [FeatureFlag.TestFlag]: true });
+        await triggerDidChangeConfiguration({ affectsConfiguration: () => true });
 
-        onDidChangeConfigurationListener({ affectsConfiguration: () => true });
-
-        expect(vscode.commands.executeCommand).toHaveBeenCalledWith(
-          'setContext',
-          `gitlab.featureFlags.${FeatureFlag.TestFlag}`,
-          true,
-        );
-
-        mockExtensionConfiguration({ [FeatureFlag.TestFlag]: false });
-
-        onDidChangeConfigurationListener({ affectsConfiguration: () => true });
-
-        expect(vscode.commands.executeCommand).toHaveBeenCalledWith(
-          'setContext',
-          `gitlab.featureFlags.${FeatureFlag.TestFlag}`,
-          false,
-        );
+        expect(getVSCodeContext()).toEqual(VSCODE_CONTEXT_DEFAULT_LOCAL_FLAGS);
       });
     });
 
     describe('when an account changes', () => {
       it('updates the instance-level feature flag context but not the local', async () => {
-        mockExtensionConfiguration();
-        platformManager = createPlatformManager(
-          jest.fn().mockResolvedValue({
-            featureFlagEnabled: 'alpha-beta',
-          }),
-        );
-        featureFlagService = new FeatureFlagService(platformManager);
         await featureFlagService.init();
+        jest.mocked(vscode.commands.executeCommand).mockClear();
 
-        vscode.commands.executeCommand = jest.fn();
+        await triggerOnAccountChange();
 
-        await jest.mocked(platformManager.onAccountChange).mock.calls[0][0]();
-
-        await waitForPromises();
-
-        Object.values(InstanceFeatureFlag).forEach(feature => {
-          expect(vscode.commands.executeCommand).toHaveBeenCalledWith(
-            'setContext',
-            `gitlab.featureFlags.${feature}`,
-            'alpha-beta',
-          );
-        });
-
-        Object.values(FeatureFlag).forEach(feature => {
-          expect(vscode.commands.executeCommand).not.toHaveBeenCalledWith(
-            'setContext',
-            `gitlab.featureFlags.${feature}`,
-            isEnabled(feature as FeatureFlag),
-          );
-        });
+        expect(getVSCodeContext()).toEqual(VSCODE_CONTEXT_DEFAULT_INSTANCE_FLAGS);
       });
     });
   });
