@@ -17,7 +17,7 @@ const CleanCommand: GitlabChatSlashCommand = {
 
 const TestsCommand: GitlabChatSlashCommand = {
   name: '/tests',
-  description: 'Write tests for the selected snippet.',
+  description: 'Generate tests for the selected snippet.',
 };
 
 const RefactorCommand: GitlabChatSlashCommand = {

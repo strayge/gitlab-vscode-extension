@@ -75,12 +75,12 @@
       },
       {
         "command": "gl.explainSelectedCode",
-        "title": "Explain selected code",
+        "title": "Explain selected snippet",
         "category": "GitLab Duo Chat"
       },
       {
         "command": "gl.generateTests",
-        "title": "Generate Tests",
+        "title": "Generate tests",
         "category": "GitLab Duo"
       },
       {
