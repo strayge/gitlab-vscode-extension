@@ -54,7 +54,7 @@ export class LanguageServerManager implements WebviewInfoProvider, WebviewThemeP
     this.#dependencyContainer = dependencyContainer;
   }
 
-  public async startLanguageServer() {
+  async startLanguageServer() {
     if (this.#client) {
       log.warn('Language server already started');
       return;
@@ -150,7 +150,7 @@ export class LanguageServerManager implements WebviewInfoProvider, WebviewThemeP
     return this.#client.sendNotification('$/gitlab/theme/didChangeTheme', theme);
   }
 
-  public async restartLanguageServer() {
+  async restartLanguageServer() {
     if (this.#client) {
       await this.#client.stop();
       this.#client = undefined;

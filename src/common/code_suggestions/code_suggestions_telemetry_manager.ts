@@ -116,7 +116,7 @@ export class CodeSuggestionsTelemetryManager {
     this.#suggestions = new Map<string, CodeSuggestion>();
   }
 
-  public static createSuggestion(language: string, gitlabRealm: GitlabRealm): string {
+  static createSuggestion(language: string, gitlabRealm: GitlabRealm): string {
     log.debug(`Telemetry: Received request to create a new suggestion`);
 
     this.rejectOpenedSuggestions();
@@ -158,7 +158,7 @@ export class CodeSuggestionsTelemetryManager {
     });
   }
 
-  public static setSuggestionModel(suggestionID: string, modelName: string, modelEngine: string) {
+  static setSuggestionModel(suggestionID: string, modelName: string, modelEngine: string) {
     log.debug(`Telemetry: Received request to set model for suggestion ${suggestionID}`);
 
     const suggestion = this.getInstance().#suggestions.get(suggestionID);
@@ -170,7 +170,7 @@ export class CodeSuggestionsTelemetryManager {
     this.getInstance().#suggestions.set(suggestionID, { ...suggestion, modelName, modelEngine });
   }
 
-  public static setSuggestionStatusCode(suggestionID: string, statusCode?: number): void {
+  static setSuggestionStatusCode(suggestionID: string, statusCode?: number): void {
     log.debug(`Telemetry: Received request to set error code for suggestion ${suggestionID}`);
 
     const suggestion = this.getInstance().#suggestions.get(suggestionID);
@@ -184,10 +184,7 @@ export class CodeSuggestionsTelemetryManager {
     });
   }
 
-  public static updateSuggestionState(
-    suggestionID: string,
-    newState: CodeSuggestionTelemetryState,
-  ): void {
+  static updateSuggestionState(suggestionID: string, newState: CodeSuggestionTelemetryState): void {
     log.debug(`Telemetry: Transist ${suggestionID} to ${newState}`);
 
     const currentSuggestion = this.getInstance().#suggestions.get(suggestionID);
@@ -236,7 +233,7 @@ export class CodeSuggestionsTelemetryManager {
     return this.#instance;
   }
 
-  public static async rejectSuggestionRequest(reason: RejectCodeSuggestionReason) {
+  static async rejectSuggestionRequest(reason: RejectCodeSuggestionReason) {
     log.debug(`Telemetry: Sending event for rejected suggestion request. Reason "${reason}".`);
 
     await Snowplow.getInstance().trackStructEvent(

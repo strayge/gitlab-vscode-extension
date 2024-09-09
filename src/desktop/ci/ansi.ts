@@ -96,13 +96,13 @@ export interface ParserOptions {
 export class Parser {
   #options: ParserOptions;
 
-  public constructor(options: ParserOptions = { doubleUnderline: false }) {
+  constructor(options: ParserOptions = { doubleUnderline: false }) {
     this.#options = options;
   }
 
   #finalStyle: Style = { ...DefaultStyle };
 
-  public appendLine(text: string): Span[] {
+  appendLine(text: string): Span[] {
     return this.#parseLine(text, this.#finalStyle);
   }
 
