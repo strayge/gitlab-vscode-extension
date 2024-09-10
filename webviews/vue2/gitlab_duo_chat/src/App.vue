@@ -49,6 +49,14 @@ export default {
   },
   mounted() {
     this.attachToVsCodeState();
+
+    // When using the built in VSCode commands to interact with the Duo Chat panel, such as
+    // "View: Toggle GitLab Duo Chat", and "View: Focus into Secondary Sidebar" (or whichever sidebar is configured to contain Duo chat)
+    // our custom "focusChat" event is not fired. So we also need to manually listen to the panel window itself gaining focus.
+    window.addEventListener('focus', this.focusChat);
+  },
+  beforeDestroy() {
+    window.removeEventListener('focus', this.focusChat);
   },
   watch: {
     promptDraft(newVal) {
@@ -84,6 +92,10 @@ export default {
           this.canceledPromptRequestIds = message.canceledPromptRequestIds;
           break;
         }
+        case 'focusChat': {
+          this.focusChat();
+          break;
+        }
         default:
           console.warn('Chat view received unexpected message type.');
           break;
@@ -97,6 +109,9 @@ export default {
       const index = this.chatMessages.findIndex(r => r.id === record.id);
       this.chatMessages.splice(index, 1, record);
       this.scrollBottom();
+    },
+    focusChat() {
+      this.$refs.duoChat?.$refs?.prompt?.$el?.focus();
     },
     scrollBottom() {
       setTimeout(() => {
@@ -176,6 +191,7 @@ export default {
 </script>
 <template>
   <gl-duo-chat
+    ref="duoChat"
     :messages="messages"
     error=""
     :is-loading="isLoading"

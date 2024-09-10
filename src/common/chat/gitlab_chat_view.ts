@@ -27,7 +27,16 @@ interface CancelPrompt {
   canceledPromptRequestIds: string[];
 }
 
-export type ViewCommand = RecordCommand | CleanChatCommand | SetLoadingStateCommand | CancelPrompt;
+interface FocusChatCommand {
+  eventType: 'focusChat';
+}
+
+export type ViewCommand =
+  | RecordCommand
+  | CleanChatCommand
+  | SetLoadingStateCommand
+  | CancelPrompt
+  | FocusChatCommand;
 
 interface CleanChatMessage {
   eventType: 'cleanChat';
@@ -120,13 +129,16 @@ export class GitLabChatView {
   }
 
   async show() {
-    if (this.#chatView) {
-      if (!this.#chatView.visible) {
-        this.#chatView.show();
-        await waitForWebview(this.#chatView.webview);
-      }
-    } else {
+    if (!this.#chatView) {
       await vscode.commands.executeCommand(`${CHAT_SIDEBAR_VIEW_ID}.focus`);
+      return;
+    }
+
+    if (this.#chatView.visible) {
+      await this.#sendChatViewCommand({ eventType: 'focusChat' });
+    } else {
+      this.#chatView.show();
+      await waitForWebview(this.#chatView.webview);
     }
   }
 
