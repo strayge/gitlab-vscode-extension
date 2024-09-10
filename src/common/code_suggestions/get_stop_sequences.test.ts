@@ -11,7 +11,7 @@ const TextDocument = class {
 
   lineCount: number;
 
-  public lineAt(position: number) {
+  lineAt(position: number) {
     return {
       text: this.text.split('\n')[position],
     };

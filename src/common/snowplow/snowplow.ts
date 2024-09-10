@@ -103,7 +103,7 @@ export class Snowplow {
     }
   }
 
-  public async trackStructEvent(
+  async trackStructEvent(
     event: StructuredEvent,
     context?: SelfDescribingJson[] | null,
   ): Promise<void> {
