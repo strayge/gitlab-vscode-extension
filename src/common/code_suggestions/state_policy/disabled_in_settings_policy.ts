@@ -1,7 +1,7 @@
 import vscode from 'vscode';
 import {
-  AI_ASSISTED_CODE_SUGGESTIONS_MODE,
-  getAiAssistedCodeSuggestionsConfiguration,
+  DUO_CODE_SUGGESTIONS_MODE,
+  getDuoCodeSuggestionsConfiguration,
 } from '../../utils/extension_configuration';
 import { diffEmitter } from '../diff_emitter';
 import { StatePolicy, VisibleState } from './state_policy';
@@ -18,11 +18,11 @@ export class DisabledInSettingsPolicy implements StatePolicy {
   constructor() {
     this.#subscriptions.push(this.#eventEmitter);
 
-    this.#disabledInSettings = !getAiAssistedCodeSuggestionsConfiguration().enabled;
+    this.#disabledInSettings = !getDuoCodeSuggestionsConfiguration().enabled;
     this.#subscriptions.push(
       vscode.workspace.onDidChangeConfiguration(e => {
-        if (e.affectsConfiguration(AI_ASSISTED_CODE_SUGGESTIONS_MODE)) {
-          this.#disabledInSettings = !getAiAssistedCodeSuggestionsConfiguration().enabled;
+        if (e.affectsConfiguration(DUO_CODE_SUGGESTIONS_MODE)) {
+          this.#disabledInSettings = !getDuoCodeSuggestionsConfiguration().enabled;
           this.#eventEmitter.fire(this.engaged);
         }
       }),

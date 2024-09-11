@@ -1,28 +1,25 @@
 import * as vscode from 'vscode';
 import {
-  getAiAssistedCodeSuggestionsConfiguration,
-  setAiAssistedCodeSuggestionsConfiguration,
-  AiAssistedCodeSuggestionsConfiguration,
+  getDuoCodeSuggestionsConfiguration,
+  setDuoCodeSuggestionsConfiguration,
+  DuoCodeSuggestionsConfiguration,
 } from '../../utils/extension_configuration';
 import { createFakePartial } from '../../test_utils/create_fake_partial';
 import { toggleCodeSuggestionsForLanguage } from './toggle_language';
 
 jest.mock('../state_policy/disabled_for_session_policy');
 jest.mock('../../utils/extension_configuration', () => ({
-  getAiAssistedCodeSuggestionsConfiguration: jest.fn(() => ({})),
-  setAiAssistedCodeSuggestionsConfiguration: jest.fn(),
+  getDuoCodeSuggestionsConfiguration: jest.fn(() => ({})),
+  setDuoCodeSuggestionsConfiguration: jest.fn(),
 }));
 
 function setConfiguration(
   config: Partial<
-    Pick<
-      AiAssistedCodeSuggestionsConfiguration,
-      'enabledSupportedLanguages' | 'additionalLanguages'
-    >
+    Pick<DuoCodeSuggestionsConfiguration, 'enabledSupportedLanguages' | 'additionalLanguages'>
   >,
 ) {
-  jest.mocked(getAiAssistedCodeSuggestionsConfiguration).mockReturnValue(
-    createFakePartial<AiAssistedCodeSuggestionsConfiguration>({
+  jest.mocked(getDuoCodeSuggestionsConfiguration).mockReturnValue(
+    createFakePartial<DuoCodeSuggestionsConfiguration>({
       enabled: true,
       enabledSupportedLanguages: {},
       additionalLanguages: [],
@@ -50,7 +47,7 @@ describe('toggle code suggestions for language command', () => {
 
     await toggleCodeSuggestionsForLanguage();
 
-    expect(setAiAssistedCodeSuggestionsConfiguration).toHaveBeenCalledWith({
+    expect(setDuoCodeSuggestionsConfiguration).toHaveBeenCalledWith({
       enabledSupportedLanguages: { java: false },
     });
   });
@@ -61,7 +58,7 @@ describe('toggle code suggestions for language command', () => {
 
     await toggleCodeSuggestionsForLanguage();
 
-    expect(setAiAssistedCodeSuggestionsConfiguration).toHaveBeenCalledWith({
+    expect(setDuoCodeSuggestionsConfiguration).toHaveBeenCalledWith({
       enabledSupportedLanguages: { java: true },
     });
   });
@@ -72,7 +69,7 @@ describe('toggle code suggestions for language command', () => {
 
     await toggleCodeSuggestionsForLanguage();
 
-    expect(setAiAssistedCodeSuggestionsConfiguration).toHaveBeenCalledWith({
+    expect(setDuoCodeSuggestionsConfiguration).toHaveBeenCalledWith({
       additionalLanguages: ['foo'],
     });
   });
@@ -83,7 +80,7 @@ describe('toggle code suggestions for language command', () => {
 
     await toggleCodeSuggestionsForLanguage();
 
-    expect(setAiAssistedCodeSuggestionsConfiguration).toHaveBeenCalledWith({
+    expect(setDuoCodeSuggestionsConfiguration).toHaveBeenCalledWith({
       additionalLanguages: [],
     });
   });
@@ -93,6 +90,6 @@ describe('toggle code suggestions for language command', () => {
 
     await expect(toggleCodeSuggestionsForLanguage()).resolves.toBe(undefined);
 
-    expect(setAiAssistedCodeSuggestionsConfiguration).not.toHaveBeenCalled();
+    expect(setDuoCodeSuggestionsConfiguration).not.toHaveBeenCalled();
   });
 });

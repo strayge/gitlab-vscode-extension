@@ -1,6 +1,6 @@
 import vscode from 'vscode';
 import { CONFIG_NAMESPACE } from '../constants';
-import { getAiAssistedCodeSuggestionsConfiguration } from '../utils/extension_configuration';
+import { getDuoCodeSuggestionsConfiguration } from '../utils/extension_configuration';
 import {
   CODE_SUGGESTIONS_ENABLED,
   CODE_SUGGESTIONS_DISABLED,
@@ -25,8 +25,7 @@ const getCurrentFileLanguage = (): string | undefined => {
 };
 
 const isLanguageEnabled = (language: string) => {
-  const { enabledSupportedLanguages, additionalLanguages } =
-    getAiAssistedCodeSuggestionsConfiguration();
+  const { enabledSupportedLanguages, additionalLanguages } = getDuoCodeSuggestionsConfiguration();
   return enabledSupportedLanguages[language] || additionalLanguages.includes(language);
 };
 

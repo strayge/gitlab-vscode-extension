@@ -1,7 +1,7 @@
 const assert = require('assert');
 const sinon = require('sinon');
 const vscode = require('vscode');
-const aiAssistedCodeSuggestionsResponse = require('./fixtures/rest/ai_assisted_code_suggestions_response.json');
+const duoCodeSuggestionsResponse = require('./fixtures/rest/duo_code_suggestions_response.json');
 const {
   getServer,
   createQueryJsonEndpoint,
@@ -14,7 +14,7 @@ const {
   getRepositoryRoot,
 } = require('./test_infrastructure/helpers');
 
-describe('AI Assist code completion', async () => {
+describe('Duo code completion', async () => {
   let server;
   let testFileUri;
   const sandbox = sinon.createSandbox();
@@ -23,10 +23,10 @@ describe('AI Assist code completion', async () => {
 
   before(async () => {
     server = getServer([
-      createQueryJsonEndpoint('/ai/aiassist', { user_is_allowed: true }),
+      createQueryJsonEndpoint('/duo', { user_is_allowed: true }),
       createJsonPostEndpoint(
         '/v1/completions',
-        aiAssistedCodeSuggestionsResponse,
+        duoCodeSuggestionsResponse,
         'https://codesuggestions.gitlab.com',
       ),
     ]);
@@ -51,7 +51,7 @@ describe('AI Assist code completion', async () => {
 
   // This test relies on timeout and is regularly failing integration tests
   // See https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/issues/677
-  xit('Insert AI Assist suggestion', async () => {
+  xit('Insert Duo suggestion', async () => {
     await insertTextIntoActiveEditor('import pandas as pd');
 
     await vscode.commands.executeCommand('editor.action.inlineSuggest.trigger');

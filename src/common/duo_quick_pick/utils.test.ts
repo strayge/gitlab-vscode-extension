@@ -1,7 +1,7 @@
 import vscode from 'vscode';
 import {
-  getAiAssistedCodeSuggestionsConfiguration,
-  AiAssistedCodeSuggestionsConfiguration,
+  getDuoCodeSuggestionsConfiguration,
+  DuoCodeSuggestionsConfiguration,
 } from '../utils/extension_configuration';
 import { createFakeWorkspaceConfiguration } from '../test_utils/vscode_fakes';
 import { createFakePartial } from '../test_utils/create_fake_partial';
@@ -50,8 +50,8 @@ describe('Quick Pick Utils', () => {
     });
 
     it('should generate a disabled code suggestions status when language disabled', () => {
-      jest.mocked(getAiAssistedCodeSuggestionsConfiguration).mockReturnValue(
-        createFakePartial<AiAssistedCodeSuggestionsConfiguration>({
+      jest.mocked(getDuoCodeSuggestionsConfiguration).mockReturnValue(
+        createFakePartial<DuoCodeSuggestionsConfiguration>({
           enabledSupportedLanguages: { javascript: false },
           additionalLanguages: [],
         }),
@@ -116,8 +116,8 @@ describe('Quick Pick Utils', () => {
 
   describe('generateCodeSuggestionsLangToggleItem', () => {
     beforeEach(() => {
-      jest.mocked(getAiAssistedCodeSuggestionsConfiguration).mockReturnValue(
-        createFakePartial<AiAssistedCodeSuggestionsConfiguration>({
+      jest.mocked(getDuoCodeSuggestionsConfiguration).mockReturnValue(
+        createFakePartial<DuoCodeSuggestionsConfiguration>({
           enabledSupportedLanguages: { javascript: false },
           additionalLanguages: [],
         }),
@@ -150,8 +150,8 @@ describe('Quick Pick Utils', () => {
     });
 
     it('should return "Disable" item when language is enabled', () => {
-      jest.mocked(getAiAssistedCodeSuggestionsConfiguration).mockReturnValue(
-        createFakePartial<AiAssistedCodeSuggestionsConfiguration>({
+      jest.mocked(getDuoCodeSuggestionsConfiguration).mockReturnValue(
+        createFakePartial<DuoCodeSuggestionsConfiguration>({
           enabledSupportedLanguages: { javascript: true },
           additionalLanguages: [],
         }),
@@ -164,8 +164,8 @@ describe('Quick Pick Utils', () => {
     });
 
     it('should return "Disable" item when language is in additionalLanguages', () => {
-      jest.mocked(getAiAssistedCodeSuggestionsConfiguration).mockReturnValue(
-        createFakePartial<AiAssistedCodeSuggestionsConfiguration>({
+      jest.mocked(getDuoCodeSuggestionsConfiguration).mockReturnValue(
+        createFakePartial<DuoCodeSuggestionsConfiguration>({
           enabledSupportedLanguages: {},
           additionalLanguages: ['javascript'],
         }),

@@ -1,10 +1,10 @@
 import * as vscode from 'vscode';
 import {
-  AI_ASSISTED_CODE_SUGGESTIONS_SUPPORTED_LANGUAGES,
-  AI_ASSISTED_CODE_SUGGESTIONS_USER_LANGUAGES,
-  getAIAssistedCodeSuggestionsLanguages,
+  DUO_CODE_SUGGESTIONS_SUPPORTED_LANGUAGES,
+  DUO_CODE_SUGGESTIONS_USER_LANGUAGES,
+  getDuoCodeSuggestionsLanguages,
 } from '../../utils/extension_configuration';
-import { AI_ASSISTED_CODE_SUGGESTIONS_LANGUAGES } from '../constants';
+import { DUO_CODE_SUGGESTIONS_LANGUAGES } from '../constants';
 import { StatePolicy, VisibleState } from './state_policy';
 
 export const UNSUPPORTED_LANGUAGE: VisibleState = 'code-suggestions-document-unsupported-language';
@@ -20,15 +20,15 @@ export class LanguagePolicy implements StatePolicy {
 
   #isLanguageEnabled = false;
 
-  #enabledLanguages: string[] = AI_ASSISTED_CODE_SUGGESTIONS_LANGUAGES;
+  #enabledLanguages: string[] = DUO_CODE_SUGGESTIONS_LANGUAGES;
 
   constructor() {
     this.#setEnabledLanguages();
     this.#subscriptions.push(
       vscode.workspace.onDidChangeConfiguration(e => {
         if (
-          e.affectsConfiguration(AI_ASSISTED_CODE_SUGGESTIONS_USER_LANGUAGES) ||
-          e.affectsConfiguration(AI_ASSISTED_CODE_SUGGESTIONS_SUPPORTED_LANGUAGES)
+          e.affectsConfiguration(DUO_CODE_SUGGESTIONS_USER_LANGUAGES) ||
+          e.affectsConfiguration(DUO_CODE_SUGGESTIONS_SUPPORTED_LANGUAGES)
         ) {
           this.#setEnabledLanguages();
           this.#updateAndFireEventIfChanged(vscode.window.activeTextEditor);
@@ -78,11 +78,11 @@ export class LanguagePolicy implements StatePolicy {
 
     const { languageId } = textEditor.document;
 
-    this.#isLanguageSupported = AI_ASSISTED_CODE_SUGGESTIONS_LANGUAGES.includes(languageId);
+    this.#isLanguageSupported = DUO_CODE_SUGGESTIONS_LANGUAGES.includes(languageId);
     this.#isLanguageEnabled = this.#enabledLanguages.includes(languageId);
   }
 
   #setEnabledLanguages() {
-    this.#enabledLanguages = getAIAssistedCodeSuggestionsLanguages();
+    this.#enabledLanguages = getDuoCodeSuggestionsLanguages();
   }
 }

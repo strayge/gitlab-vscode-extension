@@ -1,8 +1,8 @@
 import * as vscode from 'vscode';
 import {
-  AiAssistedCodeSuggestionsConfiguration,
-  getAiAssistedCodeSuggestionsConfiguration,
-  setAiAssistedCodeSuggestionsConfiguration,
+  DuoCodeSuggestionsConfiguration,
+  getDuoCodeSuggestionsConfiguration,
+  setDuoCodeSuggestionsConfiguration,
 } from '../../utils/extension_configuration';
 
 export const COMMAND_TOGGLE_CODE_SUGGESTIONS_FOR_LANGUAGE = 'gl.toggleCodeSuggestionsForLanguage';
@@ -18,10 +18,9 @@ export const toggleCodeSuggestionsForLanguage = async () => {
 
   const { languageId } = editor.document;
 
-  const { enabledSupportedLanguages, additionalLanguages } =
-    getAiAssistedCodeSuggestionsConfiguration();
+  const { enabledSupportedLanguages, additionalLanguages } = getDuoCodeSuggestionsConfiguration();
 
-  const newConfig: Partial<AiAssistedCodeSuggestionsConfiguration> = {};
+  const newConfig: Partial<DuoCodeSuggestionsConfiguration> = {};
 
   // Given the languageId, determine whether to update the
   // enabledSupportedLanguages or the additionalLanguages setting.
@@ -46,5 +45,5 @@ export const toggleCodeSuggestionsForLanguage = async () => {
     }
   }
 
-  await setAiAssistedCodeSuggestionsConfiguration(newConfig);
+  await setDuoCodeSuggestionsConfiguration(newConfig);
 };

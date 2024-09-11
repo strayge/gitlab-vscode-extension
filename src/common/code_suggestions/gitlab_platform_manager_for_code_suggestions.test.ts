@@ -6,9 +6,9 @@ import {
 } from '../test_utils/entities';
 import { Account } from '../platform/gitlab_account';
 import {
-  AiAssistedCodeSuggestionsConfiguration,
-  getAiAssistedCodeSuggestionsConfiguration,
-  setAiAssistedCodeSuggestionsConfiguration,
+  DuoCodeSuggestionsConfiguration,
+  getDuoCodeSuggestionsConfiguration,
+  setDuoCodeSuggestionsConfiguration,
 } from '../utils/extension_configuration';
 import { createFakePartial } from '../test_utils/create_fake_partial';
 import { GqlCurrentUser } from './api/get_code_suggestions_support';
@@ -45,8 +45,8 @@ describe('code_suggestions/GitLabPlatformForCodeSuggestions', () => {
       gitlabPlatformManager,
     );
 
-    jest.mocked(getAiAssistedCodeSuggestionsConfiguration).mockReturnValueOnce(
-      createFakePartial<AiAssistedCodeSuggestionsConfiguration>({
+    jest.mocked(getDuoCodeSuggestionsConfiguration).mockReturnValueOnce(
+      createFakePartial<DuoCodeSuggestionsConfiguration>({
         enabled: true,
       }),
     );
@@ -129,10 +129,10 @@ describe('code_suggestions/GitLabPlatformForCodeSuggestions', () => {
           gitlabPlatformForPreferredAccount = firstGitlabPlatformForAccount;
 
           jest
-            .mocked(getAiAssistedCodeSuggestionsConfiguration)
+            .mocked(getDuoCodeSuggestionsConfiguration)
             .mockReset()
             .mockReturnValueOnce(
-              createFakePartial<AiAssistedCodeSuggestionsConfiguration>({
+              createFakePartial<DuoCodeSuggestionsConfiguration>({
                 enabled: true,
                 preferredAccount: gitlabPlatformForPreferredAccount.account?.username,
               }),
@@ -171,7 +171,7 @@ describe('code_suggestions/GitLabPlatformForCodeSuggestions', () => {
           it('saves account in the preferredAccount setting', async () => {
             await platformManagerForCodeSuggestions.getGitLabPlatform();
 
-            expect(setAiAssistedCodeSuggestionsConfiguration).toHaveBeenCalledWith({
+            expect(setDuoCodeSuggestionsConfiguration).toHaveBeenCalledWith({
               preferredAccount: secondGitLabPlatformForAccount.account?.username,
             });
           });
