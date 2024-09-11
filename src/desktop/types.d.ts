@@ -185,3 +185,11 @@ interface RestBranch {
 interface RestTag {
   name: string;
 }
+
+type ProjectVisibility = 'public' | 'internal' | 'private';
+
+interface RestProject {
+  ssh_url_to_repo: string;
+  http_url_to_repo: string;
+  web_url: string;
+}
