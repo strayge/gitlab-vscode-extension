@@ -7,7 +7,7 @@ import { isEnabled, FeatureFlag } from '../feature_flags/feature_flag_service';
 import { prettyJson } from '../utils/json';
 import { PostRequest } from '../platform/web_ide';
 import { GitLabPlatformBase } from '../platform/gitlab_platform';
-import { getAIAssistedCodeSuggestionsLanguages } from '../utils/extension_configuration';
+import { getDuoCodeSuggestionsLanguages } from '../utils/extension_configuration';
 import { TimeoutError } from '../errors/fetch_error';
 import { CodeSuggestionsTokenManager, CompletionToken } from './code_suggestions_token_manager';
 import { CircuitBreaker } from './circuit_breaker';
@@ -19,8 +19,8 @@ import {
 } from './code_suggestions_telemetry';
 import { CodeSuggestionsStateManager } from './code_suggestions_state_manager';
 import {
-  MODEL_GATEWAY_AI_ASSISTED_CODE_SUGGESTIONS_API_URL,
-  GITLAB_AI_ASSISTED_CODE_SUGGESTIONS_API_PATH,
+  MODEL_GATEWAY_DUO_CODE_SUGGESTIONS_API_URL,
+  GITLAB_DUO_CODE_SUGGESTIONS_API_PATH,
   CODE_SUGGESTIONS_MIN_LENGTH,
 } from './constants';
 import { COMMAND_CODE_SUGGESTION_ACCEPTED } from './commands/code_suggestion_accepted';
@@ -95,7 +95,7 @@ export class CodeSuggestionsProvider implements vscode.InlineCompletionItemProvi
 
   #subscriptions: vscode.Disposable[] = [];
 
-  #languages = getAIAssistedCodeSuggestionsLanguages();
+  #languages = getDuoCodeSuggestionsLanguages();
 
   constructor({
     manager,
@@ -119,7 +119,7 @@ export class CodeSuggestionsProvider implements vscode.InlineCompletionItemProvi
   }
 
   static #getServer(): string {
-    const serverUrl = new URL(MODEL_GATEWAY_AI_ASSISTED_CODE_SUGGESTIONS_API_URL);
+    const serverUrl = new URL(MODEL_GATEWAY_DUO_CODE_SUGGESTIONS_API_URL);
     log.debug(`AI Assist: Using server: ${serverUrl.href}`);
     return serverUrl.href;
   }
@@ -448,7 +448,7 @@ export class CodeSuggestionsProvider implements vscode.InlineCompletionItemProvi
     const codeSuggestionRequest: PostRequest<CodeSuggestionsResponse> = {
       type: 'rest',
       method: 'POST',
-      path: GITLAB_AI_ASSISTED_CODE_SUGGESTIONS_API_PATH,
+      path: GITLAB_DUO_CODE_SUGGESTIONS_API_PATH,
       body: prompt,
     };
 
@@ -470,7 +470,7 @@ export class CodeSuggestionsProvider implements vscode.InlineCompletionItemProvi
   #subscribeToSettingsUpdate() {
     this.#subscriptions.push(
       vscode.workspace.onDidChangeConfiguration(() => {
-        this.#languages = getAIAssistedCodeSuggestionsLanguages();
+        this.#languages = getDuoCodeSuggestionsLanguages();
       }),
     );
   }

@@ -17,7 +17,7 @@ import { GitLabPlatformManagerForCodeSuggestions } from '../code_suggestions/git
 import { CodeSuggestionsStateManager } from '../code_suggestions/code_suggestions_state_manager';
 import {
   getExtensionConfiguration,
-  getAiAssistedCodeSuggestionsConfiguration,
+  getDuoCodeSuggestionsConfiguration,
   getHttpAgentConfiguration,
   parseDisabledSupportedLanguages,
   getSecurityScannerConfiguration,
@@ -92,7 +92,7 @@ export class LanguageClientWrapper {
     }
     const extensionConfiguration = getExtensionConfiguration();
     const httpAgentConfiguration = getHttpAgentConfiguration();
-    const codeSuggestionsConfiguration = getAiAssistedCodeSuggestionsConfiguration();
+    const codeSuggestionsConfiguration = getDuoCodeSuggestionsConfiguration();
     const securityScannerConfiguration = getSecurityScannerConfiguration();
     const settings: IClientConfig = {
       baseUrl: platform.account.instanceUrl,

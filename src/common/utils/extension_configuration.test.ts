@@ -1,15 +1,15 @@
 import * as vscode from 'vscode';
 import { createFakePartial } from '../test_utils/create_fake_partial';
 import {
-  AI_ASSISTED_CODE_SUGGESTIONS_LANGUAGES,
-  AI_ASSISTED_CODE_SUGGESTIONS_CONFIG_NAMESPACE,
+  DUO_CODE_SUGGESTIONS_LANGUAGES,
+  DUO_CODE_SUGGESTIONS_CONFIG_NAMESPACE,
 } from '../code_suggestions/constants';
 import { createFakeWorkspaceConfiguration } from '../test_utils/vscode_fakes';
 import {
-  getAIAssistedCodeSuggestionsLanguages,
-  setAiAssistedCodeSuggestionsConfiguration,
+  getDuoCodeSuggestionsLanguages,
+  setDuoCodeSuggestionsConfiguration,
   parseDisabledSupportedLanguages,
-  getAiAssistedCodeSuggestionsConfiguration,
+  getDuoCodeSuggestionsConfiguration,
   getExtensionConfiguration,
 } from './extension_configuration';
 
@@ -30,7 +30,7 @@ describe('utils/extension_configuration', () => {
       expect(config.duo.enabledWithoutGitLabProject).toBe(true);
     });
   });
-  describe('setAiAssistedCodeSuggestionsConfiguration', () => {
+  describe('setDuoCodeSuggestionsConfiguration', () => {
     let mockAiConfig: vscode.WorkspaceConfiguration;
 
     beforeEach(() => {
@@ -45,13 +45,13 @@ describe('utils/extension_configuration', () => {
     it('requests AI config', async () => {
       expect(vscode.workspace.getConfiguration).not.toHaveBeenCalled();
 
-      await setAiAssistedCodeSuggestionsConfiguration({
+      await setDuoCodeSuggestionsConfiguration({
         enabled: true,
       });
 
       expect(vscode.workspace.getConfiguration).toHaveBeenCalledTimes(1);
       expect(vscode.workspace.getConfiguration).toHaveBeenCalledWith(
-        AI_ASSISTED_CODE_SUGGESTIONS_CONFIG_NAMESPACE,
+        DUO_CODE_SUGGESTIONS_CONFIG_NAMESPACE,
       );
     });
 
@@ -69,14 +69,14 @@ describe('utils/extension_configuration', () => {
         jest.mocked(mockAiConfig.inspect).mockReturnValue(mockInspect);
         expect(mockAiConfig.update).not.toHaveBeenCalled();
 
-        await setAiAssistedCodeSuggestionsConfiguration(config);
+        await setDuoCodeSuggestionsConfiguration(config);
 
         expect(jest.mocked(mockAiConfig.update).mock.calls).toEqual(expectedUpdate);
       },
     );
   });
 
-  describe('getAiAssistedCodeSuggestionsConfiguration', () => {
+  describe('getDuoCodeSuggestionsConfiguration', () => {
     describe('given valid values', () => {
       beforeEach(() => {
         jest.mocked(vscode.workspace.getConfiguration).mockReturnValueOnce(
@@ -92,7 +92,7 @@ describe('utils/extension_configuration', () => {
       });
 
       it('return the values', () => {
-        expect(getAiAssistedCodeSuggestionsConfiguration()).toEqual({
+        expect(getDuoCodeSuggestionsConfiguration()).toEqual({
           enabled: true,
           preferredAccount: 'a_user',
           suggestionsCache: undefined,
@@ -118,7 +118,7 @@ describe('utils/extension_configuration', () => {
       });
 
       it('returns sensible default values', () => {
-        expect(getAiAssistedCodeSuggestionsConfiguration()).toEqual({
+        expect(getDuoCodeSuggestionsConfiguration()).toEqual({
           enabled: true,
           preferredAccount: undefined,
           suggestionsCache: undefined,
@@ -140,8 +140,8 @@ describe('utils/extension_configuration', () => {
     });
   });
 
-  describe('getAIAssistedCodeSuggestionsLanguages', () => {
-    it('should return AI_ASSISTED_CODE_SUGGESTIONS_LANGUAGES with user-configured languages', () => {
+  describe('getDuoCodeSuggestionsLanguages', () => {
+    it('should return DUO_CODE_SUGGESTIONS_LANGUAGES with user-configured languages', () => {
       const userConfiguredLanguages = ['foo', 'bar'];
 
       jest.mocked(vscode.workspace.getConfiguration).mockReturnValueOnce(
@@ -150,8 +150,8 @@ describe('utils/extension_configuration', () => {
         }),
       );
 
-      expect(getAIAssistedCodeSuggestionsLanguages()).toEqual([
-        ...AI_ASSISTED_CODE_SUGGESTIONS_LANGUAGES,
+      expect(getDuoCodeSuggestionsLanguages()).toEqual([
+        ...DUO_CODE_SUGGESTIONS_LANGUAGES,
         ...userConfiguredLanguages,
       ]);
     });
@@ -164,9 +164,7 @@ describe('utils/extension_configuration', () => {
         }),
       );
 
-      expect(getAIAssistedCodeSuggestionsLanguages()).toEqual(
-        AI_ASSISTED_CODE_SUGGESTIONS_LANGUAGES,
-      );
+      expect(getDuoCodeSuggestionsLanguages()).toEqual(DUO_CODE_SUGGESTIONS_LANGUAGES);
     });
 
     it('should not return disabled lanuages', () => {
@@ -180,7 +178,7 @@ describe('utils/extension_configuration', () => {
         }),
       );
 
-      const actual = getAIAssistedCodeSuggestionsLanguages();
+      const actual = getDuoCodeSuggestionsLanguages();
       expect(actual).toContain('cpp');
       expect(actual).not.toContain('c');
       expect(actual).not.toContain('python');
@@ -196,7 +194,7 @@ describe('utils/extension_configuration', () => {
         }),
       );
 
-      expect(getAIAssistedCodeSuggestionsLanguages()).not.toContain('python');
+      expect(getDuoCodeSuggestionsLanguages()).not.toContain('python');
     });
   });
 });

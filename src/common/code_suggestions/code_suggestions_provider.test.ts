@@ -13,10 +13,10 @@ import { GitLabProject } from '../platform/gitlab_project';
 import { ApiRequest, PostRequest } from '../platform/web_ide';
 import { createFakePartial } from '../test_utils/create_fake_partial';
 import {
-  AiAssistedCodeSuggestionsConfiguration,
+  DuoCodeSuggestionsConfiguration,
   ExtensionConfiguration,
-  getAiAssistedCodeSuggestionsConfiguration,
-  getAIAssistedCodeSuggestionsLanguages,
+  getDuoCodeSuggestionsConfiguration,
+  getDuoCodeSuggestionsLanguages,
   getExtensionConfiguration,
 } from '../utils/extension_configuration';
 import { codeSuggestionsTelemetry, Experiment } from './code_suggestions_telemetry';
@@ -31,7 +31,7 @@ import {
   VisibleCodeSuggestionsState,
 } from './code_suggestions_state_manager';
 import { COMMAND_CODE_SUGGESTION_ACCEPTED } from './commands/code_suggestion_accepted';
-import { GITLAB_AI_ASSISTED_CODE_SUGGESTIONS_API_PATH } from './constants';
+import { GITLAB_DUO_CODE_SUGGESTIONS_API_PATH } from './constants';
 import { LegacyApiFallbackConfig } from './legacy_api_fallback_config';
 import { GitLabPlatformManagerForCodeSuggestions } from './gitlab_platform_manager_for_code_suggestions';
 import {
@@ -197,7 +197,7 @@ function getCompletionsWithDefaultArgs(glcp: CodeSuggestionsProvider) {
 const filterCodeSuggestionRequest = ([request]: ApiRequest<unknown>[]) =>
   request.type === 'rest' &&
   request.method === 'POST' &&
-  request.path === GITLAB_AI_ASSISTED_CODE_SUGGESTIONS_API_PATH;
+  request.path === GITLAB_DUO_CODE_SUGGESTIONS_API_PATH;
 
 const codeSuggestionMonolithCalls = (mocked: jest.Mock) =>
   jest.mocked(mocked).mock.calls.filter(filterCodeSuggestionRequest) as PostRequest<unknown>[][];
@@ -227,10 +227,8 @@ describe('CodeSuggestionsProvider', () => {
 
   beforeEach(async () => {
     jest
-      .mocked(getAiAssistedCodeSuggestionsConfiguration)
-      .mockReturnValue(
-        createFakePartial<AiAssistedCodeSuggestionsConfiguration>({ enabled: true }),
-      );
+      .mocked(getDuoCodeSuggestionsConfiguration)
+      .mockReturnValue(createFakePartial<DuoCodeSuggestionsConfiguration>({ enabled: true }));
 
     jest.mocked(getExtensionConfiguration).mockReturnValue(
       createFakePartial<ExtensionConfiguration>({
@@ -419,7 +417,7 @@ describe('CodeSuggestionsProvider', () => {
     jest.useFakeTimers();
 
     it('should not make a request for completions when document language is not supported', async () => {
-      jest.mocked(getAIAssistedCodeSuggestionsLanguages).mockReturnValue(['html']);
+      jest.mocked(getDuoCodeSuggestionsLanguages).mockReturnValue(['html']);
       const glcp: CodeSuggestionsProvider = new CodeSuggestionsProvider({
         manager,
         stateManager,
@@ -442,7 +440,7 @@ describe('CodeSuggestionsProvider', () => {
     });
 
     it('provides inline completions', async () => {
-      jest.mocked(getAIAssistedCodeSuggestionsLanguages).mockReturnValue([mockDocument.languageId]);
+      jest.mocked(getDuoCodeSuggestionsLanguages).mockReturnValue([mockDocument.languageId]);
       const glcp: CodeSuggestionsProvider = new CodeSuggestionsProvider({
         manager,
         stateManager,
@@ -523,10 +521,8 @@ describe('CodeSuggestionsProvider', () => {
 
     beforeEach(async () => {
       jest
-        .mocked(getAiAssistedCodeSuggestionsConfiguration)
-        .mockReturnValue(
-          createFakePartial<AiAssistedCodeSuggestionsConfiguration>({ enabled: true }),
-        );
+        .mocked(getDuoCodeSuggestionsConfiguration)
+        .mockReturnValue(createFakePartial<DuoCodeSuggestionsConfiguration>({ enabled: true }));
 
       stateManager = new CodeSuggestionsStateManager(platformManager, context);
       await stateManager.init();

@@ -1,8 +1,8 @@
 import * as vscode from 'vscode';
 import { CONFIG_NAMESPACE } from '../constants';
 import {
-  AI_ASSISTED_CODE_SUGGESTIONS_CONFIG_NAMESPACE,
-  AI_ASSISTED_CODE_SUGGESTIONS_LANGUAGES,
+  DUO_CODE_SUGGESTIONS_CONFIG_NAMESPACE,
+  DUO_CODE_SUGGESTIONS_LANGUAGES,
 } from '../code_suggestions/constants';
 import { SECURITY_SCANNER_NAMESPACE } from '../security_scans/constants';
 import { CustomQuery } from '../gitlab/custom_query';
@@ -12,11 +12,10 @@ import { getConfigurationTargetForKey } from './get_configuration_target_for_key
 
 // These constants represent `settings.json` keys. Other constants belong to `constants.ts`.
 export const GITLAB_DEBUG_MODE = 'gitlab.debug';
-export const AI_ASSISTED_CODE_SUGGESTIONS_MODE = 'gitlab.duoCodeSuggestions.enabled';
-export const AI_ASSISTED_CODE_SUGGESTIONS_SUPPORTED_LANGUAGES =
+export const DUO_CODE_SUGGESTIONS_MODE = 'gitlab.duoCodeSuggestions.enabled';
+export const DUO_CODE_SUGGESTIONS_SUPPORTED_LANGUAGES =
   'gitlab.duoCodeSuggestions.enabledSupportedLanguages';
-export const AI_ASSISTED_CODE_SUGGESTIONS_USER_LANGUAGES =
-  'gitlab.duoCodeSuggestions.additionalLanguages';
+export const DUO_CODE_SUGGESTIONS_USER_LANGUAGES = 'gitlab.duoCodeSuggestions.additionalLanguages';
 export const CONFIG_DW_DOCKER_SOCKET = 'duoWorkflow.dockerSocket';
 export const CONFIG_DW_SERVER_URL = 'duoWorkflow.server';
 export const DUO_ENABLE_WITHOUT_GITLAB_PROJECT = 'gitlab.duo.enabledWithoutGitlabProject';
@@ -37,7 +36,7 @@ export interface ExtensionConfiguration {
   duo: DuoConfiguration;
 }
 
-export interface AiAssistedCodeSuggestionsConfiguration {
+export interface DuoCodeSuggestionsConfiguration {
   enabled: boolean;
   preferredAccount?: string; // Optional as default value is null
   suggestionsCache?: object; // Optional as does not define contributes.configuration
@@ -83,32 +82,32 @@ export function getExtensionConfiguration(): ExtensionConfiguration {
 
 function getAdditionalLanguages(
   config: vscode.WorkspaceConfiguration,
-): AiAssistedCodeSuggestionsConfiguration['additionalLanguages'] {
+): DuoCodeSuggestionsConfiguration['additionalLanguages'] {
   const value = config.get('additionalLanguages');
   return isArrayOfString(value) ? value : [];
 }
 
 function getEnabledSupportedLanguages(
   config: vscode.WorkspaceConfiguration,
-): AiAssistedCodeSuggestionsConfiguration['enabledSupportedLanguages'] {
+): DuoCodeSuggestionsConfiguration['enabledSupportedLanguages'] {
   const value = config.get('enabledSupportedLanguages');
   return isRecordOfStringBoolean(value) ? value : {};
 }
 
-export function getAiAssistedCodeSuggestionsConfiguration(): AiAssistedCodeSuggestionsConfiguration {
-  const aiAssistedCodeSuggestionsConfig = vscode.workspace.getConfiguration(
-    AI_ASSISTED_CODE_SUGGESTIONS_CONFIG_NAMESPACE,
+export function getDuoCodeSuggestionsConfiguration(): DuoCodeSuggestionsConfiguration {
+  const duoCodeSuggestionsConfig = vscode.workspace.getConfiguration(
+    DUO_CODE_SUGGESTIONS_CONFIG_NAMESPACE,
   );
 
-  const { preferredAccount } = aiAssistedCodeSuggestionsConfig;
+  const { preferredAccount } = duoCodeSuggestionsConfig;
 
   return {
-    enabled: booleanOrDefault(aiAssistedCodeSuggestionsConfig.enabled, true),
+    enabled: booleanOrDefault(duoCodeSuggestionsConfig.enabled, true),
     preferredAccount: isString(preferredAccount) ? preferredAccount : undefined,
-    suggestionsCache: aiAssistedCodeSuggestionsConfig.suggestionsCache,
-    additionalLanguages: getAdditionalLanguages(aiAssistedCodeSuggestionsConfig),
-    enabledSupportedLanguages: getEnabledSupportedLanguages(aiAssistedCodeSuggestionsConfig),
-    openTabsContext: booleanOrDefault(aiAssistedCodeSuggestionsConfig.openTabsContext, true),
+    suggestionsCache: duoCodeSuggestionsConfig.suggestionsCache,
+    additionalLanguages: getAdditionalLanguages(duoCodeSuggestionsConfig),
+    enabledSupportedLanguages: getEnabledSupportedLanguages(duoCodeSuggestionsConfig),
+    openTabsContext: booleanOrDefault(duoCodeSuggestionsConfig.openTabsContext, true),
   };
 }
 
@@ -149,28 +148,28 @@ const updateConfig = <T>(config: vscode.WorkspaceConfiguration, key: string, val
  * other words:
  *
  *     // Bad
- *     setAiAssistedCodeSuggestionsConfiguration({
- *       ...getAiAssistedCodeSuggestionsConfiguration(),
+ *     setDuoCodeSuggestionsConfiguration({
+ *       ...getDuoCodeSuggestionsConfiguration(),
  *       foo,
  *       bar,
  *     })
  *
  *     // Good
- *     setAiAssistedCodeSuggestionsConfiguration({
+ *     setDuoCodeSuggestionsConfiguration({
  *       foo,
  *       bar,
  *     })
  */
-export async function setAiAssistedCodeSuggestionsConfiguration(
-  config: Partial<AiAssistedCodeSuggestionsConfiguration>,
+export async function setDuoCodeSuggestionsConfiguration(
+  config: Partial<DuoCodeSuggestionsConfiguration>,
 ) {
-  const aiAssistedCodeSuggestionsConfig = vscode.workspace.getConfiguration(
-    AI_ASSISTED_CODE_SUGGESTIONS_CONFIG_NAMESPACE,
+  const duoCodeSuggestionsConfig = vscode.workspace.getConfiguration(
+    DUO_CODE_SUGGESTIONS_CONFIG_NAMESPACE,
   );
 
   for (const [key, value] of Object.entries(config)) {
     // eslint-disable-next-line no-await-in-loop
-    await updateConfig(aiAssistedCodeSuggestionsConfig, key, value);
+    await updateConfig(duoCodeSuggestionsConfig, key, value);
   }
 }
 
@@ -184,7 +183,7 @@ export async function setAiAssistedCodeSuggestionsConfiguration(
  * for more details.
  */
 export const parseDisabledSupportedLanguages = (
-  enabledSupportedLanguages: AiAssistedCodeSuggestionsConfiguration['enabledSupportedLanguages'],
+  enabledSupportedLanguages: DuoCodeSuggestionsConfiguration['enabledSupportedLanguages'],
 ): string[] =>
   Object.entries(enabledSupportedLanguages).reduce((acc: string[], [languageId, isEnabled]) => {
     if (!isEnabled) acc.push(languageId);
@@ -192,12 +191,12 @@ export const parseDisabledSupportedLanguages = (
     return acc;
   }, []);
 
-export const getAIAssistedCodeSuggestionsLanguages = () => {
+export const getDuoCodeSuggestionsLanguages = () => {
   const { additionalLanguages: enabledUnsupported, enabledSupportedLanguages } =
-    getAiAssistedCodeSuggestionsConfiguration();
+    getDuoCodeSuggestionsConfiguration();
   const disabledSupported = parseDisabledSupportedLanguages(enabledSupportedLanguages);
 
-  const languages = new Set(AI_ASSISTED_CODE_SUGGESTIONS_LANGUAGES);
+  const languages = new Set(DUO_CODE_SUGGESTIONS_LANGUAGES);
 
   for (const language of enabledUnsupported) {
     languages.add(language);

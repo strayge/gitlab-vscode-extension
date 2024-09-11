@@ -4,8 +4,8 @@ import {
   createActiveTextEditorChangeTrigger,
   createConfigurationChangeTrigger,
 } from '../../test_utils/vscode_fakes';
-import { AI_ASSISTED_CODE_SUGGESTIONS_LANGUAGES } from '../constants';
-import { getAIAssistedCodeSuggestionsLanguages } from '../../utils/extension_configuration';
+import { DUO_CODE_SUGGESTIONS_LANGUAGES } from '../constants';
+import { getDuoCodeSuggestionsLanguages } from '../../utils/extension_configuration';
 import {
   LanguagePolicy,
   DISABLED_LANGUAGE_VIA_SETTINGS,
@@ -19,8 +19,8 @@ describe('LanguagePolicy', () => {
   const triggerActiveTextEditorChange = createActiveTextEditorChangeTrigger();
   const triggerConfigurationChange = createConfigurationChangeTrigger();
 
-  function mockEnabledLanguages(enabledLanguages = AI_ASSISTED_CODE_SUGGESTIONS_LANGUAGES) {
-    jest.mocked(getAIAssistedCodeSuggestionsLanguages).mockReturnValue(enabledLanguages);
+  function mockEnabledLanguages(enabledLanguages = DUO_CODE_SUGGESTIONS_LANGUAGES) {
+    jest.mocked(getDuoCodeSuggestionsLanguages).mockReturnValue(enabledLanguages);
   }
 
   beforeEach(async () => {
@@ -34,7 +34,7 @@ describe('LanguagePolicy', () => {
 
   describe('given the language is supported and enabled', () => {
     it('is not engaged', async () => {
-      AI_ASSISTED_CODE_SUGGESTIONS_LANGUAGES.forEach(async languageId => {
+      DUO_CODE_SUGGESTIONS_LANGUAGES.forEach(async languageId => {
         await triggerActiveTextEditorChange(
           createFakePartial<vscode.TextEditor>({ document: { languageId } }),
         );
@@ -59,9 +59,7 @@ describe('LanguagePolicy', () => {
 
   describe('given the language is supported and disabled', () => {
     beforeEach(async () => {
-      mockEnabledLanguages(
-        AI_ASSISTED_CODE_SUGGESTIONS_LANGUAGES.filter(lang => lang !== 'python'),
-      );
+      mockEnabledLanguages(DUO_CODE_SUGGESTIONS_LANGUAGES.filter(lang => lang !== 'python'));
       await triggerConfigurationChange();
 
       await triggerActiveTextEditorChange(
@@ -127,9 +125,7 @@ describe('LanguagePolicy', () => {
     });
 
     it('fires when only state changes', async () => {
-      mockEnabledLanguages(
-        AI_ASSISTED_CODE_SUGGESTIONS_LANGUAGES.filter(lang => lang !== 'javascript'),
-      );
+      mockEnabledLanguages(DUO_CODE_SUGGESTIONS_LANGUAGES.filter(lang => lang !== 'javascript'));
       await triggerConfigurationChange();
 
       expect(listener).not.toHaveBeenCalled();

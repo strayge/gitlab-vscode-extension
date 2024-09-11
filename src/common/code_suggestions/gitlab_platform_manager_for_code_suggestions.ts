@@ -5,8 +5,8 @@ import {
   GitLabPlatform,
 } from '../platform/gitlab_platform';
 import {
-  getAiAssistedCodeSuggestionsConfiguration,
-  setAiAssistedCodeSuggestionsConfiguration,
+  getDuoCodeSuggestionsConfiguration,
+  setDuoCodeSuggestionsConfiguration,
 } from '../utils/extension_configuration';
 import { getCodeSuggestionsSupport } from './api/get_code_suggestions_support';
 import { diffEmitter } from './diff_emitter';
@@ -65,7 +65,7 @@ export class GitLabPlatformManagerForCodeSuggestions {
    */
   async getGitLabPlatform(): Promise<GitLabPlatform | undefined> {
     const projectPlatform = await this.#platformManager.getForActiveProject(false);
-    const { preferredAccount } = getAiAssistedCodeSuggestionsConfiguration();
+    const { preferredAccount } = getDuoCodeSuggestionsConfiguration();
 
     if (projectPlatform) {
       return projectPlatform;
@@ -99,7 +99,7 @@ export class GitLabPlatformManagerForCodeSuggestions {
     }
 
     if (preferredPlatform?.account) {
-      await setAiAssistedCodeSuggestionsConfiguration({
+      await setDuoCodeSuggestionsConfiguration({
         preferredAccount: preferredPlatform.account.username,
       });
     }

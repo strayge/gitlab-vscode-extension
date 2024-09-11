@@ -9,7 +9,7 @@ import { GetRequest } from '../../platform/web_ide';
 import { GitLabPlatformManagerForCodeSuggestions } from '../gitlab_platform_manager_for_code_suggestions';
 import { diffEmitter } from '../diff_emitter';
 import { doNotAwait } from '../../utils/do_not_await';
-import { AI_ASSISTED_CODE_SUGGESTIONS_CONFIG_NAMESPACE } from '../constants';
+import { DUO_CODE_SUGGESTIONS_CONFIG_NAMESPACE } from '../constants';
 import { StatePolicy, VisibleState } from './state_policy';
 
 export const UNSUPPORTED_GITLAB_VERSION: VisibleState =
@@ -51,7 +51,7 @@ export class MinimumGitLabVersionPolicy implements StatePolicy {
         await this.#checkCodeSuggestionsVersion();
       }),
       vscode.workspace.onDidChangeConfiguration(async e => {
-        if (e.affectsConfiguration(AI_ASSISTED_CODE_SUGGESTIONS_CONFIG_NAMESPACE)) {
+        if (e.affectsConfiguration(DUO_CODE_SUGGESTIONS_CONFIG_NAMESPACE)) {
           await this.#checkCodeSuggestionsVersion();
         }
       }),
