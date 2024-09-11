@@ -1,6 +1,12 @@
 /* eslint-disable max-classes-per-file */
 import * as vscode from 'vscode';
-import { API, CredentialsProvider, RemoteSourceProvider, Repository } from '../api/git';
+import {
+  API,
+  CredentialsProvider,
+  RemoteSourceProvider,
+  RemoteSourcePublisher,
+  Repository,
+} from '../api/git';
 import { EventEmitter } from './event_emitter';
 
 const removeFromArray = <T>(array: Array<T>, element: T): Array<T> =>
@@ -9,7 +15,9 @@ const removeFromArray = <T>(array: Array<T>, element: T): Array<T> =>
 export interface FakeRepositoryOptions {
   rootUriPath: string;
   remotes: [string, string?, string?][];
+  headName?: string;
   headRemoteName?: string;
+  commit?: string;
 }
 
 export const fakeRepositoryOptions: FakeRepositoryOptions = {
@@ -17,13 +25,31 @@ export const fakeRepositoryOptions: FakeRepositoryOptions = {
   remotes: [['origin', 'git@a.com:gitlab/extension.git']],
 };
 export const createFakeRepository = (options: Partial<FakeRepositoryOptions> = {}): Repository => {
-  const { rootUriPath, remotes, headRemoteName } = { ...fakeRepositoryOptions, ...options };
+  const { rootUriPath, remotes, headName, headRemoteName, commit } = {
+    ...fakeRepositoryOptions,
+    ...options,
+  };
   return {
     rootUri: vscode.Uri.file(rootUriPath),
     state: {
       remotes: remotes.map(([name, fetchUrl, pushUrl]) => ({ name, fetchUrl, pushUrl })),
-      HEAD: { remote: headRemoteName, name: headRemoteName },
+      HEAD: { remote: headRemoteName, name: headName ?? headRemoteName, commit },
       refs: [],
+    },
+    addRemote(name: string, url: string) {
+      (this as Repository).state.remotes.push({
+        name,
+        fetchUrl: url,
+        pushUrl: url,
+        isReadOnly: false,
+      });
+    },
+    async push(remoteName: string, branchName: string, setUpstream: boolean) {
+      if (setUpstream) {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const head = (this as any).state.HEAD;
+        head.remote = branchName;
+      }
     },
     status: async () => undefined,
     getConfig: async () => '',
@@ -41,6 +67,8 @@ class FakeGitApi {
   credentialsProviders: CredentialsProvider[] = [];
 
   remoteSourceProviders: RemoteSourceProvider[] = [];
+
+  remoteSourcePublishers: RemoteSourcePublisher[] = [];
 
   repositories: Repository[] = [];
 
@@ -70,6 +98,15 @@ class FakeGitApi {
     return {
       dispose: () => {
         this.remoteSourceProviders = removeFromArray(this.remoteSourceProviders, provider);
+      },
+    };
+  }
+
+  registerRemoteSourcePublisher(provider: RemoteSourcePublisher) {
+    this.remoteSourcePublishers.push(provider);
+    return {
+      dispose: () => {
+        this.remoteSourcePublishers = removeFromArray(this.remoteSourcePublishers, provider);
       },
     };
   }

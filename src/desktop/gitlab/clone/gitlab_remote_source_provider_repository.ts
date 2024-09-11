@@ -28,7 +28,10 @@ export class GitLabRemoteSourceProviderRepository implements Disposable {
     accounts.forEach(account => {
       if (!this.remoteSourceProviders.has(account.id)) {
         const provider = new GitLabRemoteSourceProvider(account);
-        const disposable = this.#gitAPI.registerRemoteSourceProvider(provider);
+        const disposable = Disposable.from(
+          this.#gitAPI.registerRemoteSourceProvider(provider),
+          this.#gitAPI.registerRemoteSourcePublisher(provider),
+        );
         this.remoteSourceProviders.set(account.id, { provider, disposable });
       }
     });

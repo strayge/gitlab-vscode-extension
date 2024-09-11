@@ -183,6 +183,12 @@ export const projectInRepository: ProjectInRepository = {
   account: createTokenAccount(),
 };
 
+export const restProject: RestProject = {
+  ssh_url_to_repo: 'sshurl',
+  http_url_to_repo: 'httpurl',
+  web_url: 'weburl',
+};
+
 export const user: RestUser = {
   email: 'test@user.com',
   id: 123,
