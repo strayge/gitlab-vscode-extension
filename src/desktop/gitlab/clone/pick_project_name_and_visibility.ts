@@ -23,6 +23,7 @@ function getVisibilityPickerItems(namespace: NamespacePickerItem, value: string)
   visibilities.forEach(vis => {
     (['SSH', 'HTTPS'] as const).forEach(conn => {
       pickerItems.push({
+        alwaysShow: true,
         label: `$(repo) Create ${vis} project (${conn})`,
         description: `$(gitlab-logo) ${fullPath}/${value}`,
         projectConnection: conn,
@@ -45,16 +46,26 @@ export async function pickProjectNameAndVisibility(namespace: NamespacePickerIte
 
   // The currently selected item index should be preserved when the items change.
   let activeIndex = 0;
+  let skipNextEvent = false;
   visibilityPicker.onDidChangeActive(a => {
+    if (skipNextEvent) return;
+
     const [active] = a;
     const newIndex = visibilityPicker.items.indexOf(active);
     if (newIndex >= 0) {
       activeIndex = newIndex;
+    } else {
+      // None of the items contain the textbox query, which means the list
+      // is still in the process of being updated. Ignore all incoming events
+      // until the list has finished updating.
+      skipNextEvent = true;
     }
   });
   visibilityPicker.onDidChangeValue(v => {
     visibilityPicker.items = getVisibilityPickerItems(namespace, v);
     visibilityPicker.activeItems = [visibilityPicker.items[activeIndex]];
+
+    skipNextEvent = false;
   });
 
   return showQuickPick(visibilityPicker);
