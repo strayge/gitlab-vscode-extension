@@ -76,6 +76,20 @@ describe('GitLabChatView', () => {
 
       expect(vscode.commands.executeCommand).toHaveBeenCalledWith('gl.chatView.focus');
     });
+
+    it('focuses the prompt if the view is already visible', async () => {
+      webview = {
+        ...webview,
+        visible: true,
+      };
+      await view.resolveWebviewView(webview);
+
+      await view.show();
+
+      expect(webview.webview.postMessage).toHaveBeenCalledWith({
+        eventType: 'focusChat',
+      });
+    });
   });
 
   describe('with webview initialized', () => {

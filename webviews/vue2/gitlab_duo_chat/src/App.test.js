@@ -6,15 +6,23 @@ import App from './App.vue';
 describe('Duo Chat Vue app', () => {
   let wrapper;
   let vsCodeApi;
+  let mockFocusChatInput;
 
   const findDuoChat = () => wrapper.findComponent(GlDuoChat);
 
   const createComponent = () => {
     wrapper = shallowMount(App);
+
+    wrapper.vm.$refs.duoChat.$refs.prompt = {
+      $el: {
+        focus: mockFocusChatInput,
+      },
+    };
   };
 
   beforeEach(() => {
     vsCodeApi = acquireVsCodeApi();
+    mockFocusChatInput = jest.fn();
   });
 
   afterEach(() => {
@@ -120,6 +128,31 @@ describe('Duo Chat Vue app', () => {
           snippet: codeSnippet,
         },
       });
+    });
+
+    it('focuses on the prompt with the `focusChat` event type', async () => {
+      createComponent();
+
+      window.dispatchEvent(
+        new MessageEvent('message', {
+          data: {
+            eventType: 'focusChat',
+          },
+        }),
+      );
+      await nextTick();
+
+      expect(mockFocusChatInput).toHaveBeenCalledTimes(1);
+    });
+
+    it('focuses on the prompt when the window itself gains focus', async () => {
+      createComponent();
+
+      window.dispatchEvent(new Event('focus'));
+
+      await nextTick();
+
+      expect(mockFocusChatInput).toHaveBeenCalledTimes(1);
     });
   });
 });
