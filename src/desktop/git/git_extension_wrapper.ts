@@ -7,7 +7,7 @@ import assert from 'assert';
 import * as vscode from 'vscode';
 import { API, GitExtension, Repository } from '../api/git';
 import { gitlabCredentialsProvider } from '../gitlab/clone/gitlab_credentials_provider';
-import { GitLabRemoteSourceProviderRepository } from '../gitlab/clone/gitlab_remote_source_provider_repository';
+import { GitLabRemoteSourceRepository } from '../gitlab/clone/gitlab_remote_source_repository';
 import { log } from '../../common/log';
 import { handleError } from '../../common/errors/handle_error';
 import { GitRepository, GitRepositoryImpl } from './new_git';
@@ -67,7 +67,7 @@ export class GitExtensionWrapper implements vscode.Disposable {
       // TODO: We should improve the code below.
       // eslint-disable-next-line no-unused-expressions
       [
-        new GitLabRemoteSourceProviderRepository(this.#gitApi),
+        new GitLabRemoteSourceRepository(this.#gitApi),
         this.#gitApi.registerCredentialsProvider(gitlabCredentialsProvider),
         this.#gitApi.onDidOpenRepository(r => this.#addRepositories([r])),
         this.#gitApi.onDidCloseRepository(r => this.#removeRepository(r)),

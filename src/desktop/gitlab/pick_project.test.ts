@@ -9,7 +9,7 @@ import { GitLabService } from './gitlab_service';
 import { pickProject } from './pick_project';
 
 jest.mock('../utils/show_quickpick');
-jest.mock('./clone/gitlab_remote_source_provider');
+jest.mock('./clone/gitlab_remote_source');
 
 export const createProject = (namespaceWithPath: string) =>
   convertToGitLabProject({

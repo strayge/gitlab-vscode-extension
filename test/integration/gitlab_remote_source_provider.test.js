@@ -1,8 +1,6 @@
 const assert = require('assert');
 const { graphql, HttpResponse } = require('msw');
-const {
-  GitLabRemoteSourceProvider,
-} = require('../../src/desktop/gitlab/clone/gitlab_remote_source_provider');
+const { GitLabRemoteSource } = require('../../src/desktop/gitlab/clone/gitlab_remote_source');
 const { accountService } = require('../../src/desktop/accounts/account_service');
 const projectsResponse = require('./fixtures/graphql/projects_with_repository_info.json');
 const { getServer } = require('./test_infrastructure/mock_server');
@@ -24,7 +22,7 @@ const validateRemoteSource = remoteSources => {
   assert.strictEqual(remoteSource.project.id, 'gid://gitlab/Project/278964');
 };
 
-describe('GitLab Remote Source provider', () => {
+describe('GitLab Remote Source', () => {
   let server;
 
   const [account] = accountService.getAllAccounts();
@@ -45,7 +43,7 @@ describe('GitLab Remote Source provider', () => {
   });
 
   it('projects are fetched with full search', async () => {
-    const sourceProvider = new GitLabRemoteSourceProvider(account);
+    const sourceProvider = new GitLabRemoteSource(account);
 
     const remoteSources = await sourceProvider.getRemoteSources();
 
@@ -53,7 +51,7 @@ describe('GitLab Remote Source provider', () => {
   });
 
   it('project search returns one result', async () => {
-    const sourceProvider = new GitLabRemoteSourceProvider(account);
+    const sourceProvider = new GitLabRemoteSource(account);
 
     const remoteSources = await sourceProvider.getRemoteSources('GitLab');
 
@@ -61,7 +59,7 @@ describe('GitLab Remote Source provider', () => {
   });
 
   it('projects search with nonexistent project returns no result', async () => {
-    const sourceProvider = new GitLabRemoteSourceProvider(account);
+    const sourceProvider = new GitLabRemoteSource(account);
 
     assert.deepStrictEqual(
       await sourceProvider.getRemoteSources('nonexistent'),
