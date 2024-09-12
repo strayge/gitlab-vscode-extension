@@ -103,20 +103,13 @@ export default {
     },
     newRecord(record) {
       this.chatMessages.push(record);
-      this.scrollBottom();
     },
     updateRecord(record) {
       const index = this.chatMessages.findIndex(r => r.id === record.id);
       this.chatMessages.splice(index, 1, record);
-      this.scrollBottom();
     },
     focusChat() {
       this.$refs.duoChat?.$refs?.prompt?.$el?.focus();
-    },
-    scrollBottom() {
-      setTimeout(() => {
-        window.scrollTo(0, document.body.scrollHeight);
-      }, 20); // TODO: replace this hack with proper CSS.
     },
     attachToVsCodeState() {
       const currentState = window.vsCodeApi.getState();
