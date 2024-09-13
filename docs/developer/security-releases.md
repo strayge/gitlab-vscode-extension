@@ -95,7 +95,9 @@ Follow the [regular release process](release-process.md) to tag a new patch vers
 
 Validate that the security issue is fixed in production.
 
-### Backport the fix to the [Extension Repo](https://gitlab.com/gitlab-org/gitlab-vscode-extension)
+### Backport the fix to the extension repository
+
+To backport the fix to the [extension repository](https://gitlab.com/gitlab-org/gitlab-vscode-extension):
 
 1. [Create an MR](https://gitlab.com/gitlab-org/security/gitlab-vscode-extension/-/merge_requests/new?merge_request%5Bsource_project_id%5D=18897919&merge_request%5Bsource_branch%5D=&merge_request%5Btarget_project_id%5D=5261717&merge_request%5Btarget_branch%5D=main) from the security project:
    - **Source project:** `gitlab-org/security/gitlab-vscode-extension`
