@@ -409,6 +409,10 @@
           "when": "false"
         },
         {
+          "command": "gl.openInGitLab",
+          "when": "false"
+        },
+        {
           "command": "gl.showIssuesAssignedToMe",
           "when": "gitlab:validState"
         },
