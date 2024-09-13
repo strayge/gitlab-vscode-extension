@@ -73,6 +73,8 @@ export class CodeSuggestionsStateManager {
 
   #userDisabledPolicy: StatePolicy;
 
+  #minimumGitLabVersionPolicy: MinimumGitLabVersionPolicy;
+
   #client?: BaseLanguageClient;
 
   constructor(
@@ -89,7 +91,7 @@ export class CodeSuggestionsStateManager {
     );
     this.onDidChangeDisabledByUserState = this.#userDisabledPolicy.onEngagedChange;
     const missingAccountPolicy = new MissingAccountPolicy(this.#manager);
-    const minimumGitLabVersionPolicy = new MinimumGitLabVersionPolicy(
+    this.#minimumGitLabVersionPolicy = new MinimumGitLabVersionPolicy(
       this.#manager,
       context,
       new CombinedPolicy(this.#userDisabledPolicy, missingAccountPolicy),
@@ -99,16 +101,8 @@ export class CodeSuggestionsStateManager {
       disabledInSettingsPolicy,
       disabledForSessionPolicy,
       missingAccountPolicy,
-      minimumGitLabVersionPolicy,
+      this.#minimumGitLabVersionPolicy,
     );
-    if (featureFlags.isEnabled(featureFlags.FeatureFlag.CodeSuggestionsLicensePolicy)) {
-      this.#policies.push(
-        new LicenseStatusPolicy(this.#manager, [
-          this.#userDisabledPolicy,
-          minimumGitLabVersionPolicy,
-        ]),
-      );
-    }
 
     this.#subscriptions.push(this.#manager);
     this.#client = client;
@@ -122,6 +116,14 @@ export class CodeSuggestionsStateManager {
         // as the LanguageServerWebIDE FF is set to `false` by default
         this.#policies.push(new LanguageServerPolicy(this.#client));
       } else {
+        if (featureFlags.isEnabled(featureFlags.FeatureFlag.CodeSuggestionsLicensePolicy)) {
+          this.#policies.push(
+            new LicenseStatusPolicy(this.#manager, [
+              this.#userDisabledPolicy,
+              this.#minimumGitLabVersionPolicy,
+            ]),
+          );
+        }
         this.#policies.push(new ProjectDisabledPolicy(this.#manager));
         this.#policies.push(new LanguagePolicy());
       }
