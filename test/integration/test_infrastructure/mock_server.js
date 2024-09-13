@@ -3,6 +3,7 @@ const { http, graphql, HttpResponse } = require('msw');
 const projectResponse = require('../fixtures/graphql/project.json');
 const versionResponse = require('../fixtures/rest/version.json');
 const userResponse = require('../fixtures/rest/user.json');
+const { duoCodeSuggestionsAvailableResponse } = require('../fixtures/graphql/code_suggestions');
 const { API_URL_PREFIX } = require('./constants');
 
 const createJsonEndpoint = (path, response) =>
@@ -62,6 +63,9 @@ const getServer = (handlers = []) => {
         return HttpResponse.json({ data: projectResponse }, { status: 200 });
       return HttpResponse.json({ data: { project: null } }, { status: 200 });
     }),
+    graphql.query('suggestionsAvailable', () =>
+      HttpResponse.json({ data: duoCodeSuggestionsAvailableResponse }),
+    ),
     createJsonEndpoint('/version', versionResponse),
     createJsonEndpoint('/user', userResponse),
     ...handlers,
