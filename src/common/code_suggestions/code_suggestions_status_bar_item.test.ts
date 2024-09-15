@@ -20,6 +20,8 @@ const createFakeItem = (): vscode.StatusBarItem =>
     dispose: jest.fn(),
   }) as unknown as vscode.StatusBarItem;
 
+const DefaultVisibleState = VisibleCodeSuggestionsState.DISABLED_BY_USER;
+
 describe('code suggestions status bar item', () => {
   let fakeStatusBarItem: vscode.StatusBarItem;
   let codeSuggestionsStateManager: CodeSuggestionsStateManager;
@@ -39,7 +41,7 @@ describe('code suggestions status bar item', () => {
         return { dispose: () => {} };
       },
     });
-    visibleState = VisibleCodeSuggestionsState.DISABLED_BY_USER;
+    visibleState = DefaultVisibleState;
     codeSuggestionsStatusBarItem = new CodeSuggestionsStatusBarItem(codeSuggestionsStateManager);
   });
 
@@ -61,6 +63,18 @@ describe('code suggestions status bar item', () => {
 
       expect(fakeStatusBarItem.text).toBe(
         `$(${CODE_SUGGESTIONS_STATUSES[state].iconName}) ${CODE_SUGGESTION_LABEL}`,
+      );
+    },
+  );
+
+  it.each([VisibleCodeSuggestionsState.LOADING, VisibleCodeSuggestionsState.ERROR])(
+    'should not render state %s',
+    (state: VisibleCodeSuggestionsState) => {
+      visibleState = state;
+      notifyStateChange();
+
+      expect(fakeStatusBarItem.text).toBe(
+        `$(${CODE_SUGGESTIONS_STATUSES[DefaultVisibleState].iconName}) ${CODE_SUGGESTION_LABEL}`,
       );
     },
   );
