@@ -205,6 +205,13 @@ Steps to opening a merge request to contribute code to GitLab Workflow is simila
 You develop in a separate branch of your own fork and the merge request should have a related issue open in the project.
 Any Merge Request you wish to open in order to contribute to GitLab Workflow, be sure you have followed through the steps from [Configuring Development Environment](#configuring-development-environment).
 
+If you're introducing a breaking change:
+
+- Clearly highlight these details in your merge request
+- Include information on additional required integration changes (e.g., for the WebIDE project)
+- Provide special release instructions, if necessary
+- Provide instructions for rolling back the change in the event of an incident, if your change would complicate that
+
 ### Working with feature flags
 
 Please see [Feature Flags guide](docs/developer/feature-flags.md) for details.
