@@ -45,6 +45,8 @@ upon merge, the maintainer can use its title as the final commit message, creati
 
 If your MR contains multiple commits but only one logical change, you can enable the [Squash commits when merge request is accepted](https://docs.gitlab.com/ee/user/project/merge_requests/squash_and_merge.html) option (enabled by default). Then GitLab uses the MR title.
 
+If your MR contains breaking changes, the commit message will need to be manually modified when using squash commits, to ensure the `BREAKING CHANGE:` trailer persists.
+
 ## What types can you use for commit messages?
 
 We use the same types as [Angular's commit guidelines](https://github.com/angular/angular.js/blob/master/DEVELOPERS.md#type):

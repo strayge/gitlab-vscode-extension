@@ -93,14 +93,22 @@ Perform the following steps to release a new version of the extension.
    - Run the extension locally, in the side panel open an issuable. This is a sufficient smoke test.
 
 1. Create a new branch `git checkout -b 2023-11-06-release`
-1. Find out if you release `minor` or `patch` version:
+1. Find out if you release `major`, `minor` or `patch` version:
 
-   - find all commit titles since the last release `git log --format='%s' $(git describe --abbrev=0 --tags HEAD)..HEAD | grep -v 'Merge branch'`
-     - if the commit messages contain `feat:` the version will be `minor`
-     - otherwise the version will be only `patch`
-     - we haven't release `major` version yet, there is no process for that
+   - Check all commit titles since the last release:
 
-1. Update the package version in `npm version <type>`. This automatically generates a changelog entry. Specify the `type` as `minor` or `patch`.
+     ```shell
+     git log --format='%B' $(git describe --abbrev=0 --tags HEAD)..HEAD | grep -v 'Merge branch'
+     ```
+
+     - If the commit messages contain `feat:`, use `minor`
+     - If the commit body contains `BREAKING CHANGE:` _OR_ the commit title has a `!` suffix (e.g. `feat!:`), use `major`.
+       Also, check if the breaking change has:
+       - Additional integration branches, such as updates to the WebIDE project
+       - Additional instructions, rollout plan, or public communications
+     - If none of these apply, use `patch`
+
+1. Update the package version in `npm version <type>`. This automatically generates a changelog entry. Specify the `type` as `major`, `minor` or `patch`.
 1. _Optional: If you need to change the automatically generated changelog_. For the `patch` releases, where there are no changelog entries, please specify the reasoning for the release following the procedure below.
    1. Remove the tag that's just been created `git tag -d v3.65.0`
    1. Change the changelog
