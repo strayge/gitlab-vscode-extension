@@ -4,14 +4,20 @@ import {
   CHAT,
   CODE_SUGGESTIONS,
   DUO_DISABLED_FOR_PROJECT,
+  UNSUPPORTED_GITLAB_VERSION,
   FeatureStateNotificationParams,
   StateCheckId,
 } from '@gitlab-org/gitlab-lsp';
 import { createFakePartial } from '../../test_utils/create_fake_partial';
+import { createExtensionContext } from '../../test_utils/entities';
+import { DO_NOT_SHOW_CODE_SUGGESTIONS_VERSION_WARNING } from '../../constants';
 import { LanguageServerPolicy, UNSUPPORTED_LANGUAGE } from './language_server_policy';
+
+const waitForPromises = () => new Promise(process.nextTick);
 
 describe('LanguageServerPolicy', () => {
   let policy: LanguageServerPolicy;
+  let context: vscode.ExtensionContext;
   const mockOnNotification = jest.fn();
   const mockOnNotificationDisposable = jest.fn();
   const client = createFakePartial<BaseLanguageClient>({
@@ -48,8 +54,9 @@ describe('LanguageServerPolicy', () => {
   const notEngagedParams = createFakePartial<FeatureStateNotificationParams>([]);
 
   beforeEach(async () => {
+    context = createExtensionContext();
     jest.resetAllMocks();
-    policy = new LanguageServerPolicy(client);
+    policy = new LanguageServerPolicy(client, context);
     mockOnNotification.mockImplementation((_, _callback) => {
       sendNotification = _callback;
       return { dispose: mockOnNotificationDisposable };
@@ -106,8 +113,57 @@ describe('LanguageServerPolicy', () => {
     expect(mockOnNotificationDisposable).toHaveBeenCalledTimes(1);
   });
 
+  describe('Special state handling', () => {
+    describe(`${UNSUPPORTED_GITLAB_VERSION}`, () => {
+      const baseUrl = 'http://test.com';
+      const version = '16.7';
+
+      const engagedMinGitLabVersionCheckParams = createFakePartial<FeatureStateNotificationParams>([
+        {
+          featureId: CODE_SUGGESTIONS,
+          engagedChecks: [
+            {
+              checkId: UNSUPPORTED_GITLAB_VERSION,
+              context: {
+                baseUrl,
+                version,
+              },
+            },
+          ],
+        },
+      ]);
+
+      it(`shows error notification when version is below 16.8`, async () => {
+        await sendNotification(engagedMinGitLabVersionCheckParams);
+        expect(vscode.window.showWarningMessage).toHaveBeenCalled();
+      });
+
+      it('stores user preference for not showing the warning', async () => {
+        (vscode.window.showWarningMessage as jest.Mock).mockResolvedValue('Do not show again');
+
+        await sendNotification(engagedMinGitLabVersionCheckParams);
+
+        expect(context.globalState.get(DO_NOT_SHOW_CODE_SUGGESTIONS_VERSION_WARNING)).toStrictEqual(
+          {
+            [baseUrl]: true,
+          },
+        );
+      });
+
+      it('does not show the warning if user said they do not want to see it but disabled code suggestions', async () => {
+        await context.globalState.update(DO_NOT_SHOW_CODE_SUGGESTIONS_VERSION_WARNING, {
+          [baseUrl]: true,
+        });
+
+        await sendNotification(engagedMinGitLabVersionCheckParams);
+
+        expect(vscode.window.showWarningMessage).not.toHaveBeenCalled();
+      });
+    });
+  });
+
   describe('Chat state', () => {
-    it('should run command to disable chat when LS policy is engaged', () => {
+    it('should run command to disable chat when LS policy is engaged', async () => {
       const chatDisabledParams = createFakePartial<FeatureStateNotificationParams>([
         {
           featureId: CHAT,
@@ -120,7 +176,7 @@ describe('LanguageServerPolicy', () => {
       ]);
 
       sendNotification(chatDisabledParams);
-
+      await waitForPromises();
       expect(vscode.commands.executeCommand).toHaveBeenCalledWith(
         'setContext',
         'gitlab:chatAvailableForProject',
@@ -128,7 +184,7 @@ describe('LanguageServerPolicy', () => {
       );
     });
 
-    it('should run command to enable chat when no chat-related policy is engaged', () => {
+    it('should run command to enable chat when no chat-related policy is engaged', async () => {
       const chatDisabledParams = createFakePartial<FeatureStateNotificationParams>([
         {
           featureId: CODE_SUGGESTIONS,
@@ -145,7 +201,7 @@ describe('LanguageServerPolicy', () => {
       ]);
 
       sendNotification(chatDisabledParams);
-
+      await waitForPromises();
       expect(vscode.commands.executeCommand).toHaveBeenCalledWith(
         'setContext',
         'gitlab:chatAvailableForProject',

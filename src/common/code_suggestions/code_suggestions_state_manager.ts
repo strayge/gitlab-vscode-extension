@@ -1,6 +1,5 @@
 import * as vscode from 'vscode';
 import { BaseLanguageClient } from 'vscode-languageclient';
-import * as featureFlags from '../feature_flags/feature_flag_service';
 import { GitLabPlatformManager } from '../platform/gitlab_platform';
 import { log } from '../log';
 import { GitLabPlatformManagerForCodeSuggestions } from './gitlab_platform_manager_for_code_suggestions';
@@ -73,9 +72,11 @@ export class CodeSuggestionsStateManager {
 
   #userDisabledPolicy: StatePolicy;
 
-  #minimumGitLabVersionPolicy: MinimumGitLabVersionPolicy;
+  #missingAccountPolicy: MissingAccountPolicy;
 
   #client?: BaseLanguageClient;
+
+  #extensionContext: vscode.ExtensionContext;
 
   constructor(
     gitlabPlatformManager: GitLabPlatformManager,
@@ -84,24 +85,19 @@ export class CodeSuggestionsStateManager {
   ) {
     this.#gitlabPlatformManager = gitlabPlatformManager;
     this.#manager = new GitLabPlatformManagerForCodeSuggestions(this.#gitlabPlatformManager);
+    this.#extensionContext = context;
     const disabledInSettingsPolicy = new DisabledInSettingsPolicy();
     this.#userDisabledPolicy = new CombinedPolicy(
       disabledForSessionPolicy,
       disabledInSettingsPolicy,
     );
     this.onDidChangeDisabledByUserState = this.#userDisabledPolicy.onEngagedChange;
-    const missingAccountPolicy = new MissingAccountPolicy(this.#manager);
-    this.#minimumGitLabVersionPolicy = new MinimumGitLabVersionPolicy(
-      this.#manager,
-      context,
-      new CombinedPolicy(this.#userDisabledPolicy, missingAccountPolicy),
-    );
+    this.#missingAccountPolicy = new MissingAccountPolicy(this.#manager);
 
     this.#policies.push(
       disabledInSettingsPolicy,
       disabledForSessionPolicy,
-      missingAccountPolicy,
-      this.#minimumGitLabVersionPolicy,
+      this.#missingAccountPolicy,
     );
 
     this.#subscriptions.push(this.#manager);
@@ -114,18 +110,22 @@ export class CodeSuggestionsStateManager {
         // LS policy needs the client to be available - it happens between current instance is created and `init` call
         // If the client is available, the LS FFs are enabled. We can't get rid of the client policies just yet
         // as the LanguageServerWebIDE FF is set to `false` by default
-        this.#policies.push(new LanguageServerPolicy(this.#client));
+        this.#policies.push(new LanguageServerPolicy(this.#client, this.#extensionContext));
       } else {
-        if (featureFlags.isEnabled(featureFlags.FeatureFlag.CodeSuggestionsLicensePolicy)) {
-          this.#policies.push(
-            new LicenseStatusPolicy(this.#manager, [
-              this.#userDisabledPolicy,
-              this.#minimumGitLabVersionPolicy,
-            ]),
-          );
-        }
-        this.#policies.push(new ProjectDisabledPolicy(this.#manager));
-        this.#policies.push(new LanguagePolicy());
+        const minimumGitLabVersionPolicy = new MinimumGitLabVersionPolicy(
+          this.#manager,
+          this.#extensionContext,
+          new CombinedPolicy(this.#userDisabledPolicy, this.#missingAccountPolicy),
+        );
+        this.#policies.push(
+          minimumGitLabVersionPolicy,
+          new LicenseStatusPolicy(this.#manager, [
+            this.#userDisabledPolicy,
+            minimumGitLabVersionPolicy,
+          ]),
+          new ProjectDisabledPolicy(this.#manager),
+          new LanguagePolicy(),
+        );
       }
       await Promise.all(this.#policies.filter(p => Boolean(p.init)).map(p => p.init?.()));
     } catch (e) {

@@ -6,7 +6,12 @@ import {
   StateCheckId,
   FeatureStateChangeNotificationType,
   FeatureStateNotificationParams,
+  UNSUPPORTED_GITLAB_VERSION,
+  FeatureStateCheck,
+  MINIMUM_CODE_SUGGESTIONS_VERSION,
 } from '@gitlab-org/gitlab-lsp';
+import { log } from '../../log';
+import { DO_NOT_SHOW_CODE_SUGGESTIONS_VERSION_WARNING } from '../../constants';
 import { StatePolicy } from './state_policy';
 
 export const UNSUPPORTED_LANGUAGE = 'code-suggestions-document-unsupported-language';
@@ -22,16 +27,20 @@ export class LanguageServerPolicy implements StatePolicy {
 
   engaged = false;
 
-  #isChatEnabled = true;
+  #context: vscode.ExtensionContext;
 
-  constructor(client: BaseLanguageClient) {
+  #instanceUrlsWithShownDeprecatedVersionWarning: Record<string, boolean> = {};
+
+  constructor(client: BaseLanguageClient, context: vscode.ExtensionContext) {
     this.#client = client;
+    this.#context = context;
   }
 
   async init() {
     this.#subscriptions.push(
       this.#client.onNotification(FeatureStateChangeNotificationType, async params => {
-        const newState = LanguageServerPolicy.#getCodeSuggestionsState(params);
+        const engagedCheck = LanguageServerPolicy.#getEngagedCheck(params);
+        const newState = engagedCheck?.checkId;
         const changed = newState !== this.state;
         this.state = newState;
         this.engaged = Boolean(newState);
@@ -39,6 +48,7 @@ export class LanguageServerPolicy implements StatePolicy {
         if (changed) {
           this.#eventEmitter.fire(this.engaged);
         }
+        await this.#handleState(engagedCheck);
         await this.#setChatState(params);
       }),
     );
@@ -50,10 +60,10 @@ export class LanguageServerPolicy implements StatePolicy {
     this.#subscriptions.forEach(s => s.dispose());
   }
 
-  static #getCodeSuggestionsState(newState: FeatureStateNotificationParams) {
+  static #getEngagedCheck(newState: FeatureStateNotificationParams) {
     const featureState = newState.find(({ featureId }) => featureId === CODE_SUGGESTIONS);
 
-    return featureState?.engagedChecks[0]?.checkId;
+    return featureState?.engagedChecks[0];
   }
 
   async #setChatState(newState: FeatureStateNotificationParams) {
@@ -65,5 +75,46 @@ export class LanguageServerPolicy implements StatePolicy {
       'gitlab:chatAvailableForProject',
       isChatEnabled,
     );
+  }
+
+  async #handleState(stateCheck?: FeatureStateCheck<StateCheckId>) {
+    if (!stateCheck) return;
+
+    if (stateCheck.checkId === UNSUPPORTED_GITLAB_VERSION && stateCheck.context) {
+      await this.#deprecatedVersionHandler(stateCheck.context.baseUrl, stateCheck.context.version);
+    }
+  }
+
+  async #deprecatedVersionHandler(instanceUrl: string, version: string) {
+    const DO_NOT_SHOW_AGAIN_TEXT = 'Do not show again';
+    const warningMessage = new vscode.MarkdownString(`
+        GitLab Duo Code Suggestions requires GitLab version ${MINIMUM_CODE_SUGGESTIONS_VERSION} or later.
+        GitLab instance located at: [${instanceUrl}](${instanceUrl}) is currently using ${version}.
+        [Click here](https://docs.gitlab.com/ee/update/) to learn about upgrading.
+      `);
+
+    log.warn(warningMessage.value);
+
+    if (instanceUrl in this.#instanceUrlsWithShownDeprecatedVersionWarning) return;
+
+    const versionWarningRecords = this.#context.globalState.get<Record<string, boolean>>(
+      DO_NOT_SHOW_CODE_SUGGESTIONS_VERSION_WARNING,
+    );
+
+    if (versionWarningRecords?.[instanceUrl]) return;
+
+    this.#instanceUrlsWithShownDeprecatedVersionWarning[instanceUrl] = true;
+
+    const action = await vscode.window.showWarningMessage(
+      warningMessage.value,
+      DO_NOT_SHOW_AGAIN_TEXT,
+    );
+
+    if (action === DO_NOT_SHOW_AGAIN_TEXT) {
+      await this.#context.globalState.update(DO_NOT_SHOW_CODE_SUGGESTIONS_VERSION_WARNING, {
+        ...versionWarningRecords,
+        [instanceUrl]: true,
+      });
+    }
   }
 }
