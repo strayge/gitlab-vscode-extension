@@ -352,7 +352,7 @@
     "prettier": "^3.3.3",
     "rimraf": "^5.0.10",
     "simple-git": "^3.26.0",
-    "sinon": "^18.0.0",
+    "sinon": "^19.0.2",
     "ts-jest": "^29.2.5",
     "typescript": "^5.5.4",
     "vsce": "^2.15.0",
