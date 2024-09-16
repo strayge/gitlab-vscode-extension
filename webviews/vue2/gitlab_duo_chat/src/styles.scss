@@ -26,6 +26,13 @@
 
   --glDuoChat-border-radius: 2px;
   --glDuoChat-feedback-alert-color: #333238;
+  --gl-feedback-danger-icon-color: var(--vscode-errorForeground);
+  --gl-alert-danger-title-color: var(--vscode-errorForeground);
+
+  --gl-background-color-overlap: rgb(from var(--vscode-badge-background) r g b / 1); // prevent transparency / alpha from theme variable being applied to background
+  --glDuoChat-popover-foreground: var(--vscode-badge-foreground);
+  --glDuoChat-token-foreground: var(--vscode-badge-foreground);
+  --glDuoChat-token-background: var(--vscode-badge-background);
 
   --glDuoChat-icon-foreground: var(--vscode-icon-foreground);
 
@@ -99,9 +106,41 @@ a,
 }
 
 // gitlab-ui utils overrides
+.gl-animate-skeleton-loader {
+  background-color: var(--glDuoChat-foreground-muted);
+
+  background-image: linear-gradient(to right,
+    var(--glDuoChat-foreground-muted) 0,
+    var(--glDuoChat-foreground) 23%,
+    var(--glDuoChat-foreground) 27%,
+    var(--glDuoChat-foreground-muted) 50%
+  );
+}
 .gl-alert-body {
   color: var(--glDuoChat-feedback-alert-color);
 }
+.gl-token {
+  color: var(--glDuoChat-token-foreground);
+  background-color: var(--glDuoChat-token-background);
+  border-radius: var(--glDuoChat-border-radius);
+  border-color: var(--glDuoChat-border-color);
+
+  .gl-token-content .gl-icon {
+    color: var(--glDuoChat-token-foreground);
+  }
+}
+.gl-popover {
+  .popover-header,
+  .popover-body,
+  .gl-text-subtle {
+    color: var(--glDuoChat-popover-foreground);
+  }
+
+  .gl-fill-icon-subtle {
+    fill: var(--glDuoChat-popover-foreground);
+  }
+}
+
 // TODO: Remove .gl-drawer once @gitlab/ui is upgraded to v87 or later.
 // https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/merge_requests/1760#note_2022529088
 .gl-drawer .gl-drawer-header-sticky, .duo-chat-drawer .duo-chat-drawer-header-sticky {
@@ -233,8 +272,13 @@ a,
 .gl-bg-blue-100 {
   background: var(--glDuoChat-background-alternative);
 }
-.gl-text-gray-500 {
+.gl-text-gray-500,
+.gl-text-subtle {
   color: var(--glDuoChat-foreground-muted);
+
+  .gl-icon {
+    color: var(--glDuoChat-foreground-muted);
+  }
 }
 .gl-text-gray-600 {
   color: var(--glDuoChat-foreground);
@@ -490,5 +534,13 @@ a,
         color: var(--glDuoChat-list-foreground-active);
       }
     }
+
+    .gl-text-secondary {
+      color: var(--glDuoChat-list-foreground-active);
+    }
+  }
+
+  .gl-icon {
+    color: inherit;
   }
 }

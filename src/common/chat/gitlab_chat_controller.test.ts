@@ -4,6 +4,7 @@ import { createFakePartial } from '../test_utils/create_fake_partial';
 import { GitLabChatController } from './gitlab_chat_controller';
 import { GitLabEnvironment, GitLabPlatformManagerForChat } from './get_platform_manager_for_chat';
 import { GitLabChatRecord } from './gitlab_chat_record';
+import { GitLabChatView } from './gitlab_chat_view';
 import { SubmitFeedbackParams, submitFeedback } from './utils/submit_feedback';
 import { SPECIAL_MESSAGES } from './constants';
 import { AIContextManager } from './ai_context_manager';
@@ -25,7 +26,7 @@ jest.mock('./utils/submit_feedback', () => ({
   submitFeedback: jest.fn(),
 }));
 
-const viewMock = {
+const viewMock = createFakePartial<GitLabChatView>({
   addRecord: jest.fn(),
   updateRecord: jest.fn(),
   show: jest.fn(),
@@ -34,7 +35,10 @@ const viewMock = {
   resolveWebviewView: jest.fn(),
   cleanChat: jest.fn(),
   cancelPrompt: jest.fn(),
-};
+  setContextItemCategories: jest.fn(),
+  setCurrentContextItems: jest.fn(),
+  setContextItemSearchResults: jest.fn(),
+});
 
 jest.mock('./gitlab_chat_view', () => ({
   GitLabChatView: jest.fn().mockImplementation(() => viewMock),
@@ -132,13 +136,17 @@ describe('GitLabChatController', () => {
       await controller.processNewUserRecord(userRecord);
 
       expect(viewMock.addRecord).toHaveBeenCalledTimes(2);
-      expect(viewMock.addRecord.mock.calls[0][0]).toEqual(userRecord);
+      expect(jest.mocked(viewMock.addRecord).mock.calls[0][0]).toEqual(userRecord);
       // check temporary assistant message
-      expect(viewMock.addRecord.mock.calls[1][0].requestId).toEqual(
+      expect(jest.mocked(viewMock.addRecord).mock.calls[1][0].requestId).toEqual(
         temporaryAssistantRecord.requestId,
       );
-      expect(viewMock.addRecord.mock.calls[1][0].role).toEqual(temporaryAssistantRecord.role);
-      expect(viewMock.addRecord.mock.calls[1][0].state).toEqual(temporaryAssistantRecord.state);
+      expect(jest.mocked(viewMock.addRecord).mock.calls[1][0].role).toEqual(
+        temporaryAssistantRecord.role,
+      );
+      expect(jest.mocked(viewMock.addRecord).mock.calls[1][0].state).toEqual(
+        temporaryAssistantRecord.state,
+      );
     });
 
     describe('with API error on sending the message', () => {
@@ -269,7 +277,7 @@ describe('GitLabChatController', () => {
 
       expect(viewMock.addRecord).toHaveBeenCalledTimes(2);
       expect(viewMock.updateRecord).toHaveBeenCalledTimes(1);
-      expect(viewMock.updateRecord.mock.calls[0][0]).toEqual(
+      expect(jest.mocked(viewMock.updateRecord).mock.calls[0][0]).toEqual(
         expect.objectContaining({
           chunkId: 1,
           content: 'chunk #1',
@@ -398,7 +406,7 @@ describe('GitLabChatController', () => {
 
         expect(viewMock.cancelPrompt).toHaveBeenCalledWith([canceledPromptRequestIds[0]]);
 
-        viewMock.cancelPrompt.mockClear();
+        jest.mocked(viewMock.cancelPrompt).mockClear();
 
         await controller.viewMessageHandler({
           eventType: 'cancelPrompt',
@@ -414,7 +422,7 @@ describe('GitLabChatController', () => {
           canceledPromptRequestId: canceledPromptRequestIds[0],
         });
 
-        viewMock.cancelPrompt.mockClear();
+        jest.mocked(viewMock.cancelPrompt).mockClear();
 
         await controller.resolveWebviewView(viewMock as unknown as vscode.WebviewView);
 

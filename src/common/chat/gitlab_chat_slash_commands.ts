@@ -35,6 +35,11 @@ const FixCommand: GitlabChatSlashCommand = {
   description: 'Fix the selected code snippet.',
 };
 
+const IncludeCommand: GitlabChatSlashCommand = {
+  name: '/include',
+  description: 'Include additional context in the conversation.',
+};
+
 export const defaultSlashCommands: GitlabChatSlashCommand[] = [
   ResetCommand,
   CleanCommand,
@@ -42,4 +47,5 @@ export const defaultSlashCommands: GitlabChatSlashCommand[] = [
   RefactorCommand,
   FixCommand,
   ExplainCommand,
+  IncludeCommand,
 ];

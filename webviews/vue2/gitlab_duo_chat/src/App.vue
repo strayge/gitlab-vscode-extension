@@ -1,5 +1,5 @@
 <script>
-import { GlDuoChat } from '@gitlab/ui';
+import { GlDuoChat, GlDuoChatContextItemMenu } from '@gitlab/ui';
 import { MESSAGES_WITHOUT_RESPONSES } from './constants';
 import renderGFM from './render_gfm';
 
@@ -18,6 +18,7 @@ export default {
   i18n,
   components: {
     GlDuoChat,
+    GlDuoChatContextItemMenu,
   },
   props: {
     slashCommands: {
@@ -32,6 +33,11 @@ export default {
       promptDraft: null,
       canceledPromptRequestIds: [],
       isLoading: false,
+      contextMenuCategories: null,
+      contextMenuIsLoading: false,
+      contextMenuError: null,
+      contextSelections: [],
+      contextSearchResults: [],
     };
   },
   created() {
@@ -45,6 +51,9 @@ export default {
   computed: {
     messages() {
       return this.chatMessages.filter(message => message.state !== 'pending');
+    },
+    pinnedContextEnabled() {
+      return Boolean(this.contextMenuCategories?.length);
     },
   },
   mounted() {
@@ -94,6 +103,27 @@ export default {
         }
         case 'focusChat': {
           this.focusChat();
+          break;
+        }
+        case 'contextCategoriesResult': {
+          const categoryDisplayData = [
+            { label: 'Files', value: 'file', icon: 'document' },
+            { label: 'Issues', value: 'issue', icon: 'issues' },
+            { label: 'Merge Requests', value: 'merge_request', icon: 'merge-request' },
+          ];
+          this.contextMenuCategories = categoryDisplayData.filter(category =>
+            message.categories.includes(category.value),
+          );
+          break;
+        }
+        case 'contextCurrentItemsResult': {
+          this.contextSelections = message.items;
+          break;
+        }
+        case 'contextItemSearchResult': {
+          this.contextSearchResults = message.results;
+          this.contextMenuError = message.errorMessage || null;
+          this.contextMenuIsLoading = false;
           break;
         }
         default:
@@ -179,6 +209,30 @@ export default {
         },
       });
     },
+    onContextMenuSearch({ category, query }) {
+      this.contextMenuIsLoading = true;
+      this.contextMenuError = null;
+
+      window.vsCodeApi.postMessage({
+        eventType: 'contextItemSearchQuery',
+        query: {
+          query,
+          category,
+        },
+      });
+    },
+    onSelectContextItem(item) {
+      window.vsCodeApi.postMessage({
+        eventType: 'contextItemAdded',
+        item,
+      });
+    },
+    onRemoveContextItem(item) {
+      window.vsCodeApi.postMessage({
+        eventType: 'contextItemRemoved',
+        item,
+      });
+    },
   },
 };
 </script>
@@ -197,7 +251,27 @@ export default {
     @send-chat-prompt="onSendChatPrompt"
     @track-feedback="onTrackFeedback"
     @insert-code-snippet="onInsertCodeSnippet"
-  />
+  >
+    <template
+      v-if="pinnedContextEnabled"
+      #context-items-menu="{ isOpen, onClose, setRef, focusPrompt }"
+    >
+      <gl-duo-chat-context-item-menu
+        :ref="setRef"
+        :open="isOpen"
+        :selections="contextSelections"
+        :categories="contextMenuCategories"
+        :loading="contextMenuIsLoading"
+        :error="contextMenuError"
+        :results="contextSearchResults"
+        @search="onContextMenuSearch"
+        @select="onSelectContextItem"
+        @remove="onRemoveContextItem"
+        @close="onClose"
+        @focus-prompt="focusPrompt"
+      />
+    </template>
+  </gl-duo-chat>
 </template>
 <style lang="scss">
 @import 'styles.scss';
