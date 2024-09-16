@@ -1,6 +1,5 @@
 import * as vscode from 'vscode';
 import { BaseLanguageClient } from 'vscode-languageclient';
-import * as featureFlags from '../feature_flags/feature_flag_service';
 import {
   createConfigurationChangeTrigger,
   createFakeWorkspaceConfiguration,
@@ -89,8 +88,6 @@ describe('Code suggestions state manager', () => {
     jest
       .mocked(LanguageServerPolicy)
       .mockReturnValue(languageServerPolicyMock as LanguageServerPolicy);
-
-    jest.mocked(featureFlags.isEnabled).mockReturnValue(true);
 
     // these triggers need to be created BEFORE state manager adds listeners to VS Code API
     triggerSettingsRefresh = createConfigurationChangeTrigger();
@@ -200,20 +197,6 @@ describe('Code suggestions state manager', () => {
         expectedState: VisibleCodeSuggestionsState.ERROR,
       },
       {
-        mutation: () => {
-          minimalGitLabVersionPolicyMock.engaged = true;
-          jest.mocked(minimalGitLabVersionPolicyMock.onEngagedChange).mock.calls[0][0](true);
-        },
-        expectedState: VisibleCodeSuggestionsState.UNSUPPORTED_GITLAB_VERSION,
-      },
-      {
-        mutation: async () => {
-          missingAccountPolicyMock.engaged = true;
-          jest.mocked(missingAccountPolicyMock.onEngagedChange).mock.calls[1][0](true);
-        },
-        expectedState: VisibleCodeSuggestionsState.NO_ACCOUNT,
-      },
-      {
         mutation: () => disabledForSessionPolicy.setTemporaryDisabled(true),
         expectedState: VisibleCodeSuggestionsState.DISABLED_BY_USER,
       },
@@ -247,12 +230,35 @@ describe('Code suggestions state manager', () => {
       expectedState: VisibleCodeSuggestionsState.NO_LICENSE,
     };
 
+    const minGitlabVersionPolicy = {
+      mutation: () => {
+        minimalGitLabVersionPolicyMock.engaged = true;
+        jest.mocked(minimalGitLabVersionPolicyMock.onEngagedChange).mock.calls[0][0](true);
+      },
+      expectedState: VisibleCodeSuggestionsState.UNSUPPORTED_GITLAB_VERSION,
+    };
+
     const lsPolicy = {
       mutation: async () => {
         languageServerPolicyMock.engaged = true;
         jest.mocked(languageServerPolicyMock.onEngagedChange).mock.calls[0][0](true);
       },
       expectedState: VisibleCodeSuggestionsState.UNSUPPORTED_LANGUAGE,
+    };
+
+    const getMissingAccountPolicy = (isLsEnabled: boolean) => {
+      return {
+        mutation: async () => {
+          missingAccountPolicyMock.engaged = true;
+          // When LS is enabled the first (index 0) call triggers state manager state change
+          // But when ths LS is disabled, AccountPolicy is dependency for the MinGitLabVersionPolicy
+          // so its first engage change triggers emitting event on the combined policy
+          // only the second one (index 1) triggers state manager state change
+          const mockCallNumber = isLsEnabled ? 0 : 1;
+          jest.mocked(missingAccountPolicyMock.onEngagedChange).mock.calls[mockCallNumber][0](true);
+        },
+        expectedState: VisibleCodeSuggestionsState.NO_ACCOUNT,
+      };
     };
 
     describe.each`
@@ -269,9 +275,16 @@ describe('Code suggestions state manager', () => {
         mockedPolicies.forEach(policy => {
           jest.mocked(policy).onEngagedChange.mockClear();
         });
+        const accountPolicy = getMissingAccountPolicy(enabled);
         const clientOrLSPolicies = enabled
-          ? [lsPolicy]
-          : [supportedLanguagePolicy, disabledByProjectPolicy, licenseAvailablePolicy];
+          ? [lsPolicy, accountPolicy]
+          : [
+              supportedLanguagePolicy,
+              disabledByProjectPolicy,
+              licenseAvailablePolicy,
+              minGitlabVersionPolicy,
+              accountPolicy,
+            ];
         const lsClient = enabled ? client : undefined;
 
         mutations = [...mutationsFromLeastImportant];
