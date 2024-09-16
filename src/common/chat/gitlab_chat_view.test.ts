@@ -1,8 +1,10 @@
 import * as vscode from 'vscode';
+import { createFakePartial } from '../test_utils/create_fake_partial';
 import { prepareWebviewSource } from '../utils/webviews/prepare_webview_source';
 import { GitLabChatView } from './gitlab_chat_view';
 import { GitLabChatRecord } from './gitlab_chat_record';
 import { defaultSlashCommands } from './gitlab_chat_slash_commands';
+import { AIContextCategory, AIContextItem } from './temp_todo_delete_me';
 
 jest.mock('../utils/webviews/wait_for_webview');
 jest.mock('../utils/webviews/prepare_webview_source', () => ({
@@ -153,6 +155,50 @@ describe('GitLabChatView', () => {
         expect(webview.webview.postMessage).toHaveBeenCalledWith({
           eventType: 'cancelPrompt',
           canceledPromptRequestIds,
+        });
+      });
+    });
+
+    describe('setContextItemCategories', () => {
+      it('sends `contextCategoriesResult` view message', async () => {
+        const categories: Array<AIContextCategory> = ['file', 'issue', 'merge_request'];
+        await view.setContextItemCategories(categories);
+
+        expect(webview.webview.postMessage).toHaveBeenCalledWith({
+          eventType: 'contextCategoriesResult',
+          categories,
+        });
+      });
+    });
+
+    describe('setCurrentContextItems', () => {
+      it('sends `contextCurrentItemsResult` view message', async () => {
+        const items = [
+          createFakePartial<AIContextItem>({ id: '1' }),
+          createFakePartial<AIContextItem>({ id: '2' }),
+          createFakePartial<AIContextItem>({ id: '3' }),
+        ];
+        await view.setCurrentContextItems(items);
+
+        expect(webview.webview.postMessage).toHaveBeenCalledWith({
+          eventType: 'contextCurrentItemsResult',
+          items,
+        });
+      });
+    });
+
+    describe('setContextItemSearchResults', () => {
+      it('sends `contextCurrentItemsResult` view message', async () => {
+        const results = [
+          createFakePartial<AIContextItem>({ id: '1' }),
+          createFakePartial<AIContextItem>({ id: '2' }),
+          createFakePartial<AIContextItem>({ id: '3' }),
+        ];
+        await view.setContextItemSearchResults(results);
+
+        expect(webview.webview.postMessage).toHaveBeenCalledWith({
+          eventType: 'contextItemSearchResult',
+          results,
         });
       });
     });

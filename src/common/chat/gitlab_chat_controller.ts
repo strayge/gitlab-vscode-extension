@@ -5,6 +5,7 @@ import { GitLabChatRecord } from './gitlab_chat_record';
 import { GitLabChatView, ViewEmittedMessage } from './gitlab_chat_view';
 import { GitLabChatApi } from './gitlab_chat_api';
 import { GitLabPlatformManagerForChat } from './get_platform_manager_for_chat';
+import { AIContextCategory, AIContextItem } from './temp_todo_delete_me';
 import { submitFeedback } from './utils/submit_feedback';
 import { AIContextManager } from './ai_context_manager';
 
@@ -105,6 +106,19 @@ export class GitLabChatController implements vscode.WebviewViewProvider {
           await vscode.window.showErrorMessage(err.toString());
         }
         break;
+      case 'contextItemSearchQuery': {
+        const { category, query } = message.query;
+        await this.#searchContextItems(category, query);
+        break;
+      }
+      case 'contextItemAdded': {
+        await this.#addContextItem(message.item);
+        break;
+      }
+      case 'contextItemRemoved': {
+        await this.#removeContextItem(message.item);
+        break;
+      }
       default:
         log.warn(`Unhandled chat-webview message`);
         break;
@@ -170,6 +184,10 @@ export class GitLabChatController implements vscode.WebviewViewProvider {
     if (this.#canceledPromptRequestIds.length) {
       await this.#view.cancelPrompt(this.#canceledPromptRequestIds);
     }
+
+    await this.#refreshContextCategories();
+    await this.#refreshCurrentContextItems();
+
     this.chatHistory.forEach(async record => {
       await this.#view.addRecord(record);
     }, this);
@@ -219,5 +237,58 @@ export class GitLabChatController implements vscode.WebviewViewProvider {
     return this.chatHistory.find(
       r => r.requestId === data.requestId && r.role.toLowerCase() === data.role.toLowerCase(),
     );
+  }
+
+  async #searchContextItems(category: AIContextCategory, query: string) {
+    log.info(`ContextItems: searching ${JSON.stringify({ category, query })}`);
+    // TODO actually search: https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/merge_requests/1952
+
+    await new Promise(resolve => {
+      setTimeout(resolve, 300);
+    }); // fake loading time
+
+    await this.#view.setContextItemSearchResults([]);
+  }
+
+  async #refreshContextCategories() {
+    log.info(`ContextItems: refreshing categories`);
+    // TODO actually get items: https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/merge_requests/1952
+    // AiContextManager.getAvailableCategories(): AIContextCategory[];
+    await new Promise(resolve => {
+      setTimeout(resolve, 10);
+    });
+    await this.#view.setContextItemCategories([]);
+  }
+
+  async #refreshCurrentContextItems() {
+    log.info(`ContextItems: refreshing current context item selections`);
+    // TODO actually get items: https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/merge_requests/1952
+    // AiContextManager.retrieveSelectedContextItemsWithContent: () => Promise<ContextItems[]>;
+    await new Promise(resolve => {
+      setTimeout(resolve, 10);
+    });
+    await this.#view.setCurrentContextItems([]);
+  }
+
+  async #addContextItem(contextItem: AIContextItem) {
+    log.info(`ContextItems: adding context item: ${JSON.stringify({ contextItem })}`);
+    // TODO actually add item: https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/merge_requests/1952
+    // AiContextManager.addSelectedContextItem: (contextItem: ContextItems) => void;
+    await new Promise(resolve => {
+      setTimeout(resolve, 10);
+    });
+
+    await this.#refreshCurrentContextItems();
+  }
+
+  async #removeContextItem(contextItem: AIContextItem) {
+    log.info(`ContextItems: removing context item: ${JSON.stringify({ contextItem })}`);
+    // TODO actually remove item: https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/merge_requests/1952
+    // AiContextManager.removeSelectedContextItem: (contextItem: ContextItems) => void;
+    await new Promise(resolve => {
+      setTimeout(resolve, 10);
+    });
+
+    await this.#refreshCurrentContextItems();
   }
 }

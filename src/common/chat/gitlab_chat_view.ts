@@ -5,6 +5,7 @@ import { prepareWebviewSource } from '../utils/webviews/prepare_webview_source';
 import { GitLabChatRecord } from './gitlab_chat_record';
 import { defaultSlashCommands } from './gitlab_chat_slash_commands';
 import type { GitlabChatSlashCommand } from './gitlab_chat_slash_commands';
+import type { AIContextCategory, AIContextItem } from './temp_todo_delete_me';
 
 export const CHAT_SIDEBAR_VIEW_ID = 'gl.chatView';
 
@@ -31,12 +32,31 @@ interface FocusChatCommand {
   eventType: 'focusChat';
 }
 
+interface ContextCategoriesResult {
+  eventType: 'contextCategoriesResult';
+  categories: AIContextCategory[];
+}
+
+interface ContextCurrentItemsResult {
+  eventType: 'contextCurrentItemsResult';
+  items: AIContextItem[];
+}
+
+interface ContextItemSearchResult {
+  eventType: 'contextItemSearchResult';
+  results: AIContextItem[];
+  errorMessage?: string;
+}
+
 export type ViewCommand =
   | RecordCommand
   | CleanChatCommand
   | SetLoadingStateCommand
   | CancelPrompt
-  | FocusChatCommand;
+  | FocusChatCommand
+  | ContextCategoriesResult
+  | ContextCurrentItemsResult
+  | ContextItemSearchResult;
 
 interface CleanChatMessage {
   eventType: 'cleanChat';
@@ -70,6 +90,24 @@ interface InsertCodeSnippetMessage {
   };
 }
 
+interface ContextItemSearchQueryMessage {
+  eventType: 'contextItemSearchQuery';
+  query: {
+    query: string;
+    category: AIContextCategory;
+  };
+}
+
+interface ContextItemAddedMessage {
+  eventType: 'contextItemAdded';
+  item: AIContextItem;
+}
+
+interface ContextItemRemovedMessage {
+  eventType: 'contextItemRemoved';
+  item: AIContextItem;
+}
+
 interface WebViewInitialStateInterface {
   slashCommands: GitlabChatSlashCommand[];
 }
@@ -79,7 +117,10 @@ export type ViewEmittedMessage =
   | FeedbackMessage
   | CleanChatMessage
   | InsertCodeSnippetMessage
-  | CancelPromptMessage;
+  | CancelPromptMessage
+  | ContextItemSearchQueryMessage
+  | ContextItemAddedMessage
+  | ContextItemRemovedMessage;
 
 export class GitLabChatView {
   #context: vscode.ExtensionContext;
@@ -171,6 +212,27 @@ export class GitLabChatView {
     await this.#sendChatViewCommand({
       eventType: 'setLoadingState',
       isLoading,
+    });
+  }
+
+  async setContextItemCategories(categories: Array<AIContextCategory>) {
+    await this.#sendChatViewCommand({
+      eventType: 'contextCategoriesResult',
+      categories,
+    });
+  }
+
+  async setCurrentContextItems(items: Array<AIContextItem>) {
+    await this.#sendChatViewCommand({
+      eventType: 'contextCurrentItemsResult',
+      items,
+    });
+  }
+
+  async setContextItemSearchResults(results: Array<AIContextItem>) {
+    await this.#sendChatViewCommand({
+      eventType: 'contextItemSearchResult',
+      results,
     });
   }
 
