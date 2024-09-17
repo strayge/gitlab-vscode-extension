@@ -1,3 +1,20 @@
+# [5.11.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.10.0...v5.11.0) (2024-09-17)
+
+
+### Bug Fixes
+
+* **docs:** Fix formatting problem detected by Prettier ([324b0e9](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/324b0e9d061dfefdb1cb47d81b9894c14007825d))
+* **docs:** Resolve errors from updated docs linting rules and tools ([44d507c](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/44d507c163cf678a63e106107a7243ea85cb7ba1))
+* ensure Duo Chat prompt is focused when showing panel ([c918f76](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/c918f764c3de0f644be38715d580c496052815b0))
+
+
+### Features
+
+* **ai-context:** injected context UI integration ([a164759](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/a164759450972e8f0353265c86f9db52659f73b4))
+* Publish to GitLab ([bdabd94](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/bdabd943b821446ec0889b831fd9895c9746f98f))
+
+
+
 # [5.10.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.9.1...v5.10.0) (2024-09-06)
 
 
