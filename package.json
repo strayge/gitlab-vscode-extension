@@ -361,7 +361,7 @@
   },
   "dependencies": {
     "@anycable/core": "^0.9.1",
-    "@gitlab-org/gitlab-lsp": "^6.6.0",
+    "@gitlab-org/gitlab-lsp": "^6.6.1",
     "@snowplow/tracker-core": "3.24.3",
     "cross-fetch": "^4.0.0",
     "dayjs": "^1.11.13",
