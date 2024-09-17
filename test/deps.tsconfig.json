@@ -1,8 +1,0 @@
-{
-  "extends": "../tsconfig.json",
-  "compilerOptions": {
-    "outDir": "../dist-desktop/node_modules",
-    "allowJs": true
-  },
-  "include": ["../node_modules/@anycable/**/*", "../node_modules/nanoevents/*"]
-}

@@ -13,7 +13,16 @@ async function main() {
     path.join(root, 'dist-desktop/node_modules/@anycable'),
     path.join(root, 'dist-desktop/node_modules/nanoevents'),
   ]);
-  await run('tsc', ['-p', path.join(root, 'test/deps.tsconfig.json')]);
+  await run('babel', [
+    path.join(root, 'node_modules/@anycable'),
+    '--out-dir',
+    path.join(root, 'dist-desktop/node_modules/@anycable'),
+  ]);
+  await run('babel', [
+    path.join(root, 'node_modules/nanoevents'),
+    '--out-dir',
+    path.join(root, 'dist-desktop/node_modules/nanoevents'),
+  ]);
 }
 
 main();
