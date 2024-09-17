@@ -323,6 +323,7 @@
     "postinstall": "node scripts/postinstall.mjs && npm run prettier-package-json"
   },
   "devDependencies": {
+    "@babel/preset-env": "^7.25.4",
     "@gitlab/eslint-plugin": "^20.2.0",
     "@jest/globals": "^29.7.0",
     "@types/jest": "^29.5.13",

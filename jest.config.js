@@ -23,7 +23,9 @@ module.exports = {
   testPathIgnorePatterns: ['/node_modules/', '<rootDir>/webviews/', '/dist-/'],
   transformIgnorePatterns: ['/node_modules/(?!(@anycable/core|nanoevents)/)'],
   transform: {
-    '/node_modules/(@anycable/core|nanoevents).+\\.(js|ts)$': 'ts-jest',
+    // why: For some reason, ts-jest was not working for these node_modules
+    //      using babel-jest with a target of `node`, we're good to go.
+    '/node_modules/(@anycable/core|nanoevents).+\\.js$': 'babel-jest',
     '^.+\\.html?$': '<rootDir>/jest_html_transformer.js',
   },
   testEnvironment: 'node',
