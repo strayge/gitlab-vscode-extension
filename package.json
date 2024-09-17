@@ -341,7 +341,7 @@
     "eslint-config-airbnb-base": "^15.0.0",
     "eslint-config-prettier": "^9.1.0",
     "eslint-plugin-import": "^2.30.0",
-    "execa": "^9.3.1",
+    "execa": "^9.4.0",
     "fs-extra": "^11.2.0",
     "glob": "^10.4.5",
     "jest": "^29.7.0",
