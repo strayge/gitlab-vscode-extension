@@ -11,8 +11,12 @@
 ### Features
 
 * **ai-context:** injected context UI integration ([a164759](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/a164759450972e8f0353265c86f9db52659f73b4))
-* Publish to GitLab ([bdabd94](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/bdabd943b821446ec0889b831fd9895c9746f98f))
 
+
+### Community contributions 👑
+
+* Implemented by [@X_Sheep](https://gitlab.com/X_Sheep)
+  * Publish to GitLab: create a new project from existing repository ([bdabd94](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/bdabd943b821446ec0889b831fd9895c9746f98f))
 
 
 # [5.10.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.9.1...v5.10.0) (2024-09-06)
