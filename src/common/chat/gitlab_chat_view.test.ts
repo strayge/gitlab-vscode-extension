@@ -1,10 +1,10 @@
 import * as vscode from 'vscode';
+import { AIContextCategory, AIContextItem } from '@gitlab-org/gitlab-lsp';
 import { createFakePartial } from '../test_utils/create_fake_partial';
 import { prepareWebviewSource } from '../utils/webviews/prepare_webview_source';
 import { GitLabChatView } from './gitlab_chat_view';
 import { GitLabChatRecord } from './gitlab_chat_record';
 import { defaultSlashCommands } from './gitlab_chat_slash_commands';
-import { AIContextCategory, AIContextItem } from './temp_todo_delete_me';
 
 jest.mock('../utils/webviews/wait_for_webview');
 jest.mock('../utils/webviews/prepare_webview_source', () => ({

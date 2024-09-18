@@ -7,11 +7,14 @@ export const COMMAND_GENERATE_TESTS = 'gl.generateTests';
  * Command will explain currently selected code with GitLab Chat
  */
 export const generateTests = async (controller: GitLabChatController) => {
-  const record = GitLabChatRecord.buildWithContext({
-    role: 'user',
-    type: 'generateTests',
-    content: `/tests`,
-  });
+  const record = await GitLabChatRecord.buildWithContext(
+    {
+      role: 'user',
+      type: 'generateTests',
+      content: `/tests`,
+    },
+    controller.aiContextManager,
+  );
 
   if (!record.context?.currentFile.selectedText) return;
 

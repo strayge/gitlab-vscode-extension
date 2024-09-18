@@ -1,6 +1,9 @@
 import { v4 as uuidv4 } from 'uuid';
+import { AIContextItem } from '@gitlab-org/gitlab-lsp';
+import { log } from '../log';
 import { buildCurrentContext, GitLabChatRecordContext } from './gitlab_chat_record_context';
 import { SPECIAL_MESSAGES } from './constants';
+import { AIContextManager } from './ai_context_manager';
 
 type ChatRecordRole = 'user' | 'assistant' | 'system';
 type ChatRecordState = 'pending' | 'ready';
@@ -24,6 +27,7 @@ type GitLabChatRecordAttributes = {
   timestamp?: string;
   extras?: {
     sources: object[];
+    contextItems?: AIContextItem[];
   };
 };
 
@@ -50,6 +54,7 @@ export class GitLabChatRecord {
 
   extras?: {
     sources: object[];
+    contextItems?: AIContextItem[];
   };
 
   context?: GitLabChatRecordContext;
@@ -79,9 +84,22 @@ export class GitLabChatRecord {
     this.extras = extras;
   }
 
-  static buildWithContext(attributes: GitLabChatRecordAttributes): GitLabChatRecord {
+  static async buildWithContext(
+    attributes: GitLabChatRecordAttributes,
+    aiContextManager: AIContextManager,
+  ): Promise<GitLabChatRecord> {
     const record = new GitLabChatRecord(attributes);
     record.context = buildCurrentContext();
+    try {
+      const currentContextItems = await aiContextManager.retrieveSelectedContextItemsWithContent();
+      log.info(`Retrieved ${currentContextItems.length} context items`);
+      if (!record.extras) {
+        record.extras = { sources: [], contextItems: [] };
+      }
+      record.extras.contextItems = currentContextItems;
+    } catch (error) {
+      log.error('Error retrieving AI context items', error);
+    }
 
     return record;
   }

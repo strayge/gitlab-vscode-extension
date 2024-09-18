@@ -30,6 +30,7 @@ describe('GitLab Duo Chat', () => {
   const sandbox = sinon.createSandbox();
   let webviewMock;
   let contextMock;
+  let aiContextManagerMock;
 
   before(async () => {
     server = getServer([
@@ -48,6 +49,12 @@ describe('GitLab Duo Chat', () => {
       extensionUri: vscode.Uri.file('foo/bar'),
     };
 
+    aiContextManagerMock = {
+      // note, we reject as default to ensure backwards compatibility
+      getAvailableCategories: sinon.stub().rejects(new Error('foo')),
+      getCurrentItems: sinon.stub().rejects(new Error('foo')),
+    };
+
     const fs = { ...vscode.workspace.fs };
     Object.defineProperty(fs, 'readFile', {
       value: sinon.stub().resolves(Buffer.from('Foo Bar')),
@@ -58,7 +65,11 @@ describe('GitLab Duo Chat', () => {
 
     server.resetHandlers();
     const platformManagerForChat = new GitLabPlatformManagerForChat(gitlabPlatformManagerDesktop);
-    controller = new GitLabChatController(platformManagerForChat, contextMock);
+    controller = new GitLabChatController(
+      platformManagerForChat,
+      contextMock,
+      aiContextManagerMock,
+    );
     webviewMock = new WebviewMock(sandbox);
 
     await controller.resolveWebviewView(webviewMock.webview);

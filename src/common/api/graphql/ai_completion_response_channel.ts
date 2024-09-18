@@ -1,11 +1,14 @@
 import { Channel, ChannelEvents } from '@anycable/core';
 import { gql } from 'graphql-request';
+import { log } from '../../log';
+import type { AiAdditionalContext } from '../../chat/gitlab_chat_api';
 
 type AiCompletionResponseInput = {
   htmlResponse?: boolean;
   userId: string;
   aiAction?: string;
   clientSubscriptionId?: string;
+  useAdditionalContext?: boolean;
 };
 
 type AiCompletionResponseParams = {
@@ -43,6 +46,41 @@ const AI_MESSAGE_SUBSCRIPTION_QUERY = gql`
   }
 `;
 
+// TODO: update this query to include additional context
+// https://gitlab.com/gitlab-org/gitlab/-/issues/489304
+const AI_MESSAGE_SUBSCRIPTION_QUERY_WITH_ADDITIONAL_CONTEXT = gql`
+  subscription aiCompletionResponse(
+    $userId: UserID
+    $clientSubscriptionId: String
+    $aiAction: AiAction
+    $htmlResponse: Boolean = true
+  ) {
+    aiCompletionResponse(
+      userId: $userId
+      aiAction: $aiAction
+      clientSubscriptionId: $clientSubscriptionId
+    ) {
+      id
+      requestId
+      content
+      contentHtml @include(if: $htmlResponse)
+      errors
+      role
+      timestamp
+      type
+      chunkId
+      extras {
+        sources
+        additionalContext {
+          id
+          category
+          metadata
+        }
+      }
+    }
+  }
+`;
+
 export type AiCompletionResponseMessageType = {
   requestId: string;
   role: string;
@@ -52,6 +90,7 @@ export type AiCompletionResponseMessageType = {
   errors: string[];
   extras?: {
     sources: object[];
+    additionalContext?: AiAdditionalContext[];
   };
   chunkId?: number;
   type?: string;
@@ -84,9 +123,14 @@ export class AiCompletionResponseChannel extends Channel<
     super({
       channel: 'GraphqlChannel',
       operationName: 'aiCompletionResponse',
-      query: AI_MESSAGE_SUBSCRIPTION_QUERY,
+      query: params.useAdditionalContext
+        ? AI_MESSAGE_SUBSCRIPTION_QUERY_WITH_ADDITIONAL_CONTEXT
+        : AI_MESSAGE_SUBSCRIPTION_QUERY,
       variables: JSON.stringify(params),
     });
+    log.debug(
+      `CHAT-DEBUG: AiCompletionResponseChannel created with hasAdditionalContext: ${params.useAdditionalContext}`,
+    );
   }
 
   receive(message: AiCompletionResponseResponseType) {

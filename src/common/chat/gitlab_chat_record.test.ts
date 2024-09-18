@@ -1,3 +1,5 @@
+import { createFakePartial } from '../test_utils/create_fake_partial';
+import { AIContextManager } from './ai_context_manager';
 import { GitLabChatRecord } from './gitlab_chat_record';
 
 const currentContextMock = { currentFile: { fileName: 'foo', selectedText: 'bar' } };
@@ -8,6 +10,13 @@ jest.mock('./gitlab_chat_record_context', () => ({
 
 describe('GitLabChatRecord', () => {
   let record: GitLabChatRecord;
+  let mockAIContextManager: AIContextManager;
+
+  beforeEach(() => {
+    mockAIContextManager = createFakePartial<AIContextManager>({
+      retrieveSelectedContextItemsWithContent: jest.fn().mockResolvedValue([]),
+    });
+  });
 
   it('has meaningful defaults', () => {
     record = new GitLabChatRecord({ role: 'user', content: '' });
@@ -39,8 +48,11 @@ describe('GitLabChatRecord', () => {
   });
 
   describe('buildWithContext', () => {
-    it('assigns current file context to the record', () => {
-      record = GitLabChatRecord.buildWithContext({ role: 'user', content: '' });
+    it('assigns current file context to the record', async () => {
+      record = await GitLabChatRecord.buildWithContext(
+        { role: 'user', content: '' },
+        mockAIContextManager,
+      );
 
       expect(record.context).toStrictEqual(currentContextMock);
     });
