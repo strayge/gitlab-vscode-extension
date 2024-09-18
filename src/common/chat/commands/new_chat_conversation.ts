@@ -8,11 +8,14 @@ export const COMMAND_NEW_CHAT_CONVERSATION = 'gl.newChatConversation';
  * Command will start new chat conversation
  */
 export const newChatConversation = async (controller: GitLabChatController) => {
-  const record = GitLabChatRecord.buildWithContext({
-    role: 'user',
-    type: 'newConversation',
-    content: SPECIAL_MESSAGES.RESET,
-  });
+  const record = await GitLabChatRecord.buildWithContext(
+    {
+      role: 'user',
+      type: 'newConversation',
+      content: SPECIAL_MESSAGES.RESET,
+    },
+    controller.aiContextManager,
+  );
 
   await controller.processNewUserRecord(record);
 };

@@ -29,11 +29,21 @@ const copyLanguageServerAssets = env => {
     },
   );
 
-  return Promise.all(
-    platformAssets.map(asset =>
-      copy(asset, path.join(`dist-${env}/assets/language-server`, asset.replace(basePath, ''))),
-    ),
+  const copyPromises = platformAssets.map(asset =>
+    copy(asset, path.join(`dist-${env}/assets/language-server`, asset.replace(basePath, ''))),
   );
+
+  // Add copy for all contents under node_modules
+  if (env === 'desktop') {
+    const nodeModulesPath = path.join(basePath, platformDirectory, 'node_modules');
+    copyPromises.push(
+      copy(nodeModulesPath, path.join(`dist-${env}/assets/language-server/node/node_modules`), {
+        recursive: true,
+      }),
+    );
+  }
+
+  return Promise.all(copyPromises);
 };
 
 export const copyStaticProjectFiles = env => {

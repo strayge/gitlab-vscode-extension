@@ -7,11 +7,14 @@ export const COMMAND_EXPLAIN_SELECTED_CODE = 'gl.explainSelectedCode';
  * Command will explain currently selected code with GitLab Chat
  */
 export const explainSelectedCode = async (controller: GitLabChatController) => {
-  const record = GitLabChatRecord.buildWithContext({
-    role: 'user',
-    type: 'explainCode',
-    content: `/explain`,
-  });
+  const record = await GitLabChatRecord.buildWithContext(
+    {
+      role: 'user',
+      type: 'explainCode',
+      content: `/explain`,
+    },
+    controller.aiContextManager,
+  );
 
   if (!record.context?.currentFile.selectedText) return;
 

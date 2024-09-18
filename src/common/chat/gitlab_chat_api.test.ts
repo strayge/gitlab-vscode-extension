@@ -1,5 +1,6 @@
 import assert from 'assert';
 import { Cable } from '@anycable/core';
+import { AIContextItemMetadata } from '@gitlab-org/gitlab-lsp';
 import { createFakeCable, gitlabPlatformForAccount } from '../test_utils/entities';
 import { createFakePartial } from '../test_utils/create_fake_partial';
 import { GitLabVersionResponse } from '../gitlab/check_version';
@@ -9,6 +10,7 @@ import {
   AI_MESSAGES_QUERY,
   CHAT_INPUT_TEMPLATE_17_2_AND_EARLIER,
   CHAT_INPUT_TEMPLATE_17_3_AND_LATER,
+  CHAT_INPUT_TEMPLATE_WITH_ADDITIONAL_CONTEXT,
 } from './gitlab_chat_api';
 import { API_PULLING } from './api/pulling';
 import { SPECIAL_MESSAGES, PLATFORM_ORIGIN } from './constants';
@@ -63,7 +65,8 @@ describe('GitLabChatApi', () => {
         response = (await versionResponse()) as T;
       } else if (
         params?.query === CHAT_INPUT_TEMPLATE_17_2_AND_EARLIER.query ||
-        params?.query === CHAT_INPUT_TEMPLATE_17_3_AND_LATER.query
+        params?.query === CHAT_INPUT_TEMPLATE_17_3_AND_LATER.query ||
+        params?.query === CHAT_INPUT_TEMPLATE_WITH_ADDITIONAL_CONTEXT.query
       ) {
         response = mutationContent as T;
       } else {
@@ -332,6 +335,84 @@ describe('GitLabChatApi', () => {
       channel.receive(createChunkMessage('2', requestId)); // this one gets ignored
 
       expect(callback).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('processNewUserPrompt with additional context', () => {
+    it('sends the additionalContext when provided', async () => {
+      const aiContextItems = [
+        {
+          id: '1',
+          category: 'file' as const,
+          content: 'file content',
+          metadata: {} as AIContextItemMetadata,
+        },
+        {
+          id: '2',
+          category: 'snippet' as const,
+          content: 'snippet content',
+          metadata: { language: 'javascript' } as unknown as AIContextItemMetadata,
+        },
+      ];
+      gitlabChatApi.useAdditionalContext(true);
+
+      const response = await gitlabChatApi.processNewUserPrompt(
+        mockPrompt,
+        undefined,
+        undefined,
+        aiContextItems,
+      );
+
+      expect(response.aiAction).toBe(mockedMutationResponse.aiAction);
+
+      const [, [aiActionMutation]] = makeApiRequest.mock.calls;
+
+      expect(aiActionMutation.variables.additionalContext).toEqual([
+        {
+          id: '1',
+          category: 'FILE',
+          content: 'file content',
+          metadata: {},
+        },
+        {
+          id: '2',
+          category: 'SNIPPET',
+          content: 'snippet content',
+          metadata: { language: 'javascript' },
+        },
+      ]);
+
+      expect(aiActionMutation.query).toBe(CHAT_INPUT_TEMPLATE_WITH_ADDITIONAL_CONTEXT.query);
+    });
+
+    it('does not send additionalContext when not provided', async () => {
+      const response = await gitlabChatApi.processNewUserPrompt(mockPrompt);
+
+      expect(response.aiAction).toBe(mockedMutationResponse.aiAction);
+
+      const [, [aiActionMutation]] = makeApiRequest.mock.calls;
+
+      expect(aiActionMutation.variables.additionalContext).toBeUndefined();
+      expect(aiActionMutation.query).not.toBe(CHAT_INPUT_TEMPLATE_WITH_ADDITIONAL_CONTEXT.query);
+    });
+
+    it('uses the correct query template when additionalContext is provided', async () => {
+      gitlabChatApi.useAdditionalContext(true);
+      const aiContextItems = [
+        {
+          id: '1',
+          category: 'file' as const,
+          content: 'file content',
+          metadata: {} as AIContextItemMetadata,
+        },
+      ];
+
+      await gitlabChatApi.processNewUserPrompt(mockPrompt, undefined, undefined, aiContextItems);
+
+      const [, [aiActionMutation]] = makeApiRequest.mock.calls;
+
+      expect(aiActionMutation.query).toBe(CHAT_INPUT_TEMPLATE_WITH_ADDITIONAL_CONTEXT.query);
+      expect(aiActionMutation.variables.platformOrigin).toBe(PLATFORM_ORIGIN);
     });
   });
 });

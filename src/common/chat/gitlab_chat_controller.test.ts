@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { AIContextCategory, AIContextItem } from '@gitlab-org/gitlab-lsp';
 import { AiCompletionResponseMessageType } from '../api/graphql/ai_completion_response_channel';
 import { createFakePartial } from '../test_utils/create_fake_partial';
 import { GitLabChatController } from './gitlab_chat_controller';
@@ -10,6 +11,7 @@ import { SPECIAL_MESSAGES } from './constants';
 import { AIContextManager } from './ai_context_manager';
 
 const apiMock = {
+  useAdditionalContext: jest.fn(),
   processNewUserPrompt: jest.fn(),
   pullAiMessage: jest.fn(),
   cleanChat: jest.fn(),
@@ -46,11 +48,16 @@ jest.mock('./gitlab_chat_view', () => ({
 
 describe('GitLabChatController', () => {
   let controller: GitLabChatController;
-  const aiContextManager = createFakePartial<AIContextManager>({});
+  let aiContextManager: AIContextManager;
 
   beforeEach(() => {
     const platformManager = createFakePartial<GitLabPlatformManagerForChat>({
       getGitLabEnvironment: async () => GitLabEnvironment.GITLAB_COM,
+    });
+
+    aiContextManager = createFakePartial<AIContextManager>({
+      // note, we reject as default to ensure backwards compatibility
+      getAvailableCategories: jest.fn().mockRejectedValue(new Error('asd')),
     });
 
     controller = new GitLabChatController(
@@ -86,6 +93,21 @@ describe('GitLabChatController', () => {
       await controller.resolveWebviewView(webview);
 
       expect(viewMock.resolveWebviewView).toHaveBeenCalledWith(webview);
+    });
+
+    it('calls aiContextManager methods to refresh context categories and current items', async () => {
+      aiContextManager.getAvailableCategories = jest.fn().mockResolvedValue(['files', 'symbols']);
+      aiContextManager.getCurrentItems = jest.fn().mockResolvedValue([]);
+      viewMock.setContextItemCategories = jest.fn();
+      viewMock.setCurrentContextItems = jest.fn();
+
+      await controller.resolveWebviewView({} as vscode.WebviewView);
+
+      expect(aiContextManager.getAvailableCategories).toHaveBeenCalled();
+      expect(viewMock.setContextItemCategories).toHaveBeenCalledWith(['files', 'symbols']);
+      expect(aiContextManager.getCurrentItems).toHaveBeenCalled();
+      expect(viewMock.setCurrentContextItems).toHaveBeenCalledWith([]);
+      expect(apiMock.useAdditionalContext).toHaveBeenCalledWith(true);
     });
 
     it('restores chat history', async () => {
@@ -204,6 +226,7 @@ describe('GitLabChatController', () => {
         'hello',
         expect.any(String),
         currentFileContext,
+        undefined,
       );
     });
 
@@ -297,6 +320,48 @@ describe('GitLabChatController', () => {
 
       expect(viewMock.updateRecord).toHaveBeenCalledTimes(0);
     });
+
+    it('updates the record with additional context items from the response', async () => {
+      const newUserRecord = new GitLabChatRecord({ role: 'user', content: 'hello' });
+
+      apiMock.processNewUserPrompt = jest.fn().mockResolvedValue({
+        aiAction: {
+          errors: [],
+          requestId: newUserRecord.id,
+        },
+      });
+
+      apiMock.subscribeToUpdates = jest.fn(async messageCallback => {
+        const data: AiCompletionResponseMessageType = {
+          requestId: newUserRecord.id, // Use the same requestId
+          role: 'assistant',
+          content: 'Response content',
+          contentHtml: '<p>Response content</p>',
+          chunkId: 1,
+          timestamp: 'foo',
+          errors: [],
+          extras: {
+            sources: [],
+            additionalContext: [
+              { id: '1', category: 'FILE', content: 'file content', metadata: {} },
+            ],
+          },
+        };
+        await messageCallback(data);
+      });
+
+      await controller.processNewUserRecord(newUserRecord);
+      await jest.runAllTimersAsync();
+
+      expect(jest.mocked(viewMock.updateRecord).mock.calls[0][0]).toBeInstanceOf(GitLabChatRecord);
+      expect(jest.mocked(viewMock.updateRecord).mock.calls[0][0].extras?.contextItems).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            category: 'file',
+          }),
+        ]),
+      );
+    });
   });
 
   describe('viewMessageHandler', () => {
@@ -389,6 +454,19 @@ describe('GitLabChatController', () => {
             content: 'hello',
           }),
         );
+      });
+      it('processes new user record and clears selected context items', async () => {
+        const recordContent = 'hello';
+        controller.processNewUserRecord = jest.fn();
+        aiContextManager.clearSelectedContextItems = jest.fn();
+
+        await controller.viewMessageHandler({
+          eventType: 'newPrompt',
+          record: { content: recordContent },
+        });
+
+        expect(controller.processNewUserRecord).toHaveBeenCalledWith(expect.any(GitLabChatRecord));
+        expect(aiContextManager.clearSelectedContextItems).toHaveBeenCalled();
       });
     });
 
@@ -498,6 +576,91 @@ describe('GitLabChatController', () => {
         });
 
         expect(controller.chatHistory).toHaveLength(0);
+      });
+    });
+    describe('contextItemRemoved', () => {
+      it('calls aiContextManager.remove and refreshes current context items', async () => {
+        const contextItem: AIContextItem = {
+          id: '1',
+          category: 'file',
+          content: 'content',
+          metadata: {
+            title: 'title',
+            enabled: true,
+            subType: 'open_tab',
+          },
+        };
+        aiContextManager.remove = jest.fn().mockResolvedValue(true);
+        aiContextManager.getCurrentItems = jest.fn().mockResolvedValue([]);
+        viewMock.setCurrentContextItems = jest.fn();
+
+        await controller.viewMessageHandler({
+          eventType: 'contextItemRemoved',
+          item: contextItem,
+        });
+
+        expect(aiContextManager.remove).toHaveBeenCalledWith(contextItem);
+        expect(aiContextManager.getCurrentItems).toHaveBeenCalled();
+        expect(viewMock.setCurrentContextItems).toHaveBeenCalledWith([]);
+      });
+    });
+    describe('contextItemAdded', () => {
+      it('calls aiContextManager.add and refreshes current context items', async () => {
+        const contextItem: AIContextItem = {
+          id: '1',
+          category: 'file',
+          content: 'content',
+          metadata: {
+            title: 'title',
+            enabled: true,
+            subType: 'open_tab',
+          },
+        };
+        aiContextManager.add = jest.fn().mockResolvedValue(true);
+        aiContextManager.getCurrentItems = jest.fn().mockResolvedValue([contextItem]);
+        viewMock.setCurrentContextItems = jest.fn();
+
+        await controller.viewMessageHandler({
+          eventType: 'contextItemAdded',
+          item: contextItem,
+        });
+
+        expect(aiContextManager.add).toHaveBeenCalledWith(contextItem);
+        expect(aiContextManager.getCurrentItems).toHaveBeenCalled();
+        expect(viewMock.setCurrentContextItems).toHaveBeenCalledWith([contextItem]);
+      });
+    });
+    describe('contextItemSearchQuery', () => {
+      it('calls aiContextManager.query with correct parameters and updates view with results', async () => {
+        const category = 'file' as AIContextCategory;
+        const query = 'test query';
+        const results: AIContextItem[] = [
+          {
+            id: '1',
+            category,
+            content: 'result',
+            metadata: {
+              title: 'title',
+              enabled: true,
+              subType: 'open_tab',
+            },
+          },
+        ];
+        aiContextManager.query = jest.fn().mockResolvedValue(results);
+        vscode.window.showWarningMessage = jest.fn();
+        viewMock.setContextItemSearchResults = jest.fn();
+
+        await controller.viewMessageHandler({
+          eventType: 'contextItemSearchQuery',
+          query: { category, query },
+        });
+
+        expect(aiContextManager.query).toHaveBeenCalledWith({
+          workspaceFolders: expect.any(Array),
+          query,
+          category,
+        });
+        expect(viewMock.setContextItemSearchResults).toHaveBeenCalledWith(results);
       });
     });
   });
