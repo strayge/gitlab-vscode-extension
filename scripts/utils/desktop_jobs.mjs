@@ -101,5 +101,5 @@ export async function watchDesktop(signal) {
 }
 
 export async function buildPackage(options) {
-  await run('vsce', ['package'], options);
+  await run('vsce', ['package', '--no-dependencies'], options);
 }
