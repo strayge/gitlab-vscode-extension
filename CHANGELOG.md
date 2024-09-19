@@ -1,3 +1,18 @@
+# [5.12.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.11.0...v5.12.0) (2024-09-19)
+
+
+### Bug Fixes
+
+* Ensure the "fix" command does not display when Duo is disabled ([aaaed45](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/aaaed4533d2784c77b3c79d22f0651cce2dfc1df))
+* Hide Open in GitLab in command palette ([f217845](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/f2178453018cce42fd366d2f2b5faa3a88c1706e))
+
+
+### Features
+
+* **ai-context:** Injected File Context in Duo Chat ([0a15221](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/0a152210aede771e498209988be287ebdd9621eb))
+
+
+
 # [5.11.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.10.0...v5.11.0) (2024-09-17)
 
 
