@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import { VS_COMMANDS } from '../../common/command_names';
-import { remoteForProject } from '../gitlab/clone/gitlab_remote_source_provider';
+import { remoteForProject } from '../gitlab/clone/gitlab_remote_source';
 import { getGitLabServiceForAccount } from '../gitlab/get_gitlab_service';
 import { pickAccount } from '../gitlab/pick_account';
 import { pickProject } from '../gitlab/pick_project';

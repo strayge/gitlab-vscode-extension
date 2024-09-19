@@ -57,7 +57,7 @@ function retrievePathErrors(e: Error): string[] {
   return [];
 }
 
-export class GitLabRemoteSourceProvider implements RemoteSourceProvider, RemoteSourcePublisher {
+export class GitLabRemoteSource implements RemoteSourceProvider, RemoteSourcePublisher {
   name: string;
 
   readonly icon = 'gitlab-logo';

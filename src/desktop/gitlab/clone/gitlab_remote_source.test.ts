@@ -5,7 +5,7 @@ import { GitLabService } from '../gitlab_service';
 import { createFakeRepository } from '../../test_utils/fake_git_extension';
 import { handleError } from '../../../common/errors/handle_error';
 import { UserFriendlyError } from '../../errors/user_friendly_error';
-import { convertUrlToWikiUrl, GitLabRemoteSourceProvider } from './gitlab_remote_source_provider';
+import { convertUrlToWikiUrl, GitLabRemoteSource } from './gitlab_remote_source';
 import { NamespacePickerItem, pickNamespace } from './pick_namespace';
 import {
   NameAndVisibilityPickerItem,
@@ -35,7 +35,7 @@ describe('convertUrlToWikiUrl', () => {
   });
 });
 
-describe('GitLabRemoteSourceProvider', () => {
+describe('GitLabRemoteSource', () => {
   let gitlabService: GitLabService;
   beforeEach(async () => {
     gitlabService = createFakePartial<GitLabService>({
@@ -73,7 +73,7 @@ describe('GitLabRemoteSourceProvider', () => {
       throw Error('unmocked api call');
     });
 
-    const provider = new GitLabRemoteSourceProvider(createTokenAccount());
+    const provider = new GitLabRemoteSource(createTokenAccount());
     const repo = createFakeRepository({ remotes: [], headName: 'main', commit: '1234' });
 
     await provider.publishRepository(repo);

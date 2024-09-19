@@ -1,12 +1,12 @@
 import * as vscode from 'vscode';
-import { GitLabRemoteSourceProviderRepository } from '../gitlab/clone/gitlab_remote_source_provider_repository';
+import { GitLabRemoteSourceRepository } from '../gitlab/clone/gitlab_remote_source_repository';
 import { gitlabCredentialsProvider } from '../gitlab/clone/gitlab_credentials_provider';
 import { createFakeRepository, FakeGitExtension } from '../test_utils/fake_git_extension';
 import { GitExtensionWrapper } from './git_extension_wrapper';
 import { GitRepositoryImpl } from './new_git';
 
 jest.mock('../gitlab/clone/gitlab_credentials_provider');
-jest.mock('../gitlab/clone/gitlab_remote_source_provider_repository');
+jest.mock('../gitlab/clone/gitlab_remote_source_repository');
 
 describe('GitExtensionWrapper', () => {
   let fakeExtension: FakeGitExtension;
@@ -19,10 +19,10 @@ describe('GitExtensionWrapper', () => {
   });
 
   describe('initialization', () => {
-    it('creates a new GitLabRemoteSourceProviderRepository', async () => {
+    it('creates a new GitLabRemoteSourceRepository', async () => {
       await wrapper.init();
 
-      expect(GitLabRemoteSourceProviderRepository).toHaveBeenCalledWith(fakeExtension.gitApi);
+      expect(GitLabRemoteSourceRepository).toHaveBeenCalledWith(fakeExtension.gitApi);
     });
 
     it('adds credentials provider to the Git Extension', async () => {

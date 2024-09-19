@@ -2,7 +2,7 @@ import { accountService } from '../../accounts/account_service';
 import { API } from '../../api/git';
 import { FakeGitExtension } from '../../test_utils/fake_git_extension';
 import { createTokenAccount } from '../../test_utils/entities';
-import { GitLabRemoteSourceProviderRepository } from './gitlab_remote_source_provider_repository';
+import { GitLabRemoteSourceRepository } from './gitlab_remote_source_repository';
 
 jest.mock('../../accounts/account_service', () => ({
   accountService: {
@@ -10,7 +10,7 @@ jest.mock('../../accounts/account_service', () => ({
   },
 }));
 
-describe('GitLabRemoteSourceProviderRepository', () => {
+describe('GitLabRemoteSourceRepository', () => {
   let fakeExtension: FakeGitExtension;
   let tokenChangeListener: () => unknown;
 
@@ -28,7 +28,7 @@ describe('GitLabRemoteSourceProviderRepository', () => {
     accountService.getAllAccounts = () => [createTokenAccount('https://test2.gitlab.com', 1)];
     // TODO: maybe introduce something like an initialize method instead of doing the work in constructor
     // eslint-disable-next-line no-new
-    new GitLabRemoteSourceProviderRepository(fakeExtension.gitApi as unknown as API);
+    new GitLabRemoteSourceRepository(fakeExtension.gitApi as unknown as API);
 
     expect(fakeExtension.gitApi.remoteSourceProviders.length).toBe(1);
 
@@ -50,7 +50,7 @@ describe('GitLabRemoteSourceProviderRepository', () => {
     ];
     // TODO: maybe introduce something like an initialize method instead of doing the work in constructor
     // eslint-disable-next-line no-new
-    new GitLabRemoteSourceProviderRepository(fakeExtension.gitApi as unknown as API);
+    new GitLabRemoteSourceRepository(fakeExtension.gitApi as unknown as API);
 
     expect(fakeExtension.gitApi.remoteSourceProviders.length).toBe(2);
 
