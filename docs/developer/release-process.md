@@ -114,12 +114,30 @@ Perform the following steps to release a new version of the extension.
    1. Change the changelog
    1. Amend the release commit `git add CHANGELOG.md && git commit --amend`
    1. Add the tag again `git tag v3.65.0`
+1. _Optional: Highlight community contributions in the changelog, if any_
+
+   1. Get emails of all contributors between the tag you just created and one before:
+
+      ```shell
+      git log --format='%ae' $(git describe --abbrev=0 --tags HEAD^)..HEAD | sort -u
+      ```
+
+   1. In the result, look for emails that don't end with `@gitlab.com`.
+   1. Manually add attribution to the `CHANGELOG.md`, for each contribution from community contributor to the latest release entry. For example:
+
+      ```plaintext
+      (Implemented|Fixed) by [@flood4life](https://gitlab.com/flood4life) with [MR !90](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/merge_requests/90) 👍
+      ```
+
+   1. If that's their first contribution, add the contributor to `CONTRIBUTORS.md`.
+   1. Commit the changes `git add CHANGELOG.md CONTRIBUTORS.md && git commit -m "chore: add contributors to CHANGELOG"`.
+
 1. Run the command `git push origin 2023-11-06-release` and `git push origin v3.65.0` (assuming you created version `3.65.0`).
-1. Create a merge request from the `2023-11-06-release` branch:
-   - Use the version number in the merge request name, like this: `Release Extension version 3.65.0`.
-   - Add the appropriate triage bot labels using the quick command `/label ~"maintenance::release" ~"type::maintenance"`.
-   - Make sure the merge request **is NOT** set to squash, because squashing changes the release commit SHA.
-   - Make sure the merge request train completes successfully.
+   1. Create a merge request from the `2023-11-06-release` branch:
+      - Use the version number in the merge request name, like this: `Release Extension version 3.65.0`.
+      - Add the appropriate triage bot labels using the quick command `/label ~"maintenance::release" ~"type::maintenance"`.
+      - Make sure the merge request **is NOT** set to squash, because squashing changes the release commit SHA.
+      - Make sure the merge request train completes successfully.
 1. No review is needed, as no code has changed.
 1. Trigger the **Publish** steps (`publish_marketplace` and `publish_open_vsx`) on the **tag** pipeline that you created by pushing the new tag. There will be two pipelines for the same commit, a `main` branch pipeline and a [tag pipeline](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/pipelines?scope=tags&page=1). Use the tag pipeline.
 1. When the extension updates in your VS Code, check that the extension works. Repeat smoke test from Step 2.
@@ -133,26 +151,6 @@ Perform the following steps to release a new version of the extension.
 1. Update the [Release section](#milestone-release-schedule) in the `group::editor extensions` current [milestone planning issue](https://gitlab.com/gitlab-org/editor-extensions/meta/-/issues/?label_name%5B%5D=Planning+Issue).
 1. If this is a [Regular release](#main-releases---two-per-milestone), open an MR to [update GitLab Workflow in the GitLab Web IDE project](https://gitlab.com/gitlab-org/gitlab-web-ide/-/blob/main/docs/dev/development_environment_setup.md?ref_type=heads#updating-gitlab-vscode-extension-project) to the new version.
    - Before sending the MR to review, perform a smoke test of Workflow features (e.g. Code Suggestions, Duo Chat).
-
-### Highlighting community contributions in the changelog
-
-After pushing the release tag to the remote repository, update the `CHANGELOG.md` with the changes contributed by the community, if any.
-
-1. Get emails of all contributors between the tag you just created and one before:
-
-   ```shell
-   git log --format='%ae' $(git describe --abbrev=0 --tags HEAD^)..HEAD | sort -u
-   ```
-
-1. In the result, look for emails that don't end with `@gitlab.com`.
-1. Manually add attribution to the `CHANGELOG.md`, for each contribution from community contributor to the latest release entry. For example:
-
-   ```plaintext
-   (Implemented|Fixed) by [@flood4life](https://gitlab.com/flood4life) with [MR !90](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/merge_requests/90) 👍
-   ```
-
-1. If that's their first contribution, add the contributor to `CONTRIBUTORS.md`.
-1. Commit and push the changes `git add CHANGELOG.md CONTRIBUTORS.md && git commit -m "chore: add contributors to CHANGELOG" && git push origin main`.
 
 ## Rollback
 
