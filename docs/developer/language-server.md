@@ -60,3 +60,36 @@ Alternatively and faster you can run the Language Server project in [the watch m
 1. [Connect debugger to the running Language server](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/blob/main/README.md#debugging-the-server)
 1. Profit!
 1. After you're done with testing run `yalc remove @gitlab-org/gitlab-lsp`.
+
+## Create a VSCode build using an unpublished Language Server artifact
+
+If you need to create a VSCode build using an unpublished Language Server artifact, but don't want to do it
+locally (such as to check something on CI/CD):
+
+1. Push your Language Server changes.
+1. Create the merge request, and wait for the pipeline to succeed.
+1. In the pipeline, select the `deploy` stage.
+1. Select the `build_package_for_integration` job.
+1. Search the job output for the success message which includes the package artifact, for example:
+
+   ```log
+   Package successfully built. To install it in another project, e.g. in the VS Code extension, run:
+
+   npm install https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/jobs/7870513256/artifacts/raw/gitlab-lsp.debounce-local-file-search.tgz
+   ```
+
+1. In VSCode, update your `package.json` -> `@gitlab-org/gitlab-lsp` version number with the artifact URL. For example:
+
+   ```diff
+   -    "@gitlab-org/gitlab-lsp": "^6.7.2",
+   +    "@gitlab-org/gitlab-lsp": "https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/jobs/7870513256/artifacts/raw/gitlab-lsp.debounce-local-file-search.tgz",
+   ```
+
+1. To ensure the `package-lock.json` is updated, run `npm install`.
+1. Commit and push the branch.
+1. Create a merge request, if one doesn't already exist, and wait for its pipeline to complete.
+1. In the `Package` -> `package-test` job, download the `vsix` file from pipeline artifacts.
+
+You can install the `vsix` extension package locally. It includes the Language Server artifact.
+
+Remember: for any branches you want merged, revert to an actual published version first.
