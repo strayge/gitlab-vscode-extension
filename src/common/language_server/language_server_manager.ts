@@ -70,7 +70,12 @@ export class LanguageServerManager implements WebviewInfoProvider, WebviewThemeP
     ).toString();
 
     this.#client = this.#clientFactory.createLanguageClient(this.#context, {
-      documentSelector: [{ scheme: 'file' }, { notebook: '*' }, { scheme: 'gitlab-web-ide' }],
+      documentSelector: [
+        { scheme: 'file' },
+        { notebook: '*' },
+        { scheme: 'gitlab-web-ide' },
+        { scheme: 'untitled' },
+      ],
       initializationOptions: {
         ...getClientContext(),
         baseAssetsUrl,
