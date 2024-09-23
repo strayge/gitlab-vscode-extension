@@ -1,3 +1,12 @@
+## [5.12.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.12.0...v5.12.1) (2024-09-23)
+
+
+### Bug Fixes
+
+* Stop visibilityPicker item selection from jumping to 0 ([e548d43](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/e548d438c8461667bb0c89d5aff2fd70c76c6150))
+
+
+
 # [5.12.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.11.0...v5.12.0) (2024-09-19)
 
 
