@@ -193,3 +193,12 @@ interface RestProject {
   http_url_to_repo: string;
   web_url: string;
 }
+
+interface RestProtectedBranch {
+  name: string;
+  push_access_levels?: {
+    access_level: number;
+    deploy_key_id: number | null;
+    user_id: number | null;
+  }[];
+}

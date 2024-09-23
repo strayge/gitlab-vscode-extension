@@ -80,7 +80,7 @@ module.exports = {
     openTextDocument: jest.fn(),
     getConfiguration: jest.fn().mockReturnValue({ get: jest.fn() }),
     onDidOpenTextDocument: jest.fn(),
-    onDidChangeConfiguration: jest.fn(),
+    onDidChangeConfiguration: returnsDisposable(),
     onDidChangeTextDocument: jest.fn(),
     onDidCloseTextDocument: jest.fn(),
     createFileSystemWatcher: jest.fn(),

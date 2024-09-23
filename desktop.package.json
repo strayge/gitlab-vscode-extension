@@ -714,6 +714,11 @@
     ],
     "configuration": {
       "properties": {
+        "gitlab.branchProtection": {
+          "type": "boolean",
+          "default": true,
+          "description": "Apply branch protection rules from GitLab"
+        },
         "gitlab.showStatusBarLinks": {
           "type": "boolean",
           "default": true,

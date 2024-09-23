@@ -104,6 +104,7 @@ import { JobItemModel } from './tree_view/items/job_item_model';
 import { desktopLanguageClientFactory } from './language_server/desktop_language_client_factory';
 import { createDependencyContainer } from './dependency_container_desktop';
 import { validateAccounts } from './commands/validate_accounts';
+import { ProtectedBranchManager } from './gitlab/protected_branch_manager';
 
 const registerSidebarTreeDataProviders = () => {
   vscode.window.registerTreeDataProvider('issuesAndMrs', issuableDataProvider);
@@ -281,6 +282,9 @@ export const activate = async (context: vscode.ExtensionContext) => {
   currentBranchRefresher.init();
   context.subscriptions.push(currentBranchRefresher);
   context.subscriptions.push(jobLogContentProvider);
+  context.subscriptions.push(
+    new ProtectedBranchManager(gitExtensionWrapper, gitlabProjectRepository),
+  );
 
   vscode.window.registerFileDecorationProvider(hasCommentsDecorationProvider);
   vscode.window.registerFileDecorationProvider(changeTypeDecorationProvider);

@@ -245,6 +245,7 @@ describe('CodeSuggestionsProvider', () => {
     const projectForSelfManaged: GitLabProject = {
       gqlId: 'gid://my-gitlab/Project/5261717',
       restId: 5261717,
+      accessLevel: 50,
       name: 'test-project',
       description: '',
       namespaceWithPath: 'my-gitlab/Project',
