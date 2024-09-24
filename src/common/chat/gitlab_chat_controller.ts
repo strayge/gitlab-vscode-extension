@@ -326,7 +326,6 @@ export class GitLabChatController implements vscode.WebviewViewProvider {
     try {
       const availableCategories = await this.#aiContextManager.getAvailableCategories();
       await this.#view.setContextItemCategories(availableCategories);
-      this.#api.useAdditionalContext(true);
     } catch (error) {
       // FIXME: Show a UI warning if there's an error
       // https://gitlab.com/gitlab-org/gitlab/-/issues/489300
