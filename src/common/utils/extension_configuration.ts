@@ -54,7 +54,6 @@ export interface httpAgentConfiguration {
 
 export interface SecurityScannerConfiguration {
   enabled: boolean;
-  serviceUrl: string;
 }
 
 // VS Code returns a value or `null` but undefined is better for using default function arguments
@@ -116,7 +115,6 @@ export function getSecurityScannerConfiguration(): SecurityScannerConfiguration 
   const securityScannerConfig = vscode.workspace.getConfiguration(SECURITY_SCANNER_NAMESPACE);
   return {
     enabled: securityScannerConfig.enabled ?? false,
-    serviceUrl: securityScannerConfig.serviceUrl ?? '',
   };
 }
 

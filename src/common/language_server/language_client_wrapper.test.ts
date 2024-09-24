@@ -86,7 +86,6 @@ describe('LanguageClientWrapper', () => {
             },
             securityScannerOptions: {
               enabled: false,
-              serviceUrl: '',
             },
             openTabsContext: true,
             suggestionsCache: undefined,
