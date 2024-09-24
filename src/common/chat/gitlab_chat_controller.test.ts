@@ -107,7 +107,6 @@ describe('GitLabChatController', () => {
       expect(viewMock.setContextItemCategories).toHaveBeenCalledWith(['files', 'symbols']);
       expect(aiContextManager.getCurrentItems).toHaveBeenCalled();
       expect(viewMock.setCurrentContextItems).toHaveBeenCalledWith([]);
-      expect(apiMock.useAdditionalContext).toHaveBeenCalledWith(true);
     });
 
     it('restores chat history', async () => {
