@@ -9,6 +9,7 @@ const { submitEdit, createComment } = require('../../src/desktop/commands/mr_dis
 const { toReviewUri } = require('../../src/desktop/review/review_uri');
 const { gitlabProjectRepository } = require('../../src/desktop/gitlab/gitlab_project_repository');
 const { ReviewFileSystem } = require('../../src/desktop/review/review_file_system');
+const { extensionState } = require('../../src/desktop/extension_state');
 const openMergeRequestResponse = require('./fixtures/rest/open_mr.json');
 const versionsResponse = require('./fixtures/rest/versions.json');
 const versionResponse = require('./fixtures/rest/mr_version.json');
@@ -68,7 +69,7 @@ describe('MR Review', () => {
 
   beforeEach(async () => {
     server.resetHandlers();
-    dataProvider = new IssuableDataProvider();
+    dataProvider = new IssuableDataProvider(extensionState);
     mrItemModel = new MrItemModel(
       openMergeRequestResponse,
       gitlabProjectRepository.getProjectOrFail(getRepositoryRoot()),

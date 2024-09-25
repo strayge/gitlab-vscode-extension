@@ -27,7 +27,7 @@ import { createSnippet } from './commands/create_snippet';
 import { insertSnippet } from './commands/insert_snippet';
 import { validateCiConfig, showMergedCiConfig } from './commands/ci_config_lint_commands';
 import { issuableController } from './issuable_controller';
-import { issuableDataProvider } from './tree_view/issuable_data_provider';
+import { IssuableDataProvider } from './tree_view/issuable_data_provider';
 import { currentBranchDataProvider } from './tree_view/current_branch_data_provider';
 import { ReviewFileSystem } from './review/review_file_system';
 import { GqlSecurityFinding } from './gitlab/security_findings/api/get_security_finding_report';
@@ -104,11 +104,6 @@ import { JobItemModel } from './tree_view/items/job_item_model';
 import { desktopLanguageClientFactory } from './language_server/desktop_language_client_factory';
 import { createDependencyContainer } from './dependency_container_desktop';
 import { validateAccounts } from './commands/validate_accounts';
-
-const registerSidebarTreeDataProviders = () => {
-  vscode.window.registerTreeDataProvider('issuesAndMrs', issuableDataProvider);
-  vscode.window.registerTreeDataProvider('currentBranchInfo', currentBranchDataProvider);
-};
 
 const registerCommands = (
   context: vscode.ExtensionContext,
@@ -290,15 +285,17 @@ export const activate = async (context: vscode.ExtensionContext) => {
     new GitLabAuthenticationProvider(),
   );
 
-  registerSidebarTreeDataProviders();
+  await migrateCredentials(context, accountService).catch(e => handleError(e));
+
+  await extensionState.init(accountService, dependencyContainer.gitLabPlatformManager);
+
+  vscode.window.registerTreeDataProvider('issuesAndMrs', new IssuableDataProvider(extensionState));
+  vscode.window.registerTreeDataProvider('currentBranchInfo', currentBranchDataProvider);
   registerRepositoryRootProvider(
     issuableController,
     pendingWebviewController,
     securityFindingWebviewController,
   );
-  await migrateCredentials(context, accountService).catch(e => handleError(e));
-
-  await extensionState.init(accountService, dependencyContainer.gitLabPlatformManager);
 
   let languageServerManager: LanguageServerManager | undefined;
 
