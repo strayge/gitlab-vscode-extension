@@ -16,6 +16,9 @@ export class ExtensionState {
 
   #lastValid = false;
 
+  // FIXME: if we stop using this class as a singleton (see the last line in this file),
+  // we can pass the dependencies to the constructor.
+  // This would mean that we don't (for example) have to throw error if there is a missing account service
   async init(accountService: AccountService, manager?: GitLabPlatformManager): Promise<void> {
     this.accountService = accountService;
     this.manager = manager;

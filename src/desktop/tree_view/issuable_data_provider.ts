@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { extensionState } from '../extension_state';
+import { ExtensionState } from '../extension_state';
 import { gitExtensionWrapper } from '../git/git_extension_wrapper';
 import { getExtensionConfiguration } from '../../common/utils/extension_configuration';
 import { gitlabProjectRepository } from '../gitlab/gitlab_project_repository';
@@ -14,10 +14,14 @@ export class IssuableDataProvider implements vscode.TreeDataProvider<ItemModel |
 
   #children: ItemModel[] = [];
 
+  #extensionState: ExtensionState;
+
   onDidChangeTreeData = this.#eventEmitter.event;
 
-  constructor() {
-    extensionState.onDidChangeValid(this.refresh, this);
+  // FIXME: we should add all the dependencies in the constructor (avoid using singletons)
+  constructor(extensionState: ExtensionState) {
+    this.#extensionState = extensionState;
+    this.#extensionState.onDidChangeValid(this.refresh, this);
     gitlabProjectRepository.onProjectChange(this.refresh, this);
     onSidebarViewStateChange(this.refresh, this);
   }
@@ -26,7 +30,7 @@ export class IssuableDataProvider implements vscode.TreeDataProvider<ItemModel |
     if (el) return el.getChildren();
 
     this.#children.forEach(ch => ch.dispose());
-    if (!extensionState.isValid()) return []; // show welcome screen
+    if (!this.#extensionState.isValid()) return []; // show welcome screen
     const { customQueries } = getExtensionConfiguration();
     const children = gitExtensionWrapper.gitRepositories.map(r => {
       const selected = gitlabProjectRepository.getSelectedOrDefaultForRepository(r.rootFsPath);
@@ -56,5 +60,3 @@ export class IssuableDataProvider implements vscode.TreeDataProvider<ItemModel |
     this.#eventEmitter.fire();
   }
 }
-
-export const issuableDataProvider = new IssuableDataProvider();
