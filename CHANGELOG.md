@@ -1,3 +1,18 @@
+# [5.13.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.12.2...v5.13.0) (2024-09-26)
+
+
+### Bug Fixes
+
+* extension not initialized error during startup ([72614fa](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/72614fabe6e7b545922fa949da6ecff562a91849))
+* support osx shortcuts ([6177269](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/6177269ed4164f79e5a638e2a28e729405ba2971))
+
+
+### Features
+
+* **ai-context:** Enable additional chat context with a feature flag ([b980ac7](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/b980ac7615b260a58d598234b133e0ded2993b98))
+
+
+
 ## [5.12.2](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.12.1...v5.12.2) (2024-09-24)
 
 
