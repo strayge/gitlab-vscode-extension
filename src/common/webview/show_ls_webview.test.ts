@@ -25,6 +25,6 @@ describe('createShowLsWebviewCommand', () => {
 
     const { html } = panel.webview;
     expect(html).toContain('test-title');
-    expect(html).toContain('<iframe src="http://localhost/">');
+    expect(html).toContain('<iframe id="application" src="http://localhost/">');
   });
 });

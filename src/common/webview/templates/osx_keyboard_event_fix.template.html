@@ -1,0 +1,24 @@
+<script>
+  function execCommand(data) {
+    document
+      .getElementById('application')
+      .contentWindow.postMessage({ command: 'execCommand', data: data }, '*');
+  }
+
+  for (const command of ['copy', 'paste', 'cut']) {
+    document.addEventListener(command, () => {
+      execCommand(command);
+    });
+  }
+
+  document.addEventListener('selectstart', (e) => {
+    execCommand('selectAll');
+    e.preventDefault();
+  });
+
+  window.addEventListener('message', e => {
+    if (e.data.command === 'kbd-event') {
+      window.dispatchEvent(new KeyboardEvent('keydown', e.data.data));
+    }
+  });
+</script>

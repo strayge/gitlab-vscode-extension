@@ -17,6 +17,6 @@ describe('LsWebviewController', () => {
     await controller.resolveWebviewView(webviewView);
 
     expect(webviewView.title).toBe('test-title');
-    expect(webviewView.webview.html).toContain('<iframe src="http://localhost/">');
+    expect(webviewView.webview.html).toContain('<iframe id="application" src="http://localhost/">');
   });
 });
