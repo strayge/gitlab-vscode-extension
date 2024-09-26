@@ -1,6 +1,5 @@
 import { Channel, ChannelEvents } from '@anycable/core';
 import { gql } from 'graphql-request';
-import { log } from '../../log';
 import type { AiAdditionalContext } from '../../chat/gitlab_chat_api';
 
 type AiCompletionResponseInput = {
@@ -8,7 +7,6 @@ type AiCompletionResponseInput = {
   userId: string;
   aiAction?: string;
   clientSubscriptionId?: string;
-  useAdditionalContext?: boolean;
 };
 
 type AiCompletionResponseParams = {
@@ -46,8 +44,6 @@ const AI_MESSAGE_SUBSCRIPTION_QUERY = gql`
   }
 `;
 
-// TODO: update this query to include additional context
-// https://gitlab.com/gitlab-org/gitlab/-/issues/489304
 const AI_MESSAGE_SUBSCRIPTION_QUERY_WITH_ADDITIONAL_CONTEXT = gql`
   subscription aiCompletionResponse(
     $userId: UserID
@@ -119,18 +115,15 @@ export class AiCompletionResponseChannel extends Channel<
 > {
   static identifier = 'GraphqlChannel';
 
-  constructor(params: AiCompletionResponseInput) {
+  constructor(params: AiCompletionResponseInput, additionalContextEnabled: boolean) {
     super({
       channel: 'GraphqlChannel',
       operationName: 'aiCompletionResponse',
-      query: params.useAdditionalContext
+      query: additionalContextEnabled
         ? AI_MESSAGE_SUBSCRIPTION_QUERY_WITH_ADDITIONAL_CONTEXT
         : AI_MESSAGE_SUBSCRIPTION_QUERY,
       variables: JSON.stringify(params),
     });
-    log.debug(
-      `CHAT-DEBUG: AiCompletionResponseChannel created with hasAdditionalContext: ${params.useAdditionalContext}`,
-    );
   }
 
   receive(message: AiCompletionResponseResponseType) {

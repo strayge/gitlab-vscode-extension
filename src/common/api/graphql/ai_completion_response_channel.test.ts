@@ -13,7 +13,8 @@ describe('AiCompletionResponseChannel', () => {
   };
 
   beforeEach(() => {
-    channel = new AiCompletionResponseChannel({ userId: 'foo' });
+    const additionalContextEnabled = false;
+    channel = new AiCompletionResponseChannel({ userId: 'foo' }, additionalContextEnabled);
     emittedEvents = [];
 
     channel.on('newChunk', data => {

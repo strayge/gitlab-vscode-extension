@@ -10,10 +10,11 @@ import {
   AI_MESSAGES_QUERY,
   CHAT_INPUT_TEMPLATE_17_2_AND_EARLIER,
   CHAT_INPUT_TEMPLATE_17_3_AND_LATER,
-  CHAT_INPUT_TEMPLATE_WITH_ADDITIONAL_CONTEXT,
+  CHAT_INPUT_TEMPLATE_17_5_AND_LATER,
 } from './gitlab_chat_api';
 import { API_PULLING } from './api/pulling';
 import { SPECIAL_MESSAGES, PLATFORM_ORIGIN } from './constants';
+import { AIContextManager } from './ai_context_manager';
 
 API_PULLING.interval = 1; // wait only 1ms between pulling attempts.
 
@@ -54,6 +55,7 @@ describe('GitLabChatApi', () => {
   let gitlabChatApi: GitLabChatApi;
   let versionResponse: () => Promise<GitLabVersionResponse>;
   let canceledPromptRequestIds: string[];
+  let aiContextManager: AIContextManager;
 
   const createManager = (
     queryContent = mockedQueryResponse,
@@ -66,7 +68,7 @@ describe('GitLabChatApi', () => {
       } else if (
         params?.query === CHAT_INPUT_TEMPLATE_17_2_AND_EARLIER.query ||
         params?.query === CHAT_INPUT_TEMPLATE_17_3_AND_LATER.query ||
-        params?.query === CHAT_INPUT_TEMPLATE_WITH_ADDITIONAL_CONTEXT.query
+        params?.query === CHAT_INPUT_TEMPLATE_17_5_AND_LATER.query
       ) {
         response = mutationContent as T;
       } else {
@@ -89,7 +91,10 @@ describe('GitLabChatApi', () => {
     cable = createFakeCable();
     manager = createManager(mockedQueryResponse);
     canceledPromptRequestIds = [];
-    gitlabChatApi = new GitLabChatApi(manager, canceledPromptRequestIds);
+    aiContextManager = createFakePartial<AIContextManager>({
+      isAdditionalContextEnabled: jest.fn(async () => false),
+    });
+    gitlabChatApi = new GitLabChatApi(manager, canceledPromptRequestIds, aiContextManager);
     versionResponse = () =>
       Promise.resolve({
         version: '17.3.0',
@@ -108,7 +113,7 @@ describe('GitLabChatApi', () => {
 
       assert(response.type === 'message');
 
-      const [[aiMessagesQuery]] = makeApiRequest.mock.calls;
+      const [, [aiMessagesQuery]] = makeApiRequest.mock.calls;
 
       expect(aiMessagesQuery.query).toBe(AI_MESSAGES_QUERY);
       expect(response.content).toBe(expectedMessage.content);
@@ -120,7 +125,7 @@ describe('GitLabChatApi', () => {
 
     it('returns an error if pulling timeout is reached', async () => {
       manager = createManager(mockedEmptyQueryResponse);
-      gitlabChatApi = new GitLabChatApi(manager, []);
+      gitlabChatApi = new GitLabChatApi(manager, [], aiContextManager);
 
       const response = await gitlabChatApi.pullAiMessage('123', 'assistant');
 
@@ -339,7 +344,8 @@ describe('GitLabChatApi', () => {
   });
 
   describe('processNewUserPrompt with additional context', () => {
-    it('sends the additionalContext when provided', async () => {
+    it('sends the additionalContext when provided and additionalContext is enabled', async () => {
+      jest.mocked(aiContextManager.isAdditionalContextEnabled).mockResolvedValue(true);
       const aiContextItems = [
         {
           id: '1',
@@ -354,7 +360,6 @@ describe('GitLabChatApi', () => {
           metadata: { language: 'javascript' } as unknown as AIContextItemMetadata,
         },
       ];
-      gitlabChatApi.useAdditionalContext(true);
 
       const response = await gitlabChatApi.processNewUserPrompt(
         mockPrompt,
@@ -382,7 +387,7 @@ describe('GitLabChatApi', () => {
         },
       ]);
 
-      expect(aiActionMutation.query).toBe(CHAT_INPUT_TEMPLATE_WITH_ADDITIONAL_CONTEXT.query);
+      expect(aiActionMutation.query).toBe(CHAT_INPUT_TEMPLATE_17_5_AND_LATER.query);
     });
 
     it('does not send additionalContext when not provided', async () => {
@@ -393,11 +398,11 @@ describe('GitLabChatApi', () => {
       const [, [aiActionMutation]] = makeApiRequest.mock.calls;
 
       expect(aiActionMutation.variables.additionalContext).toBeUndefined();
-      expect(aiActionMutation.query).not.toBe(CHAT_INPUT_TEMPLATE_WITH_ADDITIONAL_CONTEXT.query);
+      expect(aiActionMutation.query).toBe(CHAT_INPUT_TEMPLATE_17_3_AND_LATER.query);
     });
 
     it('uses the correct query template when additionalContext is provided', async () => {
-      gitlabChatApi.useAdditionalContext(true);
+      jest.mocked(aiContextManager.isAdditionalContextEnabled).mockResolvedValue(true);
       const aiContextItems = [
         {
           id: '1',
@@ -411,7 +416,7 @@ describe('GitLabChatApi', () => {
 
       const [, [aiActionMutation]] = makeApiRequest.mock.calls;
 
-      expect(aiActionMutation.query).toBe(CHAT_INPUT_TEMPLATE_WITH_ADDITIONAL_CONTEXT.query);
+      expect(aiActionMutation.query).toBe(CHAT_INPUT_TEMPLATE_17_5_AND_LATER.query);
       expect(aiActionMutation.variables.platformOrigin).toBe(PLATFORM_ORIGIN);
     });
   });

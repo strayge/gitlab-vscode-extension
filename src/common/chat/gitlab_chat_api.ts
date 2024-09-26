@@ -13,8 +13,11 @@ import { GitLabPlatformManagerForChat } from './get_platform_manager_for_chat';
 import { GitLabChatFileContext } from './gitlab_chat_file_context';
 import { pullHandler } from './api/pulling';
 import { PLATFORM_ORIGIN, SPECIAL_MESSAGES } from './constants';
+import { AIContextManager } from './ai_context_manager';
 
 export const MINIMUM_PLATFORM_ORIGIN_FIELD_VERSION = '17.3.0';
+export const MINIMUM_ADDITIONAL_CONTEXT_FIELD_VERSION = '17.5.0-pre';
+
 export const CHAT_INPUT_TEMPLATE_17_2_AND_EARLIER = {
   query: gql`
     mutation chat(
@@ -63,8 +66,7 @@ export const CHAT_INPUT_TEMPLATE_17_3_AND_LATER = {
   },
 };
 
-export const CHAT_INPUT_TEMPLATE_WITH_ADDITIONAL_CONTEXT = {
-  hasAdditionalContext: true,
+export const CHAT_INPUT_TEMPLATE_17_5_AND_LATER = {
   query: gql`
     mutation chat(
       $question: String!
@@ -120,7 +122,7 @@ export const AI_MESSAGES_QUERY = gql`
 
 // TODO: update this query to include additional context
 // https://gitlab.com/gitlab-org/gitlab/-/issues/489304
-export const AI_MESSAGES_QUERY_WITH_ADDITIONAL_CONTEXT = gql`
+export const AI_MESSAGES_QUERY_17_5_AND_LATER = gql`
   query getAiMessages($requestIds: [ID!], $roles: [AiMessageRole!]) {
     aiMessages(requestIds: $requestIds, roles: $roles) {
       nodes {
@@ -212,29 +214,24 @@ type ChatInputTemplate = {
 };
 
 export class GitLabChatApi {
-  #cachedActionQuery?: ChatInputTemplate = undefined;
+  #cachedActionMutation?: ChatInputTemplate = undefined;
 
   #cachedMessagesQuery?: string = undefined;
-
-  #useAdditionalContext: boolean = false;
 
   #canceledPromptRequestIds: string[];
 
   #manager: GitLabPlatformManagerForChat;
 
-  constructor(manager: GitLabPlatformManagerForChat, canceledPromptRequestIds: string[]) {
+  #aiContextManager: AIContextManager;
+
+  constructor(
+    manager: GitLabPlatformManagerForChat,
+    canceledPromptRequestIds: string[],
+    aiContextManager: AIContextManager,
+  ) {
     this.#manager = manager;
     this.#canceledPromptRequestIds = canceledPromptRequestIds;
-  }
-
-  /**
-   * The user cannot use Additional Context if the feature flag is not enabled or
-   * the platform version is too old on the Language Server.
-   * With this, we can safely assume the user is using a new enough version to
-   * use the `additionalContext` args.
-   */
-  useAdditionalContext(use: boolean) {
-    this.#useAdditionalContext = use;
+    this.#aiContextManager = aiContextManager;
   }
 
   async processNewUserPrompt(
@@ -282,11 +279,7 @@ export class GitLabChatApi {
   async #getAiMessage(requestId: string, role: string): Promise<AiMessageResponseType | undefined> {
     const platform = await this.#currentPlatform();
 
-    const query = this.#useAdditionalContext
-      ? AI_MESSAGES_QUERY_WITH_ADDITIONAL_CONTEXT
-      : AI_MESSAGES_QUERY;
-    this.#cachedMessagesQuery = query;
-
+    const query = await this.#messagesQuery();
     const request: GraphQLRequest<AiMessagesResponseType> = {
       type: 'graphql',
       query,
@@ -302,15 +295,24 @@ export class GitLabChatApi {
     messageCallback: (message: AiCompletionResponseMessageType) => Promise<void>,
     subscriptionId?: string,
   ) {
-    const platform = await this.#currentPlatform();
+    const [platform, additionalContextEnabled] = await Promise.all([
+      this.#currentPlatform(),
+      this.#aiContextManager.isAdditionalContextEnabled(),
+    ]);
 
-    const channel = new AiCompletionResponseChannel({
-      htmlResponse: true,
-      userId: `gid://gitlab/User/${extractUserId(platform.account.id)}`,
-      aiAction: 'CHAT',
-      clientSubscriptionId: subscriptionId,
-      useAdditionalContext: this.#useAdditionalContext,
-    });
+    log.debug(
+      `GitLabChatApi: subscribeToUpdates, additionalContextEnabled: ${additionalContextEnabled}`,
+    );
+
+    const channel = new AiCompletionResponseChannel(
+      {
+        htmlResponse: true,
+        userId: `gid://gitlab/User/${extractUserId(platform.account.id)}`,
+        aiAction: 'CHAT',
+        clientSubscriptionId: subscriptionId,
+      },
+      additionalContextEnabled,
+    );
 
     const cable = await platform.connectToCable();
 
@@ -356,7 +358,7 @@ export class GitLabChatApi {
     clientSubscriptionId?: string;
   }): Promise<AiActionResponseType> {
     const platform = await this.#currentPlatform();
-    const { query, defaultVariables } = await this.#actionQuery();
+    const { query, defaultVariables } = await this.#actionMutation();
     const projectGqlId = await this.#manager.getProjectGqlId();
     const request: GraphQLRequest<AiActionResponseType> = {
       type: 'graphql',
@@ -371,28 +373,66 @@ export class GitLabChatApi {
     return platform.fetchFromApi(request);
   }
 
-  async #actionQuery(): Promise<ChatInputTemplate> {
-    if (!this.#cachedActionQuery) {
+  async #actionMutation(): Promise<ChatInputTemplate> {
+    if (!this.#cachedActionMutation) {
       const platform = await this.#currentPlatform();
 
       try {
-        const { version } = await platform.fetchFromApi(versionRequest);
-        this.#cachedActionQuery = this.#useAdditionalContext
-          ? CHAT_INPUT_TEMPLATE_WITH_ADDITIONAL_CONTEXT
-          : ifVersionGte<ChatInputTemplate>(
-              version,
-              MINIMUM_PLATFORM_ORIGIN_FIELD_VERSION,
-              () => CHAT_INPUT_TEMPLATE_17_3_AND_LATER,
-              () => CHAT_INPUT_TEMPLATE_17_2_AND_EARLIER,
-            );
+        const [{ version }, isAdditionalContextEnabled] = await Promise.all([
+          platform.fetchFromApi(versionRequest),
+          this.#aiContextManager.isAdditionalContextEnabled(),
+        ]);
+        const settings = {
+          version,
+          isAdditionalContextEnabled,
+          actionMutation: ifVersionGte<ChatInputTemplate>(
+            version,
+            MINIMUM_PLATFORM_ORIGIN_FIELD_VERSION,
+            () =>
+              isAdditionalContextEnabled
+                ? CHAT_INPUT_TEMPLATE_17_5_AND_LATER
+                : CHAT_INPUT_TEMPLATE_17_3_AND_LATER,
+            () => CHAT_INPUT_TEMPLATE_17_2_AND_EARLIER,
+          ),
+        };
+        this.#cachedActionMutation = settings.actionMutation;
+        log.debug(`GitLabChatApi: action mutation settings: ${JSON.stringify(settings, null, 2)}`);
       } catch (e) {
         log.debug(`GitLab version check for sending chat failed:`, e);
-        this.#cachedActionQuery = CHAT_INPUT_TEMPLATE_17_3_AND_LATER;
+        this.#cachedActionMutation = CHAT_INPUT_TEMPLATE_17_3_AND_LATER;
       }
     }
 
-    log.debug(`GitLabChatApi: using query: ${JSON.stringify(this.#cachedActionQuery)}`);
+    return this.#cachedActionMutation;
+  }
 
-    return this.#cachedActionQuery;
+  async #messagesQuery(): Promise<string> {
+    if (!this.#cachedMessagesQuery) {
+      const platform = await this.#currentPlatform();
+
+      try {
+        const [{ version }, isAdditionalContextEnabled] = await Promise.all([
+          platform.fetchFromApi(versionRequest),
+          this.#aiContextManager.isAdditionalContextEnabled(),
+        ]);
+        const settings = {
+          version,
+          isAdditionalContextEnabled,
+          messagesQuery: ifVersionGte<string>(
+            version,
+            MINIMUM_ADDITIONAL_CONTEXT_FIELD_VERSION,
+            () => AI_MESSAGES_QUERY_17_5_AND_LATER,
+            () => AI_MESSAGES_QUERY,
+          ),
+        };
+        this.#cachedMessagesQuery = settings.messagesQuery;
+        log.debug(`GitChatApi: messages query settings: ${JSON.stringify(settings, null, 2)}`);
+      } catch (e) {
+        log.debug(`GitLab version check for sending chat failed:`, e);
+        this.#cachedMessagesQuery = AI_MESSAGES_QUERY;
+      }
+    }
+
+    return this.#cachedMessagesQuery;
   }
 }
