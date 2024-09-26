@@ -30,7 +30,7 @@ export class GitLabChatController implements vscode.WebviewViewProvider {
   ) {
     this.chatHistory = [];
     this.#canceledPromptRequestIds = [];
-    this.#api = new GitLabChatApi(manager, this.#canceledPromptRequestIds);
+    this.#api = new GitLabChatApi(manager, this.#canceledPromptRequestIds, aiContextManager);
     this.#view = new GitLabChatView(context);
     this.#view.onViewMessage(this.viewMessageHandler.bind(this));
     this.#view.onDidBecomeVisible(this.#restoreHistory.bind(this));

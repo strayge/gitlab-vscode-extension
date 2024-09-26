@@ -11,7 +11,6 @@ import { SPECIAL_MESSAGES } from './constants';
 import { AIContextManager } from './ai_context_manager';
 
 const apiMock = {
-  useAdditionalContext: jest.fn(),
   processNewUserPrompt: jest.fn(),
   pullAiMessage: jest.fn(),
   cleanChat: jest.fn(),
