@@ -19,6 +19,7 @@ export const DUO_CODE_SUGGESTIONS_USER_LANGUAGES = 'gitlab.duoCodeSuggestions.ad
 export const CONFIG_DW_DOCKER_SOCKET = 'duoWorkflow.dockerSocket';
 export const CONFIG_DW_SERVER_URL = 'duoWorkflow.server';
 export const DUO_ENABLE_WITHOUT_GITLAB_PROJECT = 'gitlab.duo.enabledWithoutGitlabProject';
+export const GITLAB_BRANCH_PROTECTION = 'gitlab.branchProtection';
 
 export interface DuoConfiguration {
   enabledWithoutGitLabProject: boolean;

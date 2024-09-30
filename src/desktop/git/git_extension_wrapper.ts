@@ -5,7 +5,7 @@
 
 import assert from 'assert';
 import * as vscode from 'vscode';
-import { API, GitExtension, Repository } from '../api/git';
+import { API, BranchProtectionProvider, GitExtension, Repository } from '../api/git';
 import { gitlabCredentialsProvider } from '../gitlab/clone/gitlab_credentials_provider';
 import { GitLabRemoteSourceRepository } from '../gitlab/clone/gitlab_remote_source_repository';
 import { log } from '../../common/log';
@@ -75,6 +75,14 @@ export class GitExtensionWrapper implements vscode.Disposable {
     } catch (err) {
       handleError(err);
     }
+  }
+
+  registerBranchProtectionProvider(
+    root: vscode.Uri,
+    provider: BranchProtectionProvider,
+  ): vscode.Disposable {
+    assert(this.#gitApi);
+    return this.#gitApi.registerBranchProtectionProvider(root, provider);
   }
 
   async #addRepositories(repositories: Repository[]) {
