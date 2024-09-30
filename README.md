@@ -113,7 +113,7 @@ To use Code Generation:
 
 ![Demo of Code Generation in use](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/raw/058288b8fe5d7252248ad8e4783fe59af73aab7f/docs/assets/streaming.gif)
 
-You can [disable the streaming function](docs/user/troubleshooting.md#disable-streaming), if needed.
+You can [disable the streaming function](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/troubleshooting.html#disable-streaming-of-code-generation-results), if needed.
 
 ### Browse issues, review MRs
 
@@ -194,8 +194,8 @@ The token configured in an environment variable is overridden if you configure a
 ### Self-signed certificate authority
 
 If your GitLab uses a self-signed CA (certificate authority), please read
-[the SSL setup guide](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/blob/main/docs/user/ssl.md)
-and the [settings for self-signed certificates](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/blob/main/docs/user/troubleshooting.md#settings-for-self-signed-certificates)
+[the SSL setup guide](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/ssl.html)
+and the [settings for self-signed certificates](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/troubleshooting.html#configure-self-signed-certificates)
 
 ## Extension settings
 
@@ -203,7 +203,7 @@ To learn how to change the VS Code Settings, read the official [Settings documen
 
 If you use self-signed certificates to connect to your GitLab instance, read the
 community-contributed
-[settings for self-signed certificates](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/blob/main/docs/user/troubleshooting.md#settings-for-self-signed-certificates).
+[settings for self-signed certificates](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/troubleshooting.html#configure-self-signed-certificates).
 
 **`gitlab.pipelineGitRemoteName`** _(default: null)_
 
@@ -211,7 +211,7 @@ The name of the Git remote name corresponding to the GitLab repository with your
 
 **`gitlab.debug`** _(default: false)_
 
-Setting this option to `true` enables debug mode. Debug mode improves error stack trace because the extension will use source maps to understand minified code. Debug mode also shows debug log messages in the [extension logs](docs/user/troubleshooting.md#view-log-files).
+Setting this option to `true` enables debug mode. Debug mode improves error stack trace because the extension will use source maps to understand minified code. Debug mode also shows debug log messages in the [extension logs](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/troubleshooting.html#view-log-files).
 
 **`gitlab.customQueries`**
 
