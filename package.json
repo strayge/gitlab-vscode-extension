@@ -64,6 +64,16 @@
     },
     "commands": [
       {
+        "command": "gl.openQuickChat",
+        "title": "Open Quick Chat",
+        "category": "GitLab Duo Chat"
+      },
+      {
+        "command": "gl.sendQuickChat",
+        "title": "Send",
+        "enablement": "!commentIsEmpty && !duoCommentLoading"
+      },
+      {
         "command": "gl.showOutput",
         "title": "Show Extension Logs",
         "category": "GitLab"
@@ -118,6 +128,10 @@
     "menus": {
       "commandPalette": [
         {
+          "command": "gl.openQuickChat",
+          "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable && gitlab:chatAvailableForProject"
+        },
+        {
           "command": "gl.openChat",
           "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable && gitlab:chatAvailableForProject"
         },
@@ -150,6 +164,13 @@
           "when": "config.gitlab.securityScans.enabled"
         }
       ],
+      "comments/commentThread/context": [
+        {
+          "command": "gl.sendQuickChat",
+          "group": "inline",
+          "when": "commentController == duo-quick-chat"
+        }
+      ],
       "editor/context": [
         {
           "group": "z_commands",
@@ -157,6 +178,11 @@
         }
       ],
       "gl.gitlabDuo": [
+        {
+          "command": "gl.openQuickChat",
+          "group": "navigation",
+          "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable && gitlab:chatAvailableForProject"
+        },
         {
           "command": "gl.explainSelectedCode",
           "group": "navigation",
@@ -184,6 +210,11 @@
         "command": "gl.openChat",
         "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable && gitlab:chatAvailableForProject",
         "key": "alt+d"
+      },
+      {
+        "command": "gl.openQuickChat",
+        "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable && gitlab:chatAvailableForProject",
+        "key": "alt+c"
       },
       {
         "command": "gl.explainSelectedCode",
