@@ -13,6 +13,7 @@
   --glDuoChat-foreground: var(--vscode-foreground);
   --glDuoChat-foreground-muted: var(--vscode-disabledForeground);
   --glDuoChat-foreground-disabled: var(--vscode-disabledForeground);
+  --gl-text-color-heading: var(--vscode-foreground);
 
   --glDuoChat-background: var(--vscode-sideBar-background);
   --glDuoChat-background-alternative: var(--vscode-editor-background);
@@ -75,6 +76,9 @@
   --glDuoChat-list-border: var(--vscode-dropdown-border);
   --glDuoChat-list-background-active: var(--vscode-list-activeSelectionBackground);
   --glDuoChat-list-foreground-active: var(--vscode-list-activeSelectionForeground);
+
+  --gl-skeleton-loader-background-color: color-mix(in srgb, var(--glDuoChat-foreground-muted) 60%, transparent);
+  --gl-skeleton-loader-shimmer-color: color-mix(in srgb, var(--glDuoChat-foreground) 60%, transparent);
 }
 body {
   @include gl-p-0;
@@ -115,14 +119,13 @@ a,
 
 // gitlab-ui utils overrides
 .gl-animate-skeleton-loader {
-  background-color: var(--glDuoChat-foreground-muted);
+  background-color: var(--gl-skeleton-loader-background-color);
 
-  background-image: linear-gradient(
-    to right,
-    var(--glDuoChat-foreground-muted) 0,
-    var(--glDuoChat-foreground) 23%,
-    var(--glDuoChat-foreground) 27%,
-    var(--glDuoChat-foreground-muted) 50%
+  background-image: linear-gradient(to right,
+    var(--gl-skeleton-loader-background-color) 0,
+    var(--gl-skeleton-loader-shimmer-color) 23%,
+    var(--gl-skeleton-loader-shimmer-color) 27%,
+    var(--gl-skeleton-loader-background-color) 50%
   );
 }
 .gl-alert-body {
@@ -143,7 +146,7 @@ a,
     color: inherit;
     text-decoration: underline;
   }
-} 
+}
 
 .gl-token {
   color: var(--glDuoChat-token-foreground);

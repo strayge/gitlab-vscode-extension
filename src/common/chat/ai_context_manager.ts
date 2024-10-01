@@ -16,6 +16,7 @@ export interface AIContextManager {
   getCurrentItems: () => Promise<AIContextItem[]>;
   getAvailableCategories: () => Promise<AIContextCategory[]>;
   clearSelectedContextItems: () => Promise<boolean>;
+  getItemWithContent: (item: AIContextItem) => Promise<AIContextItem>;
   isAdditionalContextEnabled: () => Promise<boolean>;
 }
 
@@ -64,6 +65,10 @@ export class DefaultAIContextManager implements AIContextManager {
 
   async clearSelectedContextItems() {
     return this.#sendRequest(AIContextEndpoints.CLEAR, undefined);
+  }
+
+  async getItemWithContent(item: AIContextItem): Promise<AIContextItem> {
+    return this.#sendRequest(AIContextEndpoints.GET_ITEM_CONTENT, item);
   }
 
   /**

@@ -150,6 +150,10 @@ export class GitLabChatController implements vscode.WebviewViewProvider {
         await this.#removeContextItem(message.item);
         break;
       }
+      case 'contextItemGetContent': {
+        await this.#getContextItemContent(message.item, message.messageId);
+        break;
+      }
       default:
         log.warn(`Unhandled chat-webview message`);
         break;
@@ -389,6 +393,45 @@ export class GitLabChatController implements vscode.WebviewViewProvider {
       // https://gitlab.com/gitlab-org/gitlab/-/issues/489300
       log.error(`ContextItems: error removing context item`, error);
       await vscode.window.showErrorMessage('Error removing context item');
+    }
+  }
+
+  async #getContextItemContent(contextItem: AIContextItem, messageId: string | undefined) {
+    log.info(
+      `ContextItems: getting context item content. contextItem: ${JSON.stringify({ contextItem })}, messageId: ${messageId}`,
+    );
+    try {
+      const hydratedContextItem = await this.#aiContextManager.getItemWithContent(contextItem);
+
+      // If there is no messageId, we are loading the content for a contextItem which is yet to be sent in a message
+      if (messageId === undefined) {
+        const currentItems = await this.#aiContextManager.getCurrentItems();
+        await this.#view.setCurrentContextItems(
+          currentItems.map(item => (item.id === contextItem.id ? hydratedContextItem : item)),
+        );
+        return;
+      }
+
+      // Otherwise we are hydrating a contextItem which is attached to an existing chat record.
+      const messageIndex = this.chatHistory.findIndex(message => message.id === messageId);
+      if (messageIndex === -1) {
+        return;
+      }
+
+      const record = this.chatHistory.at(messageIndex);
+      if (!record || !record.extras?.contextItems) {
+        return;
+      }
+
+      record.extras.contextItems = record.extras.contextItems.map(item =>
+        item.id === hydratedContextItem.id ? hydratedContextItem : item,
+      );
+      await this.#view.addRecord(record);
+    } catch (error) {
+      // FIXME: Show a UI warning if there's an error
+      // https://gitlab.com/gitlab-org/gitlab/-/issues/489300
+      log.error(`ContextItems: error getting context item content.`, error);
+      await vscode.window.showErrorMessage('Error getting context item content');
     }
   }
 
