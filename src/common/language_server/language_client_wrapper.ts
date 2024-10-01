@@ -125,7 +125,6 @@ export class LanguageClientWrapper {
       },
       securityScannerOptions: {
         enabled: securityScannerConfiguration.enabled,
-        serviceUrl: securityScannerConfiguration.serviceUrl,
       },
       duoWorkflowSettings: {
         dockerSocket: extensionConfiguration.dockerSocket,
