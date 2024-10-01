@@ -106,6 +106,7 @@ module.exports = {
   CommentThreadCollapsibleState: { Collapsed: 0, Expanded: 1 },
   CommentThreadState: { Unresolved: 0, Resolved: 1 },
   Position,
+  Selection: jest.fn(),
   Range: function Range(...args) {
     if (typeof args[0] === 'number') {
       return {

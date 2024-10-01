@@ -8,6 +8,7 @@ import { AIContextManager } from './ai_context_manager';
 
 jest.mock('vscode');
 jest.mock('./utils/chat_availability_utils');
+jest.mock('../quick_chat/quick_chat');
 
 describe('activateChat', () => {
   let context: vscode.ExtensionContext;
@@ -77,6 +78,16 @@ describe('activateChat', () => {
     expect(vscode.commands.registerCommand).toHaveBeenNthCalledWith(
       6,
       'gl.newChatConversation',
+      expect.any(Function),
+    );
+    expect(vscode.commands.registerCommand).toHaveBeenNthCalledWith(
+      7,
+      'gl.openQuickChat',
+      expect.any(Function),
+    );
+    expect(vscode.commands.registerCommand).toHaveBeenNthCalledWith(
+      8,
+      'gl.sendQuickChat',
       expect.any(Function),
     );
 

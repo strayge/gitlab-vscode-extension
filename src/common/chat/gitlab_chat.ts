@@ -1,5 +1,10 @@
 import * as vscode from 'vscode';
 import { GitLabPlatformManager } from '../platform/gitlab_platform';
+import {
+  QuickChat,
+  COMMAND_OPEN_QUICK_CHAT,
+  COMMAND_SEND_QUICK_CHAT,
+} from '../quick_chat/quick_chat';
 import { GitLabChatController } from './gitlab_chat_controller';
 import { COMMAND_OPEN_GITLAB_CHAT, openGitLabChat } from './commands/open_gitlab_chat';
 import {
@@ -33,6 +38,7 @@ export const activateChat = async (
 ) => {
   const platformManagerForChat = new GitLabPlatformManagerForChat(manager);
   const controller = new GitLabChatController(platformManagerForChat, context, aiContextManager);
+  const quickChat = new QuickChat(platformManagerForChat, aiContextManager);
 
   await setChatAvailable(manager);
 
@@ -65,5 +71,9 @@ export const activateChat = async (
     vscode.commands.registerCommand(COMMAND_NEW_CHAT_CONVERSATION, async () => {
       await newChatConversation(controller);
     }),
+    vscode.commands.registerCommand(COMMAND_OPEN_QUICK_CHAT, () => quickChat.show()),
+    vscode.commands.registerCommand(COMMAND_SEND_QUICK_CHAT, (reply: vscode.CommentReply) =>
+      quickChat.send(reply),
+    ),
   );
 };
