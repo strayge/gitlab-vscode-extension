@@ -1,6 +1,5 @@
 import * as vscode from 'vscode';
-// FIXME: Remove this cyclic dependency
-import { JobLogRefresher } from './job_log_refresher'; // eslint-disable-line import/no-cycle
+import { JobLogRefresher } from './job_log_refresher';
 
 export type JobTraceSection = {
   startLine: number;
@@ -67,7 +66,7 @@ export class JobLogCache {
   startRefreshing(jobId: number) {
     const item = this.#storage[jobId];
     if (!item || item.eTag === null || item.refresher) return;
-    item.refresher = new JobLogRefresher(jobId);
+    item.refresher = new JobLogRefresher(this, jobId);
   }
 
   stopRefreshing(jobId: number) {

@@ -2,13 +2,15 @@ import { currentBranchRefresher } from '../current_branch_refresher';
 import { getGitLabService } from '../gitlab/get_gitlab_service';
 import { gitlabProjectRepository } from '../gitlab/gitlab_project_repository';
 import { doNotAwait } from '../../common/utils/do_not_await';
-// FIXME: Remove this cyclic dependency
-import { jobLogCache } from './job_log_cache'; // eslint-disable-line import/no-cycle
+import type { JobLogCache } from './job_log_cache';
 
 export class JobLogRefresher {
+  readonly #cache: JobLogCache;
+
   readonly #jobId: number;
 
-  constructor(jobId: number) {
+  constructor(cache: JobLogCache, jobId: number) {
+    this.#cache = cache;
     this.#jobId = jobId;
     this.#timer = setTimeout(() => this.#onTimer(), 10);
   }
@@ -23,7 +25,7 @@ export class JobLogRefresher {
   async #onTimer() {
     if (this.#isDisposed) return;
 
-    const cacheItem = jobLogCache.get(this.#jobId);
+    const cacheItem = this.#cache.get(this.#jobId);
     if (!cacheItem?.repositoryRoot) {
       this.dispose();
       return;
@@ -44,7 +46,7 @@ export class JobLogRefresher {
       if (newResult) {
         this.#shouldRefreshStatus = true;
         const { rawTrace, eTag: newETag } = newResult;
-        jobLogCache.setForRunning(repositoryRoot, this.#jobId, rawTrace, newETag);
+        this.#cache.setForRunning(repositoryRoot, this.#jobId, rawTrace, newETag);
       } else if (this.#shouldRefreshStatus) {
         this.#shouldRefreshStatus = false;
 
@@ -54,7 +56,7 @@ export class JobLogRefresher {
         );
         if (jobStatus.status !== 'running') {
           doNotAwait(currentBranchRefresher.refresh(false));
-          jobLogCache.set(this.#jobId, oldTrace);
+          this.#cache.set(this.#jobId, oldTrace);
         }
       }
     } finally {

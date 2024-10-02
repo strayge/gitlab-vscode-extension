@@ -46,7 +46,7 @@ describe('JobLogRefresher', () => {
 
   it('aborts when cache is missing', async () => {
     // eslint-disable-next-line no-new
-    new JobLogRefresher(123);
+    new JobLogRefresher(jobLogCache, 123);
 
     expect(jest.getTimerCount()).toBe(1);
 

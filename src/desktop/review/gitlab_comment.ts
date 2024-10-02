@@ -1,8 +1,7 @@
 import * as vscode from 'vscode';
 import { SYNCED_COMMENT_CONTEXT } from '../constants';
 import { GqlTextDiffNote } from '../gitlab/graphql/shared';
-// FIXME: Remove this cyclic dependency
-import { GitLabCommentThread } from './gitlab_comment_thread'; // eslint-disable-line import/no-cycle
+import type { GitLabCommentThread } from './gitlab_comment_thread';
 
 interface CommentOptions {
   mode?: vscode.CommentMode;
