@@ -1,5 +1,11 @@
 import vscode from 'vscode';
-import { BaseLanguageClient, Middleware } from 'vscode-languageclient';
+import {
+  BaseLanguageClient,
+  CancellationTokenSource,
+  Middleware,
+  RegistrationParams,
+  RegistrationRequest,
+} from 'vscode-languageclient';
 import { START_STREAMING_COMMAND } from '@gitlab-org/gitlab-lsp';
 import { CodeSuggestionsStateManager } from '../code_suggestions/code_suggestions_state_manager';
 import { waitForCancellationToken } from '../utils/wait_for_cancellation_token';
@@ -195,6 +201,21 @@ export class LanguageClientMiddleware implements Middleware {
 
     await editor.edit(edit => edit.replace(replaceRange, value));
   }
+
+  /**
+   * Log the registration params for observability
+   */
+  handleRegisterCapability = async (
+    params: RegistrationParams,
+    next: RegistrationRequest.HandlerSignature,
+  ): Promise<void> => {
+    const cancellation = new CancellationTokenSource();
+    for (const registration of params.registrations) {
+      log.info(`handleRegisterCapability: ${JSON.stringify(registration, null, 2)}`);
+    }
+
+    await next(params, cancellation.token);
+  };
 
   #getStreamAt(
     document: vscode.TextDocument,
