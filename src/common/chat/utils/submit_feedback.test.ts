@@ -1,4 +1,3 @@
-import * as vscode from 'vscode';
 import { GitLabEnvironment } from '../get_platform_manager_for_chat';
 import { SubmitFeedbackParams, submitFeedback } from './submit_feedback';
 
@@ -6,24 +5,21 @@ jest.mock('../../snowplow/snowplow', () => ({
   Snowplow: {
     getInstance: jest.fn().mockReturnValue({
       trackStructEvent: jest.fn(),
+      ideExtensionContext: {
+        schema: 'test',
+        data: {
+          ide_name: 'Visual Studio Code',
+          ide_vendor: 'Microsoft Corporation',
+          ide_version: '1.0.0',
+          extension_name: 'GitLab Workflow',
+          extension_version: '1.0.0',
+        },
+      },
     }),
   },
 }));
 
 const { trackStructEvent } = jest.requireMock('../../snowplow/snowplow').Snowplow.getInstance();
-
-const extension = vscode.extensions.getExtension('Gitlab.gitlab-workflow');
-
-const IDE_EXTENSION_CONTEXT = {
-  schema: 'iglu:com.gitlab/ide_extension_version/jsonschema/1-0-0',
-  data: {
-    ide_name: 'Visual Studio Code',
-    ide_vendor: 'Microsoft Corporation',
-    ide_version: vscode.version,
-    extension_name: 'GitLab Workflow',
-    extension_version: extension?.packageJSON.version,
-  },
-};
 
 describe('submitFeedback', () => {
   beforeEach(() => {
@@ -60,7 +56,7 @@ describe('submitFeedback', () => {
           label: 'response_feedback',
           property: 'helpful,fast',
         },
-        [standardContext, IDE_EXTENSION_CONTEXT],
+        [standardContext, 'ide-extension-context'],
       );
     });
 
@@ -92,7 +88,7 @@ describe('submitFeedback', () => {
           action: 'click_button',
           label: 'response_feedback',
         },
-        [standardContext, IDE_EXTENSION_CONTEXT],
+        [standardContext, 'ide-extension-context'],
       );
     });
 
@@ -125,7 +121,7 @@ describe('submitFeedback', () => {
           label: 'response_feedback',
           property: 'helpful,fast',
         },
-        [standardContext, IDE_EXTENSION_CONTEXT],
+        [standardContext, 'ide-extension-context'],
       );
     });
   });

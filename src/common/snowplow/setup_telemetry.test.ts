@@ -1,26 +1,74 @@
+import * as vscode from 'vscode';
 import { GitLabTelemetryEnvironment } from '../platform/gitlab_telemetry_environment';
 import { createFakePartial } from '../test_utils/create_fake_partial';
 import { setupTelemetry } from './setup_telemetry';
 import { Snowplow } from './snowplow';
 
+jest.mock('./snowplow');
+
 describe('setupTelemetry', () => {
-  it('initializes snowplow with a GitLabTelemetryEnvironment object', async () => {
-    const isTelemetryEnabled = jest.fn();
-    const telemetryEnvironment = createFakePartial<GitLabTelemetryEnvironment>({
-      isTelemetryEnabled,
+  let telemetryEnvironment: GitLabTelemetryEnvironment;
+  let extensionContext: vscode.ExtensionContext;
+
+  beforeEach(() => {
+    telemetryEnvironment = createFakePartial<GitLabTelemetryEnvironment>({
+      isTelemetryEnabled: jest.fn().mockRejectedValue(false),
     });
-    const spy = jest.spyOn(Snowplow, 'getInstance');
+    extensionContext = createFakePartial<vscode.ExtensionContext>({
+      extension: {
+        packageJSON: {},
+      },
+    });
+  });
 
-    setupTelemetry(telemetryEnvironment);
+  const getSnowplowInstanceOptions = () => jest.mocked(Snowplow.getInstance).mock.calls[0][0];
 
-    expect(spy).toHaveBeenCalled();
+  it('initializes snowplow', async () => {
+    setupTelemetry(extensionContext, telemetryEnvironment);
+    expect(Snowplow.getInstance).toHaveBeenCalledTimes(1);
+    expect(getSnowplowInstanceOptions()).toEqual({
+      appId: 'gitlab_ide_extension',
+      enabled: expect.any(Function),
+      endpoint: 'https://snowplow.trx.gitlab.net',
+      ideExtensionContext: {
+        data: {
+          extension_name: 'GitLab Workflow',
+          extension_version: 'unknown',
+          ide_name: 'Visual Studio Code',
+          ide_vendor: 'Microsoft Corporation',
+          ide_version: 'vscode-test-version-0.0',
+        },
+        schema: 'iglu:com.gitlab/ide_extension_version/jsonschema/1-0-0',
+      },
+      maxItems: 10,
+      timeInterval: 5000,
+    });
+  });
 
-    const initializationOptions = spy.mock.calls[0][0];
+  it('uses extension version when available', () => {
+    extensionContext = createFakePartial<vscode.ExtensionContext>({
+      extension: {
+        packageJSON: {
+          version: '3.3.3',
+        },
+      },
+    });
 
-    isTelemetryEnabled.mockReturnValueOnce(false);
+    setupTelemetry(extensionContext, telemetryEnvironment);
 
-    expect(initializationOptions?.enabled()).toBe(false);
+    expect(Snowplow.getInstance).toHaveBeenCalledTimes(1);
+    expect(getSnowplowInstanceOptions()).toMatchObject({
+      ideExtensionContext: {
+        data: {
+          extension_version: '3.3.3',
+        },
+      },
+    });
+  });
 
-    await Snowplow.getInstance().stop();
+  it.each([true, false])('uses telemetry environment for enabled when enabled=%s', isEnabled => {
+    jest.mocked(telemetryEnvironment.isTelemetryEnabled).mockReturnValue(isEnabled);
+    setupTelemetry(extensionContext, telemetryEnvironment);
+    expect(getSnowplowInstanceOptions()?.enabled()).toBe(isEnabled);
   });
 });

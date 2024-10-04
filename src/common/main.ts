@@ -21,7 +21,7 @@ export const activateCommon = async (
   outputChannel: vscode.OutputChannel,
   aiContextManager: AIContextManager,
 ) => {
-  setupTelemetry(container.gitLabTelemetryEnvironment);
+  setupTelemetry(context, container.gitLabTelemetryEnvironment);
 
   const featureFlagService = new FeatureFlagService(container.gitLabPlatformManager);
 

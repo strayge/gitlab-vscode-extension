@@ -1,4 +1,3 @@
-import * as vscode from 'vscode';
 import { v4 as uuid } from 'uuid';
 import { log } from '../log';
 import { Snowplow } from '../snowplow/snowplow';
@@ -86,23 +85,6 @@ const endStates = [...stateGraph]
   .map(([state]) => state);
 
 const GC_TIME = 60000;
-
-const getIdeVersionContext = () => {
-  // this logic is duplicated in common/language_server/get_client_context.ts
-  // the idea is that we'll delete this whole file once we switch to LS
-  const extension = vscode.extensions.getExtension('Gitlab.gitlab-workflow');
-
-  return {
-    schema: 'iglu:com.gitlab/ide_extension_version/jsonschema/1-0-0',
-    data: {
-      ide_name: 'Visual Studio Code',
-      ide_vendor: 'Microsoft Corporation',
-      ide_version: vscode.version,
-      extension_name: 'GitLab Workflow',
-      extension_version: extension?.packageJSON?.version,
-    },
-  };
-};
 
 export class CodeSuggestionsTelemetryManager {
   // eslint-disable-next-line no-use-before-define
@@ -242,7 +224,7 @@ export class CodeSuggestionsTelemetryManager {
         action: 'suggestion_request_rejected',
         label: reason,
       },
-      [getIdeVersionContext()],
+      ['ide-extension-context'],
     );
   }
 
@@ -274,7 +256,7 @@ export class CodeSuggestionsTelemetryManager {
         action: suggestion.state,
         label: suggestionID,
       },
-      [getIdeVersionContext(), codeSuggestionContexts],
+      ['ide-extension-context', codeSuggestionContexts],
     );
   }
 }
