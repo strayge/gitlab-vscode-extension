@@ -27,7 +27,7 @@ describe('QuickChat', () => {
     });
 
     mockApi = {
-      cleanChat: jest.fn(),
+      cleanChat: jest.fn().mockResolvedValue({}),
       subscribeToUpdates: jest.fn(),
       processNewUserPrompt: jest.fn(),
     } as unknown as jest.Mocked<GitLabChatApi>;

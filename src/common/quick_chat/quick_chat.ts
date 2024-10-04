@@ -42,7 +42,7 @@ export class QuickChat {
     if (!editor) return;
 
     this.#thread?.dispose();
-    await this.#api.cleanChat();
+    this.#api.cleanChat().catch(log.error);
     await setLoadingContext(false);
 
     const range = new vscode.Range(editor.selection.start, editor.selection.end);
