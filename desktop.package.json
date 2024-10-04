@@ -775,7 +775,7 @@
         "gitlab.duoCodeSuggestions.openTabsContext": {
           "type": "boolean",
           "default": true,
-          "description": "Enable Open Tabs Context to improve Code Suggestions by sharing context across open tabs"
+          "description": "Use the contents of open tabs as context"
         },
         "gitlab.customQueries": {
           "type": "array",
