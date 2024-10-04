@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { isEmpty } from 'lodash';
 import { BranchProtection, BranchProtectionProvider } from '../api/git';
 import { doNotAwait } from '../../common/utils/do_not_await';
 import { extractUserId } from '../../common/platform/gitlab_account';
@@ -70,6 +71,10 @@ export class ProtectedBranchProvider implements BranchProtectionProvider, vscode
         include.push(rule.name);
       }
     });
+
+    if (isEmpty(include)) {
+      return [];
+    }
 
     const result = [
       {
