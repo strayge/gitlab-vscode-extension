@@ -184,4 +184,5 @@ module.exports = {
   CancellationError: jest.fn(),
   QuickPickItemKind: { Separator: -1 },
   SnippetString: jest.fn(),
+  version: 'vscode-test-version-0.0',
 };

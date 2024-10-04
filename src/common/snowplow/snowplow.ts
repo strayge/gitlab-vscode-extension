@@ -37,6 +37,8 @@ export class Snowplow {
 
   #tracker: TrackerCore;
 
+  #ideExtensionContext: SelfDescribingJson;
+
   // eslint-disable-next-line no-use-before-define
   static #instance: Snowplow;
 
@@ -44,6 +46,7 @@ export class Snowplow {
   // eslint-disable-next-line no-restricted-syntax
   private constructor(options: SnowplowOptions) {
     this.#options = options;
+    this.#ideExtensionContext = options.ideExtensionContext;
     this.#emitter = new Emitter(
       this.#options.timeInterval,
       this.#options.maxItems,
@@ -105,8 +108,16 @@ export class Snowplow {
 
   async trackStructEvent(
     event: StructuredEvent,
-    context?: SelfDescribingJson[] | null,
+    contextArg?: (SelfDescribingJson | 'ide-extension-context')[] | null,
   ): Promise<void> {
+    const context =
+      contextArg &&
+      contextArg.map(x => {
+        if (x === 'ide-extension-context') {
+          return this.#ideExtensionContext;
+        }
+        return x;
+      });
     this.#tracker.track(buildStructEvent(event), context);
   }
 

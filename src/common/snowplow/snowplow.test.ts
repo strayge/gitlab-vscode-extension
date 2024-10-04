@@ -12,13 +12,52 @@ const structEvent = {
 
 const enabledMock = jest.fn();
 
+const TEST_IDE_EXTENSION_CONTEXT = {
+  schema: 'test',
+  data: {
+    ide_name: 'Visual Studio Code',
+    ide_vendor: 'Microsoft Corporation',
+    ide_version: '1.0.0',
+    extension_name: 'GitLab Workflow',
+    extension_version: '1.0.0',
+  },
+};
+
 const sp = Snowplow.getInstance({
   appId: 'test',
   timeInterval: 1000,
   maxItems: 1,
   endpoint: 'http://localhost',
   enabled: enabledMock,
+  ideExtensionContext: TEST_IDE_EXTENSION_CONTEXT,
 });
+
+function getFetchCalls() {
+  return jest.mocked(fetch).mock.calls.map(([url, req]) => {
+    const bodyJSON = typeof req?.body === 'string' && JSON.parse(req.body);
+    const schema = bodyJSON?.schema;
+    const data = bodyJSON?.data?.map((item: Record<string, unknown>) => {
+      const ctx = typeof item.cx === 'string' ? JSON.parse(atob(item.cx)) : null;
+
+      return {
+        se_ac: item.se_ac,
+        contexts: ctx
+          ? {
+              schema: ctx.schema,
+              data: ctx.data,
+            }
+          : {},
+      };
+    });
+
+    return {
+      url,
+      method: req?.method,
+      schema,
+      data,
+    };
+  });
+}
 
 describe('Snowplow', () => {
   describe('Snowplow interface', () => {
@@ -62,10 +101,40 @@ describe('Snowplow', () => {
 
       const structEvent1 = { ...structEvent };
       structEvent1.action = 'action';
+      const structEvent1Context = {
+        schema: 'test2',
+        data: { foo: 'bar' },
+      };
 
       await sp.trackStructEvent(structEvent);
-      await sp.trackStructEvent(structEvent1);
-      expect(fetch).toBeCalledTimes(2);
+      await sp.trackStructEvent(structEvent1, [TEST_IDE_EXTENSION_CONTEXT, structEvent1Context]);
+      expect(getFetchCalls()).toEqual([
+        {
+          url: 'http://localhost/com.snowplowanalytics.snowplow/tp2',
+          method: 'POST',
+          schema: 'iglu:com.snowplowanalytics.snowplow/payload_data/jsonschema/1-0-4',
+          data: [
+            {
+              se_ac: 'test',
+              contexts: {},
+            },
+          ],
+        },
+        {
+          url: 'http://localhost/com.snowplowanalytics.snowplow/tp2',
+          method: 'POST',
+          schema: 'iglu:com.snowplowanalytics.snowplow/payload_data/jsonschema/1-0-4',
+          data: [
+            {
+              se_ac: 'action',
+              contexts: {
+                schema: 'iglu:com.snowplowanalytics.snowplow/contexts/jsonschema/1-0-0',
+                data: [TEST_IDE_EXTENSION_CONTEXT, structEvent1Context],
+              },
+            },
+          ],
+        },
+      ]);
       await sp.stop();
     });
   });

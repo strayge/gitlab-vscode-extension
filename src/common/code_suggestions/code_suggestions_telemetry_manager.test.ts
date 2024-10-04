@@ -9,6 +9,16 @@ jest.mock('../snowplow/snowplow', () => ({
   Snowplow: {
     getInstance: jest.fn().mockReturnValue({
       trackStructEvent: jest.fn(),
+      ideExtensionContext: {
+        schema: 'test',
+        data: {
+          ide_name: 'Visual Studio Code',
+          ide_vendor: 'Microsoft Corporation',
+          ide_version: '1.0.0',
+          extension_name: 'GitLab Workflow',
+          extension_version: '1.0.0',
+        },
+      },
     }),
   },
 }));
@@ -40,16 +50,34 @@ describe('CodeSuggestionsTelemetryManager', () => {
       },
     } as unknown as vscode.Extension<unknown>);
 
-    const ideVersionContext = {
-      schema: 'iglu:com.gitlab/ide_extension_version/jsonschema/1-0-0',
+    const codeSuggestionContexts = {
+      schema: 'iglu:com.gitlab/code_suggestions_context/jsonschema/2-0-1',
       data: {
-        ide_name: 'Visual Studio Code',
-        ide_vendor: 'Microsoft Corporation',
-        ide_version: vscode.version,
-        extension_name: 'GitLab Workflow',
-        extension_version: '1.0.0',
+        language: 'ts',
+        user_agent: 'node-fetch/1.0 (+https://github.com/bitinn/node-fetch)',
+        gitlab_realm: 'saas',
+        model_name: undefined,
+        model_engine: undefined,
       },
     };
+
+    const id = CodeSuggestionsTelemetryManager.createSuggestion('ts', 'saas');
+
+    expect(trackStructEvent).toHaveBeenCalledWith(
+      {
+        action: 'suggestion_requested',
+        category: 'code_suggestions',
+        label: id,
+      },
+      ['ide-extension-context', codeSuggestionContexts],
+    );
+  });
+
+  it('should update state of an existing suggestion when transition is valid', () => {
+    trackStructEvent.mockResolvedValue(true);
+
+    const id = CodeSuggestionsTelemetryManager.createSuggestion('ts', 'saas');
+    CodeSuggestionsTelemetryManager.updateSuggestionState(id, CodeSuggestionTelemetryState.LOADED);
 
     const codeSuggestionContexts = {
       schema: 'iglu:com.gitlab/code_suggestions_context/jsonschema/2-0-1',
@@ -62,29 +90,13 @@ describe('CodeSuggestionsTelemetryManager', () => {
       },
     };
 
-    CodeSuggestionsTelemetryManager.createSuggestion('ts', 'saas');
-
-    expect(trackStructEvent).toBeCalledWith(
-      expect.objectContaining({
-        action: 'suggestion_requested',
-        category: 'code_suggestions',
-      }),
-      expect.arrayContaining([codeSuggestionContexts, ideVersionContext]),
-    );
-  });
-
-  it('should update state of an existing suggestion when transition is valid', () => {
-    trackStructEvent.mockResolvedValue(true);
-
-    const id = CodeSuggestionsTelemetryManager.createSuggestion('ts', 'saas');
-    CodeSuggestionsTelemetryManager.updateSuggestionState(id, CodeSuggestionTelemetryState.LOADED);
-
-    expect(trackStructEvent).toBeCalledWith(
-      expect.objectContaining({
+    expect(trackStructEvent).toHaveBeenLastCalledWith(
+      {
         action: 'suggestion_loaded',
         category: 'code_suggestions',
-      }),
-      expect.arrayContaining([expect.anything()]),
+        label: id,
+      },
+      ['ide-extension-context', codeSuggestionContexts],
     );
   });
 
@@ -98,7 +110,7 @@ describe('CodeSuggestionsTelemetryManager', () => {
     );
 
     // It is only called for accepted
-    expect(trackStructEvent).toBeCalledTimes(1);
+    expect(trackStructEvent).toHaveBeenCalledTimes(1);
   });
 
   it('should not update state if suggestion does not exist', () => {
@@ -109,7 +121,7 @@ describe('CodeSuggestionsTelemetryManager', () => {
       CodeSuggestionTelemetryState.LOADED,
     );
 
-    expect(trackStructEvent).not.toBeCalled();
+    expect(trackStructEvent).not.toHaveBeenCalled();
   });
 
   it('should reject all open suggestions', () => {
@@ -178,12 +190,13 @@ describe('CodeSuggestionsTelemetryManager', () => {
       },
     };
 
-    expect(trackStructEvent).toBeCalledWith(
-      expect.objectContaining({
+    expect(trackStructEvent).toHaveBeenLastCalledWith(
+      {
         action: 'suggestion_loaded',
         category: 'code_suggestions',
-      }),
-      expect.arrayContaining([expect.anything(), codeSuggestionContexts]),
+        label: id,
+      },
+      ['ide-extension-context', codeSuggestionContexts],
     );
   });
 
@@ -193,18 +206,25 @@ describe('CodeSuggestionsTelemetryManager', () => {
     CodeSuggestionsTelemetryManager.setSuggestionStatusCode(id, 200);
     CodeSuggestionsTelemetryManager.updateSuggestionState(id, CodeSuggestionTelemetryState.LOADED);
 
-    expect(trackStructEvent).toBeCalledWith(
-      expect.objectContaining({
+    const codeSuggestionContexts = {
+      schema: 'iglu:com.gitlab/code_suggestions_context/jsonschema/2-0-1',
+      data: {
+        api_status_code: 200,
+        language: 'ts',
+        user_agent: 'node-fetch/1.0 (+https://github.com/bitinn/node-fetch)',
+        gitlab_realm: 'saas',
+        model_name: undefined,
+        model_engine: undefined,
+      },
+    };
+
+    expect(trackStructEvent).toHaveBeenLastCalledWith(
+      {
         action: 'suggestion_loaded',
         category: 'code_suggestions',
-      }),
-      expect.arrayContaining([
-        expect.objectContaining({
-          data: expect.objectContaining({
-            api_status_code: 200,
-          }),
-        }),
-      ]),
+        label: id,
+      },
+      ['ide-extension-context', codeSuggestionContexts],
     );
   });
 });
