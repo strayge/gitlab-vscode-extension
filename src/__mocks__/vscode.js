@@ -75,6 +75,7 @@ module.exports = {
   },
   languages: {
     registerInlineCompletionItemProvider: returnsDisposable(),
+    registerCompletionItemProvider: jest.fn(),
   },
   workspace: {
     openTextDocument: jest.fn(),
@@ -162,6 +163,10 @@ module.exports = {
   InlineCompletionTriggerKind: {
     Automatic: true,
   },
+  CompletionItemKind: {
+    Snippet: 14,
+    Text: 0,
+  },
   InlineCompletionItem: function InlineCompletionItem(insertText, range, command) {
     this.insertText = insertText;
     this.range = range;
@@ -172,7 +177,9 @@ module.exports = {
     Workspace: 2,
     WorkspaceFolder: 3,
   },
-  CompletionItem: jest.fn(),
+  CompletionItem: function CompletionItem(label, kind) {
+    return { label, kind };
+  },
   CodeLens: jest.fn(),
   DocumentLink: jest.fn(),
   CodeAction: jest.fn(),

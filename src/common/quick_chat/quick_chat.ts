@@ -14,6 +14,7 @@ import {
   setLoadingContext,
   getLastCommentContextValue,
   generatePlaceholderPrompt,
+  provideCompletionItems,
 } from './utils';
 
 export const COMMAND_OPEN_QUICK_CHAT = 'gl.openQuickChat';
@@ -35,6 +36,13 @@ export class QuickChat {
   constructor(manager: GitLabPlatformManagerForChat, aiContextManager: AIContextManager) {
     this.#api = new GitLabChatApi(manager, [], aiContextManager);
     this.#commentController = createCommentController();
+
+    // Registers a completion item provider for quick actions (e.g. /tests)
+    vscode.languages.registerCompletionItemProvider(
+      { scheme: 'comment', pattern: '**' },
+      { provideCompletionItems },
+      '/',
+    );
   }
 
   async show() {
@@ -53,6 +61,8 @@ export class QuickChat {
   }
 
   async send(reply: vscode.CommentReply) {
+    if (reply.text === '/reset' || reply.text === '/clear') return; // These commands are not supported in quick chat yet
+
     this.#nextExpectedChunkId = 1;
     this.#chunkBuffer = {};
     this.#thread = reply.thread;

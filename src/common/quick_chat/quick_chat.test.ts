@@ -6,8 +6,6 @@ import { GitLabChatApi } from '../chat/gitlab_chat_api';
 import { QuickChat } from './quick_chat';
 import * as utils from './utils';
 
-jest.mock('vscode');
-jest.mock('../chat/get_platform_manager_for_chat');
 jest.mock('../chat/gitlab_chat_api');
 jest.mock('./utils');
 
@@ -121,6 +119,26 @@ describe('QuickChat', () => {
 
       expect(mockAppendMarkdown).toHaveBeenNthCalledWith(1, 'Chunk 1 ');
       expect(mockAppendMarkdown).toHaveBeenNthCalledWith(2, 'Chunk 2 ');
+    });
+  });
+
+  describe('Quick Actions', () => {
+    it('registers a completion item provider for quick actions', () => {
+      expect(vscode.languages.registerCompletionItemProvider).toHaveBeenCalledWith(
+        { scheme: 'comment', pattern: '**' },
+        { provideCompletionItems: utils.provideCompletionItems },
+        '/',
+      );
+    });
+  });
+
+  describe('unsupported commands', () => {
+    const unsupportedCommands = ['/reset', '/clear'];
+
+    it.each(unsupportedCommands)('should not process %s command', async command => {
+      const mockReply = createFakePartial<vscode.CommentReply>({ text: command });
+      await quickChat.send(mockReply);
+      expect(mockApi.processNewUserPrompt).not.toHaveBeenCalled();
     });
   });
 });

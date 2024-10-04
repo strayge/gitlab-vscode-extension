@@ -8,6 +8,7 @@ import {
   setLoadingContext,
   getLastCommentContextValue,
   generatePlaceholderPrompt,
+  provideCompletionItems,
 } from './utils';
 
 describe('Quick Chat Utils', () => {
@@ -151,6 +152,54 @@ describe('Quick Chat Utils', () => {
       expect(generatePlaceholderPrompt(multiLineRange)).toBe(
         'ask a question or give an instruction (include lines: 11-16)',
       );
+    });
+  });
+
+  describe('provideCompletionItems', () => {
+    const mockPosition = createFakePartial<vscode.Position>({ character: 1 });
+    const mockDocument = (text: string) =>
+      createFakePartial<vscode.TextDocument>({
+        lineAt: jest.fn().mockReturnValue({ text }),
+      });
+
+    it('should return undefined if line does not start with "/"', () => {
+      const result = provideCompletionItems(mockDocument('some text'), mockPosition);
+
+      expect(result).toBeUndefined();
+    });
+
+    it('should return completion items if line starts with "/"', () => {
+      const result = provideCompletionItems(mockDocument('/'), mockPosition);
+      const kind = vscode.CompletionItemKind.Text;
+
+      const expectedActions = [
+        {
+          label: '/tests',
+          insertText: 'tests',
+          detail: 'Write tests for the selected snippet.',
+          kind,
+        },
+        {
+          label: '/refactor',
+          insertText: 'refactor',
+          detail: 'Refactor the selected snippet.',
+          kind,
+        },
+        {
+          label: '/explain',
+          insertText: 'explain',
+          detail: 'Explain the selected snippet.',
+          kind,
+        },
+        {
+          label: '/fix',
+          insertText: 'fix',
+          detail: 'Fix the selected code snippet.',
+          kind,
+        },
+      ];
+
+      expect(result).toEqual(expectedActions);
     });
   });
 });

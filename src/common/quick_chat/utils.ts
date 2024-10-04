@@ -40,3 +40,25 @@ export const generatePlaceholderPrompt = (range: vscode.Range) => {
   if (startLine === endLine) return `${prefix} (include line: ${startLine})`;
   return `${prefix} (include lines: ${startLine}-${endLine})`;
 };
+
+export const provideCompletionItems = (
+  document: vscode.TextDocument,
+  position: vscode.Position,
+) => {
+  const linePrefix = document.lineAt(position).text.substring(0, position.character);
+  if (linePrefix.trim() !== '/') return undefined;
+
+  const actions = [
+    ['tests', 'Write tests for the selected snippet.'],
+    ['refactor', 'Refactor the selected snippet.'],
+    ['explain', 'Explain the selected snippet.'],
+    ['fix', 'Fix the selected code snippet.'],
+  ];
+
+  return actions.map(([label, detail]) => {
+    const item = new vscode.CompletionItem(`/${label}`, vscode.CompletionItemKind.Text);
+    item.detail = detail;
+    item.insertText = label;
+    return item;
+  });
+};
