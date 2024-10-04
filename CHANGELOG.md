@@ -1,3 +1,18 @@
+# [5.15.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.14.0...v5.15.0) (2024-10-04)
+
+
+### Bug Fixes
+
+* Don't return protection rules if include is empty ([7229efe](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/7229efeea6de9c13622024a3efe072755b869bad))
+  * Implemented by [@X_Sheep](https://gitlab.com/X_Sheep)👑
+
+
+### Features
+
+* display quick chat actions ([5c4a326](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/5c4a326f25d73cc9cdfaf1f91322ee7c38cc8ce1))
+
+
+
 # [5.14.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.13.0...v5.14.0) (2024-10-04)
 
 
