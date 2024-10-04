@@ -1,3 +1,20 @@
+# [5.14.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.13.0...v5.14.0) (2024-10-04)
+
+
+### Bug Fixes
+
+* delay when opening quick chat ([ac425ca](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/ac425ca280b22d1d624e51a34a6fc0fff7f9754d))
+
+
+### Features
+
+* Branch protection rules ([997dce0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/997dce0787ef8089e683948941dbf1d0462db41d))
+* **DuoChat:** Streaming code includes syntax highlight/action buttons ([754f955](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/754f95537ef15555af2549881b4e1fe6b7516ae1))
+* support Duo Code Suggestions in notebooks ([79d32bd](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/79d32bd936f8f510c7e5dcef2fa4a170245ea482))
+* Trigger Inline Chat in editor ([7d62838](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/7d62838cb49a6005559e7d3933d4a307aa384d97))
+
+
+
 # [5.13.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.12.2...v5.13.0) (2024-09-26)
 
 
