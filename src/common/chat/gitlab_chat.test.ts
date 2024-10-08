@@ -91,6 +91,11 @@ describe('activateChat', () => {
       expect.any(Function),
     );
 
+    expect(vscode.commands.registerCommand).toHaveBeenNthCalledWith(
+      9,
+      'gl.copyCodeSnippetFromQuickChat',
+      expect.any(Function),
+    );
     expect(context.subscriptions[1]).toEqual('command1');
     expect(context.subscriptions[2]).toEqual('command2');
     expect(context.subscriptions[3]).toEqual('command3');

@@ -9,7 +9,10 @@ import {
   getLastCommentContextValue,
   generatePlaceholderPrompt,
   provideCompletionItems,
+  addCopyButtonsToCodeBlocks,
+  MarkdownProcessorPipeline,
 } from './utils';
+import { COMMAND_COPY_CODE_SNIPPET_FROM_QUICK_CHAT } from './constants';
 
 describe('Quick Chat Utils', () => {
   beforeEach(() => {
@@ -200,6 +203,90 @@ describe('Quick Chat Utils', () => {
       ];
 
       expect(result).toEqual(expectedActions);
+    });
+  });
+
+  describe('addCopyButtonsToCodeBlocks', () => {
+    it('adds copy buttons to code blocks', () => {
+      const markdown = '```javascript\nconst x = 1;\n```';
+      const result = addCopyButtonsToCodeBlocks(markdown);
+      expect(result).toContain('```javascript\nconst x = 1;\n```');
+      expect(result).toContain(
+        `[**Copy Snippet**](command:${COMMAND_COPY_CODE_SNIPPET_FROM_QUICK_CHAT}?`,
+      );
+    });
+
+    it('handles multiple code blocks', () => {
+      const markdown = '```python\nprint("Hello")\n```\nSome text\n```ruby\nputs "World"\n```';
+      const result = addCopyButtonsToCodeBlocks(markdown);
+      expect(result).toContain('```python\nprint("Hello")\n```');
+      expect(result).toContain('```ruby\nputs "World"\n```');
+      expect(result.match(/\[\*\*Copy Snippet\*\*\]/g)).toHaveLength(2);
+    });
+
+    it('preserves non-code block content', () => {
+      const markdown = 'Some text\n```css\nbody { color: red; }\n```\nMore text';
+      const result = addCopyButtonsToCodeBlocks(markdown);
+      expect(result).toContain('Some text');
+      expect(result).toContain('```css\nbody { color: red; }\n```');
+      expect(result).toContain('More text');
+      expect(result).toContain(
+        `[**Copy Snippet**](command:${COMMAND_COPY_CODE_SNIPPET_FROM_QUICK_CHAT}?`,
+      );
+    });
+
+    it('handles code blocks without language specification', () => {
+      const markdown = '```\nconst y = 2;\n```';
+      const result = addCopyButtonsToCodeBlocks(markdown);
+      expect(result).toContain('```\nconst y = 2;\n```');
+      expect(result).toContain(
+        `[**Copy Snippet**](command:${COMMAND_COPY_CODE_SNIPPET_FROM_QUICK_CHAT}?`,
+      );
+    });
+
+    it('encodes command arguments correctly', () => {
+      const markdown = '```json\n{"key": "value"}\n```';
+      const result = addCopyButtonsToCodeBlocks(markdown);
+      const encodedArgs = encodeURIComponent(JSON.stringify({ code: '{"key": "value"}' }));
+      expect(result).toContain(
+        `command:${COMMAND_COPY_CODE_SNIPPET_FROM_QUICK_CHAT}?${encodedArgs}`,
+      );
+    });
+  });
+
+  describe('MarkdownProcessorPipeline', () => {
+    let pipeline: MarkdownProcessorPipeline;
+
+    beforeEach(() => {
+      pipeline = new MarkdownProcessorPipeline([]);
+    });
+
+    it('should process markdown through all processors', () => {
+      const processor1 = jest.fn((md: string) => `${md} processed 1`);
+      const processor2 = jest.fn((md: string) => `${md} processed 2`);
+      pipeline.addProcessor(processor1);
+      pipeline.addProcessor(processor2);
+
+      const result = pipeline.process('test');
+
+      expect(processor1).toHaveBeenCalledWith('test');
+      expect(processor2).toHaveBeenCalledWith('test processed 1');
+      expect(result).toBe('test processed 1 processed 2');
+    });
+
+    it('should return the original markdown if no processors are added', () => {
+      const result = pipeline.process('test');
+      expect(result).toBe('test');
+    });
+
+    it('should allow adding processors after initialization', () => {
+      const processor = jest.fn((md: string) => `${md} processed 3`);
+      pipeline.addProcessor(processor);
+
+      const result = pipeline.process('test');
+
+      expect(processor).toHaveBeenCalledWith('test');
+      expect(result).toBe('test processed 3');
     });
   });
 });

@@ -7,13 +7,29 @@ import { QuickChat } from './quick_chat';
 import * as utils from './utils';
 
 jest.mock('../chat/gitlab_chat_api');
-jest.mock('./utils');
+
+const mockCommentController = createFakePartial<vscode.CommentController>({
+  createCommentThread: jest.fn(),
+});
+
+jest.mock('./utils', () => {
+  const originalModule = jest.requireActual('./utils');
+  const mockModule = jest.createMockFromModule<typeof originalModule>('./utils');
+
+  return {
+    ...mockModule,
+    MarkdownProcessorPipeline: jest.fn().mockImplementation(() => ({
+      process: jest.fn(md => md),
+    })),
+    createCommentController: jest.fn(() => mockCommentController),
+  };
+});
 
 describe('QuickChat', () => {
   let quickChat: QuickChat;
   let mockManager: GitLabPlatformManagerForChat;
   let mockApi: jest.Mocked<GitLabChatApi>;
-  let mockCommentController: vscode.CommentController;
+
   let mockThread: vscode.CommentThread;
   let mockAiContextManager: AIContextManager;
 
@@ -31,11 +47,6 @@ describe('QuickChat', () => {
     } as unknown as jest.Mocked<GitLabChatApi>;
 
     (GitLabChatApi as jest.MockedClass<typeof GitLabChatApi>).mockImplementation(() => mockApi);
-
-    mockCommentController = createFakePartial<vscode.CommentController>({
-      createCommentThread: jest.fn(),
-    });
-    (utils.createCommentController as jest.Mock).mockReturnValue(mockCommentController);
 
     mockThread = createFakePartial<vscode.CommentThread>({ comments: [] });
     mockAiContextManager = createFakePartial<AIContextManager>({});
