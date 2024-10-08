@@ -15,10 +15,10 @@ import {
   getLastCommentContextValue,
   generatePlaceholderPrompt,
   provideCompletionItems,
+  addCopyButtonsToCodeBlocks,
+  MarkdownProcessorPipeline,
 } from './utils';
-
-export const COMMAND_OPEN_QUICK_CHAT = 'gl.openQuickChat';
-export const COMMAND_SEND_QUICK_CHAT = 'gl.sendQuickChat';
+import { COMMAND_COPY_CODE_SNIPPET_FROM_QUICK_CHAT } from './constants';
 
 export class QuickChat {
   #api: GitLabChatApi;
@@ -32,6 +32,8 @@ export class QuickChat {
   #nextExpectedChunkId: number = 1;
 
   #chunkBuffer: { [id: number]: string | undefined } = {};
+
+  #markdownPipeline = new MarkdownProcessorPipeline([addCopyButtonsToCodeBlocks]);
 
   constructor(manager: GitLabPlatformManagerForChat, aiContextManager: AIContextManager) {
     this.#api = new GitLabChatApi(manager, [], aiContextManager);
@@ -129,6 +131,8 @@ export class QuickChat {
 
   #processFullResponse(content: string) {
     if (!this.#response) return;
-    this.#response.value = content;
+
+    this.#response.isTrusted = { enabledCommands: [COMMAND_COPY_CODE_SNIPPET_FROM_QUICK_CHAT] };
+    this.#response.value = this.#markdownPipeline.process(content);
   }
 }

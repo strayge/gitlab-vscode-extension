@@ -1,4 +1,5 @@
 import vscode from 'vscode';
+import { COMMAND_COPY_CODE_SNIPPET_FROM_QUICK_CHAT } from './constants';
 
 const COMMENT_LOADING_CONTEXT = 'duoCommentLoading';
 
@@ -61,4 +62,58 @@ export const provideCompletionItems = (
     item.insertText = label;
     return item;
   });
+};
+
+type MarkdownProcessor = (markdown: string) => string;
+
+/**
+ * class that wil hold a pipeline of markdown processors.
+ * Each processor will be a function that takes a markdown string
+ * and returns a modified markdown string.
+ */
+export class MarkdownProcessorPipeline {
+  #processors: MarkdownProcessor[];
+
+  constructor(processors: MarkdownProcessor[]) {
+    this.#processors = processors ?? [];
+  }
+
+  addProcessor(processor: (markdown: string) => string): void {
+    this.#processors.push(processor);
+  }
+
+  process(markdown: string): string {
+    return this.#processors.reduce((result, processor) => processor(result), markdown);
+  }
+}
+
+/**
+ * Function to parse the markdown and add "Copy" buttons to code blocks.
+ */
+export const addCopyButtonsToCodeBlocks: MarkdownProcessor = markdown => {
+  // Regular expression to match code blocks in markdown (` ```language \n code... \n``` `)
+  const codeBlockRegex = /^\s*```(\w+)?\s*$\n([\s\S]*?)\n^\s*```\s*$/gm;
+
+  // Replace each code block with an appended copy button link
+  const updatedMarkdown = markdown.replace(
+    codeBlockRegex,
+    (originalCode: string, language: string | undefined, codeContent: string) => {
+      if (!codeContent) {
+        return originalCode;
+      }
+
+      const languageIdentifier = language ?? '';
+
+      const commandArgs = {
+        code: codeContent,
+      };
+
+      const copyLink = `[**Copy Snippet**](command:${COMMAND_COPY_CODE_SNIPPET_FROM_QUICK_CHAT}?${encodeURIComponent(JSON.stringify(commandArgs))} "Click to copy this code snippet!")`;
+
+      // Reconstruct the original code block and prepend the copy link
+      return `\n${copyLink}\n\`\`\`${languageIdentifier}\n${codeContent}\n\`\`\``;
+    },
+  );
+
+  return updatedMarkdown;
 };
