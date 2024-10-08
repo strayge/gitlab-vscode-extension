@@ -98,6 +98,17 @@ describe('AuthenticateCommand', () => {
         expect(patFlow.authenticate).toHaveBeenCalledWith('https://gitlab.com');
       });
 
+      it('uses the previousInstanceUrl parameter', async () => {
+        jest.mocked(patFlow.supportsGitLabInstance).mockReturnValue(true);
+        jest.mocked(oauthFlow.supportsGitLabInstance).mockReturnValue(false);
+        // simulate API returning user for the instance url and token
+
+        await command.run('https://gitlab.example.com');
+
+        expect(patFlow.authenticate).toHaveBeenCalledWith('https://gitlab.example.com');
+        expect(vscode.window.showQuickPick).not.toHaveBeenCalled();
+      });
+
       describe('selecting flow', () => {
         beforeEach(() => {
           gitRepositories = [
