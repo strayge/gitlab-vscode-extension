@@ -4,14 +4,19 @@ import { BranchProtection, BranchProtectionProvider } from '../api/git';
 import { doNotAwait } from '../../common/utils/do_not_await';
 import { extractUserId } from '../../common/platform/gitlab_account';
 import { GITLAB_BRANCH_PROTECTION } from '../../common/utils/extension_configuration';
+import { log } from '../../common/log';
+import { REQUIRED_VERSIONS } from '../constants';
 import { ProjectInRepository } from './new_project';
 import { getGitLabService } from './get_gitlab_service';
 import { getProtectedBranches } from './api/get_protected_branches';
+import { getProjectAccessLevel } from './api/get_project_access_level';
 
 export class ProtectedBranchProvider implements BranchProtectionProvider, vscode.Disposable {
   #uri: vscode.Uri;
 
   #project: ProjectInRepository;
+
+  #accessLevel?: number;
 
   #rules?: RestProtectedBranch[];
 
@@ -32,10 +37,19 @@ export class ProtectedBranchProvider implements BranchProtectionProvider, vscode
   onDidChangeBranchProtection = this.#onDidChangeBranchProtectionEmitter.event;
 
   async #updateRules() {
-    this.#rules = await getGitLabService(this.#project).fetchFromApi(
-      getProtectedBranches(this.#project.project),
+    const service = getGitLabService(this.#project);
+    await service.validateVersion('Branch Protection', REQUIRED_VERSIONS.BRANCH_PROTECTION);
+
+    const accessLevel = await service.fetchFromApi(
+      getProjectAccessLevel(this.#project.project.namespaceWithPath),
     );
-    this.#onDidChangeBranchProtectionEmitter.fire(this.#uri);
+    this.#accessLevel = accessLevel.project.maxAccessLevel.integerValue;
+
+    this.#rules = await service.fetchFromApi(getProtectedBranches(this.#project.project));
+
+    if (this.#accessLevel !== undefined && this.#rules !== undefined) {
+      this.#onDidChangeBranchProtectionEmitter.fire(this.#uri);
+    }
   }
 
   provideBranchProtection(): BranchProtection[] {
@@ -43,12 +57,18 @@ export class ProtectedBranchProvider implements BranchProtectionProvider, vscode
       return [];
     }
 
-    if (this.#rules === undefined) {
-      doNotAwait(this.#updateRules());
+    if (this.#rules === undefined || this.#accessLevel === undefined) {
+      // The interface does not allow this function to return a promise.
+      // Retrieve the branch rules in the background, then trigger an event so this function is called again.
+      doNotAwait(
+        this.#updateRules().catch(err => {
+          log.warn('Could not retrieve Branch Protection', err);
+        }),
+      );
       return [];
     }
 
-    const level = this.#project.project.accessLevel;
+    const level = this.#accessLevel;
     const userId = extractUserId(this.#project.account.id);
 
     const include: string[] = [];

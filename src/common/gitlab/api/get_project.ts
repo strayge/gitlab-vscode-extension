@@ -13,8 +13,6 @@ export interface GqlProject {
   description: string;
   fullPath: string;
   webUrl: string;
-  /** maxAccessLevel is the **users** maximum access level (permissions) in this project */
-  maxAccessLevel: { integerValue: number };
   // The group might not be present, for example for personal projects
   group?: GqlGroup;
 }
@@ -26,9 +24,6 @@ const fragmentProjectDetails = gql`
     description
     fullPath
     webUrl
-    maxAccessLevel {
-      integerValue
-    }
     group {
       id
     }
@@ -49,14 +44,12 @@ export const getProject: (
   type: 'graphql',
   query: queryGetProject,
   variables: { namespaceWithPath },
-  resultPath: 'project',
 });
 
 export const convertToGitLabProject: (gqlProject: GqlProject) => GitLabProject = gqlProject => ({
   ...gqlProject,
   gqlId: gqlProject.id,
   namespaceWithPath: gqlProject.fullPath,
-  accessLevel: gqlProject.maxAccessLevel.integerValue,
   restId: getRestIdFromGraphQLId(gqlProject.id),
   groupRestId: gqlProject.group && getRestIdFromGraphQLId(gqlProject.group.id),
 });
