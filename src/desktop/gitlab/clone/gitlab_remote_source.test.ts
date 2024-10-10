@@ -2,9 +2,10 @@ import { createTokenAccount, restProject } from '../../test_utils/entities';
 import { getGitLabServiceForAccount } from '../get_gitlab_service';
 import { createFakePartial } from '../../../common/test_utils/create_fake_partial';
 import { GitLabService } from '../gitlab_service';
-import { createFakeRepository } from '../../test_utils/fake_git_extension';
+import { createFakeRepository, FakeGitExtension } from '../../test_utils/fake_git_extension';
 import { handleError } from '../../../common/errors/handle_error';
 import { UserFriendlyError } from '../../errors/user_friendly_error';
+import { API } from '../../api/git';
 import { convertUrlToWikiUrl, GitLabRemoteSource } from './gitlab_remote_source';
 import { NamespacePickerItem, pickNamespace } from './pick_namespace';
 import {
@@ -36,8 +37,10 @@ describe('convertUrlToWikiUrl', () => {
 });
 
 describe('GitLabRemoteSource', () => {
+  let fakeExtension: FakeGitExtension;
   let gitlabService: GitLabService;
   beforeEach(async () => {
+    fakeExtension = new FakeGitExtension();
     gitlabService = createFakePartial<GitLabService>({
       fetchFromApi: jest.fn(),
     });
@@ -73,11 +76,13 @@ describe('GitLabRemoteSource', () => {
       throw Error('unmocked api call');
     });
 
-    const provider = new GitLabRemoteSource(createTokenAccount());
+    const provider = new GitLabRemoteSource(
+      createTokenAccount(),
+      fakeExtension.gitApi as unknown as API,
+    );
     const repo = createFakeRepository({ remotes: [], headName: 'main', commit: '1234' });
 
     await provider.publishRepository(repo);
-
     expect(pickNamespace).toHaveBeenCalled();
     expect(pickProjectNameAndVisibility).toHaveBeenCalled();
 

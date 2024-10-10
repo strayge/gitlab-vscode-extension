@@ -104,6 +104,7 @@ import { JobItemModel } from './tree_view/items/job_item_model';
 import { desktopLanguageClientFactory } from './language_server/desktop_language_client_factory';
 import { createDependencyContainer } from './dependency_container_desktop';
 import { validateAccounts } from './commands/validate_accounts';
+import { publishToGitlab } from './commands/publish_to_gitlab';
 import { ProtectedBranchManager } from './gitlab/protected_branch_manager';
 
 const registerCommands = (
@@ -180,6 +181,7 @@ const registerCommands = (
     ) => {
       await securityFindingWebviewController.open(item, projectInRepository);
     },
+    [USER_COMMANDS.PUBLISH_TO_GITLAB]: publishToGitlab,
     [USER_COMMANDS.SAVE_RAW_JOB_TRACE]: saveRawJobTrace,
     [USER_COMMANDS.SCROLL_TO_BOTTOM]: scrollToBottom,
     [USER_COMMANDS.EXECUTE_JOB]: executeJob,

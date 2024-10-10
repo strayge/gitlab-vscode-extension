@@ -36,11 +36,16 @@ function getVisibilityPickerItems(namespace: NamespacePickerItem, value: string)
   return pickerItems;
 }
 
-export async function pickProjectNameAndVisibility(namespace: NamespacePickerItem) {
+export async function pickProjectNameAndVisibility(
+  namespace: NamespacePickerItem,
+  uri: vscode.Uri,
+) {
+  const [initialName] = uri.path.split('/').reverse();
+
   const visibilityPicker = vscode.window.createQuickPick<NameAndVisibilityPickerItem>();
   visibilityPicker.placeholder = 'Project path';
   visibilityPicker.keepScrollPosition = true;
-  visibilityPicker.value = vscode.workspace.name ?? '';
+  visibilityPicker.value = initialName;
   visibilityPicker.matchOnDescription = true;
   visibilityPicker.items = getVisibilityPickerItems(namespace, visibilityPicker.value);
 

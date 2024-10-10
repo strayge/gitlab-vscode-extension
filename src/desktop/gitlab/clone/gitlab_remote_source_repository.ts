@@ -1,6 +1,7 @@
 import { Disposable } from 'vscode';
 import { API } from '../../api/git';
 import { accountService } from '../../accounts/account_service';
+import { Account } from '../../../common/platform/gitlab_account';
 import { GitLabRemoteSource } from './gitlab_remote_source';
 
 /**
@@ -24,7 +25,7 @@ export class GitLabRemoteSourceRepository implements Disposable {
     // create provider(s) for the missing url(s)
     accounts.forEach(account => {
       if (!this.#remoteSources.has(account.id)) {
-        const source = new GitLabRemoteSource(account);
+        const source = new GitLabRemoteSource(account, this.#gitAPI);
         const disposable = Disposable.from(
           this.#gitAPI.registerRemoteSourceProvider(source),
           this.#gitAPI.registerRemoteSourcePublisher(source),
@@ -42,6 +43,10 @@ export class GitLabRemoteSourceRepository implements Disposable {
       this.#remoteSources.get(id)?.disposable.dispose();
       this.#remoteSources.delete(id);
     });
+  }
+
+  getSourceForAccount(account: Account) {
+    return this.#remoteSources.get(account.id)?.source;
   }
 
   dispose(): void {
