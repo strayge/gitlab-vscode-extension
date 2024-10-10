@@ -1,5 +1,8 @@
 import * as vscode from 'vscode';
+import { isEmpty } from 'lodash';
 import {
+  API as GitAPI,
+  RefType,
   RemoteSource,
   RemoteSourceProvider,
   RemoteSourcePublisher,
@@ -25,6 +28,8 @@ import {
   pickProjectNameAndVisibility,
   NameAndVisibilityPickerItem,
 } from './pick_project_name_and_visibility';
+
+const DEFAULT_COMMIT_MESSAGE = 'Initial commit';
 
 export function convertUrlToWikiUrl(url: string): string {
   return url.replace(/\.git$/, '.wiki.git');
@@ -66,9 +71,12 @@ export class GitLabRemoteSource implements RemoteSourceProvider, RemoteSourcePub
 
   #gitlabService: GitLabService;
 
-  constructor(account: Account) {
+  #gitAPI: GitAPI;
+
+  constructor(account: Account, gitAPI: GitAPI) {
     this.name = `GitLab (${account.instanceUrl} - ${account.username})`;
     this.#gitlabService = getGitLabServiceForAccount(account);
+    this.#gitAPI = gitAPI;
   }
 
   async #createNewProject(
@@ -123,16 +131,11 @@ export class GitLabRemoteSource implements RemoteSourceProvider, RemoteSourcePub
     }
   }
 
-  async publishRepository(repository: Repository): Promise<void> {
-    if (!repository.state.HEAD?.commit) {
-      await vscode.window.showErrorMessage('The current repository does not have any commits.');
-      return;
-    }
-
+  async #publishToNewProject(uri: vscode.Uri, prepare: () => Promise<Repository>): Promise<void> {
     const namespace = await pickNamespace(this.#gitlabService);
     if (!namespace?.fullPath) return;
 
-    const visibility = await pickProjectNameAndVisibility(namespace);
+    const visibility = await pickProjectNameAndVisibility(namespace, uri);
     if (!visibility) return;
 
     const newProject = await vscode.window.withProgress(
@@ -142,6 +145,8 @@ export class GitLabRemoteSource implements RemoteSourceProvider, RemoteSourcePub
       },
       async progress => {
         try {
+          progress?.report({ message: 'Preparing…' });
+          const repository = await prepare();
           return await this.#createNewProject(namespace, visibility, repository, progress);
         } catch (e) {
           handleError(e);
@@ -160,6 +165,68 @@ export class GitLabRemoteSource implements RemoteSourceProvider, RemoteSourcePub
     ) {
       await vscode.commands.executeCommand(VS_COMMANDS.OPEN, vscode.Uri.parse(newProject.web_url));
     }
+  }
+
+  async publishFolder(uri: vscode.Uri): Promise<void> {
+    const existingRepository = this.#gitAPI.repositories.find(r => r.rootUri.fsPath === uri.fsPath);
+    if (existingRepository) {
+      await this.publishRepository(existingRepository);
+      return;
+    }
+
+    const [anyFile] = await vscode.workspace.findFiles(
+      new vscode.RelativePattern(uri, '*'),
+      null,
+      1,
+    );
+    if (!anyFile) {
+      await vscode.window.showErrorMessage(
+        'Workspace is empty. To push to GitLab, first add a file to the folder.',
+      );
+      return;
+    }
+
+    await this.#publishToNewProject(uri, async () => {
+      const repository = await this.#gitAPI.init(uri);
+      if (!repository) {
+        throw new ModalError(
+          'Could not create local Git repository. Check the logs for more information.',
+        );
+      }
+      await repository.commit(DEFAULT_COMMIT_MESSAGE, { all: true });
+      return repository;
+    });
+  }
+
+  async publishRepository(repository: Repository): Promise<void> {
+    if (repository.state.HEAD?.type !== RefType.Head || !isEmpty(repository.state.mergeChanges)) {
+      await vscode.window.showErrorMessage(
+        'The repository seems to be in a detached HEAD state. Please check out a branch.',
+      );
+      return;
+    }
+
+    if (
+      !repository.state.HEAD?.commit &&
+      isEmpty(repository.state.indexChanges) &&
+      isEmpty(repository.state.workingTreeChanges)
+    ) {
+      await vscode.window.showErrorMessage(
+        'Workspace is empty. To push to GitLab, first add a file to the folder.',
+      );
+      return;
+    }
+
+    await this.#publishToNewProject(repository.rootUri, async () => {
+      if (!repository.state.HEAD?.commit) {
+        if (isEmpty(repository.state.indexChanges)) {
+          await repository.commit(DEFAULT_COMMIT_MESSAGE, { all: true });
+        } else {
+          await repository.commit(DEFAULT_COMMIT_MESSAGE);
+        }
+      }
+      return repository;
+    });
   }
 
   async lookupByPath(path: string): Promise<GitLabRemote | undefined> {

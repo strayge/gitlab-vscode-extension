@@ -28,6 +28,12 @@ export class GitExtensionWrapper implements vscode.Disposable {
 
   #gitExtension?: GitExtension;
 
+  #remoteSourceRepository?: GitLabRemoteSourceRepository;
+
+  get remoteSourceRepository() {
+    return this.#remoteSourceRepository;
+  }
+
   async onDidChangeGitExtensionEnablement(enabled: boolean) {
     if (enabled) {
       this.#register();
@@ -64,10 +70,11 @@ export class GitExtensionWrapper implements vscode.Disposable {
     assert(this.#gitExtension);
     try {
       this.#gitApi = this.#gitExtension.getAPI(1);
+      this.#remoteSourceRepository = new GitLabRemoteSourceRepository(this.#gitApi);
       // TODO: We should improve the code below.
       // eslint-disable-next-line no-unused-expressions
       [
-        new GitLabRemoteSourceRepository(this.#gitApi),
+        this.#remoteSourceRepository,
         this.#gitApi.registerCredentialsProvider(gitlabCredentialsProvider),
         this.#gitApi.onDidOpenRepository(r => this.#addRepositories([r])),
         this.#gitApi.onDidCloseRepository(r => this.#removeRepository(r)),
@@ -101,6 +108,8 @@ export class GitExtensionWrapper implements vscode.Disposable {
 
   disposeApiListeners(): void {
     this.#gitApi = undefined;
+    this.#remoteSourceRepository?.dispose();
+    this.#remoteSourceRepository = undefined;
     this.apiListeners.forEach(d => d?.dispose());
     this.apiListeners = [];
   }

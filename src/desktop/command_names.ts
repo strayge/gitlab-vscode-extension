@@ -63,6 +63,7 @@ export const USER_COMMANDS = {
   RESTART_LANGUAGE_SERVER: 'gl.restartLanguageServer',
   SHOW_DUO_WORKFLOW_WEBVIEW: 'gl.showDuoWorkflowWebview',
   RUN_SECURITY_SCAN: COMMAND_RUN_SECURITY_SCAN,
+  PUBLISH_TO_GITLAB: 'gl.publishToGitLab',
 };
 
 /*

@@ -312,6 +312,11 @@
         "command": "gl.runSecurityScan",
         "title": "Run Security Scan",
         "category": "GitLab"
+      },
+      {
+        "command": "gl.publishToGitLab",
+        "title": "Publish Workspace to GitLab",
+        "category": "GitLab"
       }
     ],
     "menus": {
@@ -515,6 +520,10 @@
         {
           "command": "gl.clearSelectedProject",
           "when": "false"
+        },
+        {
+          "command": "gl.publishToGitLab",
+          "when": "!gitlab:noAccount && workbenchState != empty"
         }
       ],
       "view/title": [
@@ -710,6 +719,16 @@
         "view": "issuesAndMrs",
         "contents": "No Git repository available. To learn how to fix this, check the Source Control tab.\n[Open Source Control](command:workbench.view.scm)",
         "when": "!gitlab:openRepositoryCount"
+      },
+      {
+        "view": "scm",
+        "contents": "You can push the current folder to a new GitLab project.\n[$(gitlab-logo) Publish to GitLab](command:gl.publishToGitLab)",
+        "when": "config.git.enabled && git.state == initialized && !gitlab:noAccount && workbenchState == folder"
+      },
+      {
+        "view": "scm",
+        "contents": "You can push any of the current folders to a new GitLab project.\n[$(gitlab-logo) Publish to GitLab](command:gl.publishToGitLab)",
+        "when": "config.git.enabled && git.state == initialized && !gitlab:noAccount && workbenchState == workspace"
       }
     ],
     "configuration": {

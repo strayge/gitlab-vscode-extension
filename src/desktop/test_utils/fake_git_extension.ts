@@ -3,6 +3,7 @@ import * as vscode from 'vscode';
 import {
   API,
   CredentialsProvider,
+  RefType,
   RemoteSourceProvider,
   RemoteSourcePublisher,
   Repository,
@@ -33,7 +34,12 @@ export const createFakeRepository = (options: Partial<FakeRepositoryOptions> = {
     rootUri: vscode.Uri.file(rootUriPath),
     state: {
       remotes: remotes.map(([name, fetchUrl, pushUrl]) => ({ name, fetchUrl, pushUrl })),
-      HEAD: { remote: headRemoteName, name: headName ?? headRemoteName, commit },
+      HEAD: {
+        type: RefType.Head,
+        remote: headRemoteName,
+        name: headName ?? headRemoteName,
+        commit,
+      },
       refs: [],
     },
     addRemote(name: string, url: string) {
