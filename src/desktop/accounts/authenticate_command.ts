@@ -38,12 +38,14 @@ export class AuthenticateCommand {
     return uniq([GITLAB_COM_URL, ...instanceUrls]);
   }
 
-  run = async () => {
+  run = async (previousInstanceUrl?: string) => {
     // TODO: we could improve this prompt by pinging the instances before showing them in the quick pick
-    const instanceUrlChoice = await vscode.window.showQuickPick(
-      [...this.#possibleInstanceUrls, MANUAL_INSTANCE_URL_CHOICE],
-      { title: 'Select GitLab instance' },
-    );
+    const instanceUrlChoice =
+      previousInstanceUrl ??
+      (await vscode.window.showQuickPick(
+        [...this.#possibleInstanceUrls, MANUAL_INSTANCE_URL_CHOICE],
+        { title: 'Select GitLab instance' },
+      ));
 
     if (!instanceUrlChoice) return;
     let instanceUrl;

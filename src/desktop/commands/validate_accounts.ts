@@ -5,8 +5,8 @@ import { RefreshingGitLabService } from '../gitlab/refreshing_gitlab_service';
 import { Account } from '../../common/platform/gitlab_account';
 import { handleError } from '../../common/errors/handle_error';
 import { FetchError } from '../../common/errors/fetch_error';
+import { USER_COMMANDS } from '../command_names';
 
-const DELETE_ACCOUNT = 'Delete Account';
 const DELETE_AND_AUTH = 'Re-authenticate';
 const IGNORE = 'Ignore Error';
 
@@ -27,23 +27,12 @@ const validateAccount = async (
       if (ignoredAccounts.some(id => id === account.id)) {
         return { account, status: 'ignored' };
       }
-      const isOAuth = account.type === 'oauth';
       const message = `The token for username ${account.username} on instance ${account.instanceUrl} has expired or been revoked.`;
-      const choice = await vscode.window.showErrorMessage(
-        message,
-        isOAuth ? DELETE_AND_AUTH : DELETE_ACCOUNT,
-        IGNORE,
-      );
+      const choice = await vscode.window.showErrorMessage(message, DELETE_AND_AUTH, IGNORE);
       switch (choice) {
-        case DELETE_ACCOUNT:
-          await accountService.removeAccount(account.id);
-          break;
         case DELETE_AND_AUTH:
           await accountService.removeAccount(account.id);
-          // trigger VS Code OAuth flow
-          await vscode.authentication.getSession('gitlab', ['api', 'read_user'], {
-            createIfNone: true,
-          });
+          await vscode.commands.executeCommand(USER_COMMANDS.AUTHENTICATE, account.instanceUrl);
           break;
         case IGNORE:
           ignoredAccounts.push(account.id);
