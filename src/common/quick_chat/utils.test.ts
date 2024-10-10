@@ -7,7 +7,7 @@ import {
   openAndShowDocument,
   setLoadingContext,
   getLastCommentContextValue,
-  generatePlaceholderPrompt,
+  generateThreadLabel,
   provideCompletionItems,
   addCopyButtonsToCodeBlocks,
   MarkdownProcessorPipeline,
@@ -138,23 +138,19 @@ describe('Quick Chat Utils', () => {
       const emptyRange = new vscode.Range(0, 0, 0, 0);
       emptyRange.isEmpty = true;
 
-      expect(generatePlaceholderPrompt(emptyRange)).toBe(
-        'ask a question or give an instruction (select some code to add context)',
+      expect(generateThreadLabel(emptyRange)).toBe(
+        'Duo Quick Chat (select some code to add context)',
       );
     });
 
     it('returns correct prompt for single line range', () => {
       const singleLineRange = new vscode.Range(5, 0, 5, 10);
-      expect(generatePlaceholderPrompt(singleLineRange)).toBe(
-        'ask a question or give an instruction (include line: 6)',
-      );
+      expect(generateThreadLabel(singleLineRange)).toBe('Duo Quick Chat (include line 6)');
     });
 
     it('returns correct prompt for multi-line range', () => {
       const multiLineRange = new vscode.Range(10, 0, 15, 5);
-      expect(generatePlaceholderPrompt(multiLineRange)).toBe(
-        'ask a question or give an instruction (include lines: 11-16)',
-      );
+      expect(generateThreadLabel(multiLineRange)).toBe('Duo Quick Chat (include lines 11-16)');
     });
   });
 

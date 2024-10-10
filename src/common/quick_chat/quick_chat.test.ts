@@ -5,6 +5,7 @@ import { createFakePartial } from '../test_utils/create_fake_partial';
 import { GitLabChatApi } from '../chat/gitlab_chat_api';
 import { QuickChat } from './quick_chat';
 import * as utils from './utils';
+import { COMMENT_CONTROLLER_ID, generateThreadLabel } from './utils';
 
 jest.mock('../chat/gitlab_chat_api');
 
@@ -22,6 +23,7 @@ jest.mock('./utils', () => {
       process: jest.fn(md => md),
     })),
     createCommentController: jest.fn(() => mockCommentController),
+    generateThreadLabel: jest.fn(() => 'Duo Quick Chat'),
   };
 });
 
@@ -150,6 +152,72 @@ describe('QuickChat', () => {
       const mockReply = createFakePartial<vscode.CommentReply>({ text: command });
       await quickChat.send(mockReply);
       expect(mockApi.processNewUserPrompt).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('thread label update', () => {
+    const triggerTextEditorSelectionChange = (e: vscode.TextEditorSelectionChangeEvent) => {
+      jest
+        .mocked(vscode.window.onDidChangeTextEditorSelection)
+        .mock.calls.forEach(([listener]) => listener(e));
+    };
+
+    const mockSelection = createFakePartial<vscode.Selection>({
+      start: new vscode.Position(0, 0),
+      end: new vscode.Position(0, 0),
+    });
+
+    beforeEach(async () => {
+      mockThread = createFakePartial<vscode.CommentThread>({ label: 'Original label' });
+      const mockEditor = createFakePartial<vscode.TextEditor>({
+        selection: mockSelection,
+        document: {
+          uri: createFakePartial<vscode.Uri>({}),
+        },
+      });
+      (vscode.window.activeTextEditor as unknown) = mockEditor;
+      (mockCommentController.createCommentThread as jest.Mock).mockReturnValue(mockThread);
+      await quickChat.show();
+    });
+
+    it('should update the thread label on selection change', async () => {
+      const mockLabel = 'New selection for quick chat';
+      jest.mocked(generateThreadLabel).mockReturnValue(mockLabel);
+
+      await triggerTextEditorSelectionChange(
+        createFakePartial<vscode.TextEditorSelectionChangeEvent>({
+          textEditor: {
+            document: {
+              uri: {
+                scheme: 'file',
+                authority: 'other',
+              },
+            },
+            selection: mockSelection,
+          },
+        }),
+      );
+
+      expect(generateThreadLabel).toHaveBeenCalled();
+      expect(mockThread.label).toBe(mockLabel);
+    });
+
+    it('should not update the label when the thread comment is in focus', () => {
+      jest.mocked(generateThreadLabel).mockClear();
+      triggerTextEditorSelectionChange(
+        createFakePartial<vscode.TextEditorSelectionChangeEvent>({
+          textEditor: {
+            document: {
+              uri: {
+                scheme: 'comment',
+                authority: COMMENT_CONTROLLER_ID,
+              },
+            },
+            selection: mockSelection,
+          },
+        }),
+      );
+      expect(generateThreadLabel).not.toHaveBeenCalled();
     });
   });
 });

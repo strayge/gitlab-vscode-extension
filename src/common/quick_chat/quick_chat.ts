@@ -13,10 +13,11 @@ import {
   openAndShowDocument,
   setLoadingContext,
   getLastCommentContextValue,
-  generatePlaceholderPrompt,
+  generateThreadLabel,
   provideCompletionItems,
   addCopyButtonsToCodeBlocks,
   MarkdownProcessorPipeline,
+  COMMENT_CONTROLLER_ID,
 } from './utils';
 import { COMMAND_COPY_CODE_SNIPPET_FROM_QUICK_CHAT } from './constants';
 
@@ -35,31 +36,41 @@ export class QuickChat {
 
   #markdownPipeline = new MarkdownProcessorPipeline([addCopyButtonsToCodeBlocks]);
 
+  #disposables: vscode.Disposable[] = [];
+
   constructor(manager: GitLabPlatformManagerForChat, aiContextManager: AIContextManager) {
     this.#api = new GitLabChatApi(manager, [], aiContextManager);
     this.#commentController = createCommentController();
 
-    // Registers a completion item provider for quick actions (e.g. /tests)
-    vscode.languages.registerCompletionItemProvider(
-      { scheme: 'comment', pattern: '**' },
-      { provideCompletionItems },
-      '/',
+    this.#disposables.push(
+      this.#commentController,
+
+      // Registers a completion item provider for quick actions (e.g. /tests)
+      vscode.languages.registerCompletionItemProvider(
+        { scheme: 'comment', pattern: '**' },
+        { provideCompletionItems },
+        '/',
+      ),
+
+      vscode.window.onDidChangeTextEditorSelection(event => {
+        this.#updateThreadLabel(event);
+      }),
     );
   }
 
   async show() {
     const editor = vscode.window.activeTextEditor;
-    if (!editor) return;
 
+    if (!editor) return;
     this.#thread?.dispose();
     this.#api.cleanChat().catch(log.error);
     await setLoadingContext(false);
 
     const range = new vscode.Range(editor.selection.start, editor.selection.end);
-    this.#commentController.options = { prompt: generatePlaceholderPrompt(range) };
+    this.#commentController.options = { prompt: 'Ask a question or give an instruction...' };
     this.#thread = this.#commentController.createCommentThread(editor.document.uri, range, []);
     this.#thread.collapsibleState = vscode.CommentThreadCollapsibleState.Expanded;
-    this.#thread.label = 'Duo Quick Chat';
+    this.#thread.label = generateThreadLabel(range);
   }
 
   async send(reply: vscode.CommentReply) {
@@ -134,5 +145,33 @@ export class QuickChat {
 
     this.#response.isTrusted = { enabledCommands: [COMMAND_COPY_CODE_SNIPPET_FROM_QUICK_CHAT] };
     this.#response.value = this.#markdownPipeline.process(content);
+  }
+
+  #updateThreadLabel(event: vscode.TextEditorSelectionChangeEvent) {
+    if (!this.#thread) return;
+
+    const { scheme, authority } = event.textEditor.document.uri;
+
+    const isInCommentInput = scheme === 'comment' && authority === COMMENT_CONTROLLER_ID;
+
+    //  we do not want to recalculate the label because when the focus moves to the input
+    // the editor selection becomes empty and it is reflected on the label
+    if (isInCommentInput) return;
+
+    const editor = event.textEditor;
+
+    if (editor) {
+      const { selection } = editor;
+
+      const range = new vscode.Range(selection.start, selection.end);
+
+      const newText = generateThreadLabel(range);
+
+      this.#thread.label = newText;
+    }
+  }
+
+  dispose() {
+    this.#disposables.forEach(disposable => disposable.dispose());
   }
 }
