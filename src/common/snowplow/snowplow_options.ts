@@ -1,14 +1,25 @@
-import { SelfDescribingJson } from '@snowplow/tracker-core';
-
 export type EnabledCallback = () => boolean;
 
+export const IDE_EXTENSION_VERSION_SCHEMA_URL =
+  'iglu:com.gitlab/ide_extension_version/jsonschema/1-0-0';
+
+export type IdeExtensionContext = {
+  schema: string;
+  data: {
+    ide_name?: string | null;
+    ide_vendor?: string | null;
+    ide_version?: string | null;
+    extension_name?: string | null;
+    extension_version?: string | null;
+  };
+};
 export type SnowplowOptions = {
   appId: string;
   endpoint: string;
   timeInterval: number;
   maxItems: number;
   enabled: EnabledCallback;
-  ideExtensionContext: SelfDescribingJson;
+  ideExtensionContext: IdeExtensionContext;
 };
 
 export const snowplowBaseOptions: Omit<SnowplowOptions, 'enabled' | 'ideExtensionContext'> = {

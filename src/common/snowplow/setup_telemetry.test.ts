@@ -12,7 +12,18 @@ describe('setupTelemetry', () => {
 
   beforeEach(() => {
     telemetryEnvironment = createFakePartial<GitLabTelemetryEnvironment>({
-      isTelemetryEnabled: jest.fn().mockRejectedValue(false),
+      isTelemetryEnabled: jest.fn().mockReturnValue(false),
+      // buildIdeExtensionContext varies by environment. Mocking implementation for general testing
+      buildIdeExtensionContext: jest.fn().mockImplementation(version => ({
+        schema: 'iglu:com.gitlab/ide_extension_version/jsonschema/1-0-0',
+        data: {
+          ide_name: 'Visual Studio Code',
+          ide_vendor: 'Microsoft Corporation',
+          ide_version: 'vscode-test-version-0.0',
+          extension_name: 'GitLab Workflow',
+          extension_version: version,
+        },
+      })),
     });
     extensionContext = createFakePartial<vscode.ExtensionContext>({
       extension: {
