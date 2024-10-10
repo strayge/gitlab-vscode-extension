@@ -2,9 +2,10 @@ import vscode from 'vscode';
 import { COMMAND_COPY_CODE_SNIPPET_FROM_QUICK_CHAT } from './constants';
 
 const COMMENT_LOADING_CONTEXT = 'duoCommentLoading';
+export const COMMENT_CONTROLLER_ID = 'duo-quick-chat';
 
 export const createCommentController = () =>
-  vscode.comments.createCommentController('duo-quick-chat', 'Duo Quick Chat');
+  vscode.comments.createCommentController(COMMENT_CONTROLLER_ID, 'Duo Quick Chat');
 
 export const createComment = (
   body: vscode.MarkdownString | string,
@@ -32,14 +33,14 @@ export const setLoadingContext = (isLoading: boolean) =>
 export const getLastCommentContextValue = (thread: vscode.CommentThread | null) =>
   thread?.comments.at(-1)?.contextValue;
 
-export const generatePlaceholderPrompt = (range: vscode.Range) => {
+export const generateThreadLabel = (range: vscode.Range) => {
   const startLine = range.start.line + 1;
   const endLine = range.end.line + 1;
-  const prefix = 'ask a question or give an instruction';
+  const prefix = 'Duo Quick Chat';
 
   if (range.isEmpty) return `${prefix} (select some code to add context)`;
-  if (startLine === endLine) return `${prefix} (include line: ${startLine})`;
-  return `${prefix} (include lines: ${startLine}-${endLine})`;
+  if (startLine === endLine) return `${prefix} (include line ${startLine})`;
+  return `${prefix} (include lines ${startLine}-${endLine})`;
 };
 
 export const provideCompletionItems = (

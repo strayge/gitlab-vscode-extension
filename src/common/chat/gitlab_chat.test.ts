@@ -96,12 +96,11 @@ describe('activateChat', () => {
       'gl.copyCodeSnippetFromQuickChat',
       expect.any(Function),
     );
-    expect(context.subscriptions[1]).toEqual('command1');
-    expect(context.subscriptions[2]).toEqual('command2');
-    expect(context.subscriptions[3]).toEqual('command3');
-    expect(context.subscriptions[4]).toEqual('command4');
-    expect(context.subscriptions[5]).toEqual('command5');
-    expect(context.subscriptions[6]).toEqual('command6');
+    expect(context.subscriptions[2]).toEqual('command1');
+    expect(context.subscriptions[3]).toEqual('command2');
+    expect(context.subscriptions[4]).toEqual('command3');
+    expect(context.subscriptions[5]).toEqual('command4');
+    expect(context.subscriptions[6]).toEqual('command5');
   });
 
   it('listens to the account changes', async () => {

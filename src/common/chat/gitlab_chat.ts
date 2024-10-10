@@ -47,9 +47,11 @@ export const activateChat = async (
     await setChatAvailable(manager);
   });
 
-  // sidebar view
   context.subscriptions.push(
+    // sidebar view
     vscode.window.registerWebviewViewProvider(CHAT_SIDEBAR_VIEW_ID, controller),
+    // inline chat
+    quickChat,
   );
 
   // commands
