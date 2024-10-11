@@ -66,6 +66,7 @@ interface RestPipeline {
     | 'pending'
     | 'success'
     | 'failed'
+    | 'canceling'
     | 'canceled'
     | 'skipped'
     | 'waiting_for_resource'
@@ -105,6 +106,7 @@ interface RestJob {
     | 'running'
     | 'failed'
     | 'success'
+    | 'canceling'
     | 'canceled'
     | 'skipped'
     | 'manual';

@@ -19,6 +19,7 @@ const iconForStatus: Record<string, { icon: string; text?: string } | undefined>
   pending: { icon: 'clock' },
   success: { icon: 'check', text: 'passed' },
   failed: { icon: 'x' },
+  canceling: { icon: 'circle-slash' },
   canceled: { icon: 'circle-slash' },
   skipped: { icon: 'diff-renamed' },
 };
