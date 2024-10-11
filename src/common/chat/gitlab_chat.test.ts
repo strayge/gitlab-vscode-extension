@@ -93,6 +93,12 @@ describe('activateChat', () => {
 
     expect(vscode.commands.registerCommand).toHaveBeenNthCalledWith(
       9,
+      'gl.sendQuickChatDup',
+      expect.any(Function),
+    );
+
+    expect(vscode.commands.registerCommand).toHaveBeenNthCalledWith(
+      10,
       'gl.copyCodeSnippetFromQuickChat',
       expect.any(Function),
     );
