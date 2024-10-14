@@ -7,6 +7,7 @@ import { promiseFromEvent } from '../utils/promise_from_event';
 import { getGitLabService } from './get_gitlab_service';
 import { GitLabService } from './gitlab_service';
 import { ProtectedBranchProvider } from './protected_branch_provider';
+import { GqlProjectAccessLevel } from './api/get_project_access_level';
 
 jest.mock('./get_gitlab_service');
 
@@ -19,10 +20,19 @@ describe('ProtectedBranchProvider', () => {
     provider = new ProtectedBranchProvider(uri, projectInRepository);
     gitlabService = createFakePartial<GitLabService>({
       fetchFromApi: jest.fn(),
+      validateVersion: jest.fn().mockResolvedValue(undefined),
     });
 
     jest.mocked(getGitLabService).mockReturnValue(gitlabService);
-    jest.mocked(gitlabService.fetchFromApi).mockResolvedValue([
+
+    const maxAccessResult: GqlProjectAccessLevel = {
+      project: {
+        maxAccessLevel: {
+          integerValue: 30,
+        },
+      },
+    };
+    const protectionResult = [
       {
         name: 'main',
         push_access_levels: [
@@ -83,7 +93,16 @@ describe('ProtectedBranchProvider', () => {
           },
         ],
       },
-    ]);
+    ];
+
+    jest.mocked(gitlabService.fetchFromApi).mockImplementation(async request => {
+      switch (request.type) {
+        case 'graphql':
+          return maxAccessResult;
+        default:
+          return protectionResult;
+      }
+    });
   });
   afterEach(() => {
     provider.dispose();
@@ -94,9 +113,10 @@ describe('ProtectedBranchProvider', () => {
 
     const shouldBeEmpty = provider.provideBranchProtection();
     expect(shouldBeEmpty).toHaveLength(0);
-    expect(gitlabService.fetchFromApi).toHaveBeenCalled();
 
     await promise;
+    expect(gitlabService.validateVersion).toHaveBeenCalled();
+    expect(gitlabService.fetchFromApi).toHaveBeenCalled();
 
     const { include, exclude } = provider.provideBranchProtection()[0].rules[0];
     expect(include).toContain('main');

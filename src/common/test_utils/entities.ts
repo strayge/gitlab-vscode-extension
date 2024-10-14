@@ -16,7 +16,6 @@ export const gqlProject: GqlProject = {
   description: '',
   fullPath: 'gitlab-org/gitlab-vscode-extension',
   webUrl: 'https://gitlab.com/gitlab-org/gitlab-vscode-extension',
-  maxAccessLevel: { integerValue: 30 },
   group: {
     id: 'gid://gitlab/Group/9970',
   },

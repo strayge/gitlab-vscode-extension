@@ -3,9 +3,6 @@
     "id": "gid://gitlab/Project/278964",
     "name": "GitLab",
     "fullPath": "gitlab-org/gitlab",
-    "maxAccessLevel": {
-      "integerValue": 30
-    },
     "group": {
       "id": "gid://gitlab/Group/9970"
     }
