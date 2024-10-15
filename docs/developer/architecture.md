@@ -95,6 +95,58 @@ When you want to obtain an instance of the `GitLabService`, use the `getGitLabSe
 is the `DefaultApiClient` that is shared across `browser/` and `desktop/` in `common/`. We will eventually replace references to `GitLabService.fetchFromApi`
 with direct references to `DefaultApiClient`.
 
+## Deprecated patterns
+
+### Singleton
+
+The main method of injecting dependencies in the extension is using singletons:
+
+```typescript
+// singleton file
+export const accountService: AccountService = new AccountService();
+// dependent file
+import { accountService } from './account_service';
+await accountService.removeAccount(result.id);
+```
+
+The singleton approach has the advantage that the dependencies are always trivial to include.
+
+The singleton approach has also many drawbacks:
+
+- The dependency is not explicit - A module can use the `accountService` without requiring it during initialization/in the constructor.
+- Singleton initialization
+  - `init` method - Because the singletons are instantiated as soon as we start the application, we had to separate the instantiation from initialization. We have to call additional method (usually called `init()`) to provide the singletons with their dependencies.
+  - Initialized before ready - the code is riddled with (`if (dependnecy is missing) throw new Error("not ready")`) style guards because the singletons are created before we can guarantee they are ready to work.
+
+#### Solution: Explicit dependencies
+
+The solution is to use explicit dependencies in the constructor. Once a sizable portion of the codebase uses
+
+```typescript
+class Dependency {
+  constructor(as: AccountService) {}
+  do() {
+    this.#as.do();
+  }
+}
+```
+
+rather than
+
+```typescript
+import { accountService } from './account_service';
+
+class Dependency {
+  do() {
+    accountService.do();
+  }
+}
+```
+
+Can introduce Dependency Injection the same way we [did in the GitLab Language Server](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/blob/5104542e59fdd44cd89a199351c4862ea9c392cf/src/common/api.ts#L119-135).
+
+[This MR](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/merge_requests/1994/diffs#1b6a78948a1cb9ea7510eda6842a0c7c855aec96_21_22) is an example how we can _gradually_ remove the singleton implicit dependencies and replace them with explicit constructor dependencies.
+
 ## Building blocks of the extension
 
 ### Tree view (`src/desktop/tree_view`) (desktop-only)
