@@ -70,7 +70,12 @@
       },
       {
         "command": "gl.sendQuickChat",
-        "title": "Send",
+        "title": "Send ⌘⏎",
+        "enablement": "!commentIsEmpty && !duoCommentLoading"
+      },
+      {
+        "command": "gl.sendQuickChatDup",
+        "title": "Send (Ctrl+⏎)",
         "enablement": "!commentIsEmpty && !duoCommentLoading"
       },
       {
@@ -168,7 +173,12 @@
         {
           "command": "gl.sendQuickChat",
           "group": "inline",
-          "when": "commentController == duo-quick-chat"
+          "when": "commentController == duo-quick-chat && isMac"
+        },
+        {
+          "command": "gl.sendQuickChatDup",
+          "group": "inline",
+          "when": "commentController == duo-quick-chat && !isMac"
         }
       ],
       "editor/context": [
