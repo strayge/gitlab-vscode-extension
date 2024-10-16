@@ -13,8 +13,7 @@ The GitLab Workflow extension integrates GitLab into Visual Studio Code. After y
   and open the related merge request. With [advanced pipeline actions](#pipeline-actions),
   you can create, retry, or cancel a pipeline.
 - [**View the job output**](#view-the-job-output). View the output of a running or finished job in an editor tab.
-- **Manage snippets**. [Create](#create-snippet) and [insert](#insert-snippet)
-  snippets, and apply [snippet patches](#create-and-apply-snippet-patch).
+- [**Manage snippets**](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/#create-a-snippet). Create and insert snippets, and create [snippet patches](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/#create-a-patch-file).
 - [**Browse a GitLab repository directly**](#browse-a-repository-without-cloning)
   in Visual Studio Code without cloning it.
 - [**Auto-complete GitLab CI/CD variables**](#cicd-variable-autocompletion) in your `.gitlab-ci.yml` pipeline file, and any file beginning with `.gitlab-ci` and ending with `.yml` or `.yaml`, like `.gitlab-ci.production.yml`.
@@ -135,8 +134,9 @@ You can use [Command Palette](https://code.visualstudio.com/docs/getstarted/user
 - `GitLab: Search Project Issues (Supports Filters)`. [Read more](#search-with-filters)
 - `GitLab: Search Project Merge Requests (Supports Filters)`. [Read more](#search-with-filters)
 - `GitLab: Advanced Search (Issues, Merge Requests, Commits, Comments...)`. [Read more](#search-with-advanced-search)
-- `GitLab: Create Snippet` - Create public, internal or private snippet from entire file or selection. [Read more](#create-snippet).
-- `GitLab: Insert Snippet` - Insert a project snippet, supports multi-file snippets. [Read more](#insert-snippet).
+- `GitLab: Create Snippet` - Create a public, internal, or private snippet from an entire file or selection. [Read more](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/#create-a-snippet).
+- `GitLab: Create Snippet Patch` - Create a `.patch` file from the entire file, or a selection. [Read more](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/#create-a-patch-file)
+- `GitLab: Insert Snippet` - Insert a single-file or multi-file project snippet. [Read more](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/#insert-a-snippet).
 - `GitLab: Compare Current Branch with Default Branch` - Compare your branch with the repository's default branch and view changes on GitLab. [Read more](#compare-with-default-branch).
 - `GitLab: Open Active File on GitLab` - View active file on GitLab with highlighting active line number and selected text block. [Read more](#open-active-file).
 - `GitLab: Validate GitLab CI/CD Config` - Validate GitLab CI/CD configuration file `.gitlab-ci.yml`. [Read more](#validate-gitlab-cicd-configuration).
@@ -346,30 +346,6 @@ It can become more powerful by allowing you to filter issues/MRs by author, assi
 #### Search with Advanced Search
 
 GitLab provides [Advanced Search feature which is backed by Elasticsearch](https://docs.gitlab.com/ee/integration/advanced_search/elasticsearch.html). Please see [Advanced Search syntax](https://docs.gitlab.com/ee/user/search/advanced_search.html#syntax) for more details.
-
-### Create snippet
-
-You can create a snippet from selection or entire file. You can also select visibility level of your snippet.
-
-![_create-snippet.gif](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/raw/d0589878829338b64657e592f3451f1dace41cdf/docs/assets/create-snippet.gif)
-
-### Insert snippet
-
-You can insert public and private project snippets. The insert supports [multi-file snippets](https://docs.gitlab.com/ee/user/snippets.html#multiple-files-by-snippet).
-
-![insert-multi-file-snippet](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/raw/d0589878829338b64657e592f3451f1dace41cdf/docs/assets/insert-multi-file-snippet.gif)
-
-### Create and apply snippet patch
-
-Creating a snippet patch is a great way to suggest a multi-file change during MR review.
-
-1. Locally check out the branch where you want to suggest changes.
-1. Edit the project's code.
-1. Run command `GitLab: Create snippet patch`. This stores the result of the `git diff` command in a GitLab snippet in your project.
-1. VS Code opens a GitLab web page with the snippet patch. The snippet's description contains instructions on how to apply the patch.
-1. Other team members can apply the snippet using the `GitLab: Apply snippet patch` command.
-
-![Create and apply snippet patch](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/raw/d0589878829338b64657e592f3451f1dace41cdf/docs/assets/snippet-patch.mp4)
 
 ### Compare with default branch
 
