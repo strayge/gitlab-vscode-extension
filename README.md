@@ -4,7 +4,7 @@ The GitLab Workflow extension integrates GitLab into Visual Studio Code. After y
 
 - [**View GitLab issues and merge requests**](#issue-and-merge-request-details-and-comments-in-vs-code).
   View issues, comments, merge requests, and changed files [in the VS Code sidebar](#sidebar-details),
-  or build a [custom search](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/blob/main/docs/user/custom-queries.md)
+  or build a [custom search](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/custom_queries.html)
   to meet your needs.
 - [**Create and review merge requests**](#merge-request-reviews).
 - [**View security findings in your current branch**](#security-findings)
@@ -117,7 +117,7 @@ You can [disable the streaming function](https://docs.gitlab.com/ee/editor_exten
 
 ### Browse issues, review MRs
 
-See your issues, MRs (including changed files) and other [custom search results](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/blob/main/docs/user/custom-queries.md) on a dedicated panel in the VS Code sidebar. [Read more](#sidebar-details)
+See your issues, MRs (including changed files) and other [custom search results](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/custom_queries.html) on a dedicated panel in the VS Code sidebar. [Read more](#sidebar-details)
 
 ### Information about your branch - pipelines, MR, closing issue
 
@@ -215,7 +215,7 @@ Setting this option to `true` enables debug mode. Debug mode improves error stac
 
 **`gitlab.customQueries`**
 
-Defines the search queries that retrieves the items shown on the GitLab Panel. See [Custom Queries documentation](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/blob/main/docs/user/custom-queries.md) for more details.
+Defines the search queries that retrieves the items shown on the GitLab Panel. See [Custom Queries documentation](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/custom_queries.html) for more details.
 
 **`gitlab.duo.enabledWithoutGitlabProject`** _(default: true)_
 
@@ -273,7 +273,7 @@ From the diff, you can:
 
 ### Sidebar: details
 
-Extension will add a GitLab Workflow panel to sidebar of VS Code. The dedicated panel will allow you to see the list of your issues and MRs (you can decide the exact queries by using the [custom queries](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/blob/main/docs/user/custom-queries.md)). Also you will be able to see pipeline, MR and issue links for your current branch.
+Extension will add a GitLab Workflow panel to sidebar of VS Code. The dedicated panel will allow you to see the list of your issues and MRs (you can decide the exact queries by using the [custom queries](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/custom_queries.html)). Also you will be able to see pipeline, MR and issue links for your current branch.
 
 You can see the issue and MR details by clicking on the issue item or by expanding the MR item and clicking on "Description". When you expand the MR, you can see all the changed files. When you click on a changed file, the extension opens the MR diff.
 
@@ -430,7 +430,7 @@ To open and browse a repository, either:
 - Select _Choose Project_ option.
 - Select GitLab instance, project and branch/tag that you would like to browse
 
-Alternatively, run the **GitLab: Open Remote Repository** command and select `Enter gitlab-remote URL` option or manually add a `gitlab-remote` URL to your [workspace file](https://code.visualstudio.com/docs/editor/multi-root-workspaces#_workspace-file). For information about how to create GitLab remote URL, please see [GitLab remote URL format documentation](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/blob/main/docs/user/remote-fs-url-format.md)
+Alternatively, run the **GitLab: Open Remote Repository** command and select `Enter gitlab-remote URL` option or manually add a `gitlab-remote` URL to your [workspace file](https://code.visualstudio.com/docs/editor/multi-root-workspaces#_workspace-file). For information about how to create GitLab remote URL, please see [GitLab remote URL format documentation](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/remote_urls.html)
 
 ## Account management
 
