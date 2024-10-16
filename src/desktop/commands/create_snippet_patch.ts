@@ -46,7 +46,7 @@ export const createSnippetPatch: ProjectCommand = async projectInRepository => {
   assert(getLastCommitSha(repository.rawRepository));
   const patch = await repository.rawRepository.diff();
   const name = await vscode.window.showInputBox({
-    placeHolder: 'patch name',
+    placeHolder: 'Patch name',
     prompt:
       'The name is used as the snippet title and also as the filename (with .patch appended).',
   });
