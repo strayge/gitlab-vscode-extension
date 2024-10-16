@@ -1,5 +1,21 @@
 {
   "browser": "browser",
-  "contributes": {},
+  "contributes": {
+    "configuration": {
+      "properties": {
+        "gitlab.featureFlags.languageServerWebIDE": {
+          "description": "Enable GitLab Duo Language Server on the Web IDE",
+          "type": "boolean",
+          "order": 0,
+          "default": false
+        },
+        "gitlab.duoCodeSuggestions.openTabsContext": {
+          "type": "boolean",
+          "default": false,
+          "description": "Enable Open Tabs Context to improve Code Suggestions by sharing context across open tabs"
+        }
+      }
+    }
+  },
   "extensionDependencies": ["gitlab.gitlab-web-ide"]
 }
