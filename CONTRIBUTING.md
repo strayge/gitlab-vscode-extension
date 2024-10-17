@@ -126,7 +126,7 @@ You can read through the [Running and debugging your extension](https://code.vis
 
 WebIDE is browser-only VS Code that's packaged with every GitLab instance.
 
-If you changed any code in the `src/browser` or `src/common` test the changes in WebIDE by [setting up the WebIDE locally](https://gitlab.com/gitlab-org/gitlab-web-ide/-/blob/main/docs/dev/development_environment_setup.md#setup) and [setting up integrating with GitLab Workflow VS Code extension](https://gitlab.com/gitlab-org/gitlab-web-ide/-/blob/main/docs/dev/development_environment_setup.md#setup-integrating-with-gitlab-workflow-vs-code-extension).
+If you changed any code in the `src/browser` or `src/common` test the changes in WebIDE by [setting up the WebIDE locally](https://gitlab.com/gitlab-org/gitlab-web-ide/-/blob/main/docs/contributing/development-environment-setup.md#setup) and [setting up integrating with GitLab Workflow VS Code extension](https://gitlab.com/gitlab-org/gitlab-web-ide/-/blob/main/docs/contributing/development-environment-setup.md#setup-integrating-with-gitlab-workflow-vs-code-extension).
 
 #### Step - 6 : Troubleshooting
 
