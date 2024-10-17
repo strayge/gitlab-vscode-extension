@@ -43,7 +43,7 @@ describe('QuickChat', () => {
     });
 
     mockApi = {
-      cleanChat: jest.fn().mockResolvedValue({}),
+      clearChat: jest.fn().mockResolvedValue({}),
       subscribeToUpdates: jest.fn(),
       processNewUserPrompt: jest.fn(),
     } as unknown as jest.Mocked<GitLabChatApi>;
@@ -71,7 +71,7 @@ describe('QuickChat', () => {
 
       await quickChat.show();
 
-      expect(mockApi.cleanChat).toHaveBeenCalled();
+      expect(mockApi.clearChat).toHaveBeenCalled();
       expect(utils.setLoadingContext).toHaveBeenCalledWith(false);
       expect(mockCommentController.createCommentThread).toHaveBeenCalledWith(
         mockUri,
@@ -87,7 +87,7 @@ describe('QuickChat', () => {
 
       await quickChat.show();
 
-      expect(mockApi.cleanChat).not.toHaveBeenCalled();
+      expect(mockApi.clearChat).not.toHaveBeenCalled();
     });
   });
 

@@ -87,7 +87,8 @@ export default {
       const message = event.data;
 
       switch (message.eventType) {
-        case 'cleanChat': {
+        case 'clearChat': {
+          this.isLoading = false;
           this.chatMessages = [];
           break;
         }
@@ -151,12 +152,12 @@ export default {
     },
     onSendChatPrompt(question) {
       const eventType =
-        question === MESSAGES_WITHOUT_RESPONSES.CLEAN ||
-        question === MESSAGES_WITHOUT_RESPONSES.CLEAR
-          ? 'cleanChat'
+        question === MESSAGES_WITHOUT_RESPONSES.CLEAR ||
+        question === MESSAGES_WITHOUT_RESPONSES.CLEAN
+          ? 'clearChat'
           : 'newPrompt';
 
-      this.isLoading = !this.isSpecialMessage(question);
+      this.isLoading = !this.isResetMessage(question);
 
       window.vsCodeApi.postMessage({
         eventType,
@@ -187,7 +188,7 @@ export default {
       this.isLoading =
         lastMessage &&
         (lastMessage.role === 'user' || (lastMessage.state === 'pending' && isNotCanceled)) &&
-        !this.isSpecialMessage(lastMessage.content);
+        !this.isResetMessage(lastMessage.content);
     },
     onTrackFeedback({ feedbackChoices, didWhat, improveWhat } = {}) {
       window.vsCodeApi.postMessage({
@@ -199,8 +200,8 @@ export default {
         },
       });
     },
-    isSpecialMessage(prompt) {
-      return Object.values(MESSAGES_WITHOUT_RESPONSES).includes(prompt);
+    isResetMessage(prompt) {
+      return prompt === MESSAGES_WITHOUT_RESPONSES.RESET;
     },
     onInsertCodeSnippet(event) {
       const snippet = event.detail.code;

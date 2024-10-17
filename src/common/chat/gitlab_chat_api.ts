@@ -265,8 +265,8 @@ export class GitLabChatApi {
     return successResponse(response);
   }
 
-  async cleanChat(): Promise<AiActionResponseType> {
-    return this.#sendAiAction({ question: SPECIAL_MESSAGES.CLEAN });
+  async clearChat(): Promise<AiActionResponseType> {
+    return this.#sendAiAction({ question: SPECIAL_MESSAGES.CLEAR });
   }
 
   async #currentPlatform() {

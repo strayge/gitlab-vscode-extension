@@ -139,11 +139,11 @@ describe('GitLabChatView', () => {
       );
     });
 
-    describe('cleanChat', () => {
-      it('sends `cleanChat` view message', async () => {
-        await view.cleanChat();
+    describe('clearChat', () => {
+      it('sends `clearChat` view message', async () => {
+        await view.clearChat();
 
-        expect(webview.webview.postMessage).toHaveBeenCalledWith({ eventType: 'cleanChat' });
+        expect(webview.webview.postMessage).toHaveBeenCalledWith({ eventType: 'clearChat' });
       });
     });
 
