@@ -14,8 +14,8 @@ interface RecordCommand {
   record: GitLabChatRecord;
 }
 
-interface CleanChatCommand {
-  eventType: 'cleanChat';
+interface ClearChatCommand {
+  eventType: 'clearChat';
 }
 
 interface SetLoadingStateCommand {
@@ -50,7 +50,7 @@ interface ContextItemSearchResult {
 
 export type ViewCommand =
   | RecordCommand
-  | CleanChatCommand
+  | ClearChatCommand
   | SetLoadingStateCommand
   | CancelPrompt
   | FocusChatCommand
@@ -58,8 +58,11 @@ export type ViewCommand =
   | ContextCurrentItemsResult
   | ContextItemSearchResult;
 
-interface CleanChatMessage {
-  eventType: 'cleanChat';
+interface ClearChatMessage {
+  eventType: 'clearChat';
+  record: {
+    content: string;
+  };
 }
 
 interface NewPromptMessage {
@@ -115,7 +118,7 @@ interface WebViewInitialStateInterface {
 export type ViewEmittedMessage =
   | NewPromptMessage
   | FeedbackMessage
-  | CleanChatMessage
+  | ClearChatMessage
   | InsertCodeSnippetMessage
   | CancelPromptMessage
   | ContextItemSearchQueryMessage
@@ -183,8 +186,8 @@ export class GitLabChatView {
     }
   }
 
-  async cleanChat() {
-    await this.#sendChatViewCommand({ eventType: 'cleanChat' });
+  async clearChat() {
+    await this.#sendChatViewCommand({ eventType: 'clearChat' });
   }
 
   async cancelPrompt(canceledPromptRequestIds: string[]) {

@@ -6,6 +6,7 @@ import { GitLabPlatformManagerForChat } from '../chat/get_platform_manager_for_c
 import { GitLabChatApi, AiActionResponseType } from '../chat/gitlab_chat_api';
 import { getActiveFileContext } from '../chat/gitlab_chat_file_context';
 import { AIContextManager } from '../chat/ai_context_manager';
+import { SPECIAL_MESSAGES } from '../chat/constants';
 import {
   createCommentController,
   createComment,
@@ -63,7 +64,7 @@ export class QuickChat {
 
     if (!editor) return;
     this.#thread?.dispose();
-    this.#api.cleanChat().catch(log.error);
+    this.#api.clearChat().catch(log.error);
     await setLoadingContext(false);
 
     const range = new vscode.Range(editor.selection.start, editor.selection.end);
@@ -74,7 +75,7 @@ export class QuickChat {
   }
 
   async send(reply: vscode.CommentReply) {
-    if (reply.text === '/reset' || reply.text === '/clear') return; // These commands are not supported in quick chat yet
+    if (reply.text === SPECIAL_MESSAGES.RESET || reply.text === SPECIAL_MESSAGES.CLEAR) return; // These commands are not supported in quick chat yet
 
     this.#nextExpectedChunkId = 1;
     this.#chunkBuffer = {};

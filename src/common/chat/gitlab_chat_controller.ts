@@ -1,14 +1,17 @@
 import * as vscode from 'vscode';
 import { WorkspaceFolder } from 'vscode-languageclient';
 import { AIContextCategory, AIContextItem, AIContextItemMetadata } from '@gitlab-org/gitlab-lsp';
+import { gte } from 'semver';
 import { log } from '../log';
 import { AiCompletionResponseMessageType } from '../api/graphql/ai_completion_response_channel';
+import { versionRequest } from '../gitlab/check_version';
 import { GitLabChatRecord } from './gitlab_chat_record';
 import { GitLabChatView, ViewEmittedMessage } from './gitlab_chat_view';
 import { GitLabChatApi } from './gitlab_chat_api';
 import { GitLabPlatformManagerForChat } from './get_platform_manager_for_chat';
 import { submitFeedback } from './utils/submit_feedback';
 import { AIContextManager } from './ai_context_manager';
+import { SPECIAL_MESSAGES } from './constants';
 
 export class GitLabChatController implements vscode.WebviewViewProvider {
   readonly chatHistory: GitLabChatRecord[];
@@ -91,26 +94,46 @@ export class GitLabChatController implements vscode.WebviewViewProvider {
 
         break;
       }
-      case 'cleanChat':
-        try {
-          const [res] = await Promise.all([
-            this.#api.cleanChat(),
-            this.#clearSelectedContextItems(),
-          ]);
-          if (res.aiAction.errors.length > 0) {
-            await vscode.window.showErrorMessage(res.aiAction.errors.join(', '));
-          } else {
-            // we have to clean the view and reset the user input.
-            // Ideally, this should be done by re-fetching messages from API
-            // which should return empty array. However, we don't have a way to fetch
-            // messages yet. Will be handled aas part of https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/issues/1065
-            // Hence for now we handle it on the client
-            await this.#view.cleanChat();
-            this.chatHistory.length = 0;
+      case 'clearChat':
+        // We receive /clean commands as 'clearChat' becuase of how event types are handled at the Vue layer.
+        // Because of this, we must check the message content here and send a new prompt depending on GitLab version.
+        // TODO: Refactor handling 'clearChat' at vue layer to remove duplicate code.
+        // https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/issues/1630
+        if (
+          message.record.content === SPECIAL_MESSAGES.CLEAN &&
+          gte(await this.getGitLabVersion(this.#manager), '17.5.0')
+        ) {
+          const record = await GitLabChatRecord.buildWithContext(
+            {
+              role: 'user',
+              content: message.record.content,
+              type: 'general',
+            },
+            this.#aiContextManager,
+          );
+
+          await Promise.all([this.processNewUserRecord(record), this.#clearSelectedContextItems()]);
+        } else {
+          try {
+            const [res] = await Promise.all([
+              this.#api.clearChat(),
+              this.#clearSelectedContextItems(),
+            ]);
+            if (res.aiAction.errors.length > 0) {
+              await vscode.window.showErrorMessage(res.aiAction.errors.join(', '));
+            } else {
+              // we have to clean the view and reset the user input.
+              // Ideally, this should be done by re-fetching messages from API
+              // which should return empty array. However, we don't have a way to fetch
+              // messages yet. Will be handled aas part of https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/issues/1065
+              // Hence for now we handle it on the client
+              await this.#view.clearChat();
+              this.chatHistory.length = 0;
+            }
+          } catch (err) {
+            log.error(err.toString());
+            await vscode.window.showErrorMessage(err.toString());
           }
-        } catch (err) {
-          log.error(err.toString());
-          await vscode.window.showErrorMessage(err.toString());
         }
         break;
       case 'contextItemSearchQuery': {
@@ -372,5 +395,13 @@ export class GitLabChatController implements vscode.WebviewViewProvider {
       log.error(`ContextItems: error removing context item`, error);
       await vscode.window.showErrorMessage('Error removing context item');
     }
+  }
+
+  async getGitLabVersion(manager: GitLabPlatformManagerForChat): Promise<string> {
+    const platform = await manager.getGitLabPlatform();
+    // Returning legacy version for clearChat to ensure graceful fail if platform does not return.
+    if (!platform) return '17.4.0';
+    const { version } = await platform.fetchFromApi(versionRequest);
+    return version;
   }
 }

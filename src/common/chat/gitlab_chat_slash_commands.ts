@@ -10,7 +10,7 @@ const ResetCommand: GitlabChatSlashCommand = {
   shouldSubmit: true,
 };
 
-const CleanCommand: GitlabChatSlashCommand = {
+const ClearCommand: GitlabChatSlashCommand = {
   name: '/clear',
   description: 'Delete all messages in this conversation.',
 };
@@ -42,7 +42,7 @@ const IncludeCommand: GitlabChatSlashCommand = {
 
 export const defaultSlashCommands: GitlabChatSlashCommand[] = [
   ResetCommand,
-  CleanCommand,
+  ClearCommand,
   TestsCommand,
   RefactorCommand,
   FixCommand,

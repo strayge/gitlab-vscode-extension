@@ -91,23 +91,19 @@ describe('Duo Chat Vue app', () => {
       });
     });
 
-    it.each([['/clean'], ['/clear']])(
-      'sends clean command with the `cleanChat` event type',
-      async cleanChatMessage => {
-        createComponent();
+    it('sends clear command with the `clearChat` event type', async () => {
+      createComponent();
+      const clearChatMessage = '/clear';
 
-        findDuoChat().vm.$emit('send-chat-prompt', cleanChatMessage);
+      findDuoChat().vm.$emit('send-chat-prompt', clearChatMessage);
 
-        await nextTick();
-
-        expect(vsCodeApi.postMessage).toHaveBeenCalledWith({
-          eventType: 'cleanChat',
-          record: {
-            content: cleanChatMessage,
-          },
-        });
-      },
-    );
+      expect(vsCodeApi.postMessage).toHaveBeenCalledWith({
+        eventType: 'clearChat',
+        record: {
+          content: clearChatMessage,
+        },
+      });
+    });
 
     it('correctly sends insert code snippet event', () => {
       createComponent();
