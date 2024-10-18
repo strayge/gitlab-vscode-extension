@@ -1,3 +1,24 @@
+# [5.16.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.15.0...v5.16.0) (2024-10-18)
+
+
+### Bug Fixes
+
+* Always offer to run Authenticate command when token expires ([45a7ee4](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/45a7ee4e01a5ab57698b5a7de475aa1ba36d9eb9))
+* **Duo Chat:** Remove clean slash command ([145c8a7](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/145c8a725488180de52e65030295e654b6de9d15))
+* Retrieve maxAccessLevel separately in ProtectedBranchProvider ([766f564](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/766f5648850654afd430c690bd6ad66e5599a987))
+
+
+### Features
+
+* add LSP feature flags to browser.package.json ([4bacaf4](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/4bacaf40b9d5c8445ec0cb6012688bc2027318e8))
+* Code suggestions in unsaved files ([96ff465](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/96ff4654f22eff9c78b04382a868653857e0b789))
+* Copy code snippet from quick chat ([e0a150b](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/e0a150b362e2270664771509ff8e09e2405888af))
+* Initialize Git repo when publishing to GitLab ([834fa99](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/834fa99f92432fc34b83120f51305e03f3b4b425))
+* Update Quick chat "Send" label to OS-specific ([057a04f](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/057a04f824b5842a56defa4d62139cd72115d625))
+* Update Quick Chat thread label text on selection change ([88fc60d](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/88fc60d02ae9c699910adb662b12be6664b85f5b))
+
+
+
 # [5.15.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.14.0...v5.15.0) (2024-10-04)
 
 
