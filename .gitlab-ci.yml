@@ -241,6 +241,8 @@ publish-marketplace:
     - tags
 
 publish-open-vsx:
+  # `ovsx` requires Node>20. See https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/merge_requests/2062
+  image: node:20-slim
   stage: publish
   script:
     - npx ovsx publish dist-desktop/*.vsix -p $OPENVSX_ACCESS_TOKEN
