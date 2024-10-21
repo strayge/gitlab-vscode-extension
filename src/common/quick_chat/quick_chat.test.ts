@@ -1,4 +1,5 @@
 import vscode from 'vscode';
+import { SPECIAL_MESSAGES } from '../chat/constants';
 import { GitLabPlatformManagerForChat } from '../chat/get_platform_manager_for_chat';
 import { AIContextManager } from '../chat/ai_context_manager';
 import { createFakePartial } from '../test_utils/create_fake_partial';
@@ -44,6 +45,7 @@ describe('QuickChat', () => {
 
     mockApi = {
       clearChat: jest.fn().mockResolvedValue({}),
+      resetChat: jest.fn().mockResolvedValue({}),
       subscribeToUpdates: jest.fn(),
       processNewUserPrompt: jest.fn(),
     } as unknown as jest.Mocked<GitLabChatApi>;
@@ -56,20 +58,26 @@ describe('QuickChat', () => {
     quickChat = new QuickChat(mockManager, mockAiContextManager);
   });
 
+  async function showChatWithEditor() {
+    const mockUri = vscode.Uri.file('/path/to/file.ts');
+    const mockPosition = new vscode.Position(0, 0);
+    const mockRange = new vscode.Range(mockPosition, mockPosition);
+    const mockEditor = createFakePartial<vscode.TextEditor>({
+      document: { uri: mockUri },
+      selection: mockRange,
+    });
+    (vscode.window.activeTextEditor as unknown) = mockEditor;
+
+    (mockCommentController.createCommentThread as jest.Mock).mockReturnValue(mockThread);
+
+    await quickChat.show();
+
+    return { mockUri, mockPosition, mockRange, mockEditor };
+  }
+
   describe('show', () => {
     it('creates a new comment thread when an editor is active', async () => {
-      const mockUri = vscode.Uri.file('/path/to/file.ts');
-      const mockPosition = new vscode.Position(0, 0);
-      const mockRange = new vscode.Range(mockPosition, mockPosition);
-      const mockEditor = createFakePartial<vscode.TextEditor>({
-        document: { uri: mockUri },
-        selection: mockRange,
-      });
-      (vscode.window.activeTextEditor as unknown) = mockEditor;
-
-      (mockCommentController.createCommentThread as jest.Mock).mockReturnValue(mockThread);
-
-      await quickChat.show();
+      const { mockUri, mockRange } = await showChatWithEditor();
 
       expect(mockApi.clearChat).toHaveBeenCalled();
       expect(utils.setLoadingContext).toHaveBeenCalledWith(false);
@@ -108,6 +116,8 @@ describe('QuickChat', () => {
       });
 
       (utils.createComment as jest.Mock).mockImplementation(text => ({ body: text }));
+
+      return showChatWithEditor();
     });
 
     it('handles full response correctly', async () => {
@@ -133,6 +143,28 @@ describe('QuickChat', () => {
       expect(mockAppendMarkdown).toHaveBeenNthCalledWith(1, 'Chunk 1 ');
       expect(mockAppendMarkdown).toHaveBeenNthCalledWith(2, 'Chunk 2 ');
     });
+
+    it('handles /clear command correctly', async () => {
+      mockReply.text = SPECIAL_MESSAGES.CLEAR;
+      await quickChat.send(mockReply);
+
+      expect(mockApi.clearChat).toHaveBeenCalled();
+      expect(utils.setLoadingContext).toHaveBeenCalledWith(false);
+      expect(mockThread.comments).toEqual([]);
+    });
+
+    it('handles /reset command correctly', async () => {
+      jest
+        .mocked(utils.createChatResetComment)
+        .mockReturnValue(createFakePartial<vscode.Comment>({ body: 'reset' }));
+
+      mockReply.text = SPECIAL_MESSAGES.RESET;
+      await quickChat.send(mockReply);
+
+      expect(mockApi.resetChat).toHaveBeenCalled();
+      expect(utils.setLoadingContext).toHaveBeenCalledWith(false);
+      expect(mockThread.comments).toContainEqual({ body: 'reset' });
+    });
   });
 
   describe('Quick Actions', () => {
@@ -142,16 +174,6 @@ describe('QuickChat', () => {
         { provideCompletionItems: utils.provideCompletionItems },
         '/',
       );
-    });
-  });
-
-  describe('unsupported commands', () => {
-    const unsupportedCommands = ['/reset', '/clear'];
-
-    it.each(unsupportedCommands)('should not process %s command', async command => {
-      const mockReply = createFakePartial<vscode.CommentReply>({ text: command });
-      await quickChat.send(mockReply);
-      expect(mockApi.processNewUserPrompt).not.toHaveBeenCalled();
     });
   });
 

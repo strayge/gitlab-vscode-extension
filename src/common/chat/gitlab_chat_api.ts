@@ -269,6 +269,10 @@ export class GitLabChatApi {
     return this.#sendAiAction({ question: SPECIAL_MESSAGES.CLEAR });
   }
 
+  async resetChat(): Promise<AiActionResponseType> {
+    return this.#sendAiAction({ question: SPECIAL_MESSAGES.RESET });
+  }
+
   async #currentPlatform() {
     const platform = await this.#manager.getGitLabPlatform();
     if (!platform) throw new Error('Platform is missing!');

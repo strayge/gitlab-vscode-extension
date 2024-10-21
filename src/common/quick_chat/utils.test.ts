@@ -11,6 +11,7 @@ import {
   provideCompletionItems,
   addCopyButtonsToCodeBlocks,
   MarkdownProcessorPipeline,
+  createChatResetComment,
 } from './utils';
 import { COMMAND_COPY_CODE_SNIPPET_FROM_QUICK_CHAT } from './constants';
 
@@ -68,6 +69,17 @@ describe('Quick Chat Utils', () => {
         value: '<b>GitLab Duo Chat</b> is finding an answer',
       });
       expect(loaderComment.contextValue).toBe('loader');
+    });
+  });
+
+  describe('createChatResetComment', () => {
+    it('creates a chat reset comment with correct properties', () => {
+      const resetComment = createChatResetComment();
+      expect(resetComment.body).toMatchObject({
+        supportHtml: true,
+        value: '<hr /><em>New chat</em>',
+      });
+      expect(resetComment.contextValue).toBe('reset');
     });
   });
 
@@ -194,6 +206,18 @@ describe('Quick Chat Utils', () => {
           label: '/fix',
           insertText: 'fix',
           detail: 'Fix the selected code snippet.',
+          kind,
+        },
+        {
+          label: '/clear',
+          insertText: 'clear',
+          detail: 'Delete all messages in this conversation.',
+          kind,
+        },
+        {
+          label: '/reset',
+          insertText: 'reset',
+          detail: 'Reset conversation and ignore the previous messages.',
           kind,
         },
       ];

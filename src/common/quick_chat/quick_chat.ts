@@ -11,6 +11,7 @@ import {
   createCommentController,
   createComment,
   createLoaderComment,
+  createChatResetComment,
   openAndShowDocument,
   setLoadingContext,
   getLastCommentContextValue,
@@ -75,7 +76,8 @@ export class QuickChat {
   }
 
   async send(reply: vscode.CommentReply) {
-    if (reply.text === SPECIAL_MESSAGES.RESET || reply.text === SPECIAL_MESSAGES.CLEAR) return; // These commands are not supported in quick chat yet
+    const isHandled = await this.#tryHandleSpecialMessage(reply.text);
+    if (isHandled) return;
 
     this.#nextExpectedChunkId = 1;
     this.#chunkBuffer = {};
@@ -102,6 +104,38 @@ export class QuickChat {
     this.#createResponseComment();
     this.#appendResponseComment(data);
     await setLoadingContext(false);
+  }
+
+  async #tryHandleSpecialMessage(text: string) {
+    switch (text.trim().toLowerCase()) {
+      case SPECIAL_MESSAGES.CLEAR:
+        await this.#clearChat();
+        return true;
+      case SPECIAL_MESSAGES.RESET:
+        await this.#resetChat();
+        return true;
+      default:
+        // Not a special message
+        return false;
+    }
+  }
+
+  async #clearChat() {
+    await setLoadingContext(false);
+    if (this.#thread) {
+      this.#thread.comments = [];
+    }
+    this.#api.clearChat().catch(log.error);
+    // FIXME: ensure input is focused once we have added this capability: https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/issues/1595
+  }
+
+  async #resetChat() {
+    await setLoadingContext(false);
+    if (this.#thread?.comments) {
+      this.#thread.comments = [...this.#thread.comments, createChatResetComment()];
+    }
+    return this.#api.resetChat();
+    // FIXME: ensure input is focused once we have added this capability: https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/issues/1595
   }
 
   #hideLoaderComment() {

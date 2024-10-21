@@ -24,6 +24,12 @@ export const createLoaderComment = () => {
   return createComment(loadingText, 'loader');
 };
 
+export const createChatResetComment = () => {
+  const newChatText = new vscode.MarkdownString('<hr /><em>New chat</em>');
+  newChatText.supportHtml = true;
+  return createComment(newChatText, 'reset');
+};
+
 export const openAndShowDocument = async (uri: vscode.Uri) =>
   vscode.window.showTextDocument(await vscode.workspace.openTextDocument(uri));
 
@@ -55,6 +61,8 @@ export const provideCompletionItems = (
     ['refactor', 'Refactor the selected snippet.'],
     ['explain', 'Explain the selected snippet.'],
     ['fix', 'Fix the selected code snippet.'],
+    ['clear', 'Delete all messages in this conversation.'],
+    ['reset', 'Reset conversation and ignore the previous messages.'],
   ];
 
   return actions.map(([label, detail]) => {
