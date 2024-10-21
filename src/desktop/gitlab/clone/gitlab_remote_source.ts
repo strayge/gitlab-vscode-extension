@@ -23,6 +23,7 @@ import { FetchError } from '../../../common/errors/fetch_error';
 import { ModalError } from '../../errors/modal_error';
 import { handleError } from '../../../common/errors/handle_error';
 import { UserFriendlyError } from '../../errors/user_friendly_error';
+import { newRemoteName } from '../../git/new_remote_name';
 import { NamespacePickerItem, pickNamespace } from './pick_namespace';
 import {
   pickProjectNameAndVisibility,
@@ -117,7 +118,7 @@ export class GitLabRemoteSource implements RemoteSourceProvider, RemoteSourcePub
     progress?.report({ message: 'Pushing to GitLab…' });
 
     try {
-      const remoteName = 'origin';
+      const remoteName = newRemoteName(repository);
 
       await repository.addRemote(remoteName, newUrl);
       const branchName = repository.state.HEAD?.name ?? 'main';
