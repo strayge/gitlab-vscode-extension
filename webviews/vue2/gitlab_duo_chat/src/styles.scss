@@ -29,7 +29,9 @@
   --gl-feedback-danger-icon-color: var(--vscode-errorForeground);
   --gl-alert-danger-title-color: var(--vscode-errorForeground);
 
-  --gl-background-color-overlap: rgb(from var(--vscode-badge-background) r g b / 1); // prevent transparency / alpha from theme variable being applied to background
+  --gl-background-color-overlap: rgb(
+    from var(--vscode-badge-background) r g b / 1
+  ); // prevent transparency / alpha from theme variable being applied to background
   --glDuoChat-popover-foreground: var(--vscode-badge-foreground);
   --glDuoChat-token-foreground: var(--vscode-badge-foreground);
   --glDuoChat-token-background: var(--vscode-badge-background);
@@ -95,12 +97,13 @@ a,
   color: var(--glDuoChat-textPreformat-foreground);
   border-radius: var(--glDuoChat-border-radius);
 }
-.duo-chat-message pre code  {
+.duo-chat-message pre code {
   background-color: inherit;
   color: inherit;
 }
 
-.duo-chat-message .code {
+.duo-chat-message .code,
+.duo-chat-message code {
   background-color: var(--glDuoChat-textPreformat-background);
   color: var(--glDuoChat-textPreformat-foreground);
 }
@@ -109,7 +112,8 @@ a,
 .gl-animate-skeleton-loader {
   background-color: var(--glDuoChat-foreground-muted);
 
-  background-image: linear-gradient(to right,
+  background-image: linear-gradient(
+    to right,
     var(--glDuoChat-foreground-muted) 0,
     var(--glDuoChat-foreground) 23%,
     var(--glDuoChat-foreground) 27%,
@@ -143,7 +147,8 @@ a,
 
 // TODO: Remove .gl-drawer once @gitlab/ui is upgraded to v87 or later.
 // https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/merge_requests/1760#note_2022529088
-.gl-drawer .gl-drawer-header-sticky, .duo-chat-drawer .duo-chat-drawer-header-sticky {
+.gl-drawer .gl-drawer-header-sticky,
+.duo-chat-drawer .duo-chat-drawer-header-sticky {
   background-color: var(--glDuoChat-background-alternative);
 }
 .drawer-title {
@@ -164,17 +169,17 @@ a,
 .gl-rounded-base,
 .gl-button.gl-button,
 .gl-rounded-lg {
-  border-radius: var( --glDuoChat-border-radius);
+  border-radius: var(--glDuoChat-border-radius);
   &:focus,
   &:hover,
   &:active:focus {
-    border-radius: var( --glDuoChat-border-radius);
+    border-radius: var(--glDuoChat-border-radius);
   }
 }
 .gl-rounded-base\! {
-  border-radius: var( --glDuoChat-border-radius) !important;
+  border-radius: var(--glDuoChat-border-radius) !important;
   &:hover {
-    border-radius: var( --glDuoChat-border-radius) !important;
+    border-radius: var(--glDuoChat-border-radius) !important;
   }
 }
 .gl-rounded-bottom-right-none {
@@ -272,6 +277,7 @@ a,
 .gl-bg-blue-100 {
   background: var(--glDuoChat-background-alternative);
 }
+.gl-text-blue-700,
 .gl-text-gray-500,
 .gl-text-subtle {
   color: var(--glDuoChat-foreground-muted);
@@ -316,7 +322,7 @@ a,
   .modal-content {
     background-color: var(--glDuoChat-background-alternative);
     border-color: var(--glDuoChat-border-color);
-    border-radius: var( --glDuoChat-border-radius);
+    border-radius: var(--glDuoChat-border-radius);
     box-shadow: 0 4px 16px var(--glDuoChat-shadow);
   }
   .modal-header {
@@ -355,9 +361,7 @@ a,
 }
 .gl-form-checkbox,
 .gl-form-radio {
-
   &.custom-control {
-
     .custom-control-input ~ .custom-control-label {
       &::before {
         border-color: var(--glDuoChat-checkbox-border);
@@ -385,7 +389,7 @@ a,
       &::after {
         mask-image: none;
         background-color: var(--glDuoChat-button-background);
-        border-radius: var( --glDuoChat-border-radius);
+        border-radius: var(--glDuoChat-border-radius);
       }
     }
 
@@ -449,7 +453,6 @@ a,
   }
 }
 
-
 // Components
 .duo-chat {
   @include gl-h-100vh;
@@ -475,7 +478,7 @@ a,
 }
 .duo-chat .duo-chat-drawer-body-scrim-on-footer {
   &::before {
-    background: linear-gradient(to bottom, rgba(255,255,255,0), var(--glDuoChat-background))
+    background: linear-gradient(to bottom, rgba(255, 255, 255, 0), var(--glDuoChat-background));
   }
 }
 .legal-warning {
