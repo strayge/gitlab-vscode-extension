@@ -123,16 +123,26 @@ const STATUS_METADATA: Record<string, CiStatusMetadata> = {
       title: 'This job has been canceled',
     },
   },
+  canceling: {
+    name: 'Cancelling',
+    icon: icon('circle-slash', grayColor),
+    priority: 10,
+    contextAction: 'retryable',
+    illustration: {
+      image: 'assets/images/empty-job-canceled-md.svg',
+      title: 'This job is in the process of canceling',
+    },
+  },
   failed: {
     name: 'Failed',
     icon: icon('error', errorColor),
-    priority: 10,
+    priority: 11,
     contextAction: 'retryable',
   },
   running: {
     name: 'Running',
     icon: icon('play', inProgressColor),
-    priority: 11,
+    priority: 12,
     contextAction: 'cancellable',
   },
 };
