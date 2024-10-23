@@ -5,7 +5,8 @@ import {
   IClientConfig,
   TELEMETRY_NOTIFICATION,
   TRACKING_EVENTS,
-  TokenCheckResponse,
+  TokenCheckNotificationType,
+  TokenCheckNotificationParams,
   DidChangeDocumentInActiveEditor,
 } from '@gitlab-org/gitlab-lsp';
 import {
@@ -52,13 +53,12 @@ export class LanguageClientWrapper {
   async initAndStart() {
     this.#client.registerProposedFeatures();
     this.#subscriptions.push();
-    // TODO: export `NotificationType`s from LSP
-    // https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/-/blob/v1.0.1/src/common/connection.ts#L61
+
     this.#client.onNotification(
-      '$/gitlab/token/check',
-      ({ message, reason }: TokenCheckResponse) => {
+      TokenCheckNotificationType,
+      (response: TokenCheckNotificationParams) => {
         log.warn(
-          `Token validation failed in Language Server: (${message} - ${reason}). This can happen with OAuth token refresh. If the rest of the extension works, this won't be a problem.`,
+          `Token validation failed in Language Server: (${response.message}). This can happen with OAuth token refresh. If the rest of the extension works, this won't be a problem.`,
         );
       },
     );
