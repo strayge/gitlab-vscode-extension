@@ -1,4 +1,5 @@
 import {
+  AIContextCategory,
   AIContextEndpoints,
   AIContextEndpointTypes,
   AIContextItem,
@@ -7,7 +8,18 @@ import {
 import type { LanguageServerManager } from '../language_server/language_server_manager';
 import { log } from '../log';
 
-export class AIContextManager {
+export interface AIContextManager {
+  query: (query: AIContextSearchQuery) => Promise<AIContextItem[]>;
+  add: (item: AIContextItem) => Promise<boolean>;
+  remove: (item: AIContextItem) => Promise<boolean>;
+  retrieveSelectedContextItemsWithContent: () => Promise<AIContextItem[]>;
+  getCurrentItems: () => Promise<AIContextItem[]>;
+  getAvailableCategories: () => Promise<AIContextCategory[]>;
+  clearSelectedContextItems: () => Promise<boolean>;
+  isAdditionalContextEnabled: () => Promise<boolean>;
+}
+
+export class DefaultAIContextManager implements AIContextManager {
   #languageServerManager?: LanguageServerManager;
 
   constructor(languageServerManager?: LanguageServerManager) {
