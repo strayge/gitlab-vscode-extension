@@ -1,3 +1,22 @@
+# [5.17.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.16.0...v5.17.0) (2024-10-23)
+
+
+### Bug Fixes
+
+* add AIContextManager stub for Web IDE ([8d682e5](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/8d682e581010f56f50956431ce9fe583057e650d))
+* **DuoChat:** theme inline code blocks & "included reference" link ([afabd1b](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/afabd1bb589371f3a08c65330f0fc478cdb15f68))
+* Generate unique remote name when publishing ([04324cc](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/04324cc5e3ab6e7141b82daeaddfed3a9ef7320b))
+  * Implemented by [Lennard Sprong](https://gitlab.com/X_Sheep) with [MR !2065](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/merge_requests/2065) 👍
+
+
+### Features
+
+* Add support for 'canceling' job status ([ca01650](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/ca016500a4f83207a12c137aefa5bbb7f27907a9))
+  * Implemented by [Lennard Sprong](https://gitlab.com/X_Sheep) with [MR !2064](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/merge_requests/2064) 👍
+* Duo quick chat -  add support for `/reset` and `/clear` commands ([056d1aa](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/056d1aac5231ebd3c7f4cf1c108703eafedbfe75))
+
+
+
 # [5.16.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.15.0...v5.16.0) (2024-10-18)
 
 
