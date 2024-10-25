@@ -8,7 +8,7 @@ import { Repository } from '../api/git';
 import { getTagsForHead } from '../git/get_tags_for_head';
 import { ProjectCommand } from './run_with_valid_project';
 import * as openers from './openers';
-import { VISIBILITY_OPTIONS } from './create_snippet';
+import { VISIBILITY_OPTIONS, SNIPPET_PRIVACY_TEXT } from './create_snippet';
 
 async function getCommitDescriptor(rawRepository: Repository): Promise<string> {
   const commit = getLastCommitSha(rawRepository);
@@ -51,7 +51,9 @@ export const createSnippetPatch: ProjectCommand = async projectInRepository => {
       'The name is used as the snippet title and also as the filename (with .patch appended).',
   });
   if (!name) return;
-  const visibility = await vscode.window.showQuickPick(VISIBILITY_OPTIONS);
+  const visibility = await vscode.window.showQuickPick(VISIBILITY_OPTIONS, {
+    placeHolder: SNIPPET_PRIVACY_TEXT,
+  });
   if (!visibility) return;
 
   const { project } = projectInRepository;
