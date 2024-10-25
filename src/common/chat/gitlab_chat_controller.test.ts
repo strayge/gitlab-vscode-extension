@@ -625,7 +625,7 @@ describe('GitLabChatController', () => {
     });
     describe('contextItemRemoved', () => {
       it('calls aiContextManager.remove and refreshes current context items', async () => {
-        const contextItem: AIContextItem = {
+        const contextItem = createFakePartial<AIContextItem>({
           id: '1',
           category: 'file',
           content: 'content',
@@ -634,7 +634,7 @@ describe('GitLabChatController', () => {
             enabled: true,
             subType: 'open_tab',
           },
-        };
+        });
         aiContextManager.remove = jest.fn().mockResolvedValue(true);
         aiContextManager.getCurrentItems = jest.fn().mockResolvedValue([]);
         viewMock.setCurrentContextItems = jest.fn();
@@ -651,7 +651,7 @@ describe('GitLabChatController', () => {
     });
     describe('contextItemAdded', () => {
       it('calls aiContextManager.add and refreshes current context items', async () => {
-        const contextItem: AIContextItem = {
+        const contextItem = createFakePartial<AIContextItem>({
           id: '1',
           category: 'file',
           content: 'content',
@@ -660,7 +660,7 @@ describe('GitLabChatController', () => {
             enabled: true,
             subType: 'open_tab',
           },
-        };
+        });
         aiContextManager.add = jest.fn().mockResolvedValue(true);
         aiContextManager.getCurrentItems = jest.fn().mockResolvedValue([contextItem]);
         viewMock.setCurrentContextItems = jest.fn();
@@ -680,7 +680,7 @@ describe('GitLabChatController', () => {
         const category = 'file' as AIContextCategory;
         const query = 'test query';
         const results: AIContextItem[] = [
-          {
+          createFakePartial<AIContextItem>({
             id: '1',
             category,
             content: 'result',
@@ -689,7 +689,7 @@ describe('GitLabChatController', () => {
               enabled: true,
               subType: 'open_tab',
             },
-          },
+          }),
         ];
         aiContextManager.query = jest.fn().mockResolvedValue(results);
         vscode.window.showWarningMessage = jest.fn();
