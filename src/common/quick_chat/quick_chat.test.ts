@@ -4,6 +4,10 @@ import { GitLabPlatformManagerForChat } from '../chat/get_platform_manager_for_c
 import { AIContextManager } from '../chat/ai_context_manager';
 import { createFakePartial } from '../test_utils/create_fake_partial';
 import { GitLabChatApi } from '../chat/gitlab_chat_api';
+import {
+  createFakeWorkspaceConfiguration,
+  createConfigurationChangeTrigger,
+} from '../test_utils/vscode_fakes';
 import { QuickChat } from './quick_chat';
 import * as utils from './utils';
 import { COMMENT_CONTROLLER_ID, generateThreadLabel } from './utils';
@@ -32,7 +36,7 @@ describe('QuickChat', () => {
   let quickChat: QuickChat;
   let mockManager: GitLabPlatformManagerForChat;
   let mockApi: jest.Mocked<GitLabChatApi>;
-
+  let mockConfig: vscode.WorkspaceConfiguration;
   let mockThread: vscode.CommentThread;
   let mockAiContextManager: AIContextManager;
 
@@ -52,11 +56,21 @@ describe('QuickChat', () => {
 
     (GitLabChatApi as jest.MockedClass<typeof GitLabChatApi>).mockImplementation(() => mockApi);
 
+    mockConfig = createFakeWorkspaceConfiguration({
+      keybindingHints: { enabled: true },
+    });
+    jest.spyOn(vscode.workspace, 'getConfiguration').mockReturnValue(mockConfig);
+
     mockThread = createFakePartial<vscode.CommentThread>({ comments: [] });
     mockAiContextManager = createFakePartial<AIContextManager>({});
-
     quickChat = new QuickChat(mockManager, mockAiContextManager);
   });
+
+  const triggerTextEditorSelectionChange = (e: vscode.TextEditorSelectionChangeEvent) => {
+    jest
+      .mocked(vscode.window.onDidChangeTextEditorSelection)
+      .mock.calls.forEach(([listener]) => listener(e));
+  };
 
   async function showChatWithEditor() {
     const mockUri = vscode.Uri.file('/path/to/file.ts');
@@ -178,13 +192,8 @@ describe('QuickChat', () => {
   });
 
   describe('thread label update', () => {
-    const triggerTextEditorSelectionChange = (e: vscode.TextEditorSelectionChangeEvent) => {
-      jest
-        .mocked(vscode.window.onDidChangeTextEditorSelection)
-        .mock.calls.forEach(([listener]) => listener(e));
-    };
-
     const mockSelection = createFakePartial<vscode.Selection>({
+      active: new vscode.Position(0, 0),
       start: new vscode.Position(0, 0),
       end: new vscode.Position(0, 0),
     });
@@ -194,6 +203,7 @@ describe('QuickChat', () => {
       const mockEditor = createFakePartial<vscode.TextEditor>({
         selection: mockSelection,
         document: {
+          lineAt: jest.fn(),
           uri: createFakePartial<vscode.Uri>({}),
         },
       });
@@ -210,6 +220,7 @@ describe('QuickChat', () => {
         createFakePartial<vscode.TextEditorSelectionChangeEvent>({
           textEditor: {
             document: {
+              lineAt: jest.fn(),
               uri: {
                 scheme: 'file',
                 authority: 'other',
@@ -230,6 +241,7 @@ describe('QuickChat', () => {
         createFakePartial<vscode.TextEditorSelectionChangeEvent>({
           textEditor: {
             document: {
+              lineAt: jest.fn(),
               uri: {
                 scheme: 'comment',
                 authority: COMMENT_CONTROLLER_ID,
@@ -240,6 +252,57 @@ describe('QuickChat', () => {
         }),
       );
       expect(generateThreadLabel).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('keybinding hints', () => {
+    let mockEditor: vscode.TextEditor;
+    let mockDecorationType: vscode.TextEditorDecorationType;
+    const triggerConfigurationChange = createConfigurationChangeTrigger();
+
+    beforeEach(() => {
+      mockEditor = createFakePartial<vscode.TextEditor>({
+        selection: createFakePartial<vscode.Selection>({ active: new vscode.Position(0, 0) }),
+        document: { lineAt: jest.fn().mockReturnValue({ isEmptyOrWhitespace: true }) },
+        setDecorations: jest.fn(),
+      });
+
+      mockDecorationType = createFakePartial<vscode.TextEditorDecorationType>({});
+      jest.mocked(utils.createKeybindingHintDecoration).mockReturnValue(mockDecorationType);
+    });
+
+    const triggerSelectionChange = () =>
+      triggerTextEditorSelectionChange({
+        textEditor: mockEditor,
+      } as vscode.TextEditorSelectionChangeEvent);
+
+    it('shows hint when enabled and on empty line with correct range', async () => {
+      const expectedPosition = new vscode.Position(2, 5);
+      mockEditor.selection.active = expectedPosition;
+
+      await triggerSelectionChange();
+
+      expect(utils.createKeybindingHintDecoration).toHaveBeenCalled();
+      expect(mockEditor.setDecorations).toHaveBeenCalledWith(mockDecorationType, [
+        mockEditor.selection,
+      ]);
+    });
+
+    it('does not show hint when disabled', async () => {
+      mockConfig.keybindingHints.enabled = false;
+      await triggerConfigurationChange();
+      await triggerSelectionChange();
+
+      expect(utils.createKeybindingHintDecoration).not.toHaveBeenCalled();
+      expect(mockEditor.setDecorations).not.toHaveBeenCalled();
+    });
+
+    it('does not show hint on non-empty lines', async () => {
+      mockEditor.document.lineAt = jest.fn().mockReturnValue({ isEmptyOrWhitespace: false });
+      await triggerSelectionChange();
+
+      expect(utils.createKeybindingHintDecoration).not.toHaveBeenCalled();
+      expect(mockEditor.setDecorations).not.toHaveBeenCalled();
     });
   });
 });

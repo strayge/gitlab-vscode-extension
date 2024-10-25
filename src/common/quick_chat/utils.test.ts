@@ -1,5 +1,6 @@
 import vscode from 'vscode';
 import { createFakePartial } from '../test_utils/create_fake_partial';
+import * as constants from '../constants';
 import {
   createCommentController,
   createComment,
@@ -12,6 +13,7 @@ import {
   addCopyButtonsToCodeBlocks,
   MarkdownProcessorPipeline,
   createChatResetComment,
+  createKeybindingHintDecoration,
 } from './utils';
 import { COMMAND_COPY_CODE_SNIPPET_FROM_QUICK_CHAT } from './constants';
 
@@ -307,6 +309,40 @@ describe('Quick Chat Utils', () => {
 
       expect(processor).toHaveBeenCalledWith('test');
       expect(result).toBe('test processed 3');
+    });
+  });
+
+  describe('createKeybindingHintDecoration', () => {
+    let mockCreateTextEditorDecorationType: jest.Mock;
+
+    beforeEach(() => {
+      jest.resetAllMocks();
+      mockCreateTextEditorDecorationType = jest.fn().mockReturnValue({});
+      (vscode.window.createTextEditorDecorationType as jest.Mock).mockImplementation(
+        mockCreateTextEditorDecorationType,
+      );
+    });
+
+    afterEach(() => jest.restoreAllMocks());
+
+    it.each`
+      isOSX    | expectedContentText         | description
+      ${false} | ${'(Alt+C) Duo Quick Chat'} | ${'non-macOS'}
+      ${true}  | ${'⌥C Duo Quick Chat'}      | ${'macOS'}
+    `('should create correct decoration for $description', ({ isOSX, expectedContentText }) => {
+      jest.mocked(constants).IS_OSX = isOSX;
+
+      createKeybindingHintDecoration();
+
+      expect(mockCreateTextEditorDecorationType).toHaveBeenCalledWith({
+        before: {
+          contentText: expectedContentText,
+          margin: '0 0 0 2ch',
+          color: new vscode.ThemeColor('editorHint.foreground'),
+          fontStyle: 'normal',
+          textDecoration: 'none; filter: opacity(0.34);',
+        },
+      });
     });
   });
 });
