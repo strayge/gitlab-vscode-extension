@@ -1,4 +1,5 @@
 import vscode from 'vscode';
+import { IS_OSX } from '../constants';
 import { COMMAND_COPY_CODE_SNIPPET_FROM_QUICK_CHAT } from './constants';
 
 const COMMENT_LOADING_CONTEXT = 'duoCommentLoading';
@@ -126,3 +127,14 @@ export const addCopyButtonsToCodeBlocks: MarkdownProcessor = markdown => {
 
   return updatedMarkdown;
 };
+
+export const createKeybindingHintDecoration = () =>
+  vscode.window.createTextEditorDecorationType({
+    before: {
+      contentText: IS_OSX ? '⌥C Duo Quick Chat' : '(Alt+C) Duo Quick Chat',
+      margin: '0 0 0 2ch', // Add left margin
+      color: new vscode.ThemeColor('editorHint.foreground'),
+      fontStyle: 'normal',
+      textDecoration: 'none; filter: opacity(0.34);',
+    },
+  });

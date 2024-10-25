@@ -284,6 +284,11 @@
           "description": "Enable GitLab Duo Chat assistant",
           "type": "boolean",
           "default": true
+        },
+        "gitlab.keybindingHints.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable keybinding hints for GitLab Duo"
         }
       }
     },

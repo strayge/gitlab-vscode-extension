@@ -2,6 +2,7 @@ import vscode from 'vscode';
 import { v4 as uuidv4 } from 'uuid';
 import { log } from '../log';
 import { AiCompletionResponseMessageType } from '../api/graphql/ai_completion_response_channel';
+import { CONFIG_NAMESPACE } from '../constants';
 import { GitLabPlatformManagerForChat } from '../chat/get_platform_manager_for_chat';
 import { GitLabChatApi, AiActionResponseType } from '../chat/gitlab_chat_api';
 import { getActiveFileContext } from '../chat/gitlab_chat_file_context';
@@ -20,6 +21,7 @@ import {
   addCopyButtonsToCodeBlocks,
   MarkdownProcessorPipeline,
   COMMENT_CONTROLLER_ID,
+  createKeybindingHintDecoration,
 } from './utils';
 import { COMMAND_COPY_CODE_SNIPPET_FROM_QUICK_CHAT } from './constants';
 
@@ -40,6 +42,11 @@ export class QuickChat {
 
   #disposables: vscode.Disposable[] = [];
 
+  #keybindingHintDecoration: vscode.TextEditorDecorationType | null = null;
+
+  #isKeybindingHintEnabled: vscode.WorkspaceConfiguration =
+    vscode.workspace.getConfiguration(CONFIG_NAMESPACE)?.keybindingHints?.enabled;
+
   constructor(manager: GitLabPlatformManagerForChat, aiContextManager: AIContextManager) {
     this.#api = new GitLabChatApi(manager, [], aiContextManager);
     this.#commentController = createCommentController();
@@ -56,6 +63,12 @@ export class QuickChat {
 
       vscode.window.onDidChangeTextEditorSelection(event => {
         this.#updateThreadLabel(event);
+        this.#updateKeybindingHint(event.textEditor);
+      }),
+
+      vscode.workspace.onDidChangeConfiguration(() => {
+        this.#isKeybindingHintEnabled =
+          vscode.workspace.getConfiguration(CONFIG_NAMESPACE)?.keybindingHints?.enabled;
       }),
     );
   }
@@ -204,6 +217,19 @@ export class QuickChat {
 
       this.#thread.label = newText;
     }
+  }
+
+  #updateKeybindingHint(editor: vscode.TextEditor) {
+    this.#keybindingHintDecoration?.dispose();
+
+    const isKeybindingHintEnabled = this.#isKeybindingHintEnabled;
+    const position = editor.selection.active;
+    const currentLine = editor.document.lineAt(position.line);
+
+    if (!isKeybindingHintEnabled || !currentLine?.isEmptyOrWhitespace) return;
+
+    this.#keybindingHintDecoration = createKeybindingHintDecoration();
+    editor.setDecorations(this.#keybindingHintDecoration, [editor.selection]);
   }
 
   dispose() {
