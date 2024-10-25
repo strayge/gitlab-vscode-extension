@@ -18,6 +18,9 @@ const PUBLIC_VISIBILITY_ITEM: VisibilityItem = {
   description: 'The snippet can be accessed without any authentication.',
 };
 
+export const SNIPPET_PRIVACY_TEXT = 'Select privacy level';
+export const SNIPPET_SOURCE_TEXT = 'Select snippet source';
+
 export const VISIBILITY_OPTIONS = [PRIVATE_VISIBILITY_ITEM, PUBLIC_VISIBILITY_ITEM];
 
 const contextOptions = [
@@ -73,10 +76,14 @@ export const createSnippet: ProjectCommand = async projectInRepository => {
     await vscode.window.showInformationMessage('GitLab Workflow: No open file.');
     return;
   }
-  const visibility = await vscode.window.showQuickPick(VISIBILITY_OPTIONS);
+  const visibility = await vscode.window.showQuickPick(VISIBILITY_OPTIONS, {
+    placeHolder: SNIPPET_PRIVACY_TEXT,
+  });
   if (!visibility) return;
 
-  const context = await vscode.window.showQuickPick(contextOptions);
+  const context = await vscode.window.showQuickPick(contextOptions, {
+    placeHolder: SNIPPET_SOURCE_TEXT,
+  });
   if (!context) return;
 
   await uploadSnippet(editor, visibility.type, context.type, projectInRepository);
