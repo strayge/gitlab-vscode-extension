@@ -6,3 +6,7 @@ export const VS_COMMANDS = {
   MARKDOWN_SHOW_PREVIEW: 'markdown.showPreview',
   OPEN_SETTINGS: 'workbench.action.openSettings',
 };
+
+export const USER_COMMANDS = {
+  AUTHENTICATE: 'gl.authenticate',
+};

@@ -3,8 +3,10 @@ export const CODE_SUGGESTIONS_ENABLED =
 export const CODE_SUGGESTIONS_DISABLED =
   '$(gitlab-code-suggestions-disabled) GitLab Duo Code Suggestions: Disabled';
 export const CODE_SUGGESTIONS_DESCRIPTION = 'Code completion + generation';
+export const DUO_UNAVAILABLE = '$(gitlab-code-suggestions-disabled) Duo unavailable';
 export const DUO_CHAT_ENABLED = '$(gitlab-duo-chat-enabled) GitLab Duo Chat: Enabled';
 export const DUO_CHAT_DISABLED = '$(gitlab-duo-chat-disabled) GitLab Duo Chat: Disabled';
+export const NOT_AUTHENTICATED = 'Please sign in to GitLab';
 export const ENABLE_CODE_SUGGESTIONS = 'Enable Code Suggestions';
 export const DISABLE_CODE_SUGGESTIONS = 'Disable Code Suggestions';
 export const DUO_SETTINGS = 'Duo Settings';

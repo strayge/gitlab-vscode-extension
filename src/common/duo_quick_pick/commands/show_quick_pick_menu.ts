@@ -8,6 +8,7 @@ import {
   generateCodeSuggestionsToggleItem,
   generateCodeSuggestionsLangToggleItem,
   generateQuickPickItem,
+  generateDuoUnavailableStatusItem,
 } from '../utils';
 import {
   CODE_SUGGESTIONS_DISABLED_NOTIFICATION,
@@ -58,23 +59,38 @@ export const showDuoQuickPickMenu = async ({
 }: {
   stateManager: CodeSuggestionsStateManager;
 }) => {
+  const statusItems: vscode.QuickPickItem[] = [];
+  const toggleItems: vscode.QuickPickItem[] = [];
   const codeSuggestionsEnabled = !stateManager.isDisabledByUser();
-  const separatorItem = { label: '', kind: vscode.QuickPickItemKind.Separator };
+  const isMissingAccount = stateManager.isMissingAccount();
   const codeSuggestionsStatusItem = generateCodeSuggestionsStatusItem(codeSuggestionsEnabled);
   const duoChatStatusItem = generateDuoChatStatusItem();
+  const [duoUnavaiableStatusItem, duoUnavailableAction] = generateDuoUnavailableStatusItem(
+    stateManager.getVisibleState(),
+  );
   const codeSuggestionsToggleItem = generateCodeSuggestionsToggleItem(codeSuggestionsEnabled);
   const codeSuggestionsLanguageToggleItem =
     generateCodeSuggestionsLangToggleItem(codeSuggestionsEnabled);
+  if (!isMissingAccount) {
+    statusItems.push(codeSuggestionsStatusItem, duoChatStatusItem);
+    toggleItems.push(
+      ...[
+        ...(codeSuggestionsLanguageToggleItem ? [codeSuggestionsLanguageToggleItem] : []),
+        codeSuggestionsToggleItem,
+      ],
+    );
+  } else {
+    statusItems.push(duoUnavaiableStatusItem);
+  }
+  const separatorItem = { label: '', kind: vscode.QuickPickItemKind.Separator };
   const duoSettingsItem = generateQuickPickItem(DUO_SETTINGS);
   const documentationItem = generateQuickPickItem(DOCUMENTATION);
   const gitlabForumItem = generateQuickPickItem(GITLAB_FORUM, GITLAB_FORUM_DESCRIPTION);
   const quickPick = vscode.window.createQuickPick();
   const quickPickItems = [
-    codeSuggestionsStatusItem,
-    duoChatStatusItem,
+    ...statusItems,
     separatorItem,
-    ...(codeSuggestionsLanguageToggleItem ? [codeSuggestionsLanguageToggleItem] : []),
-    codeSuggestionsToggleItem,
+    ...toggleItems,
     separatorItem,
     duoSettingsItem,
     documentationItem,
@@ -93,6 +109,9 @@ export const showDuoQuickPickMenu = async ({
         break;
       case codeSuggestionsToggleItem:
         await toggleCodeSuggestions();
+        break;
+      case duoUnavaiableStatusItem:
+        await duoUnavailableAction();
         break;
       case codeSuggestionsLanguageToggleItem:
         await toggleCodeSuggestionsForLanguage();

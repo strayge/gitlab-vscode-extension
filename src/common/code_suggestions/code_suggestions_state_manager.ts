@@ -147,6 +147,10 @@ export class CodeSuggestionsStateManager {
     return this.#userDisabledPolicy.engaged;
   }
 
+  isMissingAccount() {
+    return this.#missingAccountPolicy.engaged;
+  }
+
   /** isActive indicates whether the suggestions are on and suggestion requests are being sent to the API */
   isActive() {
     const noPoliciesEngaged = this.#policies.every(p => !p.engaged);
