@@ -304,7 +304,7 @@
         "category": "GitLab"
       },
       {
-        "command": "gl.showDuoWorkflowWebview",
+        "command": "gl.webview.duo-workflow.show",
         "title": "Show Duo Workflow",
         "category": "GitLab"
       },
@@ -322,7 +322,7 @@
     "menus": {
       "commandPalette": [
         {
-          "command": "gl.showDuoWorkflowWebview",
+          "command": "gl.webview.duo-workflow.show",
           "when": "gitlab.featureFlags.duo_workflow"
         },
         {
