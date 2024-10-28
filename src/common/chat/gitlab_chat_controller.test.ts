@@ -2,6 +2,7 @@ import * as vscode from 'vscode';
 import { AIContextCategory, AIContextItem } from '@gitlab-org/gitlab-lsp';
 import { AiCompletionResponseMessageType } from '../api/graphql/ai_completion_response_channel';
 import { createFakePartial } from '../test_utils/create_fake_partial';
+import { handleError } from '../errors/handle_error';
 import { GitLabChatController } from './gitlab_chat_controller';
 import { GitLabEnvironment, GitLabPlatformManagerForChat } from './get_platform_manager_for_chat';
 import { GitLabChatRecord } from './gitlab_chat_record';
@@ -9,6 +10,8 @@ import { GitLabChatView } from './gitlab_chat_view';
 import { SubmitFeedbackParams, submitFeedback } from './utils/submit_feedback';
 import { SPECIAL_MESSAGES } from './constants';
 import { AIContextManager } from './ai_context_manager';
+
+jest.mock('../errors/handle_error');
 
 const apiMock = {
   processNewUserPrompt: jest.fn(),
@@ -177,8 +180,14 @@ describe('GitLabChatController', () => {
 
         await controller.processNewUserRecord(userRecord);
 
-        expect(userRecord.errors).toStrictEqual(['API error: testError']);
-        expect(vscode.window.showErrorMessage).toHaveBeenCalledWith('API error: testError');
+        expect(userRecord.errors).toStrictEqual([
+          'Failed to send the chat message to the API: testError',
+        ]);
+        expect(handleError).toHaveBeenCalledWith(
+          expect.objectContaining({
+            message: 'Failed to send the chat message to the API: testError',
+          }),
+        );
       });
     });
 
