@@ -5,6 +5,7 @@ import { gte } from 'semver';
 import { log } from '../log';
 import { AiCompletionResponseMessageType } from '../api/graphql/ai_completion_response_channel';
 import { versionRequest } from '../gitlab/check_version';
+import { handleError } from '../errors/handle_error';
 import { GitLabChatRecord } from './gitlab_chat_record';
 import { GitLabChatView, ViewEmittedMessage } from './gitlab_chat_view';
 import { GitLabChatApi } from './gitlab_chat_api';
@@ -163,10 +164,20 @@ export class GitLabChatController implements vscode.WebviewViewProvider {
     if (!record.content) return;
 
     await this.#view.show();
-    await this.#sendNewPrompt(record);
-
-    if (record.errors.length > 0) {
-      await vscode.window.showErrorMessage(record.errors[0]);
+    try {
+      const actionResponse = await this.#api.processNewUserPrompt(
+        record.content,
+        record.id,
+        record.context?.currentFile,
+        record.extras?.contextItems,
+      );
+      record.update(actionResponse.aiAction);
+    } catch (err) {
+      const apiResponseMessage = err.response?.errors?.[0]?.message ?? err.message;
+      const userMessage = `Failed to send the chat message to the API: ${apiResponseMessage}`;
+      record.update({ errors: [userMessage] });
+      log.error(err);
+      handleError(new Error(userMessage));
       return;
     }
 
@@ -238,22 +249,6 @@ export class GitLabChatController implements vscode.WebviewViewProvider {
   async #addToChat(record: GitLabChatRecord) {
     this.chatHistory.push(record);
     await this.#view.addRecord(record);
-  }
-
-  async #sendNewPrompt(record: GitLabChatRecord) {
-    if (!record.content) throw new Error('Trying to send prompt without content.');
-
-    try {
-      const actionResponse = await this.#api.processNewUserPrompt(
-        record.content,
-        record.id,
-        record.context?.currentFile,
-        record.extras?.contextItems,
-      );
-      record.update(actionResponse.aiAction);
-    } catch (err) {
-      record.update({ errors: [`API error: ${err.response.errors[0].message}`] });
-    }
   }
 
   async #refreshRecord(record: GitLabChatRecord) {
