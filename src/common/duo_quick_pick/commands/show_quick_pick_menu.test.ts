@@ -1,11 +1,15 @@
 import vscode from 'vscode';
-import { CodeSuggestionsStateManager } from '../../code_suggestions/code_suggestions_state_manager';
+import {
+  CodeSuggestionsStateManager,
+  VisibleCodeSuggestionsState,
+} from '../../code_suggestions/code_suggestions_state_manager';
 import { COMMAND_OPEN_GITLAB_CHAT } from '../../chat/commands/open_gitlab_chat';
 import { COMMAND_TOGGLE_CODE_SUGGESTIONS } from '../../code_suggestions/commands/toggle';
 import { COMMAND_TOGGLE_CODE_SUGGESTIONS_FOR_LANGUAGE } from '../../code_suggestions/commands/toggle_language';
 import { createFakePartial } from '../../test_utils/create_fake_partial';
 import { createFakeWorkspaceConfiguration } from '../../test_utils/vscode_fakes';
 import * as utils from '../utils';
+import { USER_COMMANDS } from '../../command_names';
 import { showDuoQuickPickMenu } from './show_quick_pick_menu';
 
 describe('show duo quick pick menu command', () => {
@@ -14,6 +18,10 @@ describe('show duo quick pick menu command', () => {
   const duoChatLabel = '$(gitlab-duo-chat-enabled) GitLab Duo Chat: Enabled';
 
   const findItemByLabel = (label: string) => mockQuickPick.items.find(i => i.label === label);
+
+  const findAnyItemByLabels = (labels: string[]) =>
+    mockQuickPick.items.find(i => labels.find(label => label === i.label));
+
   const selectItemByLabel = async (label: string) => {
     const item = findItemByLabel(label);
     if (!item) return;
@@ -22,9 +30,22 @@ describe('show duo quick pick menu command', () => {
     await selectionCallback([item]);
   };
 
-  const setupTest = (isDisabledByUser = false) => {
+  const defaultTestSetup = {
+    isDisabledByUser: false,
+    isMissingAccount: false,
+    visibleState: VisibleCodeSuggestionsState.READY as VisibleCodeSuggestionsState,
+  };
+  type TestSetup = typeof defaultTestSetup;
+
+  const setupTest = (testSetup: Partial<TestSetup> = {}) => {
+    const { isDisabledByUser, isMissingAccount, visibleState } = {
+      ...defaultTestSetup,
+      ...testSetup,
+    };
     mockStateManager = createFakePartial<CodeSuggestionsStateManager>({
       isDisabledByUser: jest.fn().mockReturnValue(isDisabledByUser),
+      isMissingAccount: jest.fn().mockReturnValue(isMissingAccount),
+      getVisibleState: jest.fn().mockReturnValue(visibleState),
     });
 
     mockQuickPick = createFakePartial<vscode.QuickPick<vscode.QuickPickItem>>({
@@ -152,7 +173,7 @@ describe('show duo quick pick menu command', () => {
   });
 
   it('should show information message when code suggestions is disabled', async () => {
-    setupTest(true);
+    setupTest({ isDisabledByUser: true });
     await showDuoQuickPickMenu({ stateManager: mockStateManager });
 
     await selectItemByLabel(
@@ -174,6 +195,40 @@ describe('show duo quick pick menu command', () => {
     expect(vscode.window.showInformationMessage).toHaveBeenCalledWith(
       'No active editor. Open a file to use Duo Code Suggestions.',
     );
+  });
+
+  describe('QuickPickitems when missing account', () => {
+    beforeEach(async () => {
+      setupTest({ isMissingAccount: true, visibleState: VisibleCodeSuggestionsState.NO_ACCOUNT });
+      await showDuoQuickPickMenu({ stateManager: mockStateManager });
+    });
+
+    it('should show "Duo unavailable" item', () => {
+      const duoUnavailableItem = findItemByLabel(
+        '$(gitlab-code-suggestions-disabled) Duo unavailable',
+      );
+      expect(duoUnavailableItem).toBeDefined();
+      expect(duoUnavailableItem?.description).toBe('Please sign in to GitLab');
+    });
+
+    it('should not show Code Suggestions status item', () => {
+      const codeSuggestionsItem = findAnyItemByLabels([
+        '$(gitlab-code-suggestions-enabled) GitLab Duo Code Suggestions: Enabled',
+        '$(gitlab-code-suggestions-disabled) GitLab Duo Code Suggestions: Disabled',
+      ]);
+      expect(codeSuggestionsItem).toBeUndefined();
+    });
+
+    it('should not show Code Suggestions toggle item', () => {
+      const toggleItem = findItemByLabel('Disable Code Suggestions');
+      expect(toggleItem).toBeUndefined();
+    });
+
+    it('should handle selection of the Duo unavailable item', async () => {
+      await selectItemByLabel('$(gitlab-code-suggestions-disabled) Duo unavailable');
+      expect(vscode.commands.executeCommand).toHaveBeenCalledWith(USER_COMMANDS.AUTHENTICATE);
+      expect(mockQuickPick.hide).toHaveBeenCalled();
+    });
   });
 
   describe('code suggestions language toggle', () => {

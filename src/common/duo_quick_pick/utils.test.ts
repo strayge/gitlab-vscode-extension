@@ -5,12 +5,15 @@ import {
 } from '../utils/extension_configuration';
 import { createFakeWorkspaceConfiguration } from '../test_utils/vscode_fakes';
 import { createFakePartial } from '../test_utils/create_fake_partial';
+import { VisibleCodeSuggestionsState } from '../code_suggestions/code_suggestions_state_manager';
+import { USER_COMMANDS } from '../command_names';
 import {
   generateCodeSuggestionsStatusItem,
   generateDuoChatStatusItem,
   generateCodeSuggestionsToggleItem,
   generateCodeSuggestionsLangToggleItem,
   generateQuickPickItem,
+  generateDuoUnavailableStatusItem,
 } from './utils';
 import {
   CODE_SUGGESTIONS_ENABLED,
@@ -20,6 +23,7 @@ import {
   DUO_CHAT_DISABLED,
   ENABLE_CODE_SUGGESTIONS,
   DISABLE_CODE_SUGGESTIONS,
+  DUO_UNAVAILABLE,
 } from './constants';
 
 jest.mock('../utils/extension_configuration');
@@ -37,6 +41,31 @@ describe('Quick Pick Utils', () => {
       const description = 'some description';
       const result = generateQuickPickItem(label, description);
       expect(result).toEqual({ label, description });
+    });
+  });
+
+  describe('generateDuoUnavailableStatusItem', () => {
+    it('should generate a QuickPickItem with a label and description for Duo unavailable', () => {
+      const description = 'Please sign in to GitLab';
+      const result = generateDuoUnavailableStatusItem(VisibleCodeSuggestionsState.NO_ACCOUNT);
+      expect(result[0]).toEqual({ label: DUO_UNAVAILABLE, description });
+      expect(result[1]).toBeInstanceOf(Function);
+    });
+
+    it('should return a function that calls authenticateUser for NO_ACCOUNT state', () => {
+      const [, action] = generateDuoUnavailableStatusItem(VisibleCodeSuggestionsState.NO_ACCOUNT);
+      const authenticateUserMock = jest.fn();
+      jest.spyOn(vscode.commands, 'executeCommand').mockImplementation(authenticateUserMock);
+
+      action();
+
+      expect(authenticateUserMock).toHaveBeenCalledWith(USER_COMMANDS.AUTHENTICATE);
+    });
+
+    it('should return an empty function for other states', () => {
+      const [, action] = generateDuoUnavailableStatusItem(VisibleCodeSuggestionsState.ERROR);
+      expect(action).toBeInstanceOf(Function);
+      expect(action()).toBeUndefined();
     });
   });
 

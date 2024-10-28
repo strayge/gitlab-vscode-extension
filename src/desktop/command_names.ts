@@ -1,5 +1,5 @@
 import { COMMAND_RUN_SECURITY_SCAN } from '../common/security_scans/run_security_scan';
-
+import { USER_COMMANDS as COMMON_USER_COMMANDS } from '../common/command_names';
 /*
   Commands that can be triggered from the command palette or context menus.
   These commands must be exactly the same as the contributed commands in package.json.
@@ -58,7 +58,7 @@ export const USER_COMMANDS = {
   CANCEL_JOB: 'gl.cancelJob',
   RETRY_FAILED_PIPELINE_JOBS: 'gl.retryFailedPipelineJobs',
   CANCEL_PIPELINE: 'gl.cancelPipeline',
-  AUTHENTICATE: 'gl.authenticate',
+  AUTHENTICATE: COMMON_USER_COMMANDS.AUTHENTICATE,
   VIEW_SECURITY_FINDING: 'gl.viewSecurityFinding',
   RESTART_LANGUAGE_SERVER: 'gl.restartLanguageServer',
   SHOW_DUO_WORKFLOW_WEBVIEW: 'gl.showDuoWorkflowWebview',

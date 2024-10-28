@@ -1,14 +1,18 @@
-import vscode from 'vscode';
+import vscode, { QuickPickItem } from 'vscode';
 import { CONFIG_NAMESPACE } from '../constants';
 import { getDuoCodeSuggestionsConfiguration } from '../utils/extension_configuration';
+import { VisibleCodeSuggestionsState } from '../code_suggestions/code_suggestions_state_manager';
+import { USER_COMMANDS } from '../command_names';
 import {
   CODE_SUGGESTIONS_ENABLED,
   CODE_SUGGESTIONS_DISABLED,
   CODE_SUGGESTIONS_DESCRIPTION,
+  DUO_UNAVAILABLE,
   DUO_CHAT_ENABLED,
   DUO_CHAT_DISABLED,
   ENABLE_CODE_SUGGESTIONS,
   DISABLE_CODE_SUGGESTIONS,
+  NOT_AUTHENTICATED,
 } from './constants';
 
 export const generateQuickPickItem = (
@@ -39,6 +43,19 @@ export const generateCodeSuggestionsStatusItem = (
   }
   const label = isEnabled ? CODE_SUGGESTIONS_ENABLED : CODE_SUGGESTIONS_DISABLED;
   return generateQuickPickItem(label, CODE_SUGGESTIONS_DESCRIPTION);
+};
+
+const authenticateUser = () => vscode.commands.executeCommand(USER_COMMANDS.AUTHENTICATE);
+
+export const generateDuoUnavailableStatusItem = (
+  state: VisibleCodeSuggestionsState,
+): [QuickPickItem, () => void] => {
+  switch (state) {
+    case VisibleCodeSuggestionsState.NO_ACCOUNT:
+      return [generateQuickPickItem(DUO_UNAVAILABLE, NOT_AUTHENTICATED), () => authenticateUser()];
+    default:
+      return [generateQuickPickItem(DUO_UNAVAILABLE), () => {}];
+  }
 };
 
 export const generateDuoChatStatusItem = (): vscode.QuickPickItem => {
