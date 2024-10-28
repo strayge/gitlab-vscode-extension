@@ -26,8 +26,10 @@
 
   --glDuoChat-border-radius: 2px;
   --glDuoChat-feedback-alert-color: #333238;
-  --gl-feedback-danger-icon-color: var(--vscode-errorForeground);
-  --gl-alert-danger-title-color: var(--vscode-errorForeground);
+  --glDuoChat-error-foreground: var(--vscode-editorError-foreground);
+
+  --gl-feedback-danger-icon-color: var(--glDuoChat-error-foreground);
+  --gl-alert-danger-title-color: var(--glDuoChat-error-foreground);
 
   --gl-background-color-overlap: rgb(
     from var(--vscode-badge-background) r g b / 1
@@ -126,6 +128,23 @@ a,
 .gl-alert-body {
   color: var(--glDuoChat-feedback-alert-color);
 }
+
+.duo-chat-message-with-error {
+  color: var(--glDuoChat-error-foreground) !important;
+  border-color: var(--glDuoChat-error-foreground) !important;
+  border-style: solid !important;
+  background: var(--vscode-editor-background);
+
+  .error-icon {
+    border-color: var(--glDuoChat-error-foreground);
+    --glDuoChat-icon-foreground: var(--glDuoChat-error-foreground);
+  }
+  a {
+    color: inherit;
+    text-decoration: underline;
+  }
+} 
+
 .gl-token {
   color: var(--glDuoChat-token-foreground);
   background-color: var(--glDuoChat-token-background);
