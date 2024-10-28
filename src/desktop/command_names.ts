@@ -61,7 +61,7 @@ export const USER_COMMANDS = {
   AUTHENTICATE: COMMON_USER_COMMANDS.AUTHENTICATE,
   VIEW_SECURITY_FINDING: 'gl.viewSecurityFinding',
   RESTART_LANGUAGE_SERVER: 'gl.restartLanguageServer',
-  SHOW_DUO_WORKFLOW_WEBVIEW: 'gl.showDuoWorkflowWebview',
+  SHOW_DUO_WORKFLOW_WEBVIEW: 'gl.webview.duo-workflow.show',
   RUN_SECURITY_SCAN: COMMAND_RUN_SECURITY_SCAN,
   PUBLISH_TO_GITLAB: 'gl.publishToGitLab',
 };

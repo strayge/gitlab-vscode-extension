@@ -1,11 +1,13 @@
 import * as vscode from 'vscode';
 import { getWebviewContent } from './get_ls_webview_content';
+import { applyMiddleware, WebviewContainerMiddleware } from './middleware';
 
 type WebviewControllerProps = {
   viewId: string;
   url: URL;
   title: string;
   description?: string;
+  middlewares?: WebviewContainerMiddleware[];
 };
 
 export class LsWebviewController implements vscode.WebviewViewProvider {
@@ -17,10 +19,13 @@ export class LsWebviewController implements vscode.WebviewViewProvider {
 
   #view: vscode.WebviewView | undefined;
 
-  constructor({ viewId, url, title }: WebviewControllerProps) {
+  #middlewares: WebviewContainerMiddleware[];
+
+  constructor({ viewId, url, title, middlewares }: WebviewControllerProps) {
     this.#viewId = viewId;
     this.#url = url;
     this.#title = title;
+    this.#middlewares = middlewares ?? [];
   }
 
   async resolveWebviewView(webviewView: vscode.WebviewView): Promise<void> {
@@ -32,6 +37,10 @@ export class LsWebviewController implements vscode.WebviewViewProvider {
     this.#view.title = this.#title;
 
     this.#view.webview.html = getWebviewContent(this.#url, this.#view.title);
+
+    if (this.#middlewares.length > 0) {
+      applyMiddleware(this.#view, this.#middlewares);
+    }
   }
 
   async show() {
