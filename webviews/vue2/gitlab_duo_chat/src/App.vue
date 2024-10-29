@@ -111,6 +111,7 @@ export default {
         case 'contextCategoriesResult': {
           const categoryDisplayData = [
             { label: 'Files', value: 'file', icon: 'document' },
+            { label: 'Local Git', value: 'local_git', icon: 'git' },
             { label: 'Issues', value: 'issue', icon: 'issues' },
             { label: 'Merge Requests', value: 'merge_request', icon: 'merge-request' },
           ];
@@ -236,6 +237,13 @@ export default {
         item,
       });
     },
+    onGetContextItemContent({ contextItem, messageId }) {
+      window.vsCodeApi.postMessage({
+        eventType: 'contextItemGetContent',
+        item: contextItem,
+        messageId,
+      });
+    },
   },
 };
 </script>
@@ -254,6 +262,7 @@ export default {
     @send-chat-prompt="onSendChatPrompt"
     @track-feedback="onTrackFeedback"
     @insert-code-snippet="onInsertCodeSnippet"
+    @get-context-item-content="onGetContextItemContent"
   >
     <template
       v-if="pinnedContextEnabled"
@@ -272,6 +281,7 @@ export default {
         @remove="onRemoveContextItem"
         @close="onClose"
         @focus-prompt="focusPrompt"
+        @get-context-item-content="onGetContextItemContent"
       />
     </template>
   </gl-duo-chat>

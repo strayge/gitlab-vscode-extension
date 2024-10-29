@@ -1,3 +1,4 @@
+import { AIContextItem } from '@gitlab-org/gitlab-lsp';
 import type { AIContextManager } from './ai_context_manager';
 
 // This is a stub of the AIContextManager to prevent the "Language server manager not initialized" error
@@ -21,6 +22,12 @@ export class AIContextManagerWebIde implements AIContextManager {
 
   async getCurrentItems() {
     return [];
+  }
+
+  async getItemWithContent(item: AIContextItem): Promise<AIContextItem> {
+    throw new Error(
+      `AIContextManagerWebIde::getItemWithContent is not yet implemented. Failed to get item "${item.id}"`,
+    );
   }
 
   async getAvailableCategories() {

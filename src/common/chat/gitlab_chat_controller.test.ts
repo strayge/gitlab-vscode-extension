@@ -717,5 +717,85 @@ describe('GitLabChatController', () => {
         expect(viewMock.setContextItemSearchResults).toHaveBeenCalledWith(results);
       });
     });
+    describe('contextItemGetContent', () => {
+      let contextItem: AIContextItem;
+      let hydratedContextItem: AIContextItem;
+      beforeEach(() => {
+        aiContextManager.getCurrentItems = jest.fn().mockResolvedValue([contextItem]);
+        aiContextManager.getItemWithContent = jest.fn().mockResolvedValue(hydratedContextItem);
+        vscode.window.showWarningMessage = jest.fn();
+        viewMock.setCurrentContextItems = jest.fn();
+
+        contextItem = {
+          id: '1',
+          category: 'file',
+          content: undefined,
+          metadata: {
+            title: 'title',
+            enabled: true,
+            subType: 'open_tab',
+          },
+        };
+        hydratedContextItem = {
+          ...contextItem,
+          content: 'water',
+        };
+      });
+
+      it('calls aiContextManager.getContent with correct parameters', async () => {
+        await controller.viewMessageHandler({
+          eventType: 'contextItemGetContent',
+          item: contextItem,
+          messageId: undefined,
+        });
+
+        expect(aiContextManager.getItemWithContent).toHaveBeenCalledWith(contextItem);
+      });
+
+      describe('when there is no messageId', () => {
+        it('updates selected context items in the view with the hydrated context item', async () => {
+          await controller.viewMessageHandler({
+            eventType: 'contextItemGetContent',
+            item: contextItem,
+            messageId: undefined,
+          });
+
+          expect(viewMock.setCurrentContextItems).toHaveBeenCalledWith([hydratedContextItem]);
+        });
+      });
+
+      describe('when there is a messageId', () => {
+        it('updates expected chat record in the view with the hydrated context item', async () => {
+          const userRecord = new GitLabChatRecord({
+            role: 'user',
+            content: 'ping',
+            extras: {
+              sources: [],
+              contextItems: [contextItem],
+            },
+          });
+          controller.chatHistory.push(
+            userRecord,
+            new GitLabChatRecord({ role: 'assistant', content: 'pong' }),
+          );
+
+          await controller.viewMessageHandler({
+            eventType: 'contextItemGetContent',
+            item: contextItem,
+            messageId: userRecord.id,
+          });
+
+          expect(viewMock.addRecord).toHaveBeenNthCalledWith(
+            1,
+            expect.objectContaining({
+              id: userRecord.id,
+              extras: expect.objectContaining({
+                contextItems: [hydratedContextItem],
+              }),
+            }),
+          );
+        });
+      });
+    });
   });
 });

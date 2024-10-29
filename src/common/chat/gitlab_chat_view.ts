@@ -111,6 +111,12 @@ interface ContextItemRemovedMessage {
   item: AIContextItem;
 }
 
+interface ContextItemGetContent {
+  eventType: 'contextItemGetContent';
+  item: AIContextItem;
+  messageId?: string;
+}
+
 interface WebViewInitialStateInterface {
   slashCommands: GitlabChatSlashCommand[];
 }
@@ -123,7 +129,8 @@ export type ViewEmittedMessage =
   | CancelPromptMessage
   | ContextItemSearchQueryMessage
   | ContextItemAddedMessage
-  | ContextItemRemovedMessage;
+  | ContextItemRemovedMessage
+  | ContextItemGetContent;
 
 export class GitLabChatView {
   #context: vscode.ExtensionContext;
