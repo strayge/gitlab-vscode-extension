@@ -263,7 +263,10 @@ describe('QuickChat', () => {
     beforeEach(() => {
       mockEditor = createFakePartial<vscode.TextEditor>({
         selection: createFakePartial<vscode.Selection>({ active: new vscode.Position(0, 0) }),
-        document: { lineAt: jest.fn().mockReturnValue({ isEmptyOrWhitespace: true }) },
+        document: createFakePartial<vscode.TextDocument>({
+          lineAt: jest.fn().mockReturnValue({ isEmptyOrWhitespace: true }),
+          uri: vscode.Uri.file('/test/file.ts'), // Default to a file URI
+        }),
         setDecorations: jest.fn(),
       });
 
@@ -299,6 +302,22 @@ describe('QuickChat', () => {
 
     it('does not show hint on non-empty lines', async () => {
       mockEditor.document.lineAt = jest.fn().mockReturnValue({ isEmptyOrWhitespace: false });
+      await triggerSelectionChange();
+
+      expect(utils.createKeybindingHintDecoration).not.toHaveBeenCalled();
+      expect(mockEditor.setDecorations).not.toHaveBeenCalled();
+    });
+
+    it('does not show hint for non-file documents', async () => {
+      mockEditor = createFakePartial<vscode.TextEditor>({
+        selection: createFakePartial<vscode.Selection>({ active: new vscode.Position(0, 0) }),
+        document: createFakePartial<vscode.TextDocument>({
+          lineAt: jest.fn().mockReturnValue({ isEmptyOrWhitespace: true }),
+          uri: vscode.Uri.parse('output:test'), // Create a non-file URI
+        }),
+        setDecorations: jest.fn(),
+      });
+
       await triggerSelectionChange();
 
       expect(utils.createKeybindingHintDecoration).not.toHaveBeenCalled();

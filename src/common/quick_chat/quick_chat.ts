@@ -225,8 +225,9 @@ export class QuickChat {
     const isKeybindingHintEnabled = this.#isKeybindingHintEnabled;
     const position = editor.selection.active;
     const currentLine = editor.document.lineAt(position.line);
+    const isFile = editor.document.uri.scheme === 'file';
 
-    if (!isKeybindingHintEnabled || !currentLine?.isEmptyOrWhitespace) return;
+    if (!isKeybindingHintEnabled || !currentLine?.isEmptyOrWhitespace || !isFile) return;
 
     this.#keybindingHintDecoration = createKeybindingHintDecoration();
     editor.setDecorations(this.#keybindingHintDecoration, [editor.selection]);
