@@ -12,6 +12,7 @@ const i18n = {
     'How do I clone a repository?',
     'How do I create a template?',
   ],
+  chatPromptPlaceholder: 'Type "/" for slash commands',
 };
 
 export default {
@@ -114,6 +115,7 @@ export default {
             { label: 'Local Git', value: 'local_git', icon: 'git' },
             { label: 'Issues', value: 'issue', icon: 'issues' },
             { label: 'Merge Requests', value: 'merge_request', icon: 'merge-request' },
+            { label: 'Dependencies', value: 'dependency', icon: 'package' },
           ];
           this.contextMenuCategories = categoryDisplayData.filter(category =>
             message.categories.includes(category.value),
@@ -258,6 +260,7 @@ export default {
     :badge-title="null"
     :enable-code-insertion="true"
     :canceled-request-ids="canceledPromptRequestIds"
+    :chat-prompt-placeholder="$options.i18n.chatPromptPlaceholder"
     @chat-cancel="onChatCancel"
     @send-chat-prompt="onSendChatPrompt"
     @track-feedback="onTrackFeedback"
