@@ -1,4 +1,3 @@
-import { browser } from '@wdio/globals';
 import { v4 as uuidv4 } from 'uuid';
 
 /**
@@ -14,17 +13,4 @@ const generateRandomString = length => {
   return randomString.slice(0, Number(length));
 };
 
-const waitForEditorTab = async (editorView, filename) => {
-  await browser.waitUntil(
-    async () => {
-      const openTabs = await editorView.getOpenEditorTitles();
-      return openTabs.includes(filename);
-    },
-    {
-      timeout: 10000,
-      timeoutMsg: `Tab for ${filename} did not appear.`,
-    },
-  );
-};
-
-export { generateRandomString, waitForEditorTab };
+export { generateRandomString };

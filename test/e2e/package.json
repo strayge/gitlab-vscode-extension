@@ -10,7 +10,7 @@
     "@wdio/spec-reporter": "^8.24.12",
     "allure-commandline": "^2.27.0",
     "uuid": "^9.0.1",
-    "wdio-vscode-service": "^6.0.3"
+    "wdio-vscode-service": "^6.1.2"
   },
   "scripts": {
     "test:e2e": "wdio run ./wdio.conf.js"
