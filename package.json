@@ -375,7 +375,7 @@
     "@gitlab/eslint-plugin": "^20.5.0",
     "@jest/globals": "^29.7.0",
     "@types/jest": "^29.5.14",
-    "@types/lodash": "^4.17.12",
+    "@types/lodash": "^4.17.13",
     "@types/node": "^13.13.52",
     "@types/request-promise": "^4.1.51",
     "@types/semver": "^7.5.8",
