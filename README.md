@@ -14,7 +14,7 @@ The GitLab Workflow extension integrates GitLab into Visual Studio Code. After y
   you can create, retry, or cancel a pipeline.
 - [**View the job output**](#view-the-job-output). View the output of a running or finished job in an editor tab.
 - [**Manage snippets**](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/#create-a-snippet). Create and insert snippets, and create [snippet patches](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/#create-a-patch-file).
-- [**Browse a GitLab repository directly**](#browse-a-repository-without-cloning)
+- [**Browse a GitLab repository directly**](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/remote_urls.html#browse-a-repository-in-read-only-mode)
   in Visual Studio Code without cloning it.
 - [**Auto-complete GitLab CI/CD variables**](#cicd-variable-autocompletion) in your `.gitlab-ci.yml` pipeline file, and any file beginning with `.gitlab-ci` and ending with `.yml` or `.yaml`, like `.gitlab-ci.production.yml`.
 
@@ -147,7 +147,7 @@ You can use [Command Palette](https://code.visualstudio.com/docs/getstarted/user
 - `GitLab: Open Current Project on GitLab`
 - `GitLab: Create New Issue on Current Project`
 - `GitLab: Create New Merge Request on Current Project` - Open the merge request page to create a merge request.
-- `GitLab: Open Remote Repository` - Browse a remote GitLab repository. [Read more](#browse-a-repository-without-cloning).
+- `GitLab: Open Remote Repository` - Browse a remote GitLab repository. [Read more](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/remote_urls.html#browse-a-repository-in-read-only-mode).
 - `GitLab: Open Active File on GitLab`
 - `GitLab: Copy Link to Active File on GitLab`
 - `GitLab: Remove Account from VS Code`
@@ -190,12 +190,6 @@ If you often delete your VS Code storage (such as in Gitpod containers) you can 
 - `GITLAB_WORKFLOW_TOKEN`: personal access token, which you created [during setup](#setup).
 
 The token configured in an environment variable is overridden if you configure a token for the same GitLab instance in the extension.
-
-### Self-signed certificate authority
-
-If your GitLab uses a self-signed CA (certificate authority), please read
-[the SSL setup guide](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/ssl.html)
-and the [settings for self-signed certificates](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/troubleshooting.html#configure-self-signed-certificates)
 
 ## Extension settings
 
@@ -392,21 +386,7 @@ This extension integrates with the built-in Git Extension and allows you to sear
 
 ### Browse a repository without cloning
 
-With this extension, you can browse a GitLab repository without cloning it. While similar to the [GitHub Repositories](https://marketplace.visualstudio.com/items?itemName=github.remotehub) extension, remote GitLab repository browsing is **read-only**.
-
-Prerequisite:
-
-- You have [registered an access token](#setup) for that GitLab instance.
-
-![browse remote repository](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/raw/c8d66e145569749bc05b6b63531eea3dfbb80edb/docs/assets/virtual-workspace.gif)
-
-To open and browse a repository, either:
-
-- Run the **GitLab: Open Remote Repository** command
-- Select _Choose Project_ option.
-- Select GitLab instance, project and branch/tag that you would like to browse
-
-Alternatively, run the **GitLab: Open Remote Repository** command and select `Enter gitlab-remote URL` option or manually add a `gitlab-remote` URL to your [workspace file](https://code.visualstudio.com/docs/editor/multi-root-workspaces#_workspace-file). For information about how to create GitLab remote URL, please see [GitLab remote URL format documentation](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/remote_urls.html)
+See [Browse a repository in read-only mode](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/remote_urls.html#browse-a-repository-in-read-only-mode) in the GitLab documentation.
 
 ## Account management
 
