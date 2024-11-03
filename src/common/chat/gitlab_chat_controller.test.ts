@@ -726,7 +726,7 @@ describe('GitLabChatController', () => {
         vscode.window.showWarningMessage = jest.fn();
         viewMock.setCurrentContextItems = jest.fn();
 
-        contextItem = {
+        contextItem = createFakePartial<AIContextItem>({
           id: '1',
           category: 'file',
           content: undefined,
@@ -735,7 +735,7 @@ describe('GitLabChatController', () => {
             enabled: true,
             subType: 'open_tab',
           },
-        };
+        });
         hydratedContextItem = {
           ...contextItem,
           content: 'water',
