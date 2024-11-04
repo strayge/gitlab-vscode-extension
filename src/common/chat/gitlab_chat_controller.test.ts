@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { AIContextCategory, AIContextItem } from '@gitlab-org/gitlab-lsp';
+import type { AIContextCategory, AIContextItem } from '@gitlab-org/gitlab-lsp';
 import { AiCompletionResponseMessageType } from '../api/graphql/ai_completion_response_channel';
 import { createFakePartial } from '../test_utils/create_fake_partial';
 import { handleError } from '../errors/handle_error';
@@ -350,7 +350,12 @@ describe('GitLabChatController', () => {
           extras: {
             sources: [],
             additionalContext: [
-              { id: '1', category: 'FILE', content: 'file content', metadata: {} },
+              createFakePartial<AIContextItem>({
+                id: '1',
+                category: 'file',
+                content: 'file content',
+                metadata: {},
+              }),
             ],
           },
         };
