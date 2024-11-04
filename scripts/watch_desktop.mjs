@@ -15,6 +15,9 @@ async function main() {
 
   const abortController = new AbortController();
   process.on('exit', () => abortController.abort());
+  ['SIGINT', 'SIGQUIT', 'SIGHUP'].forEach(signal => {
+    process.on(signal, () => abortController.abort());
+  });
 
   watchDesktop(abortController.signal);
   watchWebviews(abortController.signal);
