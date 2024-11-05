@@ -131,9 +131,9 @@ Advanced pipeline actions allow you to view pipeline on GitLab, create a new pip
 
 You can use [Command Palette](https://code.visualstudio.com/docs/getstarted/userinterface#_command-palette) to run the commands.
 
-- `GitLab: Search Project Issues (Supports Filters)`. [Read more](#search-with-filters)
-- `GitLab: Search Project Merge Requests (Supports Filters)`. [Read more](#search-with-filters)
-- `GitLab: Advanced Search (Issues, Merge Requests, Commits, Comments...)`. [Read more](#search-with-advanced-search)
+- `GitLab: Search Project Issues (Supports Filters)`. [Read more](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/#search-issues-and-merge-requests)
+- `GitLab: Search Project Merge Requests (Supports Filters)`. [Read more](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/#search-issues-and-merge-requests)
+- `GitLab: Advanced Search (Issues, Merge Requests, Commits, Comments...)`. [Read more](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/#search-issues-and-merge-requests)
 - `GitLab: Create Snippet` - Create a public, internal, or private snippet from an entire file or selection. [Read more](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/#create-a-snippet).
 - `GitLab: Create Snippet Patch` - Create a `.patch` file from the entire file, or a selection. [Read more](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/#create-a-patch-file)
 - `GitLab: Insert Snippet` - Insert a single-file or multi-file project snippet. [Read more](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/#insert-a-snippet).
@@ -303,43 +303,6 @@ If your current project is a GitLab project, the extension will do the following
 - Fetch pipeline of the last commit and show it on the status bar. Clicking this item will open the pipeline actions menu.
 - Show open MR for current branch and show it on the status bar. Clicking this item will open MR on GitLab.
 - Fetch closing issue of that MR and show it on the status bar. Clicking this item will open Issue on GitLab.
-
-### Search
-
-GitLab Workflow extension provides you two types of search. Search with filters and Advanced Search.
-
-#### Search with filters
-
-It allows users to search issues/MRs against their title and description fields. In the search input, you can type your search term and hit Enter, for example, `Inconsistent line endings for HEX files` or `Pipelines should ignore retried builds`.
-
-It can become more powerful by allowing you to filter issues/MRs by author, assignee, milestone, title etc. Below is the full list of supported filter tokens
-
-| Token     | Description                                                                                                                                                 | Example                                                            |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| title     | Search issues/MRs against their title and description. You don't need to add quotes around multiple words. See [Important notes](#important-notes) section. | discussions refactor                                               |
-| labels    | Comma separated label list for multiple labels.                                                                                                             | `labels: frontend, Discussion, performance`                        |
-| label     | To search with a single label. You can also have multiple `label` tokens.                                                                                   | `label: frontend` or `label:frontend label: Discussion`            |
-| milestone | Milestone title without `%`.                                                                                                                                | `milestone: 9.5`                                                   |
-| scope     | Searches issues/MRs for the given scope. Values can be `created-by-me`, `assigned-to-me` or `all`. Defaults to `created-by-me`.                             | `scope: created-by-me` or `scope: assigned-to-me` or `scope: all`. |
-| author    | Username of the author without `@`.                                                                                                                         | `author: fatihacet`                                                |
-| assignee  | Username of the assignee without `@`.                                                                                                                       | `assignee: timzallmann`                                            |
-
-##### Examples
-
-- `title: new merge request widget author: fatihacet assignee: jschatz1 labels: frontend, performance milestone: 10.5`
-- `title: multiple group page author: annabeldunstone assignee: timzallmann label: frontend`
-
-##### Important notes
-
-- `:` after the token name is necessary. `label :` is not a valid token name and may return parsing error. Hence `label:` should be used. However, space after the token name is optional. Both `label: frontend` and `label:frontend` is valid. This rule is valid for all tokens above.
-- You don't need to add quotes around multiple words for `title` token. `title:"new merge request widget"` may return parsing error. `title: new merge request widget` should be used.
-- You can have `labels` and `label` tokens at the same time. `labels: fronted discussion label: performance` is a valid query and all labels will be included in your search query. It's equal with `labels: fronted discussion performance`. You can also have multiple `label` tokens. `label: frontend label: discussion label: performance` is valid and equals to `labels: fronted discussion performance`.
-
-![Advanced search](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/raw/d0589878829338b64657e592f3451f1dace41cdf/docs/assets/advanced-search.gif)
-
-#### Search with Advanced Search
-
-GitLab provides [Advanced Search feature which is backed by Elasticsearch](https://docs.gitlab.com/ee/integration/advanced_search/elasticsearch.html). Please see [Advanced Search syntax](https://docs.gitlab.com/ee/user/search/advanced_search.html#syntax) for more details.
 
 ### Compare with default branch
 
