@@ -155,7 +155,7 @@ export class GitLabChatController implements vscode.WebviewViewProvider {
         break;
       }
       default:
-        log.warn(`Unhandled chat-webview message`);
+        log.warn(`Unhandled chat-webview message: "${JSON.stringify(message)}"`);
         break;
     }
   }
