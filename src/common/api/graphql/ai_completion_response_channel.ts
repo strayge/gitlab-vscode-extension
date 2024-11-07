@@ -1,6 +1,6 @@
 import { Channel, ChannelEvents } from '@anycable/core';
 import { gql } from 'graphql-request';
-import type { AiAdditionalContext } from '../../chat/gitlab_chat_api';
+import type { AIContextItem } from '@gitlab-org/gitlab-lsp';
 
 type AiCompletionResponseInput = {
   htmlResponse?: boolean;
@@ -86,7 +86,7 @@ export type AiCompletionResponseMessageType = {
   errors: string[];
   extras?: {
     sources: object[];
-    additionalContext?: AiAdditionalContext[];
+    additionalContext?: AIContextItem[];
   };
   chunkId?: number;
   type?: string;

@@ -1,5 +1,5 @@
 import { gql } from 'graphql-request';
-import { AIContextItem } from '@gitlab-org/gitlab-lsp';
+import type { AIContextItem, AIContextCategory } from '@gitlab-org/gitlab-lsp';
 import { GraphQLRequest } from '../platform/web_ide';
 import {
   AiCompletionResponseChannel,
@@ -145,13 +145,6 @@ export const AI_MESSAGES_QUERY_17_5_AND_LATER = gql`
   }
 `;
 
-export type AiAdditionalContext = {
-  id: string;
-  category: 'FILE' | 'SNIPPET';
-  content: string;
-  metadata: object;
-};
-
 type AiMessageResponseType = {
   requestId: string;
   role: string;
@@ -162,7 +155,12 @@ type AiMessageResponseType = {
   extras?: {
     sources: object[];
   };
-  additionalContext?: AiAdditionalContext[];
+  additionalContext?: AIContextItem[];
+};
+
+export type AiContextItemRequestType = Omit<AIContextItem, 'category'> & {
+  // GraphQL expects uppercase category, e.g. 'FILE' and 'SNIPPET', internally we use lowercase 'file' and 'snippet'
+  category: Uppercase<AIContextCategory>;
 };
 
 type AiMessagesResponseType = {
@@ -195,7 +193,7 @@ interface SuccessMessage {
   errors: string[];
   extras?: {
     sources: object[];
-    additionalContext?: AiAdditionalContext[];
+    additionalContext?: AIContextItem[];
   };
 }
 
@@ -245,11 +243,9 @@ export class GitLabChatApi {
       currentFileContext,
       additionalContext: aiContextItems?.map(item => ({
         id: item.id,
-        // GraphQL expects 'FILE' and 'SNIPPET'
-        // internally we use 'file' and 'snippet'
-        category: item.category.toUpperCase() as AiAdditionalContext['category'],
-        // we can safely assume that the content will be populated
-        // by this point
+        // GraphQL expects uppercase category, e.g. 'FILE' and 'SNIPPET', internally we use lowercase 'file' and 'snippet'
+        category: item.category.toUpperCase() as Uppercase<AIContextCategory>,
+        // we can safely assume that the content will be populated, by this point
         content: item.content ?? '',
         metadata: item.metadata,
       })),
@@ -358,7 +354,7 @@ export class GitLabChatApi {
     question: string;
     subscriptionId?: string;
     currentFileContext?: GitLabChatFileContext;
-    additionalContext?: AiAdditionalContext[];
+    additionalContext?: AiContextItemRequestType[];
     clientSubscriptionId?: string;
   }): Promise<AiActionResponseType> {
     const platform = await this.#currentPlatform();
