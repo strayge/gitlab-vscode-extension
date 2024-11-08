@@ -79,11 +79,11 @@ export class QuickChat {
     if (!editor) return;
     this.#thread?.dispose();
     this.#api.clearChat().catch(log.error);
-    await setLoadingContext(false);
 
     const range = new vscode.Range(editor.selection.start, editor.selection.end);
     this.#commentController.options = { prompt: 'Ask a question or give an instruction...' };
     this.#thread = this.#commentController.createCommentThread(editor.document.uri, range, []);
+    await setLoadingContext(false);
     this.#thread.collapsibleState = vscode.CommentThreadCollapsibleState.Expanded;
     this.#thread.label = generateThreadLabel(range);
   }
