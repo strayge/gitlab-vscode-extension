@@ -177,6 +177,13 @@ a,
   .gl-fill-icon-subtle {
     fill: var(--glDuoChat-popover-foreground);
   }
+
+  // TODO: this is a temporary workaround to prevent long project path badges overflowing from the context item popover
+  // It should be fixed properly within @gitlab/ui: https://gitlab.com/gitlab-org/gitlab-ui/-/issues/3002
+  .gl-badge {
+    max-width: 80%;
+    overflow: hidden;
+  }
 }
 
 // TODO: Remove .gl-drawer once @gitlab/ui is upgraded to v87 or later.
