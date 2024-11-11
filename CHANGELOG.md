@@ -1,3 +1,27 @@
+# [5.18.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.17.0...v5.18.0) (2024-11-11)
+
+
+### Bug Fixes
+
+* Adjust styles for Duo chat error messages ([174905a](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/174905aa239fc6e0f51de04ff750ed07abd57d96))
+* chat API errors are logged ([97e0b55](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/97e0b55d81f64f0a2e1bcd11a3471a8ad311513c))
+* Display unauthenticated duo quick menu ([50af771](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/50af7719ab35bbf3edd2933152a9aa2b347d7854))
+* prevent project path badge overflowing context item popover ([dd2dcfb](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/dd2dcfb77749f2aee51351b3ccac8c284fcdd1f3))
+* **quick-chat:** ensure quick chat is expanded ([d6af3e4](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/d6af3e41b48dba54cb8f308372b819230fa7e4c2))
+* **quick-chat:** scope keybinding hints to files ([1764d65](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/1764d65a62966844d3dd1429789a14aa4243b8f6))
+
+
+### Features
+
+* add local_git context category ([9aada92](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/9aada929f528e3bcbf71458af4a22d6a5c3ff3a4))
+* add snippet quick-pick placeholders ([a163de5](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/a163de50cf36ffec2aeff1948942d0723c5c0c6d))
+* enable duo chat dependencies context category ([7c99c5d](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/7c99c5d43a2bdb21790cdc61c4a0c76a4efd4362))
+* Pass HTTP proxy settings to language server process ([b88f9c8](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/b88f9c804ccd614f43c1de177eb8b15f96132ad4))
+* **quick-chat:** add keybinding hint ([b657567](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/b6575678322547a078907ec512cfb958fd0e302c))
+* **workflow:** theming support for the editor area webviews ([6b9baea](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/6b9baea83e776f02522f80d45cad7dbef0c1e2c6))
+
+
+
 # [5.17.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.16.0...v5.17.0) (2024-10-23)
 
 
