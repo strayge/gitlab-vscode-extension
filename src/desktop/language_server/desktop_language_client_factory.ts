@@ -1,3 +1,4 @@
+import * as vscode from 'vscode';
 import { NodeModule, LanguageClient, TransportKind } from 'vscode-languageclient/node';
 import {
   LANGUAGE_SERVER_ID,
@@ -5,6 +6,32 @@ import {
   LanguageClientFactory,
 } from '../../common/language_server/client_factory';
 import { getExtensionConfiguration } from '../../common/utils/extension_configuration';
+
+function proxyEnv():
+  | {
+      http_proxy?: string | undefined;
+      HTTPS_PROXY?: string | undefined;
+      NO_PROXY?: string | undefined;
+    }
+  | undefined {
+  const httpProxy: string =
+    vscode.workspace.getConfiguration('http').get('proxy') || process.env.http_proxy || '';
+  const httpsProxy: string =
+    vscode.workspace.getConfiguration('http').get('proxy') || process.env.HTTPS_PROXY || '';
+  const noProxy: string[] =
+    vscode.workspace.getConfiguration('http').get('noProxy') ||
+    process.env.NO_PROXY?.split(',') ||
+    [];
+  const env = {
+    ...(httpProxy ? { http_proxy: httpProxy } : {}),
+    ...(httpsProxy ? { HTTPS_PROXY: httpsProxy } : {}),
+    ...(noProxy.length > 0 ? { NO_PROXY: noProxy.join(',') } : {}),
+  };
+  if (env.http_proxy === undefined && env.HTTPS_PROXY === undefined && env.NO_PROXY === undefined) {
+    return undefined;
+  }
+  return env;
+}
 
 export const desktopLanguageClientFactory: LanguageClientFactory = {
   createLanguageClient(context, clientOptions) {
@@ -15,6 +42,9 @@ export const desktopLanguageClientFactory: LanguageClientFactory = {
 
     const runArgs = getExtensionConfiguration().debug ? ['--use-source-maps'] : []; // this initializes source maps for stack trace
 
+    const env = proxyEnv();
+    const options = env?.HTTPS_PROXY || env?.http_proxy ? { env } : undefined;
+
     return new LanguageClient(
       LANGUAGE_SERVER_ID,
       LANGUAGE_SERVER_NAME,
@@ -23,12 +53,14 @@ export const desktopLanguageClientFactory: LanguageClientFactory = {
           ...exec,
           args: runArgs,
           options: {
+            ...options,
             execArgv: ['--nolazy', '--inspect=6010'],
           },
         },
         run: {
           ...exec,
           args: runArgs,
+          options,
         },
       },
       clientOptions,
