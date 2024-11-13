@@ -141,6 +141,14 @@ describe('MrItemModel', () => {
     expect(fileItem.resourceUri?.query).toMatch(`${HAS_COMMENTS_QUERY_KEY}=false`);
   });
 
+  it('should handle error when getting child items', async () => {
+    gitLabService.getMrDiff = jest.fn().mockRejectedValue(new Error());
+    const children = await item.getChildren();
+
+    // returns the overview item instead of throwing
+    expect(children.length).toBe(1);
+  });
+
   describe('commenting range', () => {
     it('should not add a commenting range provider if user does not have permission to comment', async () => {
       canUserCommentOnMr = false;
