@@ -1,3 +1,10 @@
+## [5.18.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.18.0...v5.18.1) (2024-11-13)
+
+### Other
+
+* **deps:** Updates the GitLab Language Server to v6.15.0 ([changeset](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/compare/v6.13.0...v6.15.0))
+
+
 # [5.18.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.17.0...v5.18.0) (2024-11-11)
 
 
