@@ -72,7 +72,7 @@ describe('QuickChat', () => {
       .mock.calls.forEach(([listener]) => listener(e));
   };
 
-  async function showChatWithEditor() {
+  async function showChatWithEditor(userInput = 'Test question') {
     const mockUri = vscode.Uri.file('/path/to/file.ts');
     const mockPosition = new vscode.Position(0, 0);
     const mockRange = new vscode.Range(mockPosition, mockPosition);
@@ -83,6 +83,8 @@ describe('QuickChat', () => {
     (vscode.window.activeTextEditor as unknown) = mockEditor;
 
     (mockCommentController.createCommentThread as jest.Mock).mockReturnValue(mockThread);
+
+    jest.spyOn(vscode.window, 'showInputBox').mockResolvedValue(userInput);
 
     await quickChat.show();
 
@@ -111,6 +113,19 @@ describe('QuickChat', () => {
 
       expect(mockApi.clearChat).not.toHaveBeenCalled();
     });
+
+    it('sends user input when provided through input box', async () => {
+      jest.spyOn(quickChat, 'send');
+      const userInput = 'This is a test question';
+      await showChatWithEditor(userInput);
+
+      expect(vscode.window.showInputBox).toHaveBeenCalledWith({
+        placeHolder: 'Ask a question or give an instruction...',
+        title: 'GitLab Duo Quick Chat',
+      });
+
+      expect(quickChat.send).toHaveBeenCalledWith({ text: userInput, thread: mockThread });
+    });
   });
 
   describe('send', () => {
@@ -136,7 +151,6 @@ describe('QuickChat', () => {
 
     it('handles full response correctly', async () => {
       const responseText = 'Full response text';
-      await quickChat.send(mockReply);
       await updateHandler({ content: responseText });
 
       expect(mockThread.comments[2].body).toEqual(expect.objectContaining({ value: responseText }));
@@ -209,7 +223,7 @@ describe('QuickChat', () => {
       });
       (vscode.window.activeTextEditor as unknown) = mockEditor;
       (mockCommentController.createCommentThread as jest.Mock).mockReturnValue(mockThread);
-      await quickChat.show();
+      await showChatWithEditor();
     });
 
     it('should update the thread label on selection change', async () => {

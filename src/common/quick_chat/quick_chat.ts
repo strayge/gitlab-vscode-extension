@@ -75,17 +75,24 @@ export class QuickChat {
 
   async show() {
     const editor = vscode.window.activeTextEditor;
-
     if (!editor) return;
+
+    const prompt = 'Ask a question or give an instruction...';
+    const title = 'GitLab Duo Quick Chat';
+    const userInput = await vscode.window.showInputBox({ placeHolder: prompt, title });
+    if (!userInput?.trim()) return; // Exit if user cancels or input is empty
+
     this.#thread?.dispose();
     this.#api.clearChat().catch(log.error);
 
     const range = new vscode.Range(editor.selection.start, editor.selection.end);
-    this.#commentController.options = { prompt: 'Ask a question or give an instruction...' };
+    this.#commentController.options = { prompt };
     this.#thread = this.#commentController.createCommentThread(editor.document.uri, range, []);
     await setLoadingContext(false);
     this.#thread.collapsibleState = vscode.CommentThreadCollapsibleState.Expanded;
     this.#thread.label = generateThreadLabel(range);
+
+    await this.send({ text: userInput, thread: this.#thread });
   }
 
   async send(reply: vscode.CommentReply) {
@@ -96,7 +103,7 @@ export class QuickChat {
     this.#chunkBuffer = {};
     this.#thread = reply.thread;
     this.#thread.comments = [
-      ...this.#thread.comments,
+      ...(this.#thread.comments || []),
       createComment(reply.text, 'user', 'You'),
       createLoaderComment(), // shows 'GitLab Duo Chat is finding an answer' loading message
     ];
