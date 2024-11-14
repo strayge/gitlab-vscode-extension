@@ -426,7 +426,7 @@
     "semver": "^7.6.3",
     "source-map-support": "^0.5.21",
     "temp": "^0.9.4",
-    "uuid": "^11.0.2",
+    "uuid": "^11.0.3",
     "vscode-languageclient": "^9.0.1",
     "ws": "^8.18.0"
   }
