@@ -22,6 +22,8 @@ import {
   MarkdownProcessorPipeline,
   COMMENT_CONTROLLER_ID,
   createKeybindingHintDecoration,
+  createGutterIconDecoration,
+  calculateThreadRange,
 } from './utils';
 import { COMMAND_COPY_CODE_SNIPPET_FROM_QUICK_CHAT } from './constants';
 
@@ -29,6 +31,8 @@ export class QuickChat {
   #api: GitLabChatApi;
 
   #commentController: vscode.CommentController;
+
+  #extensionContext: vscode.ExtensionContext;
 
   #response: vscode.MarkdownString | null = null;
 
@@ -47,9 +51,16 @@ export class QuickChat {
   #isKeybindingHintEnabled: vscode.WorkspaceConfiguration =
     vscode.workspace.getConfiguration(CONFIG_NAMESPACE)?.keybindingHints?.enabled;
 
-  constructor(manager: GitLabPlatformManagerForChat, aiContextManager: AIContextManager) {
+  #gutterIconDecoration: vscode.TextEditorDecorationType | null = null;
+
+  constructor(
+    manager: GitLabPlatformManagerForChat,
+    context: vscode.ExtensionContext,
+    aiContextManager: AIContextManager,
+  ) {
     this.#api = new GitLabChatApi(manager, [], aiContextManager);
     this.#commentController = createCommentController();
+    this.#extensionContext = context;
 
     this.#disposables.push(
       this.#commentController,
@@ -69,6 +80,19 @@ export class QuickChat {
       vscode.workspace.onDidChangeConfiguration(() => {
         this.#isKeybindingHintEnabled =
           vscode.workspace.getConfiguration(CONFIG_NAMESPACE)?.keybindingHints?.enabled;
+      }),
+
+      vscode.window.onDidChangeTextEditorVisibleRanges(() => this.#toggleGutterIcon()),
+
+      vscode.workspace.onDidChangeTextDocument(event => {
+        if (!this.#thread || event.document.uri !== this.#thread.uri) return;
+
+        const updatedRange = calculateThreadRange(this.#thread, event.contentChanges[0]);
+
+        if (!updatedRange) return;
+
+        this.#thread.range = updatedRange;
+        this.#toggleGutterIcon();
       }),
     );
   }
@@ -91,6 +115,7 @@ export class QuickChat {
     await setLoadingContext(false);
     this.#thread.collapsibleState = vscode.CommentThreadCollapsibleState.Expanded;
     this.#thread.label = generateThreadLabel(range);
+    this.#toggleGutterIcon();
 
     await this.send({ text: userInput, thread: this.#thread });
   }
@@ -238,6 +263,31 @@ export class QuickChat {
 
     this.#keybindingHintDecoration = createKeybindingHintDecoration();
     editor.setDecorations(this.#keybindingHintDecoration, [editor.selection]);
+  }
+
+  #toggleGutterIcon() {
+    this.#gutterIconDecoration?.dispose();
+    const editor = vscode.window.activeTextEditor;
+    const threadUri = this.#thread?.uri;
+    const isInCommentInput = editor?.document.uri.authority === COMMENT_CONTROLLER_ID;
+    const isCollapsed =
+      this.#thread?.collapsibleState === vscode.CommentThreadCollapsibleState.Collapsed;
+
+    // If we're in comment input, find the editor for the thread's document
+    const targetEditor = isInCommentInput
+      ? vscode.window.visibleTextEditors.find(e => e.document.uri === threadUri)
+      : editor;
+
+    const shouldShowIcon = targetEditor && !isCollapsed && targetEditor.document.uri === threadUri;
+
+    if (!shouldShowIcon || !this.#thread) return;
+
+    this.#gutterIconDecoration = createGutterIconDecoration(this.#extensionContext.extensionUri);
+    targetEditor.setDecorations(this.#gutterIconDecoration, [
+      {
+        range: new vscode.Range(this.#thread.range.end, this.#thread.range.end),
+      },
+    ]);
   }
 
   dispose() {
