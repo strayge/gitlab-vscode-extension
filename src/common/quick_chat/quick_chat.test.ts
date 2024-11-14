@@ -39,6 +39,7 @@ describe('QuickChat', () => {
   let mockConfig: vscode.WorkspaceConfiguration;
   let mockThread: vscode.CommentThread;
   let mockAiContextManager: AIContextManager;
+  let mockExtensionContext: vscode.ExtensionContext;
 
   beforeEach(() => {
     mockManager = createFakePartial<GitLabPlatformManagerForChat>({
@@ -61,9 +62,13 @@ describe('QuickChat', () => {
     });
     jest.spyOn(vscode.workspace, 'getConfiguration').mockReturnValue(mockConfig);
 
-    mockThread = createFakePartial<vscode.CommentThread>({ comments: [] });
+    mockThread = createFakePartial<vscode.CommentThread>({
+      comments: [],
+      range: new vscode.Range(0, 0, 0, 0),
+    });
     mockAiContextManager = createFakePartial<AIContextManager>({});
-    quickChat = new QuickChat(mockManager, mockAiContextManager);
+    mockExtensionContext = createFakePartial<vscode.ExtensionContext>({});
+    quickChat = new QuickChat(mockManager, mockExtensionContext, mockAiContextManager);
   });
 
   const triggerTextEditorSelectionChange = (e: vscode.TextEditorSelectionChangeEvent) => {
@@ -79,6 +84,7 @@ describe('QuickChat', () => {
     const mockEditor = createFakePartial<vscode.TextEditor>({
       document: { uri: mockUri },
       selection: mockRange,
+      setDecorations: jest.fn(),
     });
     (vscode.window.activeTextEditor as unknown) = mockEditor;
 
@@ -213,13 +219,17 @@ describe('QuickChat', () => {
     });
 
     beforeEach(async () => {
-      mockThread = createFakePartial<vscode.CommentThread>({ label: 'Original label' });
+      mockThread = createFakePartial<vscode.CommentThread>({
+        label: 'Original label',
+        range: new vscode.Range(0, 0, 0, 0),
+      });
       const mockEditor = createFakePartial<vscode.TextEditor>({
         selection: mockSelection,
         document: {
           lineAt: jest.fn(),
           uri: createFakePartial<vscode.Uri>({}),
         },
+        setDecorations: jest.fn(),
       });
       (vscode.window.activeTextEditor as unknown) = mockEditor;
       (mockCommentController.createCommentThread as jest.Mock).mockReturnValue(mockThread);
@@ -336,6 +346,153 @@ describe('QuickChat', () => {
 
       expect(utils.createKeybindingHintDecoration).not.toHaveBeenCalled();
       expect(mockEditor.setDecorations).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('gutter icon', () => {
+    let mockEditor: vscode.TextEditor;
+    let mockDecorationType: vscode.TextEditorDecorationType;
+    let mockUri: vscode.Uri;
+
+    beforeEach(async () => {
+      mockUri = vscode.Uri.file('/test.ts');
+      mockDecorationType = createFakePartial<vscode.TextEditorDecorationType>({
+        dispose: jest.fn(),
+      });
+      jest.mocked(utils.createGutterIconDecoration).mockReturnValue(mockDecorationType);
+
+      mockEditor = createFakePartial<vscode.TextEditor>({
+        document: { uri: mockUri },
+        selection: new vscode.Selection(0, 0, 0, 0),
+        setDecorations: jest.fn(),
+      });
+      (vscode.window.activeTextEditor as unknown) = mockEditor;
+
+      mockThread = createFakePartial<vscode.CommentThread>({
+        uri: mockUri,
+        range: new vscode.Range(0, 0, 1, 0),
+        collapsibleState: vscode.CommentThreadCollapsibleState.Expanded,
+      });
+      (mockCommentController.createCommentThread as jest.Mock).mockReturnValue(mockThread);
+    });
+
+    it('shows gutter icon when chat is shown', async () => {
+      await quickChat.show();
+
+      expect(mockEditor.setDecorations).toHaveBeenCalledWith(mockDecorationType, [
+        { range: new vscode.Range(mockThread.range.end, mockThread.range.end) },
+      ]);
+    });
+
+    it('removes gutter icon when thread is collapsed', async () => {
+      await quickChat.show();
+      mockThread.collapsibleState = vscode.CommentThreadCollapsibleState.Collapsed;
+
+      jest
+        .mocked(vscode.window.onDidChangeTextEditorVisibleRanges)
+        .mock.calls.forEach(([listener]) =>
+          listener(
+            createFakePartial<vscode.TextEditorVisibleRangesChangeEvent>({
+              textEditor: mockEditor,
+            }),
+          ),
+        );
+
+      expect(mockDecorationType.dispose).toHaveBeenCalled();
+    });
+
+    it('shows gutter icon when in comment input', async () => {
+      await quickChat.show();
+
+      // Create new mock editor with comment input URI
+      const commentInputEditor = createFakePartial<vscode.TextEditor>({
+        document: {
+          uri: createFakePartial<vscode.Uri>({
+            authority: COMMENT_CONTROLLER_ID,
+            scheme: 'comment',
+          }),
+        },
+        selection: new vscode.Selection(0, 0, 0, 0),
+        setDecorations: jest.fn(),
+      });
+
+      (vscode.window.visibleTextEditors as unknown) = [mockEditor];
+      (vscode.window.activeTextEditor as unknown) = commentInputEditor;
+
+      jest
+        .mocked(vscode.window.onDidChangeTextEditorVisibleRanges)
+        .mock.calls.forEach(([listener]) =>
+          listener(
+            createFakePartial<vscode.TextEditorVisibleRangesChangeEvent>({
+              textEditor: commentInputEditor,
+            }),
+          ),
+        );
+
+      expect(mockEditor.setDecorations).toHaveBeenCalledWith(mockDecorationType, [
+        { range: new vscode.Range(mockThread.range.end, mockThread.range.end) },
+      ]);
+    });
+
+    it('does not show gutter icon for different documents', async () => {
+      await quickChat.show();
+
+      const differentEditor = createFakePartial<vscode.TextEditor>({
+        document: { uri: vscode.Uri.file('/different.ts') },
+        selection: new vscode.Selection(0, 0, 0, 0),
+        setDecorations: jest.fn(),
+      });
+      (vscode.window.activeTextEditor as unknown) = differentEditor;
+
+      jest
+        .mocked(vscode.window.onDidChangeTextEditorVisibleRanges)
+        .mock.calls.forEach(([listener]) =>
+          listener(
+            createFakePartial<vscode.TextEditorVisibleRangesChangeEvent>({
+              textEditor: differentEditor,
+            }),
+          ),
+        );
+
+      expect(mockDecorationType.dispose).toHaveBeenCalled();
+      expect(differentEditor.setDecorations).not.toHaveBeenCalledWith(
+        mockDecorationType,
+        expect.any(Array),
+      );
+    });
+  });
+
+  describe('document changes', () => {
+    beforeEach(async () => {
+      mockThread = createFakePartial<vscode.CommentThread>({
+        uri: vscode.Uri.file('/test.ts'),
+        range: new vscode.Range(0, 0, 5, 10),
+      });
+
+      await showChatWithEditor();
+    });
+
+    it('updates thread position when text changes', () => {
+      const change = {
+        range: new vscode.Range(2, 0, 2, 0),
+        text: 'new line\n',
+      };
+
+      const newRange = new vscode.Range(0, 0, 6, 10);
+      jest.mocked(utils.calculateThreadRange).mockReturnValue(newRange);
+
+      expect(mockThread.range.end.line).toBe(5);
+
+      jest.mocked(vscode.workspace.onDidChangeTextDocument).mock.calls.forEach(([listener]) =>
+        listener(
+          createFakePartial<vscode.TextDocumentChangeEvent>({
+            document: createFakePartial<vscode.TextDocument>({ uri: mockThread.uri }),
+            contentChanges: [change],
+          }),
+        ),
+      );
+
+      expect(mockThread.range.end.line).toBe(6);
     });
   });
 });

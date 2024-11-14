@@ -138,3 +138,32 @@ export const createKeybindingHintDecoration = () =>
       textDecoration: 'none; filter: opacity(0.34);',
     },
   });
+
+export const createGutterIconDecoration = (
+  extensionUri: vscode.Uri,
+): vscode.TextEditorDecorationType =>
+  vscode.window.createTextEditorDecorationType({
+    gutterIconPath: vscode.Uri.joinPath(extensionUri, 'assets/icons/gitlab-duo-quick-chat.svg'),
+  });
+
+/**
+ * Calculates the new range for a comment thread when text changes in the document.
+ * If text is added or removed before the thread's position, the thread's end position
+ * is adjusted to maintain its relative position in the document.
+ */
+export const calculateThreadRange = (
+  thread: vscode.CommentThread | null,
+  change: vscode.TextDocumentContentChangeEvent | null,
+): vscode.Range | null => {
+  if (!thread || !change) return null;
+
+  // Only care about changes before thread end
+  if (change.range.start.line > thread.range.end.line) return null;
+
+  const newLines = change.text.split('\n').length - 1;
+  const oldLines = change.range.end.line - change.range.start.line;
+  const delta = newLines - oldLines;
+  const newEnd = new vscode.Position(thread.range.end.line + delta, thread.range.end.character);
+
+  return new vscode.Range(thread.range.start, newEnd);
+};

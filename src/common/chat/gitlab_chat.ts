@@ -40,7 +40,7 @@ export const activateChat = async (
 ) => {
   const platformManagerForChat = new GitLabPlatformManagerForChat(manager);
   const controller = new GitLabChatController(platformManagerForChat, context, aiContextManager);
-  const quickChat = new QuickChat(platformManagerForChat, aiContextManager);
+  const quickChat = new QuickChat(platformManagerForChat, context, aiContextManager);
 
   await setChatAvailable(manager);
 

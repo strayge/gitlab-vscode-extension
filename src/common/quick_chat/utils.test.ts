@@ -14,6 +14,8 @@ import {
   MarkdownProcessorPipeline,
   createChatResetComment,
   createKeybindingHintDecoration,
+  createGutterIconDecoration,
+  calculateThreadRange,
 } from './utils';
 import { COMMAND_COPY_CODE_SNIPPET_FROM_QUICK_CHAT } from './constants';
 
@@ -343,6 +345,61 @@ describe('Quick Chat Utils', () => {
           textDecoration: 'none; filter: opacity(0.34);',
         },
       });
+    });
+  });
+
+  describe('createGutterIconDecoration', () => {
+    let mockCreateTextEditorDecorationType: jest.Mock;
+    let mockJoinPath: jest.Mock;
+
+    beforeEach(() => {
+      mockCreateTextEditorDecorationType = jest.fn().mockReturnValue({});
+      (vscode.window.createTextEditorDecorationType as jest.Mock).mockImplementation(
+        mockCreateTextEditorDecorationType,
+      );
+
+      mockJoinPath = jest.fn().mockReturnValue(createFakePartial<vscode.Uri>({}));
+      (vscode.Uri.joinPath as jest.Mock) = mockJoinPath;
+    });
+
+    it('creates decoration type with correct gutter icon properties', () => {
+      const mockExtensionUri = createFakePartial<vscode.Uri>({});
+
+      createGutterIconDecoration(mockExtensionUri);
+
+      expect(mockJoinPath).toHaveBeenCalledWith(
+        mockExtensionUri,
+        'assets/icons/gitlab-duo-quick-chat.svg',
+      );
+      expect(mockCreateTextEditorDecorationType).toHaveBeenCalledWith({
+        gutterIconPath: expect.any(Object),
+      });
+    });
+  });
+
+  describe('calculateThreadRange', () => {
+    const thread = createFakePartial<vscode.CommentThread>({
+      range: new vscode.Range(0, 0, 5, 10),
+    });
+
+    const createChange = (startLine: number, text: string) =>
+      createFakePartial<vscode.TextDocumentContentChangeEvent>({
+        range: new vscode.Range(startLine, 0, startLine, 0),
+        text,
+      });
+
+    it('returns null for invalid inputs or changes after thread', () => {
+      expect(calculateThreadRange(null, createChange(0, ''))).toBeNull();
+      expect(calculateThreadRange(thread, null)).toBeNull();
+      expect(calculateThreadRange(thread, createChange(6, '\n'))).toBeNull();
+    });
+
+    it('adjusts thread position when adding or removing lines', () => {
+      const addLine = calculateThreadRange(thread, createChange(2, 'new\n'));
+      expect(addLine?.end.line).toBe(6);
+
+      const removeLine = calculateThreadRange(thread, createChange(2, ''));
+      expect(removeLine?.end.line).toBe(5);
     });
   });
 });
