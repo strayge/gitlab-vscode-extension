@@ -3,7 +3,7 @@ import { GITLAB_COM_URL } from '../common/constants';
 import { DISMISSED_CODE_SUGGESTIONS_PROMO } from './constants';
 import { accountService } from './accounts/account_service';
 
-const DOCS_LINK = 'https://docs.gitlab.com/ee/user/project/repository/code_suggestions.html';
+const DOCS_LINK = 'https://docs.gitlab.com/ee/user/project/repository/code_suggestions';
 
 function isImmediatelyEligibleForPromo() {
   return accountService.getAllAccounts().some(account => account.instanceUrl === GITLAB_COM_URL);
@@ -13,7 +13,7 @@ async function showPromo() {
   const LEARN_MORE_ACTION = 'Learn more';
 
   const selection = await vscode.window.showInformationMessage(
-    'Get started with Code Suggestions. Code faster and more efficiently with AI-powered code suggestions in VS Code. 13 languages are supported, including JavaScript, Python, Go, Java, Kotlin and Terraform. Enable code suggestions in your user profile preference or see the documentation to learn more.',
+    'Get started with Code Suggestions. Code faster and more efficiently with AI-powered code suggestions in VS Code. Many languages are supported, including JavaScript, Python, Go, Java, Kotlin and Terraform. Enable Code Suggestions in your user profile, or see the documentation to learn more.',
     LEARN_MORE_ACTION,
     'Dismiss',
   );
