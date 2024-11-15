@@ -2,17 +2,15 @@
 
 The GitLab Workflow extension integrates GitLab into Visual Studio Code. After you [set up the extension](#setup), you can:
 
-- [**View GitLab issues and merge requests**](#issue-and-merge-request-details-and-comments-in-vs-code).
-  View issues, comments, merge requests, and changed files [in the VS Code sidebar](#sidebar-details),
+- [**View GitLab issues and merge requests**](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/#view-issues-and-merge-requests).
+  View issues, comments, merge requests, and changed files in the VS Code sidebar,
   or build a [custom search](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/custom_queries.html)
   to meet your needs.
 - [**Create and review merge requests**](#merge-request-reviews).
-- [**View security findings in your current branch**](#security-findings)
+- [**View security findings in your current branch**](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/#view-security-findings)
 - [**Validate your GitLab CI/CD configuration**](#validate-gitlab-cicd-configuration) locally with a [command](#commands).
-- [**Manage your pipelines**](#pipeline-actions). View your [pipeline status](#status-bar-details)
-  and open the related merge request. With [advanced pipeline actions](#pipeline-actions),
-  you can create, retry, or cancel a pipeline.
-- [**View the job output**](#view-the-job-output). View the output of a running or finished job in an editor tab.
+- [**Manage your pipelines**](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/#view-pipeline-information). View your pipeline status and open the related merge request. Use advanced pipeline actions to create, retry, or cancel a pipeline.
+- [**View the job output**](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/#view-cicd-job-output). View the output of a running or finished job in an editor tab.
 - [**Manage snippets**](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/#create-a-snippet). Create and insert snippets, and create [snippet patches](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/#create-a-patch-file).
 - [**Browse a GitLab repository directly**](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/remote_urls.html#browse-a-repository-in-read-only-mode)
   in Visual Studio Code without cloning it.
@@ -26,7 +24,7 @@ If you face an issue, check out our [troubleshooting page](https://docs.gitlab.c
 - [GitLab Duo Code Suggestions](#code-suggestions) requires both:
   1. GitLab version 16.8 or later.
   1. VS Code 1.82.0 or later.
-- [Security Findings](#security-findings) requires GitLab Workflow version 3.74.0 or later, and GitLab Ultimate.
+- [Security Findings](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/#view-security-findings) requires GitLab Workflow version 3.74.0 or later, and GitLab Ultimate.
 
 To find your GitLab version, visit `/help` (like `https://gitlab.com/help`).
 
@@ -116,14 +114,14 @@ You can [disable the streaming function](https://docs.gitlab.com/ee/editor_exten
 
 ### Browse issues, review MRs
 
-See your issues, MRs (including changed files) and other [custom search results](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/custom_queries.html) on a dedicated panel in the VS Code sidebar. [Read more](#sidebar-details)
+See your issues, MRs (including changed files) and other [custom search results](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/custom_queries.html) on a dedicated panel in the VS Code sidebar. [Read more](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/#view-issues-and-merge-requests)
 
 ### Information about your branch - pipelines, MR, closing issue
 
 See pipeline status, open MR and closing issue links in the status bar. [Read more](#status-bar-details).
 This pipeline status automatically updates so you don't need to open GitLab to see your pipeline status.
 
-Advanced pipeline actions allow you to view pipeline on GitLab, create a new pipeline, retry or cancel current pipeline. [Read more](#pipeline-actions).
+[Advanced pipeline actions](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/#view-pipeline-information) allow you to view pipeline on GitLab, create a new pipeline, retry or cancel current pipeline.
 
 ![status_bar.gif](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/raw/d0589878829338b64657e592f3451f1dace41cdf/docs/assets/status-bar.gif)
 
@@ -264,37 +262,6 @@ From the diff, you can:
 - Review and create discussions.
 - Resolve and unresolve these discussions.
 - Delete and edit individual comments.
-
-### Sidebar: details
-
-Extension will add a GitLab Workflow panel to sidebar of VS Code. The dedicated panel will allow you to see the list of your issues and MRs (you can decide the exact queries by using the [custom queries](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/custom_queries.html)). Also you will be able to see pipeline, MR and issue links for your current branch.
-
-You can see the issue and MR details by clicking on the issue item or by expanding the MR item and clicking on "Description". When you expand the MR, you can see all the changed files. When you click on a changed file, the extension opens the MR diff.
-
-![_sidebar.gif](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/raw/d0589878829338b64657e592f3451f1dace41cdf/docs/assets/sidebar.gif)
-
-### View the job output
-
-To view the output of a job directly in VS Code, on the left sidebar, select the job. The output is updated automatically. To view the latest output, select **Scroll to Bottom**.
-
-![view-job-output.png](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/raw/9555acfd02253cb506d2b5e50dee7fde885fbddf/docs/assets/view-job-output.png)
-
-### Security findings
-
-If your project includes [Secure](https://about.gitlab.com/features/?stage=secure) features, then security findings are displayed for the currently checked out branch after you've opened a merge request for that branch and scans have completed. Secure features must be [configured](https://docs.gitlab.com/ee/user/application_security/secure_your_application.html).
-
-![_security_findings.gif](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/raw/8d4b5e106388511c05d098392a14a6b7e746ee29/docs/assets/security_findings.gif)
-
-### Pipeline actions
-
-One of the real power features of this extension is pipeline actions. This feature can be accessible from the status bar by clicking the pipeline status text or command palette and allows you to,
-
-- View the latest pipeline on GitLab
-- Create a new pipeline for your current branch
-- Retry the last pipeline
-- Cancel the last pipeline
-
-![_pipeline_actions.gif](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/raw/d0589878829338b64657e592f3451f1dace41cdf/docs/assets/pipeline_actions.gif)
 
 ### Status bar: details
 
