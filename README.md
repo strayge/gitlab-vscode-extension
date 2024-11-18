@@ -8,13 +8,13 @@ The GitLab Workflow extension integrates GitLab into Visual Studio Code. After y
   to meet your needs.
 - [**Create and review merge requests**](#merge-request-reviews).
 - [**View security findings in your current branch**](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/#view-security-findings)
-- [**Validate your GitLab CI/CD configuration**](#validate-gitlab-cicd-configuration) locally with a [command](#commands).
-- [**Manage your pipelines**](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/#view-pipeline-information). View your pipeline status and open the related merge request. Use advanced pipeline actions to create, retry, or cancel a pipeline.
-- [**View the job output**](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/#view-cicd-job-output). View the output of a running or finished job in an editor tab.
+- [**Test your GitLab CI/CD configuration**](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/cicd.html#test-gitlab-cicd-configuration) locally.
+- [**Manage your pipelines**](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/cicd.html). View your pipeline status and open the related merge request. Use advanced pipeline actions to create, retry, or cancel a pipeline.
+- [**View the job output**](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/cicd.html#view-cicd-job-output). View the output of a running or finished job in an editor tab.
 - [**Manage snippets**](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/#create-a-snippet). Create and insert snippets, and create [snippet patches](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/#create-a-patch-file).
 - [**Browse a GitLab repository directly**](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/remote_urls.html#browse-a-repository-in-read-only-mode)
   in Visual Studio Code without cloning it.
-- [**Auto-complete GitLab CI/CD variables**](#cicd-variable-autocompletion) in your `.gitlab-ci.yml` pipeline file, and any file beginning with `.gitlab-ci` and ending with `.yml` or `.yaml`, like `.gitlab-ci.production.yml`.
+- [**Auto-complete GitLab CI/CD variables**](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/cicd.html#cicd-variable-autocompletion) in your `.gitlab-ci.yml` pipeline file, and any file beginning with `.gitlab-ci` and ending with `.yml` or `.yaml`, like `.gitlab-ci.production.yml`.
 
 If you face an issue, check out our [troubleshooting page](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/troubleshooting.html) and if it's not listed, please [report it](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/blob/main/CONTRIBUTING.md#reporting-issues).
 
@@ -116,47 +116,6 @@ You can [disable the streaming function](https://docs.gitlab.com/ee/editor_exten
 
 See your issues, MRs (including changed files) and other [custom search results](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/custom_queries.html) on a dedicated panel in the VS Code sidebar. [Read more](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/#view-issues-and-merge-requests)
 
-### Information about your branch - pipelines, MR, closing issue
-
-See pipeline status, open MR and closing issue links in the status bar. [Read more](#status-bar-details).
-This pipeline status automatically updates so you don't need to open GitLab to see your pipeline status.
-
-[Advanced pipeline actions](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/#view-pipeline-information) allow you to view pipeline on GitLab, create a new pipeline, retry or cancel current pipeline.
-
-![status_bar.gif](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/raw/d0589878829338b64657e592f3451f1dace41cdf/docs/assets/status-bar.gif)
-
-### Commands
-
-You can use [Command Palette](https://code.visualstudio.com/docs/getstarted/userinterface#_command-palette) to run the commands.
-
-- `GitLab: Search Project Issues (Supports Filters)`. [Read more](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/#search-issues-and-merge-requests)
-- `GitLab: Search Project Merge Requests (Supports Filters)`. [Read more](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/#search-issues-and-merge-requests)
-- `GitLab: Advanced Search (Issues, Merge Requests, Commits, Comments...)`. [Read more](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/#search-issues-and-merge-requests)
-- `GitLab: Create Snippet` - Create a public, internal, or private snippet from an entire file or selection. [Read more](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/#create-a-snippet).
-- `GitLab: Create Snippet Patch` - Create a `.patch` file from the entire file, or a selection. [Read more](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/#create-a-patch-file)
-- `GitLab: Insert Snippet` - Insert a single-file or multi-file project snippet. [Read more](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/#insert-a-snippet).
-- `GitLab: Compare Current Branch with Default Branch` - Compare your branch with the repository's default branch and view changes on GitLab. [Read more](#compare-with-default-branch).
-- `GitLab: Open Active File on GitLab` - View active file on GitLab with highlighting active line number and selected text block. [Read more](#open-active-file).
-- `GitLab: Validate GitLab CI/CD Config` - Validate GitLab CI/CD configuration file `.gitlab-ci.yml`. [Read more](#validate-gitlab-cicd-configuration).
-- `GitLab: Show Merged GitLab CI/CD Config` - Show a preview of the GitLab CI/CD configuration file `.gitlab-ci.yml` with all includes resolved. [Read more](#show-merged-gitlab-cicd-configuration).
-- `GitLab: Open Merge Request for Current Branch`
-- `GitLab: Show Issues Assigned to Me` - Open issues assigned to you on GitLab.
-- `GitLab: Show Merge Requests Assigned to Me` - Open MRs assigned to you on GitLab.
-- `GitLab: Open Current Project on GitLab`
-- `GitLab: Create New Issue on Current Project`
-- `GitLab: Create New Merge Request on Current Project` - Open the merge request page to create a merge request.
-- `GitLab: Open Remote Repository` - Browse a remote GitLab repository. [Read more](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/remote_urls.html#browse-a-repository-in-read-only-mode).
-- `GitLab: Open Active File on GitLab`
-- `GitLab: Copy Link to Active File on GitLab`
-- `GitLab: Remove Account from VS Code`
-- `GitLab: Toggle Code Suggestions`
-- `GitLab: Toggle Code Suggestions for current language`
-
-Commands this extension extends or integrates with:
-
-- `Git: Clone` - Search for and clone projects for every GitLab instance you set up. [Read more](#clone-gitlab-projects), [Official Documentation](https://code.visualstudio.com/docs/sourcecontrol/overview#_cloning-a-repository)
-- `Git: Add Remote...` - Add existing projects as remote from every GitLab instance you set up.
-
 ## Setup
 
 This extension requires you to create a GitLab personal access token, and assign it to the extension:
@@ -189,52 +148,12 @@ If you often delete your VS Code storage (such as in Gitpod containers) you can 
 
 The token configured in an environment variable is overridden if you configure a token for the same GitLab instance in the extension.
 
-## Extension settings
+### Commands and extension settings
 
-To learn how to change the VS Code Settings, read the official [Settings documentation](https://code.visualstudio.com/docs/getstarted/settings).
+For a full list of GitLab commands you can run from the VS Code Command Palette, see:
 
-If you use self-signed certificates to connect to your GitLab instance, read the
-community-contributed
-[settings for self-signed certificates](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/troubleshooting.html#configure-self-signed-certificates).
-
-**`gitlab.pipelineGitRemoteName`** _(default: null)_
-
-The name of the Git remote name corresponding to the GitLab repository with your pipelines. If set to `null` or missing, then the extension uses the same remote as for the non-pipeline features.
-
-**`gitlab.debug`** _(default: false)_
-
-Setting this option to `true` enables debug mode. Debug mode improves error stack trace because the extension will use source maps to understand minified code. Debug mode also shows debug log messages in the [extension logs](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/troubleshooting.html#view-log-files).
-
-**`gitlab.customQueries`**
-
-Defines the search queries that retrieves the items shown on the GitLab Panel. See [Custom Queries documentation](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/custom_queries.html) for more details.
-
-**`gitlab.duo.enabledWithoutGitlabProject`** _(default: true)_
-
-Set to `true` to keep GitLab Duo features _enabled_ if the extension can't retrieve the project's `duoFeaturesEnabledForProject` setting. When `false`, all GitLab Duo features are disabled if the extension can't retrieve the project's `duoFeaturesEnabledForProject` setting.
-
-The `duoFeaturesEnabledForProject` setting is unavailable if:
-
-- The project is not set up in the extension.
-- The project is on a different GitLab instance than your current account.
-- The file or folder you are working with isn't part of any GitLab project you have access to.
-
-**`gitlab.duoCodeSuggestions.enabled`** _(default: true)_
-
-Toggle to enable or disable AI assisted code suggestions.
-
-**`gitlab.duoCodeSuggestions.openTabsContext`** _(default: true)_
-
-Toggle to enable or disable sending of context across open tabs to improve Code Suggestions.
-
-**`gitlab.duoCodeSuggestions.enabledSupportedLanguages`**
-
-The supported languages for which to enable Code Suggestions.
-By default, all supported languages are enabled.
-
-**`gitlab.duoCodeSuggestions.additionalLanguages`**
-
-(Experimental.) To expand the list of [officially supported languages](https://docs.gitlab.com/ee/user/project/repository/code_suggestions/supported_extensions.html#supported-languages) for Code Suggestions, provide an array of the [language identifiers](https://code.visualstudio.com/docs/languages/identifiers#_known-language-identifiers). This feature is experimental, and the code suggestions quality for the added languages might not be optimal.
+- [Command Palette commands](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/settings.html#command-palette-commands).
+- [Extension settings you can configure](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/settings.html#extension-settings).
 
 ## Features in-depth
 
@@ -263,14 +182,6 @@ From the diff, you can:
 - Resolve and unresolve these discussions.
 - Delete and edit individual comments.
 
-### Status bar: details
-
-If your current project is a GitLab project, the extension will do the following things:
-
-- Fetch pipeline of the last commit and show it on the status bar. Clicking this item will open the pipeline actions menu.
-- Show open MR for current branch and show it on the status bar. Clicking this item will open MR on GitLab.
-- Fetch closing issue of that MR and show it on the status bar. Clicking this item will open Issue on GitLab.
-
 ### Compare with default branch
 
 You can see changes on GitLab by comparing your branch with the repository's default branch.
@@ -282,24 +193,6 @@ You can see changes on GitLab by comparing your branch with the repository's def
 This command allows you to see active file on GitLab. Extension sends active line number and selected text block to GitLab UI so you can see them highlighted.
 
 ![_open_active_file.gif](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/raw/d0589878829338b64657e592f3451f1dace41cdf/docs/assets/open_active_file.gif)
-
-### Validate GitLab CI/CD Configuration
-
-Using this command, you can quickly validate GitLab CI/CD configuration.
-
-![Validate CI/CD configuration](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/raw/d0589878829338b64657e592f3451f1dace41cdf/docs/assets/validate-ci-config.gif)
-
-### Show merged GitLab CI/CD configuration
-
-This command displays a preview of your merged CI/CD configuration file, with all includes and references resolved.
-
-![Show merged CI/CD configuration](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/raw/e6492d12bab89d6a726046841fcc0f655e0db113/docs/assets/show-merged-ci-config.gif)
-
-### CI/CD variable autocompletion
-
-Quickly find the CI/CD variable you are looking for with the CI/CD variable autocompletion.
-
-![screenshot of the CI/CD variable autocompletion](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/raw/d0589878829338b64657e592f3451f1dace41cdf/docs/assets/ci_variable_autocomplete.png)
 
 ### Clone GitLab projects
 
