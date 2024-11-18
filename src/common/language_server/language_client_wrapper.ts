@@ -3,8 +3,9 @@ import {
   API_ERROR_NOTIFICATION,
   API_RECOVERY_NOTIFICATION,
   IClientConfig,
-  TELEMETRY_NOTIFICATION,
+  TelemetryNotificationType,
   TRACKING_EVENTS,
+  CODE_SUGGESTIONS_CATEGORY,
   TokenCheckNotificationType,
   TokenCheckNotificationParams,
   DidChangeDocumentInActiveEditor,
@@ -141,8 +142,8 @@ export class LanguageClientWrapper {
   };
 
   sendSuggestionAcceptedEvent = async (trackingId: string, optionId?: number) =>
-    this.#client.sendNotification(TELEMETRY_NOTIFICATION, {
-      category: 'code_suggestions',
+    this.#client.sendNotification(TelemetryNotificationType.method, {
+      category: CODE_SUGGESTIONS_CATEGORY,
       action: TRACKING_EVENTS.ACCEPTED,
       context: { trackingId, optionId },
     });

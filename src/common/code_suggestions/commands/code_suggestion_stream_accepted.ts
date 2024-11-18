@@ -1,6 +1,6 @@
 import { BaseLanguageClient } from 'vscode-languageclient';
 import {
-  TELEMETRY_NOTIFICATION,
+  TelemetryNotificationType,
   TRACKING_EVENTS,
   CODE_SUGGESTIONS_CATEGORY,
 } from '@gitlab-org/gitlab-lsp';
@@ -14,7 +14,7 @@ export const codeSuggestionStreamAccepted =
     log.debug(`stream has been accepted ${stream}`);
     stream.cancel();
 
-    await client?.sendNotification(TELEMETRY_NOTIFICATION, {
+    await client?.sendNotification(TelemetryNotificationType.method, {
       category: CODE_SUGGESTIONS_CATEGORY,
       action: TRACKING_EVENTS.ACCEPTED,
       context: { trackingId: stream.trackingId },

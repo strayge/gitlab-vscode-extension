@@ -1,5 +1,5 @@
 import {
-  TELEMETRY_NOTIFICATION,
+  TelemetryNotificationType,
   TRACKING_EVENTS,
   CODE_SUGGESTIONS_CATEGORY,
 } from '@gitlab-org/gitlab-lsp';
@@ -28,7 +28,7 @@ describe('codeSuggestionStreamAccepted command', () => {
   });
 
   it('should send telemetry notification', () => {
-    expect(languageClient.sendNotification).toHaveBeenCalledWith(TELEMETRY_NOTIFICATION, {
+    expect(languageClient.sendNotification).toHaveBeenCalledWith(TelemetryNotificationType.method, {
       action: TRACKING_EVENTS.ACCEPTED,
       category: CODE_SUGGESTIONS_CATEGORY,
       context: {
