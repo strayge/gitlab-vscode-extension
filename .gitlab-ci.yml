@@ -196,6 +196,7 @@ test-e2e:
     when: always
     paths:
       - '**/**/allure-report/*.html'
+      - '**/**/json-results/*.json'
   rules:
     - <<: *if-scheduled-e2e
       when: always
