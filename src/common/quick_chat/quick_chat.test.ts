@@ -1,4 +1,5 @@
 import vscode from 'vscode';
+import { Cable } from '@anycable/core';
 import { SPECIAL_MESSAGES } from '../chat/constants';
 import { GitLabPlatformManagerForChat } from '../chat/get_platform_manager_for_chat';
 import { AIContextManager } from '../chat/ai_context_manager';
@@ -147,7 +148,7 @@ describe('QuickChat', () => {
       updateHandler = jest.fn();
       mockApi.subscribeToUpdates.mockImplementation(handler => {
         updateHandler.mockImplementation(handler);
-        return Promise.resolve();
+        return Promise.resolve({} as Cable);
       });
 
       (utils.createComment as jest.Mock).mockImplementation(text => ({ body: text }));

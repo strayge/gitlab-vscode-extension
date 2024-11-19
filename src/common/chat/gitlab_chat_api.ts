@@ -1,5 +1,6 @@
 import { gql } from 'graphql-request';
 import type { AIContextItem, AIContextCategory } from '@gitlab-org/gitlab-lsp';
+import { Cable } from '@anycable/core';
 import { GraphQLRequest } from '../platform/web_ide';
 import {
   AiCompletionResponseChannel,
@@ -294,7 +295,7 @@ export class GitLabChatApi {
   async subscribeToUpdates(
     messageCallback: (message: AiCompletionResponseMessageType) => Promise<void>,
     subscriptionId?: string,
-  ) {
+  ): Promise<Cable> {
     const [platform, additionalContextEnabled] = await Promise.all([
       this.#currentPlatform(),
       this.#aiContextManager.isAdditionalContextEnabled(),
@@ -348,6 +349,7 @@ export class GitLabChatApi {
     });
 
     cable.subscribe(channel);
+    return cable;
   }
 
   async #sendAiAction(variables: {
