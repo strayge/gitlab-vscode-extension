@@ -45,73 +45,6 @@ Code Suggestions is a generative artificial intelligence (AI) model. GitLab sele
 No new additional data is collected to enable this feature. Private non-public GitLab customer data is not used as training data.
 Learn more about [Code Suggestion data usage](https://docs.gitlab.com/ee/user/project/repository/code_suggestions/#code-suggestions-data-usage).
 
-#### Code Suggestions status icons
-
-Use the status bar icon to see if code suggestions are enabled:
-
-| Status   | Icon                                                                    |
-| -------- | ----------------------------------------------------------------------- |
-| Enabled  | ![enabled icon](src/assets/icons/gitlab-code-suggestions-enabled.svg)   |
-| Disabled | ![disabled icon](src/assets/icons/gitlab-code-suggestions-disabled.svg) |
-| Loading  | ![loading icon](src/assets/icons/gitlab-code-suggestions-loading.svg)   |
-| Error    | ![error icon](src/assets/icons/gitlab-code-suggestions-error.svg)       |
-
-#### Set up Code Suggestions
-
-To set up Code Suggestions:
-
-1. Ensure your GitLab instance and organization
-   [meets all the requirements](https://docs.gitlab.com/ee/user/project/repository/code_suggestions/#use-code-suggestions)
-   to use Code Suggestions.
-1. [Set up this extension](#setup) and connect it to your instance.
-1. To verify Code Suggestions are working properly, open a file that uses an
-   [officially supported language](https://docs.gitlab.com/ee/user/project/repository/code_suggestions/supported_extensions.html#supported-languages).
-   In the status bar, find the tanuki icon. The enabled icon (![enabled icon](src/assets/icons/gitlab-code-suggestions-enabled.svg)) shows that Code Suggestions are enabled. For the full set of icons and their meanings, see [Code Suggestions status icons](#code-suggestions-status-icons).
-
-To add more languages to Code Suggestions:
-
-1. Find your desired language in the list of
-   [language identifiers](https://code.visualstudio.com/docs/languages/identifiers#_known-language-identifiers)
-   for VS Code. You need the **Identifier** for a later step.
-1. In VS Code, open the extension settings for **GitLab Workflow**:
-   1. On the top bar, go to **Code > Settings > Extensions**.
-   1. Search for **GitLab Workflow** in the list, and select the gear icon.
-   1. Select **Extension Settings**.
-   1. In your **User** settings, find
-      **GitLab › Ai Assisted Code Suggestions: Additional Languages** and select **Add Item**.
-1. In **Item**, add the language identifier, and select **OK**.
-
-#### Accepting code suggestions
-
-To accept suggestions, use the following keyboard shortcuts:
-
-- To accept the entire suggestion, press <kbd>Tab</kbd>.
-- To accept the suggestion word-by-word, press <kbd>Command</kbd> + <kbd>→</kbd> (right arrow).
-
-You can also accept a single line using the context menu:
-
-- To accept the suggestion line-by-line, select **Accept Line**.
-  - ![accept line](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/raw/43d38aaeb939ebc475625d6cb3fc23c68073892a/docs/assets/cs-accept-line.png)
-
-You can assign different keyboard shortcuts for **Accept Inline Suggestion**, **Accept Next Word Of Inline Suggestion**, or **Accept Next Line Of Inline Suggestion**:
-
-1. Run the `Preferences: Open Keyboard Shortcuts` command.
-1. Find the shortcut you want to edit, and select the **Change keybinding** (pencil) icon.
-1. Enter your preferred keyboard shortcut, then press <kbd>Enter</kbd>.
-   - ![accept code suggestions - keyboard setting](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/raw/43d38aaeb939ebc475625d6cb3fc23c68073892a/docs/assets/cs-accept-keyboard-settings.png)
-
-#### Use Code Generation
-
-To use Code Generation:
-
-1. Add a comment to a supported file type.
-1. In the comment, use natural language to describe the code you want to build.
-1. Press <kbd>Enter</kbd> to start generating code.
-
-![Demo of Code Generation in use](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/raw/058288b8fe5d7252248ad8e4783fe59af73aab7f/docs/assets/streaming.gif)
-
-You can [disable the streaming function](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/troubleshooting.html#disable-streaming-of-code-generation-results), if needed.
-
 ### Browse issues, review MRs
 
 See your issues, MRs (including changed files) and other [custom search results](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/custom_queries.html) on a dedicated panel in the VS Code sidebar. [Read more](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/#view-issues-and-merge-requests)
@@ -157,15 +90,7 @@ For a full list of GitLab commands you can run from the VS Code Command Palette,
 
 ## Features in-depth
 
-### Issue and Merge Request details and comments in VS Code
-
-![Issues in Visual Studio Code](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/raw/d0589878829338b64657e592f3451f1dace41cdf/docs/assets/issues-in-vscode.png)
-
-GitLab Workflow allows you to view issue details and comments right in the VS Code. Click an issue link from the VS Code sidebar to open a new tab with the issue details. You can also comment on the issue from VS Code.
-
-You can use [GitLab Slash Commands](https://docs.gitlab.com/ee/user/project/integrations/gitlab_slack_application.html#slash-commands) to perform actions directly from VS Code. For example, to assign an issue to `@fatihacet`, simply add a comment `/assign @fatihacet` inside VS Code.
-
-#### Merge Request Reviews
+### Merge Request Reviews
 
 GitLab Workflow enables you to review merge requests directly inside the editor:
 
