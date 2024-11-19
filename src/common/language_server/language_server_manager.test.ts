@@ -17,6 +17,10 @@ import { CodeSuggestionsGutterIcon } from '../code_suggestions/code_suggestions_
 import { CODE_SUGGESTION_STREAM_ACCEPTED_COMMAND } from '../code_suggestions/commands/code_suggestion_stream_accepted';
 import { GitLabPlatformManagerForCodeSuggestions } from '../code_suggestions/gitlab_platform_manager_for_code_suggestions';
 import { DependencyContainer } from '../dependency_container';
+import {
+  COMMAND_QUICK_CHAT_MESSAGE_TELEMETRY,
+  COMMAND_QUICK_CHAT_OPEN_TELEMETRY,
+} from '../quick_chat/constants';
 import { LanguageClientWrapper } from './language_client_wrapper';
 import { LanguageServerManager } from './language_server_manager';
 import { LanguageClientFactory } from './client_factory';
@@ -45,6 +49,8 @@ describe('LanguageServerManager', () => {
     clientWrapper = createFakePartial<LanguageClientWrapper>({
       initAndStart: jest.fn(),
       sendSuggestionAcceptedEvent: jest.fn(),
+      sendQuickChatOpenEvent: jest.fn(),
+      sendQuickChatMessageEvent: jest.fn(),
       syncConfig: jest.fn(),
       dispose: jest.fn(),
     });
@@ -145,6 +151,20 @@ describe('LanguageServerManager', () => {
   it('registers the command to show the quick pick menu', () => {
     expect(vscode.commands.registerCommand).toHaveBeenCalledWith(
       SHOW_QUICK_PICK_MENU,
+      expect.any(Function),
+    );
+  });
+
+  it('registers command for quick chat open telemetry', () => {
+    expect(vscode.commands.registerCommand).toHaveBeenCalledWith(
+      COMMAND_QUICK_CHAT_OPEN_TELEMETRY,
+      expect.any(Function),
+    );
+  });
+
+  it('registers command for quick chat message telemetry', () => {
+    expect(vscode.commands.registerCommand).toHaveBeenCalledWith(
+      COMMAND_QUICK_CHAT_MESSAGE_TELEMETRY,
       expect.any(Function),
     );
   });

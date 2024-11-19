@@ -2,13 +2,16 @@ import vscode from 'vscode';
 import {
   API_ERROR_NOTIFICATION,
   API_RECOVERY_NOTIFICATION,
-  ClientConfig,
-  TelemetryNotificationType,
-  TRACKING_EVENTS,
   CODE_SUGGESTIONS_CATEGORY,
-  TokenCheckNotificationType,
-  TokenCheckNotificationParams,
   DidChangeDocumentInActiveEditor,
+  ClientConfig,
+  QUICK_CHAT_CATEGORY,
+  QUICK_CHAT_EVENT,
+  QUICK_CHAT_OPEN_TRIGGER as LS_QUICK_CHAT_OPEN_TRIGGER,
+  TelemetryNotificationType,
+  TokenCheckNotificationParams,
+  TokenCheckNotificationType,
+  TRACKING_EVENTS,
 } from '@gitlab-org/gitlab-lsp';
 import {
   BaseLanguageClient,
@@ -18,15 +21,16 @@ import {
 import { GitLabPlatformManagerForCodeSuggestions } from '../code_suggestions/gitlab_platform_manager_for_code_suggestions';
 import { CodeSuggestionsStateManager } from '../code_suggestions/code_suggestions_state_manager';
 import {
-  getExtensionConfiguration,
   getDuoCodeSuggestionsConfiguration,
+  getExtensionConfiguration,
   getHttpAgentConfiguration,
-  parseDisabledSupportedLanguages,
   getSecurityScannerConfiguration,
+  parseDisabledSupportedLanguages,
 } from '../utils/extension_configuration';
 import { log } from '../log';
 import { FeatureFlag, isEnabled } from '../feature_flags/feature_flag_service';
 import { GitLabTelemetryEnvironment } from '../platform/gitlab_telemetry_environment';
+import { QUICK_CHAT_OPEN_TRIGGER } from '../quick_chat/constants';
 
 export class LanguageClientWrapper {
   #client: BaseLanguageClient;
@@ -146,6 +150,26 @@ export class LanguageClientWrapper {
       category: CODE_SUGGESTIONS_CATEGORY,
       action: TRACKING_EVENTS.ACCEPTED,
       context: { trackingId, optionId },
+    });
+
+  sendQuickChatOpenEvent = async ({ trigger }: { trigger: QUICK_CHAT_OPEN_TRIGGER }) => {
+    const openTrigger =
+      trigger === QUICK_CHAT_OPEN_TRIGGER.SHORTCUT
+        ? LS_QUICK_CHAT_OPEN_TRIGGER.SHORTCUT
+        : LS_QUICK_CHAT_OPEN_TRIGGER.BTN_CLICK;
+
+    await this.#client.sendNotification(TelemetryNotificationType.method, {
+      category: QUICK_CHAT_CATEGORY,
+      action: QUICK_CHAT_EVENT.CHAT_OPEN,
+      context: { trigger: openTrigger },
+    });
+  };
+
+  sendQuickChatMessageEvent = async ({ message }: { message: string }) =>
+    this.#client.sendNotification(TelemetryNotificationType.method, {
+      category: QUICK_CHAT_CATEGORY,
+      action: QUICK_CHAT_EVENT.MESSAGE_SENT,
+      context: { message },
     });
 
   async #sendOpenTabs() {

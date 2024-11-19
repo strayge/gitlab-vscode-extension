@@ -69,6 +69,11 @@
         "category": "GitLab Duo Chat"
       },
       {
+        "command": "gl.openQuickChatWithShortcut",
+        "title": "Open Quick Chat",
+        "category": "GitLab Duo Chat"
+      },
+      {
         "command": "gl.sendQuickChat",
         "title": "Send ⌘⏎",
         "enablement": "!commentIsEmpty && !duoCommentLoading"
@@ -77,6 +82,16 @@
         "command": "gl.sendQuickChatDup",
         "title": "Send (Ctrl+⏎)",
         "enablement": "!commentIsEmpty && !duoCommentLoading"
+      },
+      {
+        "command": "gl.quickChatOpenTelemetry",
+        "title": "QuickChat opened",
+        "enablement": "false"
+      },
+      {
+        "command": "gl.quickChatMessageSentTelemetry",
+        "title": "QuickChat message sent",
+        "enablement": "false"
       },
       {
         "command": "gl.showOutput",
@@ -135,6 +150,10 @@
         {
           "command": "gl.openQuickChat",
           "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable && gitlab:chatAvailableForProject"
+        },
+        {
+          "command": "gl.openQuickChatWithShortcut",
+          "when": "false"
         },
         {
           "command": "gl.openChat",
@@ -222,7 +241,7 @@
         "key": "alt+d"
       },
       {
-        "command": "gl.openQuickChat",
+        "command": "gl.openQuickChatWithShortcut",
         "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable && gitlab:chatAvailableForProject",
         "key": "alt+c"
       },
