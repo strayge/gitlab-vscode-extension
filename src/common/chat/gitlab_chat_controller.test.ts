@@ -266,6 +266,49 @@ describe('GitLabChatController', () => {
         expect(controller.chatHistory.length).toEqual(1);
       });
     });
+
+    it('handles API errors and disconnects cable when action fails', async () => {
+      const newUserRecord = new GitLabChatRecord({ role: 'user', content: 'hello' });
+      const mockCable = { disconnect: jest.fn() };
+      const mockError = new Error('API error');
+      (mockError as unknown as { response: { errors: { message: string }[] } }).response = {
+        errors: [{ message: 'Something went wrong' }],
+      };
+
+      apiMock.processNewUserPrompt = jest.fn().mockRejectedValue(mockError);
+      apiMock.subscribeToUpdates = jest.fn().mockResolvedValue(mockCable);
+
+      await controller.processNewUserRecord(newUserRecord);
+
+      expect(mockCable.disconnect).toHaveBeenCalled();
+      expect(newUserRecord.errors).toEqual([
+        'Failed to send the chat message to the API: Something went wrong',
+      ]);
+      expect(handleError).toHaveBeenCalledWith(
+        expect.objectContaining({
+          message: 'Failed to send the chat message to the API: Something went wrong',
+        }),
+      );
+    });
+
+    it('uses fallback polling when subscription fails', async () => {
+      const newUserRecord = new GitLabChatRecord({ role: 'user', content: 'hello' });
+      const subscriptionError = new Error('Subscription failed');
+
+      apiMock.processNewUserPrompt = jest.fn().mockResolvedValue({
+        aiAction: {
+          errors: [],
+          requestId: 'uniqueId',
+        },
+      });
+      apiMock.subscribeToUpdates = jest.fn().mockRejectedValue(subscriptionError);
+
+      await controller.processNewUserRecord(newUserRecord);
+
+      expect(apiMock.pullAiMessage).toHaveBeenCalledTimes(2);
+      expect(apiMock.pullAiMessage).toHaveBeenCalledWith('uniqueId', 'user');
+      expect(apiMock.pullAiMessage).toHaveBeenCalledWith('uniqueId', 'assistant');
+    });
   });
 
   describe('message updates subscription', () => {
@@ -334,13 +377,13 @@ describe('GitLabChatController', () => {
       apiMock.processNewUserPrompt = jest.fn().mockResolvedValue({
         aiAction: {
           errors: [],
-          requestId: newUserRecord.id,
+          requestId: 'uniqueId',
         },
       });
 
       apiMock.subscribeToUpdates = jest.fn(async messageCallback => {
         const data: AiCompletionResponseMessageType = {
-          requestId: newUserRecord.id, // Use the same requestId
+          requestId: 'uniqueId',
           role: 'assistant',
           content: 'Response content',
           contentHtml: '<p>Response content</p>',
@@ -360,6 +403,7 @@ describe('GitLabChatController', () => {
           },
         };
         await messageCallback(data);
+        return { cable: { disconnect: jest.fn() } };
       });
 
       await controller.processNewUserRecord(newUserRecord);

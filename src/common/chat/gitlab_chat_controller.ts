@@ -165,25 +165,43 @@ export class GitLabChatController implements vscode.WebviewViewProvider {
   }
 
   async processNewUserRecord(record: GitLabChatRecord) {
-    if (!record.content) return;
+    if (!record.content) {
+      log.warn('Duo Chat: no content to send to API');
+      return;
+    }
 
     await this.#view.show();
-    try {
-      const actionResponse = await this.#api.processNewUserPrompt(
-        record.content,
-        record.id,
-        record.context?.currentFile,
-        record.extras?.contextItems,
-      );
-      record.update(actionResponse.aiAction);
-    } catch (err) {
-      const apiResponseMessage = err.response?.errors?.[0]?.message ?? err.message;
+
+    let useFallback: boolean = false;
+
+    // establish a websocket connection before sending the message to the API
+    // this is ensure that we avoid race conditions
+    const subscribeToUpdatesResult = await this.#subscribeToUpdates(record);
+    const aiActionResult = await this.#aiAction(record);
+
+    const { cable, error: subscriptionError } = subscribeToUpdatesResult;
+    const { actionResponse, error: actionError } = aiActionResult;
+
+    if (!actionResponse) {
+      if (cable) {
+        cable.disconnect();
+      }
+      const apiResponseMessage = actionError
+        ? (actionError.response?.errors?.[0]?.message ?? actionError.message)
+        : 'No action response';
       const userMessage = `Failed to send the chat message to the API: ${apiResponseMessage}`;
       record.update({ errors: [userMessage] });
-      log.error(err);
+      log.error(actionError);
       handleError(new Error(userMessage));
       return;
     }
+
+    if (subscriptionError) {
+      log.error('Duo Chat: error subscribing to updates, using fallback', subscriptionError);
+      useFallback = true;
+    }
+
+    record.update(actionResponse.aiAction);
 
     await this.#addToChat(record);
 
@@ -196,14 +214,39 @@ export class GitLabChatController implements vscode.WebviewViewProvider {
     });
     await this.#addToChat(responseRecord);
 
-    try {
-      await this.#api.subscribeToUpdates(this.#subscriptionUpdateHandler.bind(this), record.id);
-    } catch (err) {
-      log.error('Duo Chat: error connecting to cable socket, refreshing feed via https.', err);
-
-      // Fallback if websocket fails or disabled.
-      // Used in the Web IDE.
+    // Fallback if websocket fails or disabled.
+    // Used in the Web IDE.
+    if (useFallback) {
+      log.error('Duo Chat: error connecting to cable socket, refreshing feed via https.');
       await Promise.all([this.#refreshRecord(record), this.#refreshRecord(responseRecord)]);
+    }
+  }
+
+  async #aiAction(record: GitLabChatRecord) {
+    try {
+      const actionResponse = await this.#api.processNewUserPrompt(
+        record.content as string,
+        record.id,
+        record.context?.currentFile,
+        record.extras?.contextItems,
+      );
+
+      return { actionResponse, error: null };
+    } catch (err) {
+      return { actionResponse: null, error: err };
+    }
+  }
+
+  async #subscribeToUpdates(record: GitLabChatRecord) {
+    try {
+      const cable = await this.#api.subscribeToUpdates(
+        this.#subscriptionUpdateHandler.bind(this),
+        record.id,
+      );
+      log.info('Duo Chat: successfully subscribed to updates');
+      return { cable, error: null };
+    } catch (err) {
+      return { cable: null, error: err as Error };
     }
   }
 
