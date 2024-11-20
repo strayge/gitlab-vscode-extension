@@ -258,7 +258,6 @@ export class GitLabChatController implements vscode.WebviewViewProvider {
     record.update({
       chunkId: data.chunkId,
       content: data.content,
-      contentHtml: data.contentHtml,
       extras: {
         sources: data.extras?.sources ?? [],
         contextItems: data.extras?.additionalContext?.map(context => ({
@@ -308,7 +307,6 @@ export class GitLabChatController implements vscode.WebviewViewProvider {
     if (apiResponse.type !== 'error') {
       record.update({
         content: apiResponse.content,
-        contentHtml: apiResponse.contentHtml,
         extras: {
           sources: apiResponse.extras?.sources ?? [],
           contextItems: apiResponse.extras?.additionalContext?.map(context => ({

@@ -76,7 +76,6 @@ describe('GitLabChatController', () => {
 
     apiMock.pullAiMessage = jest.fn().mockImplementation((requestId: string, role: string) => ({
       content: `api response ${role}`,
-      contentHtml: `html api response ${role}`,
       role,
       requestId,
       timestamp: '2023-01-01 01:01:01',
@@ -386,7 +385,6 @@ describe('GitLabChatController', () => {
           requestId: 'uniqueId',
           role: 'assistant',
           content: 'Response content',
-          contentHtml: '<p>Response content</p>',
           chunkId: 1,
           timestamp: 'foo',
           errors: [],
