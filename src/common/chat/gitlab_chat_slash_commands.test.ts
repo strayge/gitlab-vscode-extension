@@ -10,6 +10,7 @@ describe('GitLab Chat Slash Commands', () => {
       expect.objectContaining({ name: '/fix' }),
       expect.objectContaining({ name: '/explain' }),
       expect.objectContaining({ name: '/include' }),
+      expect.objectContaining({ name: '/help' }),
     ]);
   });
 });

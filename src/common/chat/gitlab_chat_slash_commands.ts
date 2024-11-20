@@ -40,6 +40,11 @@ const IncludeCommand: GitlabChatSlashCommand = {
   description: 'Include additional context in the conversation.',
 };
 
+const HelpCommand: GitlabChatSlashCommand = {
+  name: '/help',
+  description: 'Learn what Duo Chat can do.',
+};
+
 export const defaultSlashCommands: GitlabChatSlashCommand[] = [
   ResetCommand,
   ClearCommand,
@@ -48,4 +53,5 @@ export const defaultSlashCommands: GitlabChatSlashCommand[] = [
   FixCommand,
   ExplainCommand,
   IncludeCommand,
+  HelpCommand,
 ];
