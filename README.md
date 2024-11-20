@@ -1,27 +1,13 @@
 # GitLab Workflow
 
-The GitLab Workflow extension integrates GitLab into Visual Studio Code. After you [set up the extension](#setup), you can:
-
-- [**View GitLab issues and merge requests**](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/#view-issues-and-merge-requests).
-  View issues, comments, merge requests, and changed files in the VS Code sidebar,
-  or build a [custom search](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/custom_queries.html)
-  to meet your needs.
-- [**Create and review merge requests**](#merge-request-reviews).
-- [**View security findings in your current branch**](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/#view-security-findings)
-- [**Test your GitLab CI/CD configuration**](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/cicd.html#test-gitlab-cicd-configuration) locally.
-- [**Manage your pipelines**](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/cicd.html). View your pipeline status and open the related merge request. Use advanced pipeline actions to create, retry, or cancel a pipeline.
-- [**View the job output**](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/cicd.html#view-cicd-job-output). View the output of a running or finished job in an editor tab.
-- [**Manage snippets**](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/#create-a-snippet). Create and insert snippets, and create [snippet patches](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/#create-a-patch-file).
-- [**Browse a GitLab repository directly**](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/remote_urls.html#browse-a-repository-in-read-only-mode)
-  in Visual Studio Code without cloning it.
-- [**Auto-complete GitLab CI/CD variables**](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/cicd.html#cicd-variable-autocompletion) in your `.gitlab-ci.yml` pipeline file, and any file beginning with `.gitlab-ci` and ending with `.yml` or `.yaml`, like `.gitlab-ci.production.yml`.
+The GitLab Workflow extension integrates GitLab into Visual Studio Code.
 
 If you face an issue, check out our [troubleshooting page](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/troubleshooting.html) and if it's not listed, please [report it](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/blob/main/CONTRIBUTING.md#reporting-issues).
 
 ## Minimum supported version
 
 - GitLab versions 16.1 and later. While many extension features might work with earlier versions, they are unsupported.
-- [GitLab Duo Code Suggestions](#code-suggestions) requires both:
+- [GitLab Duo Code Suggestions](https://docs.gitlab.com/ee/user/project/repository/code_suggestions/) requires both:
   1. GitLab version 16.8 or later.
   1. VS Code 1.82.0 or later.
 - [Security Findings](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/#view-security-findings) requires GitLab Workflow version 3.74.0 or later, and GitLab Ultimate.
@@ -30,24 +16,43 @@ To find your GitLab version, visit `/help` (like `https://gitlab.com/help`).
 
 ## Features
 
-_These features require you to set up your access token. See the [Setup](#setup) section for instructions._
+After you [set up the extension](#setup), this extension adds GitLab features to your preferred IDE:
 
-### Code Suggestions
+### Manage projects and code
 
-Write code more efficiently by using generative AI to suggest code while you're developing. To learn more about this feature, see the
-[Code Suggestions documentation](https://docs.gitlab.com/ee/user/project/repository/code_suggestions/index.html). With Code Suggestions, you get:
+- [Clone GitLab projects](#clone-gitlab-projects).
+- [Browse a GitLab repository without cloning it](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/remote_urls.html#browse-a-repository-in-read-only-mode).
 
-- Code Completion, which suggests completions for the current line you are typing. These suggestions usually have low latency.
-- Code Generation, which generates code based on a natural-language code comment block. Responses for code generation are streamed in VS Code to quickly begin giving results.
+### Manage issues and merge requests
 
-Code Suggestions is a generative artificial intelligence (AI) model. GitLab selects the best-in-class large-language models for specific tasks. We use [Google Vertex AI Code Models](https://cloud.google.com/vertex-ai/generative-ai/docs/code/code-models-overview) and [Anthropic Claude](https://www.anthropic.com/claude) for Code Suggestions.
+- [View GitLab issues and merge requests](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/#view-issues-and-merge-requests).
+  View issues, comments, merge requests, and changed files in the VS Code sidebar.
+- Build [custom, saved searches](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/custom_queries.html)
+  to meet your needs.
+- [Create and review merge requests](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/#review-a-merge-request).
 
-No new additional data is collected to enable this feature. Private non-public GitLab customer data is not used as training data.
-Learn more about [Code Suggestion data usage](https://docs.gitlab.com/ee/user/project/repository/code_suggestions/#code-suggestions-data-usage).
+### Manage CI/CD pipelines
 
-### Browse issues, review MRs
+- [Manage your pipelines](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/cicd.html).
+  View your pipeline status and open the related merge request. Use advanced pipeline actions to create, retry, or cancel a pipeline.
+- [View CI/CD job output](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/cicd.html#view-cicd-job-output).
+  View the output of a running or finished job in an editor tab.
+- [Test your GitLab CI/CD configuration](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/cicd.html#test-gitlab-cicd-configuration) locally.
+- [Auto-complete GitLab CI/CD variables](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/cicd.html#cicd-variable-autocompletion)
+  in your `.gitlab-ci.yml` pipeline file.
 
-See your issues, MRs (including changed files) and other [custom search results](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/custom_queries.html) on a dedicated panel in the VS Code sidebar. [Read more](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/#view-issues-and-merge-requests)
+### AI-assisted features
+
+- [GitLab Duo Chat](https://docs.gitlab.com/ee/user/gitlab_duo_chat/#use-gitlab-duo-chat-in-vs-code):
+  Interact with an AI assistant directly in VS Code.
+- [GitLab Duo Code Suggestions](https://docs.gitlab.com/ee/user/project/repository/code_suggestions/):
+  Suggest completions to your current line of code, or write natural-language code comments to get
+  more substantive suggestions.
+
+### Other features
+
+- [View security findings in your current branch](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/#view-security-findings)
+- [Manage snippets](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/#create-a-snippet). Create and insert snippets, and create [snippet patches](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/#create-a-patch-file).
 
 ## Setup
 
@@ -68,18 +73,9 @@ This extension requires you to create a GitLab personal access token, and assign
    1. Copy the token. _For security reasons, this value is never displayed again, so you must copy this value now._
    1. Paste in your GitLab personal access token and press <kbd>Enter</kbd>. The token is not displayed, nor is it accessible to others.
 
-The extension automatically matches your Git repository remote URL with the GitLab instance URL you specified for your token. If you have multiple accounts or projects, you can choose the one you want to use. See [Account management](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/#switch-gitlab-accounts-in-vs-code) for more details.
+The extension automatically matches your Git repository remote URL with the GitLab instance URL you specified for your token. If you have multiple accounts or projects, you can choose the one you want to use. For more information, see [Switch GitLab accounts in VS Code](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/#switch-gitlab-accounts-in-vs-code).
 
 The extension is ready to use. If your project has a pipeline for the last commit, and a merge request from your current branch, information about both is displayed in the Visual Studio Code status bar.
-
-### Set token with environment variables
-
-If you often delete your VS Code storage (such as in Gitpod containers) you can create environment variables before starting VS Code. If you set the token in an environment variable you don't have to set the personal access token every time you delete your VS Code storage.
-
-- `GITLAB_WORKFLOW_INSTANCE_URL`: GitLab instance URL (e.g. `https://gitlab.com`).
-- `GITLAB_WORKFLOW_TOKEN`: personal access token, which you created [during setup](#setup).
-
-The token configured in an environment variable is overridden if you configure a token for the same GitLab instance in the extension.
 
 ### Commands and extension settings
 
@@ -89,35 +85,6 @@ For a full list of GitLab commands you can run from the VS Code Command Palette,
 - [Extension settings you can configure](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/settings.html#extension-settings).
 
 ## Features in-depth
-
-### Merge Request Reviews
-
-GitLab Workflow enables you to review merge requests directly inside the editor:
-
-![Animated gif showing how to review a merge request](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/raw/d0589878829338b64657e592f3451f1dace41cdf/docs/assets/diff-comments.gif)
-
-1. In VS Code, on the left-hand sidebar, go to **Issues and Merge Requests**.
-1. Select the appropriate merge request filter to view a list of merge requests.
-1. Expand a relevant merge request to view the description and files changed.
-1. Select a file to open it, and view the diff.
-
-From the diff, you can:
-
-- Review and create discussions.
-- Resolve and unresolve these discussions.
-- Delete and edit individual comments.
-
-### Compare with default branch
-
-You can see changes on GitLab by comparing your branch with the repository's default branch.
-
-![_compare-with-master.gif](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/raw/d0589878829338b64657e592f3451f1dace41cdf/docs/assets/compare-with-master.gif)
-
-### Open active file
-
-This command allows you to see active file on GitLab. Extension sends active line number and selected text block to GitLab UI so you can see them highlighted.
-
-![_open_active_file.gif](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/raw/d0589878829338b64657e592f3451f1dace41cdf/docs/assets/open_active_file.gif)
 
 ### Clone GitLab projects
 
