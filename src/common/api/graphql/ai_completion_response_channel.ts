@@ -81,7 +81,6 @@ export type AiCompletionResponseMessageType = {
   requestId: string;
   role: string;
   content: string;
-  contentHtml?: string;
   timestamp: string;
   errors: string[];
   extras?: {

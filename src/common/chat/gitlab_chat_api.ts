@@ -150,7 +150,6 @@ type AiMessageResponseType = {
   requestId: string;
   role: string;
   content: string;
-  contentHtml: string;
   timestamp: string;
   errors: string[];
   extras?: {
@@ -189,7 +188,6 @@ interface SuccessMessage {
   requestId: string;
   role: string;
   content: string;
-  contentHtml: string;
   timestamp: string;
   errors: string[];
   extras?: {
@@ -307,7 +305,7 @@ export class GitLabChatApi {
 
     const channel = new AiCompletionResponseChannel(
       {
-        htmlResponse: true,
+        htmlResponse: false,
         userId: `gid://gitlab/User/${extractUserId(platform.account.id)}`,
         aiAction: 'CHAT',
         clientSubscriptionId: subscriptionId,

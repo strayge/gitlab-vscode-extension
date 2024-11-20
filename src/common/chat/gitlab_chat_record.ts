@@ -20,7 +20,6 @@ type GitLabChatRecordAttributes = {
   type?: ChatRecordType;
   role: ChatRecordRole;
   content?: string;
-  contentHtml?: string;
   requestId?: string;
   state?: ChatRecordState;
   errors?: string[];
@@ -37,8 +36,6 @@ export class GitLabChatRecord {
   role: ChatRecordRole;
 
   content?: string;
-
-  contentHtml?: string;
 
   id: string;
 
@@ -64,7 +61,6 @@ export class GitLabChatRecord {
     type,
     role,
     content,
-    contentHtml,
     state,
     requestId,
     errors,
@@ -74,7 +70,6 @@ export class GitLabChatRecord {
     this.chunkId = chunkId;
     this.role = role;
     this.content = content;
-    this.contentHtml = contentHtml;
     this.type = type ?? this.#detectType();
     this.state = state ?? 'ready';
     this.requestId = requestId;
