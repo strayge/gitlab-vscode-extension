@@ -20,7 +20,7 @@ After you [set up the extension](#setup), this extension adds GitLab features to
 
 ### Manage projects and code
 
-- [Clone GitLab projects](#clone-gitlab-projects).
+- [Clone a Git project](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/remote_urls.html#clone-a-git-project).
 - [Browse a GitLab repository without cloning it](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/remote_urls.html#browse-a-repository-in-read-only-mode).
 
 ### Manage issues and merge requests
@@ -83,21 +83,6 @@ For a full list of GitLab commands you can run from the VS Code Command Palette,
 
 - [Command Palette commands](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/settings.html#command-palette-commands).
 - [Extension settings you can configure](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/settings.html#extension-settings).
-
-## Features in-depth
-
-### Clone GitLab projects
-
-This extension integrates with the built-in Git Extension and allows you to search for and clone projects from GitLab (command `Git: Clone`).
-
-- You can search for projects on each GitLab instance for which you [added an access-token](#setup).
-- Only projects where you are a **member of** are displayed.
-- You can clone with SSH or HTTPS
-- With HTTPS, your access token is used to clone the repository, fetch commits, and push commits. Access tokens are used this way for all GitLab projects that are cloned manually with HTTPS, then opened in VS Code.
-
-![Demonstration of cloning a project from GitLab.com](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/raw/d0589878829338b64657e592f3451f1dace41cdf/docs/assets/git-clone.gif)
-
-> **NOTE:** Using the access-token for cloning with HTTPS does not work with VS Code version 1.53.x (See [discussion](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/merge_requests/172#note_513068345))
 
 ### Browse a repository without cloning
 
