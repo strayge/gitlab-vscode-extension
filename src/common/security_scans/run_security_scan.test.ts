@@ -1,5 +1,9 @@
 import vscode from 'vscode';
-import { BaseLanguageClient, DidSaveTextDocumentNotification } from 'vscode-languageclient';
+import { BaseLanguageClient } from 'vscode-languageclient';
+import {
+  RemoteSecurityScanNotificationParam,
+  RemoteSecurityScanNotificationType,
+} from '@gitlab-org/gitlab-lsp';
 import * as featureFlags from '../feature_flags/feature_flag_service';
 import { createFakePartial } from '../test_utils/create_fake_partial';
 import {
@@ -7,19 +11,22 @@ import {
   SecurityScannerConfiguration,
 } from '../utils/extension_configuration';
 import { runSecurityScan } from './run_security_scan';
+import { securityScanEventBus } from './scan_event_bus';
 
 jest.mock('../utils/extension_configuration');
 jest.mock('../feature_flags/feature_flag_service');
+jest.mock('./scan_event_bus');
 
 describe('runSecurityScan command', () => {
   let showInformationMessage: jest.Mock;
   let client: BaseLanguageClient;
-  let doRunSecurityScan: () => Promise<void>;
+  let doRunSecurityScan: (source: RemoteSecurityScanNotificationParam['source']) => Promise<void>;
   beforeEach(async () => {
     client = createFakePartial<BaseLanguageClient>({
       sendNotification: jest.fn(),
+      onNotification: jest.fn(),
     });
-    doRunSecurityScan = runSecurityScan(client);
+    doRunSecurityScan = source => runSecurityScan(client, source)();
 
     showInformationMessage = jest.fn(() => Promise.resolve());
     (vscode.window.showInformationMessage as jest.Mock).mockImplementation(showInformationMessage);
@@ -38,7 +45,7 @@ describe('runSecurityScan command', () => {
     it('with feature flag does nothing', async () => {
       jest.mocked(featureFlags.isEnabled).mockReturnValue(false);
       mockConfigEnabled(true);
-      await doRunSecurityScan();
+      await doRunSecurityScan('command');
       expect(showInformationMessage).not.toHaveBeenCalled();
       expect(client.sendNotification).not.toHaveBeenCalled();
     });
@@ -46,7 +53,7 @@ describe('runSecurityScan command', () => {
     it('with configuration does nothing', async () => {
       jest.mocked(featureFlags.isEnabled).mockReturnValue(true);
       mockConfigEnabled(false);
-      await doRunSecurityScan();
+      await doRunSecurityScan('command');
       expect(showInformationMessage).not.toHaveBeenCalled();
       expect(client.sendNotification).not.toHaveBeenCalled();
     });
@@ -59,15 +66,17 @@ describe('runSecurityScan command', () => {
 
     it('when there is no active editor shows a message', async () => {
       vscode.window.activeTextEditor = undefined;
-      await doRunSecurityScan();
+      await doRunSecurityScan('command');
       expect(showInformationMessage).toHaveBeenCalledWith('GitLab Workflow: No open file.');
     });
 
-    describe('when there is an active editor', () => {
-      beforeEach(async () => {
+    describe('when there is active editor', () => {
+      const mockUri = vscode.Uri.file('file.txt');
+
+      beforeEach(() => {
         vscode.window.activeTextEditor = createFakePartial<vscode.TextEditor>({
           document: createFakePartial<vscode.TextDocument>({
-            uri: vscode.Uri.file('file.txt'),
+            uri: mockUri,
             languageId: 'text',
             version: 1,
             getText: jest.fn().mockReturnValue('content'),
@@ -75,16 +84,13 @@ describe('runSecurityScan command', () => {
         });
       });
 
-      it('sends a notification', async () => {
-        await doRunSecurityScan();
-        expect(client.sendNotification).toHaveBeenCalledWith(DidSaveTextDocumentNotification.type, {
-          text: 'content',
-          textDocument: {
-            languageId: 'text',
-            uri: 'file://file.txt',
-            version: 1,
-          },
+      it('initiates security scan for active editor', async () => {
+        await doRunSecurityScan('save');
+        expect(client.sendNotification).toHaveBeenCalledWith(RemoteSecurityScanNotificationType, {
+          documentUri: mockUri.toString(),
+          source: 'save',
         });
+        expect(securityScanEventBus.initiateScan).toHaveBeenCalledWith(mockUri.toString());
       });
     });
   });

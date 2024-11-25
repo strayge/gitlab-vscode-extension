@@ -703,6 +703,11 @@
           "name": "Issues and Merge Requests"
         },
         {
+          "id": "remoteSecurityScanning",
+          "name": "Remote Scanning (SAST)",
+          "when": "gitlab.featureFlags.remoteSecurityScans"
+        },
+        {
           "id": "currentBranchInfo",
           "name": "For current branch",
           "when": "gitlab:validState"

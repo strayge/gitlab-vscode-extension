@@ -1,4 +1,3 @@
-import { COMMAND_RUN_SECURITY_SCAN } from '../common/security_scans/run_security_scan';
 import { USER_COMMANDS as COMMON_USER_COMMANDS } from '../common/command_names';
 /*
   Commands that can be triggered from the command palette or context menus.
@@ -62,7 +61,7 @@ export const USER_COMMANDS = {
   VIEW_SECURITY_FINDING: 'gl.viewSecurityFinding',
   RESTART_LANGUAGE_SERVER: 'gl.restartLanguageServer',
   SHOW_DUO_WORKFLOW_WEBVIEW: 'gl.webview.duo-workflow.show',
-  RUN_SECURITY_SCAN: COMMAND_RUN_SECURITY_SCAN,
+  RUN_SECURITY_SCAN: 'gl.runSecurityScan',
   PUBLISH_TO_GITLAB: 'gl.publishToGitLab',
 };
 
