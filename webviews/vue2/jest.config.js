@@ -7,7 +7,12 @@ module.exports = () => {
     '\\.css$': '<rootDir>/__mocks__/file_mock.js',
   };
 
-  const transformIgnoreNodeModules = ['@gitlab/ui', '@gitlab/svgs', 'bootstrap-vue'];
+  const transformIgnoreNodeModules = [
+    '@gitlab/ui',
+    '@gitlab/svgs',
+    '@gitlab/duo-ui',
+    'bootstrap-vue',
+  ];
 
   return {
     testMatch,
