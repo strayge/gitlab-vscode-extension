@@ -4,28 +4,43 @@ import { log } from '../log';
 import { AiCompletionResponseMessageType } from '../api/graphql/ai_completion_response_channel';
 import { CONFIG_NAMESPACE } from '../constants';
 import { GitLabPlatformManagerForChat } from '../chat/get_platform_manager_for_chat';
-import { GitLabChatApi, AiActionResponseType } from '../chat/gitlab_chat_api';
+import { AiActionResponseType, GitLabChatApi } from '../chat/gitlab_chat_api';
 import { getActiveFileContext } from '../chat/gitlab_chat_file_context';
 import { AIContextManager } from '../chat/ai_context_manager';
 import { SPECIAL_MESSAGES } from '../chat/constants';
+import { doNotAwait } from '../utils/do_not_await';
+import * as featureFlags from '../feature_flags/feature_flag_service';
 import {
-  createCommentController,
-  createComment,
-  createLoaderComment,
-  createChatResetComment,
-  openAndShowDocument,
-  setLoadingContext,
-  getLastCommentContextValue,
-  generateThreadLabel,
-  provideCompletionItems,
   addCopyButtonsToCodeBlocks,
-  MarkdownProcessorPipeline,
-  COMMENT_CONTROLLER_ID,
-  createKeybindingHintDecoration,
-  createGutterIconDecoration,
   calculateThreadRange,
+  COMMENT_CONTROLLER_ID,
+  createChatResetComment,
+  createComment,
+  createCommentController,
+  createGutterIconDecoration,
+  createKeybindingHintDecoration,
+  createLoaderComment,
+  generateThreadLabel,
+  getLastCommentContextValue,
+  MarkdownProcessorPipeline,
+  openAndShowDocument,
+  provideCompletionItems,
+  setLoadingContext,
 } from './utils';
-import { COMMAND_COPY_CODE_SNIPPET_FROM_QUICK_CHAT } from './constants';
+import {
+  COMMAND_COPY_CODE_SNIPPET_FROM_QUICK_CHAT,
+  COMMAND_QUICK_CHAT_OPEN_TELEMETRY,
+  COMMAND_QUICK_CHAT_MESSAGE_TELEMETRY,
+  QUICK_CHAT_OPEN_TRIGGER,
+} from './constants';
+
+interface QuickChatMessageSentOptions {
+  message: string;
+}
+
+interface QuickChatOpenOptions {
+  trigger: QUICK_CHAT_OPEN_TRIGGER;
+}
 
 export class QuickChat {
   #api: GitLabChatApi;
@@ -97,7 +112,8 @@ export class QuickChat {
     );
   }
 
-  async show() {
+  async show(context?: QuickChatOpenOptions) {
+    this.#trackChatOpenTelemetry(context);
     const editor = vscode.window.activeTextEditor;
     if (!editor) return;
 
@@ -121,6 +137,7 @@ export class QuickChat {
   }
 
   async send(reply: vscode.CommentReply) {
+    this.#trackMessageSentTelemetry({ message: reply.text });
     const isHandled = await this.#tryHandleSpecialMessage(reply.text);
     if (isHandled) return;
 
@@ -288,6 +305,29 @@ export class QuickChat {
         range: new vscode.Range(this.#thread.range.end, this.#thread.range.end),
       },
     ]);
+  }
+
+  #trackChatOpenTelemetry(context?: QuickChatOpenOptions) {
+    if (!featureFlags.isEnabled(featureFlags.FeatureFlag.LanguageServer)) return;
+
+    doNotAwait(
+      vscode.commands.executeCommand(COMMAND_QUICK_CHAT_OPEN_TELEMETRY, {
+        trigger:
+          context?.trigger === QUICK_CHAT_OPEN_TRIGGER.SHORTCUT
+            ? QUICK_CHAT_OPEN_TRIGGER.SHORTCUT
+            : QUICK_CHAT_OPEN_TRIGGER.CLICK,
+      }),
+    );
+  }
+
+  #trackMessageSentTelemetry(context: QuickChatMessageSentOptions) {
+    if (!featureFlags.isEnabled(featureFlags.FeatureFlag.LanguageServer)) return;
+
+    doNotAwait(
+      vscode.commands.executeCommand(COMMAND_QUICK_CHAT_MESSAGE_TELEMETRY, {
+        message: context.message,
+      }),
+    );
   }
 
   dispose() {

@@ -2,10 +2,12 @@ import * as vscode from 'vscode';
 import { GitLabPlatformManager } from '../platform/gitlab_platform';
 import { QuickChat } from '../quick_chat/quick_chat';
 import {
+  COMMAND_COPY_CODE_SNIPPET_FROM_QUICK_CHAT,
   COMMAND_OPEN_QUICK_CHAT,
+  COMMAND_OPEN_QUICK_CHAT_WITH_SHORTCUT,
   COMMAND_SEND_QUICK_CHAT,
   COMMAND_SEND_QUICK_CHAT_DUPLICATE,
-  COMMAND_COPY_CODE_SNIPPET_FROM_QUICK_CHAT,
+  QUICK_CHAT_OPEN_TRIGGER,
 } from '../quick_chat/constants';
 import { GitLabChatController } from './gitlab_chat_controller';
 import { COMMAND_OPEN_GITLAB_CHAT, openGitLabChat } from './commands/open_gitlab_chat';
@@ -76,6 +78,9 @@ export const activateChat = async (
       await newChatConversation(controller);
     }),
     vscode.commands.registerCommand(COMMAND_OPEN_QUICK_CHAT, () => quickChat.show()),
+    vscode.commands.registerCommand(COMMAND_OPEN_QUICK_CHAT_WITH_SHORTCUT, () =>
+      quickChat.show({ trigger: QUICK_CHAT_OPEN_TRIGGER.SHORTCUT }),
+    ),
     vscode.commands.registerCommand(COMMAND_SEND_QUICK_CHAT, (reply: vscode.CommentReply) =>
       quickChat.send(reply),
     ),

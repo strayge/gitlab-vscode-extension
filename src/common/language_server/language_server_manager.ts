@@ -26,6 +26,10 @@ import {
 } from '../duo_quick_pick/commands/show_quick_pick_menu';
 import { WebviewInfo, WebviewInfoProvider } from '../webview/webview_info_provider';
 import { WebviewThemePublisher, Theme } from '../webview/theme/types';
+import {
+  COMMAND_QUICK_CHAT_MESSAGE_TELEMETRY,
+  COMMAND_QUICK_CHAT_OPEN_TELEMETRY,
+} from '../quick_chat/constants';
 import { LanguageClientFactory } from './client_factory';
 import { getClientContext } from './get_client_context';
 import { LanguageClientMiddleware } from './language_client_middleware';
@@ -114,6 +118,14 @@ export class LanguageServerManager implements WebviewInfoProvider, WebviewThemeP
         codeSuggestionStreamAccepted(this.#client),
       ),
       vscode.commands.registerCommand(COMMAND_RUN_SECURITY_SCAN, runSecurityScan(this.#client)),
+      vscode.commands.registerCommand(
+        COMMAND_QUICK_CHAT_OPEN_TELEMETRY,
+        this.#wrapper?.sendQuickChatOpenEvent,
+      ),
+      vscode.commands.registerCommand(
+        COMMAND_QUICK_CHAT_MESSAGE_TELEMETRY,
+        this.#wrapper?.sendQuickChatMessageEvent,
+      ),
       vscode.workspace.onDidChangeConfiguration(async e => {
         if (!e.affectsConfiguration(CONFIG_NAMESPACE)) {
           return;

@@ -10,6 +10,11 @@ import {
   createConfigurationChangeTrigger,
 } from '../test_utils/vscode_fakes';
 import { QuickChat } from './quick_chat';
+import {
+  COMMAND_QUICK_CHAT_MESSAGE_TELEMETRY,
+  COMMAND_QUICK_CHAT_OPEN_TELEMETRY,
+  QUICK_CHAT_OPEN_TRIGGER,
+} from './constants';
 import * as utils from './utils';
 import { COMMENT_CONTROLLER_ID, generateThreadLabel } from './utils';
 
@@ -133,6 +138,15 @@ describe('QuickChat', () => {
 
       expect(quickChat.send).toHaveBeenCalledWith({ text: userInput, thread: mockThread });
     });
+
+    it('tracks telemetry event for chat open', async () => {
+      await showChatWithEditor();
+
+      expect(vscode.commands.executeCommand).toHaveBeenCalledWith(
+        COMMAND_QUICK_CHAT_OPEN_TELEMETRY,
+        { trigger: QUICK_CHAT_OPEN_TRIGGER.CLICK },
+      );
+    });
   });
 
   describe('send', () => {
@@ -199,6 +213,18 @@ describe('QuickChat', () => {
       expect(mockApi.resetChat).toHaveBeenCalled();
       expect(utils.setLoadingContext).toHaveBeenCalledWith(false);
       expect(mockThread.comments).toContainEqual({ body: 'reset' });
+    });
+
+    it('tracks telemetry for sending messages', async () => {
+      const userInput = 'Test message';
+      mockReply.text = userInput;
+
+      await quickChat.send(mockReply);
+
+      expect(vscode.commands.executeCommand).toHaveBeenCalledWith(
+        COMMAND_QUICK_CHAT_MESSAGE_TELEMETRY,
+        { message: userInput },
+      );
     });
   });
 
