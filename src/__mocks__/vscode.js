@@ -83,8 +83,10 @@ module.exports = {
     onDidOpenTextDocument: jest.fn(),
     onDidChangeConfiguration: returnsDisposable(),
     onDidChangeTextDocument: jest.fn(),
+    onDidSaveTextDocument: returnsDisposable(),
     onDidCloseTextDocument: jest.fn(),
     createFileSystemWatcher: jest.fn(),
+    getWorkspaceFolder: jest.fn(),
     fs: {
       readFile: jest.fn(),
       writeFile: jest.fn(),

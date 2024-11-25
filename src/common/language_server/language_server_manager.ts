@@ -117,7 +117,15 @@ export class LanguageServerManager implements WebviewInfoProvider, WebviewThemeP
         CODE_SUGGESTION_STREAM_ACCEPTED_COMMAND,
         codeSuggestionStreamAccepted(this.#client),
       ),
-      vscode.commands.registerCommand(COMMAND_RUN_SECURITY_SCAN, runSecurityScan(this.#client)),
+      vscode.commands.registerCommand(
+        COMMAND_RUN_SECURITY_SCAN,
+        runSecurityScan(this.#client, 'command'),
+      ),
+      vscode.workspace.onDidSaveTextDocument(async () => {
+        if (this.#client) {
+          await runSecurityScan(this.#client, 'save')();
+        }
+      }),
       vscode.commands.registerCommand(
         COMMAND_QUICK_CHAT_OPEN_TELEMETRY,
         this.#wrapper?.sendQuickChatOpenEvent,

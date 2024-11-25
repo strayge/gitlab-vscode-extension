@@ -104,6 +104,7 @@ import { createDependencyContainer } from './dependency_container_desktop';
 import { validateAccounts } from './commands/validate_accounts';
 import { publishToGitlab } from './commands/publish_to_gitlab';
 import { ProtectedBranchManager } from './gitlab/protected_branch_manager';
+import { RemoteSecurityScansDataProvider } from './tree_view/remote_security_scans_data_provider';
 
 const registerCommands = (
   context: vscode.ExtensionContext,
@@ -296,6 +297,13 @@ export const activate = async (context: vscode.ExtensionContext) => {
     pendingWebviewController,
     securityFindingWebviewController,
   );
+
+  if (featureFlags.isEnabled(featureFlags.FeatureFlag.RemoteSecurityScans)) {
+    vscode.window.registerTreeDataProvider(
+      'remoteSecurityScanning',
+      new RemoteSecurityScansDataProvider(),
+    );
+  }
 
   let languageServerManager: LanguageServerManager | undefined;
 
