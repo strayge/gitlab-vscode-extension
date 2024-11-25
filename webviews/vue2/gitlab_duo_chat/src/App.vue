@@ -1,5 +1,5 @@
 <script>
-import { GlDuoChat, GlDuoChatContextItemMenu } from '@gitlab/ui';
+import { DuoChat, DuoChatContextItemMenu } from '@gitlab/duo-ui';
 import { MESSAGES_WITHOUT_RESPONSES } from './constants';
 import renderGFM from './render_gfm';
 import renderDuoChatMarkdownPreview from './render_markdown';
@@ -19,8 +19,8 @@ export default {
   name: 'GitLabDuoChat',
   i18n,
   components: {
-    GlDuoChat,
-    GlDuoChatContextItemMenu,
+    DuoChat,
+    DuoChatContextItemMenu,
   },
   props: {
     slashCommands: {
@@ -80,7 +80,7 @@ export default {
     },
   },
   provide: {
-    renderGFM, // Provide the renderGFM function to the GlDuoChat component
+    renderGFM, // Provide the renderGFM function to the DuoChat component
     renderMarkdown: renderDuoChatMarkdownPreview,
   },
   methods: {
@@ -250,7 +250,7 @@ export default {
 };
 </script>
 <template>
-  <gl-duo-chat
+  <duo-chat
     ref="duoChat"
     :messages="messages"
     error=""
@@ -271,7 +271,7 @@ export default {
       v-if="pinnedContextEnabled"
       #context-items-menu="{ isOpen, onClose, setRef, focusPrompt }"
     >
-      <gl-duo-chat-context-item-menu
+      <duo-chat-context-item-menu
         :ref="setRef"
         :open="isOpen"
         :selections="contextSelections"
@@ -287,7 +287,7 @@ export default {
         @get-context-item-content="onGetContextItemContent"
       />
     </template>
-  </gl-duo-chat>
+  </duo-chat>
 </template>
 <style lang="scss">
 @import 'styles.scss';

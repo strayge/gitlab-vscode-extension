@@ -15,7 +15,8 @@
     "lint": "eslint . --ext .vue,.js,.jsx,.cjs,.mjs --fix --ignore-path .gitignore"
   },
   "dependencies": {
-    "@gitlab/ui": "101.16.0",
+    "@gitlab/duo-ui": "3.0.1",
+    "@gitlab/ui": "103.5.0",
     "dompurify": "^3.0.5",
     "highlight.js": "^11.9.0",
     "marked-highlight": "^2.1.4",

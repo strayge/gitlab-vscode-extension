@@ -1,6 +1,6 @@
 import { nextTick } from 'vue';
 import { shallowMount } from '@vue/test-utils';
-import { GlDuoChat, GlDuoChatContextItemMenu } from '@gitlab/ui';
+import { DuoChat, DuoChatContextItemMenu } from '@gitlab/duo-ui';
 import App from './App.vue';
 
 describe('Duo Chat Vue app', () => {
@@ -8,8 +8,8 @@ describe('Duo Chat Vue app', () => {
   let vsCodeApi;
   let mockFocusChatInput;
 
-  const findDuoChat = () => wrapper.findComponent(GlDuoChat);
-  const findContextMenu = () => wrapper.findComponent(GlDuoChatContextItemMenu);
+  const findDuoChat = () => wrapper.findComponent(DuoChat);
+  const findContextMenu = () => wrapper.findComponent(DuoChatContextItemMenu);
 
   const createComponent = () => {
     wrapper = shallowMount(App);
