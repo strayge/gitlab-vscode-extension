@@ -50,7 +50,7 @@ describe('Code suggestions state manager', () => {
 
   beforeEach(async () => {
     platformManager = createFakePartial<GitLabPlatformManager>({});
-    
+
     licensePolicyMock = createFakePolicy(
       jest.requireActual('./state_policy/license_status_policy').NO_LICENSE,
     );
