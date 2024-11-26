@@ -1,3 +1,26 @@
+# [5.19.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.18.1...v5.19.0) (2024-11-26)
+
+
+### Bug Fixes
+
+* catch and report errors when getting MR details ([df22e20](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/df22e20fe313255dad02b1db8b45824996d21612))
+* correct documentation link for code suggestions ([03b196c](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/03b196c332f2e910b4262a848a05b83939a7a0ca))
+* DuoChat markdown render after stream end ([d111710](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/d111710f279b4b1c3e8560a63e484ab061153ad5))
+* DuoChat websocket race condition ([e5060e9](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/e5060e964707d8aca4d32028b55b68f43499944e))
+* **DuoChat:** Gradients on code blocks not working ([45241c4](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/45241c4fdeab2faaa5e3cbb0408d511e726109d9))
+
+
+### Features
+
+* add help command to Duo Chat slash menu ([a213001](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/a213001369b4ab6563bb611672d1d4ecf8188406))
+* Create Remote Scanning Sidebar ([a9389fb](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/a9389fb238d41e712ff3e0af8a0b1dffd2f2beae))
+* Duo UI migration VS code extension ([d7102b9](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/d7102b9813aeac0531b1e4e41c7e5d03961ff85a))
+* **quick-chat:** add gutter icon ([c16d170](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/c16d170fb6c132f78209325b2510bdcbe8d63c07))
+* **quick-chat:** capture user input when shown ([df7468b](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/df7468b208a3cb6af730326a720186e17a834020))
+* Track quick chat telemetry ([0a68369](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/0a6836925d4ccd081cade37b493b8210a8437001))
+
+
+
 ## [5.18.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.18.0...v5.18.1) (2024-11-13)
 
 ### Other
