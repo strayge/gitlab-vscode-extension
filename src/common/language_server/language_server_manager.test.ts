@@ -17,6 +17,8 @@ import { CodeSuggestionsGutterIcon } from '../code_suggestions/code_suggestions_
 import { CODE_SUGGESTION_STREAM_ACCEPTED_COMMAND } from '../code_suggestions/commands/code_suggestion_stream_accepted';
 import { GitLabPlatformManagerForCodeSuggestions } from '../code_suggestions/gitlab_platform_manager_for_code_suggestions';
 import { DependencyContainer } from '../dependency_container';
+import { Theme } from '../webview/theme/types';
+import { DUO_WORKFLOW_WEBVIEW_ID } from '../constants';
 import {
   COMMAND_QUICK_CHAT_MESSAGE_TELEMETRY,
   COMMAND_QUICK_CHAT_OPEN_TELEMETRY,
@@ -196,6 +198,53 @@ describe('LanguageServerManager', () => {
   it('creates CodeSuggestionsGutterIcon', () => {
     expect(CodeSuggestionsGutterIcon).toHaveBeenCalledTimes(1);
     expect(CodeSuggestionsGutterIcon).toHaveBeenCalledWith(context, stateManager);
+  });
+
+  describe('getWebviewInfos', () => {
+    it('returns webview infos', async () => {
+      const mock = {
+        id: 'mock',
+        title: 'Foo',
+        uris: ['file://foo'],
+      };
+      jest.mocked(client.sendRequest).mockResolvedValue([mock]);
+      const webviewInfos = await languageServerManager.getWebviewInfos();
+      expect(webviewInfos).toEqual([mock]);
+    });
+  });
+
+  describe('publishWebviewTheme', () => {
+    const theme: Theme = { styles: { '--editor-background': '#000000' } };
+
+    it('sends a notification to the client with the provided theme', async () => {
+      await languageServerManager.publishWebviewTheme(theme);
+      expect(client.sendNotification).toHaveBeenCalledWith('$/gitlab/theme/didChangeTheme', theme);
+    });
+
+    it('throws an error if the client is not initialized', async () => {
+      const uninitializedManager = new LanguageServerManager(
+        context,
+        languageClientFactory,
+        dependencyContainer,
+      );
+
+      await expect(() => uninitializedManager.publishWebviewTheme(theme)).toThrow(
+        'Language Server client is not initialized. Cannot publish webview theme.',
+      );
+    });
+  });
+
+  describe('setInitialState', () => {
+    const initialState = { key: 'value' };
+    it('sends a notification to the client with the initial state', async () => {
+      await languageServerManager.setDuoWorkflowInitialState(initialState);
+
+      expect(client.sendNotification).toHaveBeenCalledWith('$/gitlab/plugin/notification', {
+        pluginId: DUO_WORKFLOW_WEBVIEW_ID,
+        type: 'setInitialState',
+        payload: initialState,
+      });
+    });
   });
 
   describe('restartLanguageServer', () => {

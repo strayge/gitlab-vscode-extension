@@ -4,4 +4,5 @@ export type Theme = {
 
 export interface WebviewThemePublisher {
   publishWebviewTheme(theme: { styles: Record<string, string> }): Promise<void>;
+  setDuoWorkflowInitialState(initialState: Record<string, unknown>): Promise<void>;
 }

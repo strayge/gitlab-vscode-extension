@@ -17,7 +17,7 @@ import {
 } from '../code_suggestions/commands/toggle';
 import { COMMAND_RUN_SECURITY_SCAN, runSecurityScan } from '../security_scans/run_security_scan';
 import { GitLabPlatformManagerForCodeSuggestions } from '../code_suggestions/gitlab_platform_manager_for_code_suggestions';
-import { CONFIG_NAMESPACE } from '../constants';
+import { CONFIG_NAMESPACE, DUO_WORKFLOW_WEBVIEW_ID } from '../constants';
 import { DependencyContainer } from '../dependency_container';
 import { log } from '../log';
 import {
@@ -173,6 +173,16 @@ export class LanguageServerManager implements WebviewInfoProvider, WebviewThemeP
     }
 
     return this.#client.sendNotification('$/gitlab/theme/didChangeTheme', theme);
+  }
+
+  async setDuoWorkflowInitialState(initialState: Record<string, unknown>): Promise<void> {
+    log.info(`Sending initial state: ${JSON.stringify(initialState)}`);
+    // TODO: integrate this into new JSON-RPC pattern https://gitlab.com/groups/gitlab-org/editor-extensions/-/epics/137
+    await this.sendNotification('$/gitlab/plugin/notification', {
+      pluginId: DUO_WORKFLOW_WEBVIEW_ID,
+      type: 'setInitialState',
+      payload: initialState,
+    });
   }
 
   async restartLanguageServer() {

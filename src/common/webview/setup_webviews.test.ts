@@ -5,9 +5,14 @@ import { WebviewInfoProvider } from './webview_info_provider';
 import { WebviewThemePublisher } from './theme/types';
 import { LsWebviewController } from './ls_webview_controller';
 import { getWebviewContent } from './get_ls_webview_content';
+import { applyMiddleware } from './middleware';
+import { createThemeHandlerMiddleware } from './theme/create_theme_handler_middleware';
+import { createInitialStateMiddleware } from './theme/create_initial_state_middleware';
 
 jest.mock('./middleware');
 jest.mock('./get_ls_webview_content');
+jest.mock('./theme/create_theme_handler_middleware');
+jest.mock('./theme/create_initial_state_middleware');
 jest.mock('./ls_webview_controller');
 jest.mock('vscode', () => ({
   window: {
@@ -26,7 +31,8 @@ jest.mock('vscode', () => ({
 describe('setupWebviews', () => {
   let mockProvider: WebviewInfoProvider;
   let mockThemePublisher: WebviewThemePublisher;
-  const webview = {} as vscode.Webview;
+  let webview: vscode.Webview;
+  let panel: vscode.WebviewPanel;
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -36,9 +42,14 @@ describe('setupWebviews', () => {
     };
     mockThemePublisher = {
       publishWebviewTheme: jest.fn(),
+      setDuoWorkflowInitialState: jest.fn(),
     };
 
-    vscode.window.createWebviewPanel = jest.fn().mockReturnValue({ webview });
+    webview = {} as vscode.Webview;
+    panel = {
+      webview,
+    } as vscode.WebviewPanel;
+    vscode.window.createWebviewPanel = jest.fn().mockReturnValue(panel);
   });
 
   describe('for the panel webviews', () => {
@@ -78,36 +89,78 @@ describe('setupWebviews', () => {
   });
 
   describe('for the editor webviews', () => {
-    it('should setup editor webviews correctly', async () => {
-      mockProvider.getWebviewInfos = jest.fn().mockResolvedValue([
-        {
-          id: DUO_WORKFLOW_WEBVIEW_ID,
-          title: 'Duo Workflow',
-          uris: ['https://example.com/duo-workflow'],
-        },
-      ]);
+    const editorWebviewInfo = {
+      id: DUO_WORKFLOW_WEBVIEW_ID,
+      title: 'Duo Workflow',
+      uris: ['https://example.com/duo-workflow'],
+    };
+    let showCommandHandler: (initialState?: Record<string, unknown>) => Promise<void>;
 
-      const disposable = await setupWebviews(mockProvider, mockThemePublisher);
-
-      expect(vscode.commands.registerCommand).toHaveBeenCalledTimes(1);
-      expect(disposable).toBeDefined();
-    });
-
-    it('should create show command for editor webviews', async () => {
-      mockProvider.getWebviewInfos = jest.fn().mockResolvedValue([
-        {
-          id: DUO_WORKFLOW_WEBVIEW_ID,
-          title: 'Duo Workflow',
-          uris: ['https://example.com/duo-workflow'],
-        },
-      ]);
+    beforeEach(async () => {
+      mockProvider.getWebviewInfos = jest.fn().mockResolvedValue([editorWebviewInfo]);
 
       await setupWebviews(mockProvider, mockThemePublisher);
 
+      const [, handler] = jest.mocked(vscode.commands.registerCommand).mock.calls[0];
+      showCommandHandler = handler;
+    });
+
+    it('should register the correct command', async () => {
+      mockProvider.getWebviewInfos = jest.fn().mockResolvedValue([editorWebviewInfo]);
+
+      const disposable = await setupWebviews(mockProvider, mockThemePublisher);
+
       expect(vscode.commands.registerCommand).toHaveBeenCalledWith(
-        'gl.webview.duo-workflow.show',
+        `gl.webview.${DUO_WORKFLOW_WEBVIEW_ID}.show`,
         expect.any(Function),
       );
+      expect(disposable).toBeDefined();
+    });
+
+    it('should create webview panel with correct parameters when show command is executed', async () => {
+      await showCommandHandler();
+      expect(vscode.window.createWebviewPanel).toHaveBeenCalledWith(
+        DUO_WORKFLOW_WEBVIEW_ID,
+        'Duo Workflow',
+        {
+          viewColumn: vscode.ViewColumn.One,
+          preserveFocus: true,
+        },
+      );
+      expect(webview.options).toEqual({ enableScripts: true });
+    });
+
+    it('should set correct HTML content for the webview', async () => {
+      jest.mocked(getWebviewContent).mockReturnValue('<html>Mock Content</html>');
+
+      await showCommandHandler();
+
+      expect(getWebviewContent).toHaveBeenCalledWith(
+        new URL('https://example.com/duo-workflow'),
+        'Duo Workflow',
+      );
+      expect(webview.html).toBe('<html>Mock Content</html>');
+    });
+
+    it('should apply correct middlewares', async () => {
+      await showCommandHandler();
+
+      expect(createThemeHandlerMiddleware).toHaveBeenCalledWith(mockThemePublisher);
+      expect(createInitialStateMiddleware).toHaveBeenCalledWith(mockThemePublisher, undefined);
+      expect(applyMiddleware).toHaveBeenCalledWith(panel, expect.any(Array));
+    });
+
+    it('should handle initial state correctly', async () => {
+      const initialState = { foo: 'bar' };
+      await showCommandHandler(initialState);
+
+      expect(createInitialStateMiddleware).toHaveBeenCalledWith(mockThemePublisher, initialState);
+    });
+
+    it('should return a disposable', async () => {
+      const result = await setupWebviews(mockProvider, mockThemePublisher);
+
+      expect(result).toBeInstanceOf(vscode.Disposable);
     });
   });
 
