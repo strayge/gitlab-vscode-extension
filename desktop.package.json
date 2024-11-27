@@ -764,16 +764,19 @@
         "gitlab.ca": {
           "type": "string",
           "default": null,
+          "order": 101,
           "description": "Custom CA file to use (example: /etc/ssl/certs/ca-certificates.crt)"
         },
         "gitlab.cert": {
           "type": "string",
           "default": null,
+          "order": 102,
           "description": "Custom certificate file to use (example: /etc/ssl/certs/certificate.crt)"
         },
         "gitlab.certKey": {
           "type": "string",
           "default": null,
+          "order": 103,
           "description": "Custom certificate key file to use (example: /etc/ssl/certs/certificateKey.key)"
         },
         "gitlab.ignoreCertificateErrors": {
@@ -791,14 +794,10 @@
           "default": false,
           "description": "Show notification in VS Code when the pipeline status changes"
         },
-        "gitlab.showProjectMergeRequests": {
-          "type": "boolean",
-          "default": true,
-          "description": "Enable the \"All Project Merge Requests\" sidebar pane"
-        },
         "gitlab.duoCodeSuggestions.openTabsContext": {
           "type": "boolean",
           "default": true,
+          "order": 100,
           "description": "Use the contents of open tabs as context"
         },
         "gitlab.customQueries": {

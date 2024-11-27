@@ -272,28 +272,31 @@
         "gitlab.debug": {
           "type": "boolean",
           "default": false,
+          "order": 1000,
           "description": "Turning on debug mode turns on better stack trace resolution (source maps) and shows more detailed logs. Restart the extension after enabling this option."
         },
         "gitlab.duoCodeSuggestions.enabled": {
           "description": "GitLab Duo Code Suggestions",
           "type": "boolean",
-          "order": 0,
+          "order": 1,
           "default": true
         },
         "gitlab.duoCodeSuggestions.preferredAccount": {
           "description": "GitLab account to use for code completion",
           "type": "string",
+          "order": 6,
           "default": null
         },
         "gitlab.duo.enabledWithoutGitlabProject": {
           "description": "If the extension can't get GitLab project details, should the GitLab Duo features be enabled? This can happen when you open a project but don't have a GitLab account set up in the extension, or when you open files that are not versioned in a GitLab project. Disable this setting if you want to enforce the `duoFeaturesEnabled` setting for your project or group.",
           "type": "boolean",
+          "order": 5,
           "default": true
         },
         "gitlab.duoCodeSuggestions.additionalLanguages": {
           "description": "Additional languages to provide code suggestions for.",
           "type": "array",
-          "order": 2,
+          "order": 4,
           "items": {
             "type": "string"
           },
@@ -302,17 +305,19 @@
         "gitlab.duoChat.enabled": {
           "description": "Enable GitLab Duo Chat assistant",
           "type": "boolean",
+          "order": 2,
           "default": true
         },
         "gitlab.keybindingHints.enabled": {
           "type": "boolean",
           "default": false,
+          "order": 7,
           "description": "Enable keybinding hints for GitLab Duo"
         },
         "gitlab.duoCodeSuggestions.enabledSupportedLanguages": {
           "description": "Enable Code Suggestions for these languages.",
           "type": "object",
-          "order": 1,
+          "order": 3,
           "properties": {
             "c": {
               "type": "boolean",
