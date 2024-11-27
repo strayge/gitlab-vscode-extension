@@ -309,6 +309,11 @@
         "category": "GitLab"
       },
       {
+        "command": "gl.duo-workflow.run",
+        "title": "Run Duo Workflow",
+        "category": "GitLab"
+      },
+      {
         "command": "gl.runSecurityScan",
         "title": "Run Security Scan",
         "category": "GitLab"

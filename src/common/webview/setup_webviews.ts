@@ -4,6 +4,7 @@ import { LsWebviewController } from './ls_webview_controller';
 import { WebviewInfo, WebviewInfoProvider } from './webview_info_provider';
 import { WebviewThemePublisher } from './theme/types';
 import { createThemeHandlerMiddleware } from './theme/create_theme_handler_middleware';
+import { createInitialStateMiddleware } from './theme/create_initial_state_middleware';
 import { getWebviewContent } from './get_ls_webview_content';
 import { applyMiddleware } from './middleware';
 
@@ -19,22 +20,29 @@ const setupEditorWebview = async (
 ): Promise<vscode.Disposable> => {
   const viewId = `gl.webview.${webviewInfo.id}`;
 
-  const middlewares = [createThemeHandlerMiddleware(themePublisher)];
   const disposables: vscode.Disposable[] = [];
 
   disposables.push(
-    vscode.commands.registerCommand(`${viewId}.show`, async () => {
-      const panel = vscode.window.createWebviewPanel(webviewInfo.id, webviewInfo.title, {
-        viewColumn: vscode.ViewColumn.One,
-        preserveFocus: true,
-      });
-      panel.webview.options = {
-        enableScripts: true,
-      };
-      panel.webview.html = getWebviewContent(new URL(webviewInfo.uris[0]), webviewInfo.title); // FIXME this is not the right way to pick the uri, this should be platform dependent
+    vscode.commands.registerCommand(
+      `${viewId}.show`,
+      async (initialState?: Record<string, unknown>) => {
+        const panel = vscode.window.createWebviewPanel(webviewInfo.id, webviewInfo.title, {
+          viewColumn: vscode.ViewColumn.One,
+          preserveFocus: true,
+        });
+        panel.webview.options = {
+          enableScripts: true,
+        };
+        panel.webview.html = getWebviewContent(new URL(webviewInfo.uris[0]), webviewInfo.title); // FIXME this is not the right way to pick the uri, this should be platform dependent
 
-      applyMiddleware(panel, middlewares);
-    }),
+        const middlewares = [
+          createThemeHandlerMiddleware(themePublisher),
+          createInitialStateMiddleware(themePublisher, initialState),
+        ];
+
+        applyMiddleware(panel, middlewares);
+      },
+    ),
   );
 
   return new vscode.Disposable(() => disposables.forEach(x => x.dispose()));

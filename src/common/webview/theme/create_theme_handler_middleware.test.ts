@@ -25,6 +25,7 @@ describe('createThemeHandlerMiddleware', () => {
   beforeEach(() => {
     mockThemePublisher = {
       publishWebviewTheme: jest.fn().mockResolvedValue(undefined),
+      setDuoWorkflowInitialState: jest.fn(),
     };
 
     mockWebview = {

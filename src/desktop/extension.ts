@@ -15,6 +15,7 @@ import { CodeSuggestions } from '../common/code_suggestions/code_suggestions';
 import { setupWebviews } from '../common/webview';
 import { runExtensionConfigurationMigrations } from '../common/utils/extension_configuration_migrations/migrations';
 import { DefaultAIContextManager } from '../common/chat/ai_context_manager';
+import { runDuoWorkflowCommand } from './workflow/commands';
 import * as openers from './commands/openers';
 import * as tokenInput from './accounts/remove_account';
 import { accountService } from './accounts/account_service';
@@ -112,6 +113,7 @@ const registerCommands = (
 ) => {
   const authenticateCommand = new AuthenticateCommand(gitExtensionWrapper, accountService);
   const commands = {
+    [USER_COMMANDS.RUN_DUO_WORKFLOW]: runDuoWorkflowCommand,
     [USER_COMMANDS.SHOW_ISSUES_ASSIGNED_TO_ME]: runWithValidProject(openers.showIssues),
     [USER_COMMANDS.SHOW_MERGE_REQUESTS_ASSIGNED_TO_ME]: runWithValidProject(
       openers.showMergeRequests,
