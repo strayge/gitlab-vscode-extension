@@ -551,7 +551,7 @@
     "@babel/cli": "^7.25.7",
     "@babel/core": "^7.26.0",
     "@babel/preset-env": "^7.26.0",
-    "@gitlab/eslint-plugin": "^20.6.0",
+    "@gitlab/eslint-plugin": "^20.7.0",
     "@jest/globals": "^29.7.0",
     "@types/jest": "^29.5.14",
     "@types/lodash": "^4.17.13",
