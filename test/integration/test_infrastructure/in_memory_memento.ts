@@ -17,4 +17,8 @@ export class InMemoryMemento {
   get<T>(key: string, defaultValue?: T): T | undefined {
     return key in this.state ? (this.state[key] as T) : defaultValue;
   }
+
+  keys(): string[] {
+    return Object.keys(this.state);
+  }
 }

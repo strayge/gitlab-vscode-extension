@@ -106,6 +106,7 @@ import { validateAccounts } from './commands/validate_accounts';
 import { publishToGitlab } from './commands/publish_to_gitlab';
 import { ProtectedBranchManager } from './gitlab/protected_branch_manager';
 import { RemoteSecurityScansDataProvider } from './tree_view/remote_security_scans_data_provider';
+import { initWorkspaceAccountManager } from './accounts/workspace_account_manager';
 
 const registerCommands = (
   context: vscode.ExtensionContext,
@@ -263,6 +264,7 @@ export const activate = async (context: vscode.ExtensionContext) => {
     handleError(e);
     throw e;
   });
+  initWorkspaceAccountManager(context, accountService);
   selectedProjectStore.init(context);
   registerCiCompletion(context);
   setupYamlSupport(context);
