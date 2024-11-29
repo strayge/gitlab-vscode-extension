@@ -6,6 +6,7 @@ import { USER_COMMANDS as COMMON_USER_COMMANDS } from '../common/command_names';
 export const USER_COMMANDS = {
   REMOVE_ACCOUNT: 'gl.removeAccount',
   VALIDATE_ACCOUNTS: 'gl.validateAccounts',
+  SELECT_WORKSPACE_ACCOUNT: 'gl.selectWorkspaceAccount',
   SHOW_ISSUES_ASSIGNED_TO_ME: 'gl.showIssuesAssignedToMe',
   SHOW_MERGE_REQUESTS_ASSIGNED_TO_ME: 'gl.showMergeRequestsAssignedToMe',
   OPEN_ACTIVE_FILE: 'gl.openActiveFile',

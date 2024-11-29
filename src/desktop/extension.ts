@@ -106,11 +106,18 @@ import { validateAccounts } from './commands/validate_accounts';
 import { publishToGitlab } from './commands/publish_to_gitlab';
 import { ProtectedBranchManager } from './gitlab/protected_branch_manager';
 import { RemoteSecurityScansDataProvider } from './tree_view/remote_security_scans_data_provider';
-import { initWorkspaceAccountManager } from './accounts/workspace_account_manager';
+import {
+  getWorkspaceAccountManager,
+  initWorkspaceAccountManager,
+  WorkspaceAccountManager,
+} from './accounts/workspace_account_manager';
+import { createSelectWorkspaceAccountCommand } from './accounts/select_workspace_account_command';
+import { AccountStatusBarItem } from './accounts/account_status_bar_item';
 
 const registerCommands = (
   context: vscode.ExtensionContext,
-  languageServerManager?: LanguageServerManager,
+  languageServerManager: LanguageServerManager | undefined,
+  workspaceAccountManager: WorkspaceAccountManager,
 ) => {
   const authenticateCommand = new AuthenticateCommand(gitExtensionWrapper, accountService);
   const commands = {
@@ -122,6 +129,8 @@ const registerCommands = (
     [USER_COMMANDS.AUTHENTICATE]: authenticateCommand.run,
     [USER_COMMANDS.REMOVE_ACCOUNT]: tokenInput.removeAccount,
     [USER_COMMANDS.VALIDATE_ACCOUNTS]: validateAccounts,
+    [USER_COMMANDS.SELECT_WORKSPACE_ACCOUNT]:
+      createSelectWorkspaceAccountCommand(workspaceAccountManager),
     [USER_COMMANDS.OPEN_ACTIVE_FILE]: runWithValidProjectFile(openers.openActiveFile),
     [USER_COMMANDS.COPY_LINK_TO_ACTIVE_FILE]: runWithValidProjectFile(openers.copyLinkToActiveFile),
     [USER_COMMANDS.OPEN_CURRENT_MERGE_REQUEST]: runWithValidProject(
@@ -265,6 +274,7 @@ export const activate = async (context: vscode.ExtensionContext) => {
     throw e;
   });
   initWorkspaceAccountManager(context, accountService);
+  context.subscriptions.push(new AccountStatusBarItem(getWorkspaceAccountManager()));
   selectedProjectStore.init(context);
   registerCiCompletion(context);
   setupYamlSupport(context);
@@ -325,7 +335,7 @@ export const activate = async (context: vscode.ExtensionContext) => {
     context.subscriptions.push(codeSuggestions);
   }
 
-  registerCommands(context, languageServerManager);
+  registerCommands(context, languageServerManager, getWorkspaceAccountManager());
 
   const aiContextManager = new DefaultAIContextManager(languageServerManager);
 
