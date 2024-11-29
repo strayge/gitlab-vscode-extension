@@ -741,315 +741,331 @@
         "when": "config.git.enabled && git.state == initialized && !gitlab:noAccount && workbenchState == workspace"
       }
     ],
-    "configuration": {
-      "properties": {
-        "gitlab.branchProtection": {
-          "type": "boolean",
-          "default": true,
-          "description": "Apply branch protection rules from GitLab"
-        },
-        "gitlab.showStatusBarLinks": {
-          "type": "boolean",
-          "default": true,
-          "description": "Display all GitLab-related links in the status bar (requires restarting Visual Studio Code)",
-          "deprecationMessage": "To hide an item from the status bar, right-click the item in VS Code."
-        },
-        "gitlab.showIssueLinkOnStatusBar": {
-          "type": "boolean",
-          "default": true,
-          "description": "Display the GitLab issue link in the status bar",
-          "deprecationMessage": "To hide an item from the status bar, right-click the item in VS Code."
-        },
-        "gitlab.showMrStatusOnStatusBar": {
-          "type": "boolean",
-          "default": true,
-          "description": "Display the GitLab merge request status in the status bar",
-          "deprecationMessage": "To hide an item from the status bar, you should right-click the item in VS Code."
-        },
-        "gitlab.ca": {
-          "type": "string",
-          "default": null,
-          "order": 101,
-          "description": "Custom CA file to use (example: /etc/ssl/certs/ca-certificates.crt)"
-        },
-        "gitlab.cert": {
-          "type": "string",
-          "default": null,
-          "order": 102,
-          "description": "Custom certificate file to use (example: /etc/ssl/certs/certificate.crt)"
-        },
-        "gitlab.certKey": {
-          "type": "string",
-          "default": null,
-          "order": 103,
-          "description": "Custom certificate key file to use (example: /etc/ssl/certs/certificateKey.key)"
-        },
-        "gitlab.ignoreCertificateErrors": {
-          "type": "boolean",
-          "default": false,
-          "description": "Ignore TLS/SSL certificate errors when calling the GitLab API"
-        },
-        "gitlab.pipelineGitRemoteName": {
-          "type": "string",
-          "default": null,
-          "description": "Name of the Git remote to use when locating the GitLab project for your pipeline. Keep empty for default"
-        },
-        "gitlab.showPipelineUpdateNotifications": {
-          "type": "boolean",
-          "default": false,
-          "description": "Show notification in VS Code when the pipeline status changes"
-        },
-        "gitlab.duoCodeSuggestions.openTabsContext": {
-          "type": "boolean",
-          "default": true,
-          "order": 100,
-          "description": "Use the contents of open tabs as context"
-        },
-        "gitlab.customQueries": {
-          "type": "array",
-          "minItems": 1,
-          "items": {
-            "type": "object",
-            "title": "Custom GitLab Query",
-            "required": ["name"],
-            "properties": {
-              "name": {
-                "type": "string",
-                "description": "The label to show in the GitLab panel"
-              },
-              "maxResults": {
-                "type": "number",
-                "description": "The maximum number of results to show",
-                "default": 20,
-                "maximum": 100,
-                "minimum": 1
-              },
-              "orderBy": {
-                "type": "string",
-                "description": "Return issues ordered by the selected value. Not applicable for vulnerabilities",
-                "enum": [
-                  "created_at",
-                  "updated_at",
-                  "priority",
-                  "due_date",
-                  "relative_position",
-                  "label_priority",
-                  "milestone_due",
-                  "popularity",
-                  "weight"
-                ],
-                "default": "created_at"
-              },
-              "sort": {
-                "type": "string",
-                "description": "Return issues sorted in ascending or descending order. Not applicable for vulnerabilities",
-                "enum": ["asc", "desc"],
-                "default": " desc"
-              },
-              "scope": {
-                "type": "string",
-                "description": "Return GitLab items for the given scope. Not applicable for epics. \"assigned_to_me\" and \"created_by_me\" are not applicable for vulnerabilities. \"dismissed\" is not applicable for issues and merge requests",
-                "enum": ["assigned_to_me", "created_by_me", "dismissed", "all"],
-                "default": "all"
-              },
-              "type": {
-                "type": "string",
-                "description": "The type of GitLab items to return. If 'snippets' is selected, no other filters work. Epics available only on GitLab Ultimate or GitLab Gold.",
-                "enum": ["issues", "merge_requests", "epics", "snippets", "vulnerabilities"],
-                "default": "merge_requests"
-              },
-              "noItemText": {
-                "type": "string",
-                "description": "The text to show if the query returns no items",
-                "default": "No items found."
-              },
-              "state": {
-                "type": "string",
-                "description": "Return \"all\" issues or just those that are \"opened\" or \"closed\". Not applicable for vulnerabilities",
-                "enum": ["all", "opened", "closed"],
-                "default": "opened"
-              },
-              "labels": {
-                "type": "array",
-                "description": "Array of label names. The GitLab item must have all labels to be returned. \"None\" lists all GitLab items with no labels. \"Any\" lists all GitLab issues with at least one label. Predefined names are not case-sensitive. Not applicable for vulnerabilities",
-                "items": {
-                  "type": "string"
-                }
-              },
-              "milestone": {
-                "type": "string",
-                "description": "The milestone title. \"None\" lists all GitLab items with no milestone. \"Any\" lists all GitLab items that have an assigned milestone. Not applicable for epics and vulnerabilities"
-              },
-              "author": {
-                "type": "string",
-                "description": "Return GitLab items created by the given username. Not applicable for vulnerabilities"
-              },
-              "assignee": {
-                "type": "string",
-                "description": "Returns GitLab items assigned to the given username. \"None\" returns unassigned GitLab items. \"Any\" returns GitLab items with an assignee. Not applicable for epics and vulnerabilities"
-              },
-              "search": {
-                "type": "string",
-                "description": "Search GitLab items against their title and description. Not applicable for vulnerabilities"
-              },
-              "searchIn": {
-                "type": "string",
-                "description": "Modify the scope of the search attribute. Not applicable for epics and vulnerabilities",
-                "enum": ["all", "title", "description"],
-                "default": "all"
-              },
-              "createdAfter": {
-                "type": "string",
-                "format": "date",
-                "description": "Return GitLab items created after the given date. ISO 8601 formatted, like 2016-03-11T03:45:40Z. Not applicable for vulnerabilities"
-              },
-              "createdBefore": {
-                "type": "string",
-                "format": "date",
-                "description": "Return GitLab items created before the given date. ISO 8601 formatted, like 2016-03-11T03:45:40Z. Not applicable for vulnerabilities"
-              },
-              "updatedAfter": {
-                "type": "string",
-                "format": "date",
-                "description": "Return GitLab items updated after the given date. ISO 8601 formatted, like 2016-03-11T03:45:40Z. Not applicable for vulnerabilities"
-              },
-              "updatedBefore": {
-                "type": "string",
-                "format": "date",
-                "description": "Return GitLab items updated before the given date. ISO 8601 formatted, like 2016-03-11T03:45:40Z. Not applicable for vulnerabilities"
-              },
-              "wip": {
-                "type": "string",
-                "enum": ["yes", "no"],
-                "description": "Filter merge requests against their draft status. \"yes\" to return only draft merge requests, \"no\" to return non-draft merge requests. Works only with merge requests. This parameter is an alias for \"draft\""
-              },
-              "draft": {
-                "type": "string",
-                "enum": ["yes", "no"],
-                "description": "Filter merge requests against their draft status. \"yes\" to return only draft merge requests, \"no\" to return non-draft merge requests. Works only with merge requests",
-                "default": "no"
-              },
-              "confidential": {
-                "type": "boolean",
-                "description": "Filter confidential or public issues. Works only with issues",
-                "default": false
-              },
-              "excludeLabels": {
-                "type": "array",
-                "description": "Array of label names the GitLab item must not have to be returned. Predefined names are not case-sensitive. Works only with issues",
-                "items": {
-                  "type": "string"
-                }
-              },
-              "excludeMilestone": {
-                "type": "string",
-                "description": "The milestone title to exclude. Works only with issues"
-              },
-              "excludeAuthor": {
-                "type": "string",
-                "description": "Return GitLab items not created by the given username. Works only with issues"
-              },
-              "excludeAssignee": {
-                "type": "string",
-                "description": "Returns GitLab items not assigned to the given username. Works only with issues"
-              },
-              "excludeSearch": {
-                "type": "string",
-                "description": "Search GitLab items without the search key in their title or description. Works only with issues"
-              },
-              "excludeSearchIn": {
-                "type": "string",
-                "description": "Modify the scope of the excludeSearch attribute. Works only with issues",
-                "enum": ["all", "title", "description"],
-                "default": "all"
-              },
-              "reportTypes": {
-                "type": "array",
-                "description": "Returns vulnerabilities belonging to specified report types. Works only with vulnerabilities",
-                "items": {
-                  "type": "string",
-                  "enum": ["sast", "dast", "dependency_scanning", "container_scanning"]
-                }
-              },
-              "severityLevels": {
-                "type": "array",
-                "description": "Returns vulnerabilities belonging to specified severity levels. Defaults to 'all'. Works only with vulnerabilities",
-                "items": {
-                  "type": "string",
-                  "enum": ["undefined", "info", "unknown", "low", "medium", "high", "critical"]
-                }
-              },
-              "confidenceLevels": {
-                "type": "array",
-                "description": "Returns vulnerabilities belonging to specified confidence levels. Defaults to 'all'. Works only with vulnerabilities",
-                "items": {
-                  "type": "string",
-                  "enum": [
-                    "undefined",
-                    "ignore",
-                    "unknown",
-                    "experimental",
-                    "low",
-                    "medium",
-                    "high",
-                    "confirmed"
-                  ]
-                }
-              },
-              "reviewer": {
-                "type": "string",
-                "description": "Returns GitLab merge requests assigned for review to the given username. When set to \"<current_user>\", the current user's username is used."
-              }
-            }
+    "configuration": [
+      {
+        "id": "duo",
+        "properties": {
+          "gitlab.duoCodeSuggestions.openTabsContext": {
+            "type": "boolean",
+            "default": true,
+            "order": 100,
+            "description": "Use the contents of open tabs as context"
+          }
+        }
+      },
+      {
+        "id": "custom-certificates",
+        "order": 2,
+        "title": "Custom Certificates",
+        "properties": {
+          "gitlab.ca": {
+            "type": "string",
+            "default": null,
+            "order": 101,
+            "description": "Custom CA file to use (example: /etc/ssl/certs/ca-certificates.crt)"
           },
-          "default": [
-            {
-              "name": "Issues assigned to me",
-              "type": "issues",
-              "scope": "assigned_to_me",
-              "state": "opened",
-              "noItemText": "No issues assigned to you."
+          "gitlab.cert": {
+            "type": "string",
+            "default": null,
+            "order": 102,
+            "description": "Custom certificate file to use (example: /etc/ssl/certs/certificate.crt)"
+          },
+          "gitlab.certKey": {
+            "type": "string",
+            "default": null,
+            "order": 103,
+            "description": "Custom certificate key file to use (example: /etc/ssl/certs/certificateKey.key)"
+          },
+          "gitlab.ignoreCertificateErrors": {
+            "type": "boolean",
+            "default": false,
+            "description": "Ignore TLS/SSL certificate errors when calling the GitLab API"
+          }
+        }
+      },
+
+      {
+        "id": "other",
+        "properties": {
+          "gitlab.branchProtection": {
+            "type": "boolean",
+            "default": true,
+            "description": "Apply branch protection rules from GitLab"
+          },
+          "gitlab.showStatusBarLinks": {
+            "type": "boolean",
+            "default": true,
+            "description": "Display all GitLab-related links in the status bar (requires restarting Visual Studio Code)",
+            "deprecationMessage": "To hide an item from the status bar, right-click the item in VS Code."
+          },
+          "gitlab.showIssueLinkOnStatusBar": {
+            "type": "boolean",
+            "default": true,
+            "description": "Display the GitLab issue link in the status bar",
+            "deprecationMessage": "To hide an item from the status bar, right-click the item in VS Code."
+          },
+          "gitlab.showMrStatusOnStatusBar": {
+            "type": "boolean",
+            "default": true,
+            "description": "Display the GitLab merge request status in the status bar",
+            "deprecationMessage": "To hide an item from the status bar, you should right-click the item in VS Code."
+          },
+          "gitlab.pipelineGitRemoteName": {
+            "type": "string",
+            "default": null,
+            "description": "Name of the Git remote to use when locating the GitLab project for your pipeline. Keep empty for default"
+          },
+          "gitlab.showPipelineUpdateNotifications": {
+            "type": "boolean",
+            "default": false,
+            "description": "Show notification in VS Code when the pipeline status changes"
+          },
+          "gitlab.customQueries": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "title": "Custom GitLab Query",
+              "required": ["name"],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "The label to show in the GitLab panel"
+                },
+                "maxResults": {
+                  "type": "number",
+                  "description": "The maximum number of results to show",
+                  "default": 20,
+                  "maximum": 100,
+                  "minimum": 1
+                },
+                "orderBy": {
+                  "type": "string",
+                  "description": "Return issues ordered by the selected value. Not applicable for vulnerabilities",
+                  "enum": [
+                    "created_at",
+                    "updated_at",
+                    "priority",
+                    "due_date",
+                    "relative_position",
+                    "label_priority",
+                    "milestone_due",
+                    "popularity",
+                    "weight"
+                  ],
+                  "default": "created_at"
+                },
+                "sort": {
+                  "type": "string",
+                  "description": "Return issues sorted in ascending or descending order. Not applicable for vulnerabilities",
+                  "enum": ["asc", "desc"],
+                  "default": " desc"
+                },
+                "scope": {
+                  "type": "string",
+                  "description": "Return GitLab items for the given scope. Not applicable for epics. \"assigned_to_me\" and \"created_by_me\" are not applicable for vulnerabilities. \"dismissed\" is not applicable for issues and merge requests",
+                  "enum": ["assigned_to_me", "created_by_me", "dismissed", "all"],
+                  "default": "all"
+                },
+                "type": {
+                  "type": "string",
+                  "description": "The type of GitLab items to return. If 'snippets' is selected, no other filters work. Epics available only on GitLab Ultimate or GitLab Gold.",
+                  "enum": ["issues", "merge_requests", "epics", "snippets", "vulnerabilities"],
+                  "default": "merge_requests"
+                },
+                "noItemText": {
+                  "type": "string",
+                  "description": "The text to show if the query returns no items",
+                  "default": "No items found."
+                },
+                "state": {
+                  "type": "string",
+                  "description": "Return \"all\" issues or just those that are \"opened\" or \"closed\". Not applicable for vulnerabilities",
+                  "enum": ["all", "opened", "closed"],
+                  "default": "opened"
+                },
+                "labels": {
+                  "type": "array",
+                  "description": "Array of label names. The GitLab item must have all labels to be returned. \"None\" lists all GitLab items with no labels. \"Any\" lists all GitLab issues with at least one label. Predefined names are not case-sensitive. Not applicable for vulnerabilities",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "milestone": {
+                  "type": "string",
+                  "description": "The milestone title. \"None\" lists all GitLab items with no milestone. \"Any\" lists all GitLab items that have an assigned milestone. Not applicable for epics and vulnerabilities"
+                },
+                "author": {
+                  "type": "string",
+                  "description": "Return GitLab items created by the given username. Not applicable for vulnerabilities"
+                },
+                "assignee": {
+                  "type": "string",
+                  "description": "Returns GitLab items assigned to the given username. \"None\" returns unassigned GitLab items. \"Any\" returns GitLab items with an assignee. Not applicable for epics and vulnerabilities"
+                },
+                "search": {
+                  "type": "string",
+                  "description": "Search GitLab items against their title and description. Not applicable for vulnerabilities"
+                },
+                "searchIn": {
+                  "type": "string",
+                  "description": "Modify the scope of the search attribute. Not applicable for epics and vulnerabilities",
+                  "enum": ["all", "title", "description"],
+                  "default": "all"
+                },
+                "createdAfter": {
+                  "type": "string",
+                  "format": "date",
+                  "description": "Return GitLab items created after the given date. ISO 8601 formatted, like 2016-03-11T03:45:40Z. Not applicable for vulnerabilities"
+                },
+                "createdBefore": {
+                  "type": "string",
+                  "format": "date",
+                  "description": "Return GitLab items created before the given date. ISO 8601 formatted, like 2016-03-11T03:45:40Z. Not applicable for vulnerabilities"
+                },
+                "updatedAfter": {
+                  "type": "string",
+                  "format": "date",
+                  "description": "Return GitLab items updated after the given date. ISO 8601 formatted, like 2016-03-11T03:45:40Z. Not applicable for vulnerabilities"
+                },
+                "updatedBefore": {
+                  "type": "string",
+                  "format": "date",
+                  "description": "Return GitLab items updated before the given date. ISO 8601 formatted, like 2016-03-11T03:45:40Z. Not applicable for vulnerabilities"
+                },
+                "wip": {
+                  "type": "string",
+                  "enum": ["yes", "no"],
+                  "description": "Filter merge requests against their draft status. \"yes\" to return only draft merge requests, \"no\" to return non-draft merge requests. Works only with merge requests. This parameter is an alias for \"draft\""
+                },
+                "draft": {
+                  "type": "string",
+                  "enum": ["yes", "no"],
+                  "description": "Filter merge requests against their draft status. \"yes\" to return only draft merge requests, \"no\" to return non-draft merge requests. Works only with merge requests",
+                  "default": "no"
+                },
+                "confidential": {
+                  "type": "boolean",
+                  "description": "Filter confidential or public issues. Works only with issues",
+                  "default": false
+                },
+                "excludeLabels": {
+                  "type": "array",
+                  "description": "Array of label names the GitLab item must not have to be returned. Predefined names are not case-sensitive. Works only with issues",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "excludeMilestone": {
+                  "type": "string",
+                  "description": "The milestone title to exclude. Works only with issues"
+                },
+                "excludeAuthor": {
+                  "type": "string",
+                  "description": "Return GitLab items not created by the given username. Works only with issues"
+                },
+                "excludeAssignee": {
+                  "type": "string",
+                  "description": "Returns GitLab items not assigned to the given username. Works only with issues"
+                },
+                "excludeSearch": {
+                  "type": "string",
+                  "description": "Search GitLab items without the search key in their title or description. Works only with issues"
+                },
+                "excludeSearchIn": {
+                  "type": "string",
+                  "description": "Modify the scope of the excludeSearch attribute. Works only with issues",
+                  "enum": ["all", "title", "description"],
+                  "default": "all"
+                },
+                "reportTypes": {
+                  "type": "array",
+                  "description": "Returns vulnerabilities belonging to specified report types. Works only with vulnerabilities",
+                  "items": {
+                    "type": "string",
+                    "enum": ["sast", "dast", "dependency_scanning", "container_scanning"]
+                  }
+                },
+                "severityLevels": {
+                  "type": "array",
+                  "description": "Returns vulnerabilities belonging to specified severity levels. Defaults to 'all'. Works only with vulnerabilities",
+                  "items": {
+                    "type": "string",
+                    "enum": ["undefined", "info", "unknown", "low", "medium", "high", "critical"]
+                  }
+                },
+                "confidenceLevels": {
+                  "type": "array",
+                  "description": "Returns vulnerabilities belonging to specified confidence levels. Defaults to 'all'. Works only with vulnerabilities",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "undefined",
+                      "ignore",
+                      "unknown",
+                      "experimental",
+                      "low",
+                      "medium",
+                      "high",
+                      "confirmed"
+                    ]
+                  }
+                },
+                "reviewer": {
+                  "type": "string",
+                  "description": "Returns GitLab merge requests assigned for review to the given username. When set to \"<current_user>\", the current user's username is used."
+                }
+              }
             },
-            {
-              "name": "Issues created by me",
-              "type": "issues",
-              "scope": "created_by_me",
-              "state": "opened",
-              "noItemText": "No issues created by you."
-            },
-            {
-              "name": "Merge requests assigned to me",
-              "type": "merge_requests",
-              "scope": "assigned_to_me",
-              "state": "opened",
-              "noItemText": "No merge requests assigned to you."
-            },
-            {
-              "name": "Merge requests I'm reviewing",
-              "type": "merge_requests",
-              "reviewer": "<current_user>",
-              "state": "opened",
-              "noItemText": "No merge requests for you to review."
-            },
-            {
-              "name": "Merge requests created by me",
-              "type": "merge_requests",
-              "scope": "created_by_me",
-              "state": "opened",
-              "noItemText": "No merge requests created by you."
-            },
-            {
-              "name": "All project merge requests",
-              "type": "merge_requests",
-              "scope": "all",
-              "state": "opened",
-              "noItemText": "The project has no merge requests"
-            }
-          ],
-          "description": "Custom views in the GitLab panel"
+            "default": [
+              {
+                "name": "Issues assigned to me",
+                "type": "issues",
+                "scope": "assigned_to_me",
+                "state": "opened",
+                "noItemText": "No issues assigned to you."
+              },
+              {
+                "name": "Issues created by me",
+                "type": "issues",
+                "scope": "created_by_me",
+                "state": "opened",
+                "noItemText": "No issues created by you."
+              },
+              {
+                "name": "Merge requests assigned to me",
+                "type": "merge_requests",
+                "scope": "assigned_to_me",
+                "state": "opened",
+                "noItemText": "No merge requests assigned to you."
+              },
+              {
+                "name": "Merge requests I'm reviewing",
+                "type": "merge_requests",
+                "reviewer": "<current_user>",
+                "state": "opened",
+                "noItemText": "No merge requests for you to review."
+              },
+              {
+                "name": "Merge requests created by me",
+                "type": "merge_requests",
+                "scope": "created_by_me",
+                "state": "opened",
+                "noItemText": "No merge requests created by you."
+              },
+              {
+                "name": "All project merge requests",
+                "type": "merge_requests",
+                "scope": "all",
+                "state": "opened",
+                "noItemText": "The project has no merge requests"
+              }
+            ],
+            "description": "Custom views in the GitLab panel"
+          }
         }
       }
-    },
+    ],
     "walkthroughs": [
       {
         "id": "placeholder",

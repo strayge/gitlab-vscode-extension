@@ -1,24 +1,28 @@
 import * as packageJson from '../../package.json';
 import * as desktopPackageJson from '../../desktop.package.json';
 
-type ConfigSchema = Record<string, { order?: number }>;
+type PropertyInfo = { name: string; order?: number };
 
-const getConfigProperties = (config: ConfigSchema): { name: string; order?: number }[] =>
-  Object.entries(config).map(e => ({ name: e[0], order: e[1].order }));
+const getConfigPropertiesForCategory = (categoryId: string): PropertyInfo[] => {
+  const categoryConfig = {
+    ...packageJson.contributes.configuration.find(c => c.id === categoryId)?.properties,
+    ...desktopPackageJson.contributes.configuration.find(c => c.id === categoryId)?.properties,
+  };
+
+  return Object.entries(categoryConfig).map(([name, config]) => ({
+    name,
+    order: (config as { order?: number }).order,
+  }));
+};
+
+const sortProperties = (properties: PropertyInfo[]): string[] => {
+  return [...properties]
+    .sort((a, b) => (a.order ?? Number.POSITIVE_INFINITY) - (b.order ?? Number.POSITIVE_INFINITY))
+    .map(p => p.name);
+};
 
 describe('config properties', () => {
-  it('match defined order', () => {
-    const properties = [
-      ...getConfigProperties(packageJson.contributes.configuration.properties as ConfigSchema),
-      ...getConfigProperties(
-        desktopPackageJson.contributes.configuration.properties as ConfigSchema,
-      ),
-    ];
-
-    properties.sort(
-      (a, b) => (a.order ?? Number.POSITIVE_INFINITY) - (b.order ?? Number.POSITIVE_INFINITY),
-    );
-
+  it('match defined order in duo category', () => {
     const expectedFirstProperties = [
       'gitlab.duoCodeSuggestions.enabled',
       'gitlab.duoChat.enabled',
@@ -28,16 +32,31 @@ describe('config properties', () => {
       'gitlab.duoCodeSuggestions.preferredAccount',
       'gitlab.keybindingHints.enabled',
       'gitlab.duoCodeSuggestions.openTabsContext',
-      'gitlab.ca',
-      'gitlab.cert',
-      'gitlab.certKey',
-      'gitlab.debug',
     ];
 
-    // the remaining properties are sorted alphabetically
-    const actualFirstProperties = properties
-      .map(p => p.name)
-      .slice(0, expectedFirstProperties.length);
+    const properties = getConfigPropertiesForCategory('duo');
+    const sortedProperties = sortProperties(properties);
+    const actualFirstProperties = sortedProperties.slice(0, expectedFirstProperties.length);
+
+    expect(actualFirstProperties).toEqual(expectedFirstProperties);
+  });
+
+  it('match defined order in custom-certificates category', () => {
+    const expectedFirstProperties = ['gitlab.ca', 'gitlab.cert', 'gitlab.certKey'];
+
+    const properties = getConfigPropertiesForCategory('custom-certificates');
+    const sortedProperties = sortProperties(properties);
+    const actualFirstProperties = sortedProperties.slice(0, expectedFirstProperties.length);
+
+    expect(actualFirstProperties).toEqual(expectedFirstProperties);
+  });
+
+  it('match defined order in other category', () => {
+    const expectedFirstProperties = ['gitlab.debug'];
+
+    const properties = getConfigPropertiesForCategory('other');
+    const sortedProperties = sortProperties(properties);
+    const actualFirstProperties = sortedProperties.slice(0, expectedFirstProperties.length);
 
     expect(actualFirstProperties).toEqual(expectedFirstProperties);
   });

@@ -8,9 +8,35 @@ const desktopPackageJson = () => JSON.parse(readFileSync(join(root, 'desktop.pac
 const browserPackageJson = () => JSON.parse(readFileSync(join(root, 'browser.package.json')));
 
 function mergeJson(left, right) {
-  return lodash.mergeWith(left, right, (src, other) =>
-    lodash.isArray(src) && lodash.isArray(other) ? src.concat(other) : undefined,
-  );
+  return lodash.mergeWith(left, right, (src, other) => {
+    if (!lodash.isArray(src) || !lodash.isArray(other)) return undefined;
+
+    // This complicated logic is responsible for finding out if an array of
+    // objects contains objects with the same ID. This allows us to merge those
+    // objects by ID instead of performing a naive concatenation of the arrays.
+    // The `id` field is commonly used for identifying contributions items
+    // This logic is necessary for merging configuration groups between package.json and the
+    // platform-specific package.json files.
+    const idMap = new Map();
+    src.forEach(item => {
+      if (item.id !== undefined) {
+        idMap.set(item.id, item);
+      }
+    });
+
+    const result = [...src];
+    other.forEach(item => {
+      if (item.id !== undefined && idMap.has(item.id)) {
+        const existingItem = idMap.get(item.id);
+        const index = result.findIndex(x => x.id === item.id);
+        result[index] = mergeJson(existingItem, item);
+      } else {
+        result.push(item);
+      }
+    });
+
+    return result;
+  });
 }
 
 export function prettyPrint(json) {
