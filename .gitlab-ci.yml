@@ -191,6 +191,10 @@ test-e2e:
     - cd test/e2e
     - npm install
     - sudo -u node TEST_GITLAB_TOKEN=$TEST_GITLAB_TOKEN xvfb-run -a npm run test:e2e
+  after_script:
+    - cd test/e2e
+    - npm install
+    - npm run test:e2e:metrics
   artifacts:
     expire_in: 10 days
     when: always
