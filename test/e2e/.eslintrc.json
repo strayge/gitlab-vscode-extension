@@ -12,7 +12,12 @@
       {
         // ignoring `@wdio/globals` & `allure-commandline` due to a bug in eslint-plugin-import
         // https://github.com/import-js/eslint-plugin-import/issues/2703
-        "ignore": ["@wdio/globals", "allure-commandline", "@wdio/json-reporter/mergeResults"]
+        "ignore": [
+          "@wdio/globals",
+          "allure-commandline",
+          "@wdio/json-reporter/mergeResults",
+          "@influxdata/influxdb-client"
+        ]
       }
     ],
     "import/prefer-default-export": "off"
