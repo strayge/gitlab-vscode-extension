@@ -12,7 +12,8 @@
     "watch": "rimraf dist/ && concurrently 'npm:chat-watch' 'npm:security-watch'",
     "test": "jest --config jest.config.js",
     "preview": "vite preview --port 4173",
-    "lint": "eslint . --ext .vue,.js,.jsx,.cjs,.mjs --fix --ignore-path .gitignore"
+    "lint": "eslint . --ext .vue,.js,.jsx,.cjs,.mjs --fix --ignore-path .gitignore",
+    "preinstall": "node ../../scripts/ensure_npm.mjs"
   },
   "dependencies": {
     "@gitlab/duo-ui": "3.0.1",
