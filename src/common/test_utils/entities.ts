@@ -27,7 +27,7 @@ export const account: Account = {
   username: 'foobar',
   id: 'foobar',
   type: 'token',
-  instanceUrl: 'gitlab-instance.xx',
+  instanceUrl: 'http://gitlab-instance.xx',
   token: 'foobar-token',
 };
 

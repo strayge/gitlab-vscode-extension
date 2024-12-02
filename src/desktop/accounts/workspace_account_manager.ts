@@ -5,7 +5,7 @@ import { AccountService } from './account_service';
 
 const SELECTED_ACCOUNT_KEY = 'workspaceSelectedAccountId';
 
-type WorkspaceAccountState =
+export type WorkspaceAccountState =
   | { type: 'no-accounts' }
   | { type: 'single-account'; account: Account }
   | { type: 'account-selected'; account: Account; availableAccounts: Account[] }
@@ -55,9 +55,10 @@ export class WorkspaceAccountManager {
       : undefined;
   }
 
-  async selectAccount(account: Account) {
-    await this.#workspaceState.update(SELECTED_ACCOUNT_KEY, account.id);
+  async selectAccount(account: Account | undefined) {
+    await this.#workspaceState.update(SELECTED_ACCOUNT_KEY, account?.id);
     this.#selectedAccount = account;
+    this.#diffEmitter.fire(this.state);
   }
 
   #refreshAccounts() {
@@ -85,4 +86,7 @@ export const initWorkspaceAccountManager = (ctx: vscode.ExtensionContext, as: Ac
   workspaceAccountManager = new WorkspaceAccountManager(ctx.workspaceState, as);
 };
 
-export const getWorkspaceAccountManager = () => workspaceAccountManager;
+export const getWorkspaceAccountManager = () => {
+  if (!workspaceAccountManager) throw new Error('WorkspaceAccountManager has not been initialized');
+  return workspaceAccountManager;
+};
