@@ -555,6 +555,7 @@
     "update-supported-languages": "node ./scripts/update_supported_languages.mjs && npm run prettier-package-json",
     "create-test-workspace": "npm run build:desktop && node ./scripts/create_workspace_for_test_debugging.js",
     "version": "conventional-changelog -p angular -i CHANGELOG.md -s && git add CHANGELOG.md",
+    "preinstall": "node ./scripts/ensure_npm.mjs",
     "postinstall": "node scripts/postinstall.mjs && npm run prettier-package-json"
   },
   "devDependencies": {

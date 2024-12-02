@@ -14,7 +14,8 @@
     "lint:prettier": "prettier --check **/src/",
     "lint": "npm run lint:eslint && npm run lint:prettier",
     "autofix": "npm run lint:eslint -- --fix && npm run format",
-    "format": "prettier --write **/src/"
+    "format": "prettier --write **/src/",
+    "preinstall": "node ../../scripts/ensure_npm.mjs"
   },
   "dependencies": {
     "@vue/compat": "^3.3.4",
