@@ -12,7 +12,7 @@ const { MrItemModel } = require('../../src/desktop/tree_view/items/mr_item_model
 const { ChangedFolderItem } = require('../../src/desktop/tree_view/items/changed_folder_item');
 const { ChangedFileItem } = require('../../src/desktop/tree_view/items/changed_file_item');
 const { gitlabProjectRepository } = require('../../src/desktop/gitlab/gitlab_project_repository');
-const { extensionState } = require('../../src/desktop/extension_state');
+const { getExtensionStateSingleton } = require('../../src/desktop/extension_state');
 const { getServer, createJsonEndpoint } = require('./test_infrastructure/mock_server');
 
 const openMergeRequestResponse = require('./fixtures/rest/open_mr.json');
@@ -80,7 +80,7 @@ describe('MR in tree view', () => {
   });
 
   beforeEach(async () => {
-    const dataProvider = new IssuableDataProvider(extensionState);
+    const dataProvider = new IssuableDataProvider(getExtensionStateSingleton());
     const mrItemModel = new MrItemModel(
       openMergeRequestResponse,
       await gitlabProjectRepository.getSelectedOrDefaultForRepository(getRepositoryRoot()),

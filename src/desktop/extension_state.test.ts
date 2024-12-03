@@ -1,38 +1,59 @@
 import * as vscode from 'vscode';
-import { Account } from '../common/platform/gitlab_account';
-import { GitLabPlatformManager } from '../common/platform/gitlab_platform';
+import { account } from '../common/test_utils/entities';
 import { createFakePartial } from '../common/test_utils/create_fake_partial';
+import {
+  ExtensionConfiguration,
+  getExtensionConfiguration,
+} from '../common/utils/extension_configuration';
 import { ExtensionState } from './extension_state';
-import { accountService } from './accounts/account_service';
 import { gitExtensionWrapper } from './git/git_extension_wrapper';
-import { createTokenAccount } from './test_utils/entities';
 import { GitRepository } from './git/new_git';
+import {
+  WorkspaceAccountManager,
+  WorkspaceAccountState,
+} from './accounts/workspace_account_manager';
+import { createTokenAccount } from './test_utils/entities';
 
-jest.mock('../common/chat/utils/chat_availability_utils');
+jest.mock('../common/utils/extension_configuration');
 
-const platformManagerForChatMock = {
-  getGitLabPlatform: jest.fn(),
+const noAccountsState: WorkspaceAccountState = {
+  type: 'no-accounts',
 };
 
-jest.mock('../common/chat/get_platform_manager_for_chat', () => ({
-  GitLabPlatformManagerForChat: jest.fn().mockImplementation(() => platformManagerForChatMock),
-}));
+const singleAccountState: WorkspaceAccountState = {
+  type: 'single-account',
+  account,
+};
+
+const multipleAccountsState: WorkspaceAccountState = {
+  type: 'multiple-available-accounts',
+  availableAccounts: [createTokenAccount('A'), createTokenAccount('B')],
+};
 
 describe('extension_state', () => {
   let extensionState: ExtensionState;
-  let mockedAccounts: Account[];
+  let mockedState: WorkspaceAccountState;
   let mockedRepositories: GitRepository[];
-  let manager: GitLabPlatformManager;
+  let mockedAccountManager: WorkspaceAccountManager;
 
   beforeEach(() => {
-    mockedAccounts = [];
+    jest
+      .mocked(getExtensionConfiguration)
+      .mockReturnValue(
+        createFakePartial<ExtensionConfiguration>({ featureFlags: { singleAccount: false } }),
+      );
     mockedRepositories = [];
-    manager = createFakePartial<GitLabPlatformManager>({});
-    accountService.getAllAccounts = () => mockedAccounts;
+    mockedState = noAccountsState;
     jest
       .spyOn(gitExtensionWrapper, 'gitRepositories', 'get')
       .mockImplementation(() => mockedRepositories);
-    extensionState = new ExtensionState();
+    mockedAccountManager = createFakePartial<WorkspaceAccountManager>({
+      get state() {
+        return mockedState;
+      },
+      onChange: jest.fn(),
+    });
+    extensionState = new ExtensionState(mockedAccountManager);
   });
 
   afterEach(() => {
@@ -40,19 +61,19 @@ describe('extension_state', () => {
   });
 
   it.each`
-    scenario                             | accounts                  | repositories        | validState | noToken  | openRepositoryCount
-    ${'is invalid'}                      | ${[]}                     | ${[]}               | ${false}   | ${true}  | ${0}
-    ${'is invalid without tokens'}       | ${[]}                     | ${['repository']}   | ${false}   | ${true}  | ${1}
-    ${'is invalid without repositories'} | ${[createTokenAccount()]} | ${[]}               | ${false}   | ${false} | ${0}
-    ${'is valid'}                        | ${[createTokenAccount()]} | ${[['repository']]} | ${true}    | ${false} | ${1}
-  `('$scenario', async ({ accounts, repositories, validState, noToken, openRepositoryCount }) => {
-    mockedAccounts = accounts;
+    scenario                             | state                 | repositories        | validState | noAccount | openRepositoryCount
+    ${'is invalid'}                      | ${noAccountsState}    | ${[]}               | ${false}   | ${true}   | ${0}
+    ${'is invalid without accounts'}     | ${noAccountsState}    | ${['repository']}   | ${false}   | ${true}   | ${1}
+    ${'is invalid without repositories'} | ${singleAccountState} | ${[]}               | ${false}   | ${false}  | ${0}
+    ${'is valid'}                        | ${singleAccountState} | ${[['repository']]} | ${true}    | ${false}  | ${1}
+  `('$scenario', async ({ state, repositories, validState, noAccount, openRepositoryCount }) => {
+    mockedState = state;
     mockedRepositories = repositories;
-    await extensionState.init(accountService, manager);
+    await extensionState.init();
 
     const { executeCommand } = vscode.commands;
     expect(executeCommand).toHaveBeenCalledWith('setContext', 'gitlab:validState', validState);
-    expect(executeCommand).toHaveBeenCalledWith('setContext', 'gitlab:noAccount', noToken);
+    expect(executeCommand).toHaveBeenCalledWith('setContext', 'gitlab:noAccount', noAccount);
     expect(executeCommand).toHaveBeenCalledWith(
       'setContext',
       'gitlab:openRepositoryCount',
@@ -60,16 +81,44 @@ describe('extension_state', () => {
     );
   });
 
+  describe('when we should select account', () => {
+    beforeEach(() => {
+      mockedState = multipleAccountsState;
+      mockedRepositories = [{ rootFsPath: 'repository' } as GitRepository];
+    });
+    it('is invalid if single account FF is on', async () => {
+      jest
+        .mocked(getExtensionConfiguration)
+        .mockReturnValue(
+          createFakePartial<ExtensionConfiguration>({ featureFlags: { singleAccount: true } }),
+        );
+      await extensionState.init();
+
+      expect(extensionState.isValid()).toBe(false);
+    });
+    it('is valid if single account FF is off', async () => {
+      jest
+        .mocked(getExtensionConfiguration)
+        .mockReturnValue(
+          createFakePartial<ExtensionConfiguration>({ featureFlags: { singleAccount: false } }),
+        );
+      await extensionState.init();
+
+      expect(extensionState.isValid()).toBe(true);
+    });
+  });
+
   it('fires event when valid state changes', async () => {
-    await extensionState.init(accountService, manager);
-    const listener = jest.fn();
-    extensionState.onDidChangeValid(listener);
+    await extensionState.init();
+    const stateChangedListener = jest.fn();
+    extensionState.onDidChangeValid(stateChangedListener);
     // setting tokens and repositories makes extension state valid
-    mockedAccounts = [createTokenAccount()];
+    mockedState = singleAccountState;
     mockedRepositories = [{ rootFsPath: 'repository' } as GitRepository];
 
-    await extensionState.updateExtensionStatus();
+    const listener = jest.mocked(mockedAccountManager.onChange).mock.calls[0][0];
+    await listener.bind(extensionState)(singleAccountState);
 
-    expect(listener).toHaveBeenCalled();
+    expect(stateChangedListener).toHaveBeenCalled();
   });
 });

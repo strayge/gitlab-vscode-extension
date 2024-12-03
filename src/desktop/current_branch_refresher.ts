@@ -3,7 +3,7 @@ import dayjs from 'dayjs';
 import { log } from '../common/log';
 import { notNullOrUndefined } from '../common/utils/not_null_or_undefined';
 import { isEnabled, FeatureFlag } from '../common/feature_flags/feature_flag_service';
-import { extensionState } from './extension_state';
+import { getExtensionStateSingleton } from './extension_state';
 import { UserFriendlyError } from './errors/user_friendly_error';
 import { getActiveProject } from './commands/run_with_valid_project';
 import { ProjectInRepository } from './gitlab/new_project';
@@ -82,7 +82,8 @@ export class CurrentBranchRefresher {
 
   init() {
     this.clearAndSetInterval();
-    extensionState.onDidChangeValid(() => this.clearAndSetIntervalAndRefresh());
+    // FIXME: the extension state should be passed in a constructor, not used as a singleton
+    getExtensionStateSingleton().onDidChangeValid(() => this.clearAndSetIntervalAndRefresh());
     vscode.window.onDidChangeWindowState(async state => {
       if (!state.focused) {
         return;

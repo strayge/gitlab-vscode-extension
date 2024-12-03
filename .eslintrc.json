@@ -25,6 +25,7 @@
         "ignore": ["vscode", "graphql-request"]
       }
     ],
+    "import/no-deprecated": "warn",
     "import/no-restricted-paths": [
       "error",
       {
