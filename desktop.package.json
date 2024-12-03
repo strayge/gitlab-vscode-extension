@@ -315,8 +315,14 @@
       },
       {
         "command": "gl.runSecurityScan",
-        "title": "Run Security Scan",
+        "title": "Run Remote Scan (SAST)",
         "category": "GitLab"
+      },
+      {
+        "command": "gl.runSecurityScanViewAction",
+        "title": "Scan current file",
+        "category": "GitLab",
+        "icon": "$(file-code)"
       },
       {
         "command": "gl.publishToGitLab",
@@ -546,6 +552,11 @@
           "command": "gl.refreshSidebar",
           "when": "view =~ /(currentBranchInfo|issuesAndMrs)/",
           "group": "navigation@2"
+        },
+        {
+          "command": "gl.runSecurityScanViewAction",
+          "when": "view == remoteSecurityScanning",
+          "group": "navigation"
         }
       ],
       "view/item/context": [

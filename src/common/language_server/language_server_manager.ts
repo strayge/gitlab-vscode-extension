@@ -15,7 +15,11 @@ import {
   COMMAND_TOGGLE_CODE_SUGGESTIONS,
   toggleCodeSuggestions,
 } from '../code_suggestions/commands/toggle';
-import { COMMAND_RUN_SECURITY_SCAN, runSecurityScan } from '../security_scans/run_security_scan';
+import {
+  COMMAND_RUN_SECURITY_SCAN,
+  COMMAND_RUN_SECURITY_SCAN_VIEW_TITLE,
+  runSecurityScan,
+} from '../security_scans/run_security_scan';
 import { GitLabPlatformManagerForCodeSuggestions } from '../code_suggestions/gitlab_platform_manager_for_code_suggestions';
 import { CONFIG_NAMESPACE, DUO_WORKFLOW_WEBVIEW_ID } from '../constants';
 import { DependencyContainer } from '../dependency_container';
@@ -119,6 +123,10 @@ export class LanguageServerManager implements WebviewInfoProvider, WebviewThemeP
       ),
       vscode.commands.registerCommand(
         COMMAND_RUN_SECURITY_SCAN,
+        runSecurityScan(this.#client, 'command'),
+      ),
+      vscode.commands.registerCommand(
+        COMMAND_RUN_SECURITY_SCAN_VIEW_TITLE,
         runSecurityScan(this.#client, 'command'),
       ),
       vscode.workspace.onDidSaveTextDocument(async () => {
