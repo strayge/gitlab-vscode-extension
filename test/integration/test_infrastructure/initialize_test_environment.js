@@ -1,6 +1,9 @@
 const vscode = require('vscode');
 const { USER_COMMANDS } = require('../../../src/desktop/command_names');
-const { extensionState } = require('../../../src/desktop/extension_state');
+const {
+  ExtensionState,
+  setExtensionStateSingleton,
+} = require('../../../src/desktop/extension_state');
 const { gitExtensionWrapper } = require('../../../src/desktop/git/git_extension_wrapper');
 const {
   gitlabProjectRepository,
@@ -14,6 +17,10 @@ const {
 const {
   pendingWebviewController,
 } = require('../../../src/desktop/ci/pending_job_webview_controller');
+const {
+  initWorkspaceAccountManager,
+  getWorkspaceAccountManager,
+} = require('../../../src/desktop/accounts/workspace_account_manager');
 const { GITLAB_URL } = require('./constants');
 const { InMemoryMemento } = require('./in_memory_memento');
 const { getServer } = require('./mock_server');
@@ -48,7 +55,11 @@ const initializeTestEnvironment = async testRoot => {
   process.env.GITLAB_WORKFLOW_INSTANCE_URL = GITLAB_URL;
   process.env.GITLAB_WORKFLOW_TOKEN = 'abcd-secret';
   accountService.init(extensionContext);
-  extensionState.init(accountService);
+  initWorkspaceAccountManager(extensionContext, accountService);
+
+  const extensionState = new ExtensionState(getWorkspaceAccountManager());
+  setExtensionStateSingleton(extensionState);
+  await extensionState.init();
   registerRepositoryRootProvider(issuableController, pendingWebviewController);
   pendingWebviewController.init(extensionContext);
   issuableController.init(extensionContext);

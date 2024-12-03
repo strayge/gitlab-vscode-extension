@@ -19,7 +19,7 @@ import { runDuoWorkflowCommand } from './workflow/commands';
 import * as openers from './commands/openers';
 import * as tokenInput from './accounts/remove_account';
 import { accountService } from './accounts/account_service';
-import { extensionState } from './extension_state';
+import { ExtensionState, setExtensionStateSingleton } from './extension_state';
 import { initializeNetworkAgent } from './fetch';
 import { setupCodeSuggestionsPromo } from './code_suggestions_promo';
 import { createSnippet } from './commands/create_snippet';
@@ -285,8 +285,6 @@ export const activate = async (context: vscode.ExtensionContext) => {
   statusBar.init();
   context.subscriptions.push(statusBar);
 
-  currentBranchRefresher.init();
-  context.subscriptions.push(currentBranchRefresher);
   context.subscriptions.push(jobLogContentProvider);
   context.subscriptions.push(
     new ProtectedBranchManager(gitExtensionWrapper, gitlabProjectRepository),
@@ -302,7 +300,12 @@ export const activate = async (context: vscode.ExtensionContext) => {
 
   await migrateCredentials(context, accountService).catch(e => handleError(e));
 
-  await extensionState.init(accountService, dependencyContainer.gitLabPlatformManager);
+  const extensionState = new ExtensionState(getWorkspaceAccountManager());
+  setExtensionStateSingleton(extensionState);
+  await extensionState.init();
+
+  currentBranchRefresher.init();
+  context.subscriptions.push(currentBranchRefresher);
 
   vscode.window.registerTreeDataProvider('issuesAndMrs', new IssuableDataProvider(extensionState));
   vscode.window.registerTreeDataProvider('currentBranchInfo', currentBranchDataProvider);

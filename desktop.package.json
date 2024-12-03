@@ -740,6 +740,11 @@
         "when": "!gitlab:openRepositoryCount"
       },
       {
+        "view": "issuesAndMrs",
+        "contents": "Multiple GitLab accounts found for this workspace.\n[Select an account](command:gl.selectWorkspaceAccount)",
+        "when": "gitlab:shouldSelectAccount"
+      },
+      {
         "view": "scm",
         "contents": "You can push the current folder to a new GitLab project.\n[$(gitlab-logo) Publish to GitLab](command:gl.publishToGitLab)",
         "when": "config.git.enabled && git.state == initialized && !gitlab:noAccount && workbenchState == folder"

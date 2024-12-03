@@ -1,55 +1,63 @@
 import * as vscode from 'vscode';
-import { GitLabPlatformManager } from '../common/platform/gitlab_platform';
-import { log } from '../common/log';
-import { AccountService } from './accounts/account_service';
+import { getExtensionConfiguration } from '../common/utils/extension_configuration';
 import { gitExtensionWrapper } from './git/git_extension_wrapper';
+import { WorkspaceAccountManager } from './accounts/workspace_account_manager';
+
+const CONTEXT_NO_ACCOUNT = 'gitlab:noAccount';
+const CONTEXT_OPEN_REPO_COUNT = 'gitlab:openRepositoryCount';
+const CONTEXT_VALID_STATE = 'gitlab:validState';
+const CONTEXT_SHOULD_SELECT_ACCOUNT = 'gitlab:shouldSelectAccount';
 
 const openRepositoryCount = (): number => gitExtensionWrapper.gitRepositories.length;
+
+const setContext = (name: string, value: unknown) =>
+  vscode.commands.executeCommand('setContext', name, value);
+
 export class ExtensionState {
   #changeValidEmitter = new vscode.EventEmitter<void>();
 
   onDidChangeValid = this.#changeValidEmitter.event;
 
-  accountService?: AccountService;
-
-  manager?: GitLabPlatformManager;
+  #workspaceAccountManager: WorkspaceAccountManager;
 
   #lastValid = false;
 
-  // FIXME: if we stop using this class as a singleton (see the last line in this file),
-  // we can pass the dependencies to the constructor.
-  // This would mean that we don't (for example) have to throw error if there is a missing account service
-  async init(accountService: AccountService, manager?: GitLabPlatformManager): Promise<void> {
-    this.accountService = accountService;
-    this.manager = manager;
+  constructor(workspaceAccountManager: WorkspaceAccountManager) {
+    this.#workspaceAccountManager = workspaceAccountManager;
+    workspaceAccountManager.onChange(this.#updateExtensionStatus, this);
+    vscode.workspace.onDidChangeConfiguration(async e => {
+      if (!e.affectsConfiguration('gitlab')) return;
+      await this.#updateExtensionStatus();
+    });
     this.#lastValid = this.isValid();
-    accountService.onDidChange(this.updateExtensionStatus, this);
-    gitExtensionWrapper.onRepositoryCountChanged(this.updateExtensionStatus, this);
-    await this.updateExtensionStatus();
+  }
+
+  async init(): Promise<void> {
+    gitExtensionWrapper.onRepositoryCountChanged(this.#updateExtensionStatus, this);
+    await this.#updateExtensionStatus();
   }
 
   #hasAnyAccounts(): boolean {
-    if (!this.accountService) {
-      const error = new Error('ExtensionState has not been initialized.');
-      log.error('we call account service, but it is not present', error);
-      throw error;
-    }
-    return this.accountService.getAllAccounts().length > 0;
+    return this.#workspaceAccountManager.state.type !== 'no-accounts';
   }
 
   isValid(): boolean {
-    return this.#hasAnyAccounts() && openRepositoryCount() > 0;
+    return this.#hasAnyAccounts() && openRepositoryCount() > 0 && !this.#shouldSelectAccount();
   }
 
-  async updateExtensionStatus(): Promise<void> {
-    await vscode.commands.executeCommand('setContext', 'gitlab:noAccount', !this.#hasAnyAccounts());
-    await vscode.commands.executeCommand(
-      'setContext',
-      'gitlab:openRepositoryCount',
-      openRepositoryCount(),
+  #shouldSelectAccount(): boolean {
+    return (
+      Boolean(getExtensionConfiguration().featureFlags.singleAccount) &&
+      this.#workspaceAccountManager.state.type === 'multiple-available-accounts'
     );
+  }
 
-    await vscode.commands.executeCommand('setContext', 'gitlab:validState', this.isValid());
+  async #updateExtensionStatus(): Promise<void> {
+    await setContext(CONTEXT_NO_ACCOUNT, !this.#hasAnyAccounts());
+    await setContext(CONTEXT_OPEN_REPO_COUNT, openRepositoryCount());
+    await setContext(CONTEXT_SHOULD_SELECT_ACCOUNT, this.#shouldSelectAccount());
+    await setContext(CONTEXT_VALID_STATE, this.isValid());
+
     if (this.#lastValid !== this.isValid()) {
       this.#lastValid = this.isValid();
       this.#changeValidEmitter.fire();
@@ -57,4 +65,14 @@ export class ExtensionState {
   }
 }
 
-export const extensionState = new ExtensionState();
+let extensionState: ExtensionState;
+
+export const setExtensionStateSingleton = (state: ExtensionState) => {
+  extensionState = state;
+};
+
+/* @deprecated Try to pass in the ExtensionState in the constructor rather than using this singleton */
+export const getExtensionStateSingleton = () => {
+  if (!extensionState) throw new Error('ExtensionState has not been initialized.');
+  return extensionState;
+};
