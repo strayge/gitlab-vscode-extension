@@ -1,3 +1,12 @@
+# [5.21.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.20.0...v5.21.0) (2024-12-04)
+
+
+### Features
+
+* **ai-context:** LocalGitContextProvider ([850b765](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/850b765ac3ce501eaa295e7e2297dcf2759686a1))
+
+
+
 # [5.20.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.19.0...v5.20.0) (2024-12-04)
 
 
