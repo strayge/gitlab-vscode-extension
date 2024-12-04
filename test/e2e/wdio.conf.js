@@ -7,6 +7,10 @@ import mergeResults from '@wdio/json-reporter/mergeResults';
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
 
+const MERGED_RESULTS_FILENAME = 'merged-vscode-results.json';
+const RESULTS_DIR = 'json-results';
+export const MERGED_RESULTS_FILEPATH = path.join(dirname, RESULTS_DIR, MERGED_RESULTS_FILENAME);
+
 export const config = {
   //
   // ====================
@@ -157,7 +161,7 @@ export const config = {
     [
       'json',
       {
-        outputDir: 'json-results',
+        outputDir: RESULTS_DIR,
         outputFileFormat: opts => {
           return `vscode-ext-e2e-results-${opts.cid}.json`;
         },
@@ -316,7 +320,7 @@ export const config = {
   // },
   onComplete() {
     // merge json results into single json file
-    mergeResults('./json-results', 'vscode-ext-e2e-results*', 'merged-vscode-results.json');
+    mergeResults(`./${RESULTS_DIR}`, 'vscode-ext-e2e-results*', MERGED_RESULTS_FILENAME);
 
     const reportError = 'Failed to generate Allure report';
     const generation = allure(['generate', '--single-file', 'allure-results', '--clean']);
