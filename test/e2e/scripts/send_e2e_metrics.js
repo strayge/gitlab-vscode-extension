@@ -1,42 +1,37 @@
 import { exit } from 'process';
 import fs from 'fs';
-import path from 'path';
-import { fileURLToPath } from 'url';
-
 import { InfluxDB, Point, HttpError, RequestTimedOutError } from '@influxdata/influxdb-client';
+import { MERGED_RESULTS_FILEPATH } from '../wdio.conf.js';
 
-const filename = fileURLToPath(import.meta.url);
-const dirname = path.dirname(filename);
+const INFLUXDB_CONFIG = {
+  token: process.env.EXTENSIONS_E2E_TEST_INFLUXDB_TOKEN,
+  url: 'https://influxdb.quality.gitlab.net',
+  org: 'gitlab-qa',
+  bucket: 'extensions-e2e-test-results',
+};
 
-const token = process.env.EXTENSIONS_E2E_TEST_INFLUXDB_TOKEN;
-const url = 'https://influxdb.quality.gitlab.net';
-const org = 'gitlab-qa';
-const bucket = 'extensions-e2e-test-results';
-
-if (!token) {
+if (!INFLUXDB_CONFIG.token) {
   console.error(
     'Error: InfluxDB token is not set. Please set the EXTENSIONS_E2E_TEST_INFLUXDB_TOKEN environment variable.',
   );
   exit(1);
 }
 
-const client = new InfluxDB({ url, token });
-const writeClient = client.getWriteApi(org, bucket, 'ns');
+const client = new InfluxDB({ url: INFLUXDB_CONFIG.url, token: INFLUXDB_CONFIG.token });
+const writeClient = client.getWriteApi(INFLUXDB_CONFIG.org, INFLUXDB_CONFIG.bucket, 'ns');
 
 // Read the merged test results JSON file
-const jsonFilePath = path.join(dirname, '../json-results/merged-vscode-results.json');
-
-if (!fs.existsSync(jsonFilePath)) {
-  console.error(`Error: File ${jsonFilePath} does not exist.`);
+if (!fs.existsSync(MERGED_RESULTS_FILEPATH)) {
+  console.error(`Error: File ${MERGED_RESULTS_FILEPATH} does not exist.`);
   exit(1);
 }
 
 let suites;
 try {
-  const jsonData = JSON.parse(fs.readFileSync(jsonFilePath, 'utf8'));
+  const jsonData = JSON.parse(fs.readFileSync(MERGED_RESULTS_FILEPATH, 'utf8'));
   ({ suites = [] } = jsonData);
 } catch (error) {
-  console.error(`Error parsing JSON file ${jsonFilePath}: ${error.message}`);
+  console.error(`Error parsing JSON file ${MERGED_RESULTS_FILEPATH}: ${error.message}`);
   exit(1);
 }
 
@@ -83,6 +78,7 @@ try {
     console.error(`Timeout Error: ${error.message}`);
   } else {
     console.error(`Unexpected Error: ${error.message}`);
+    console.error(`Stack trace: ${error.stack}`);
   }
   exit(1);
 }
