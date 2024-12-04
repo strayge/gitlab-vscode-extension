@@ -3,9 +3,10 @@ import { currentUserRequest } from '../../common/gitlab/api/get_current_user';
 import { accountService } from '../accounts/account_service';
 import { RefreshingGitLabService } from '../gitlab/refreshing_gitlab_service';
 import { Account } from '../../common/platform/gitlab_account';
-import { handleError } from '../../common/errors/handle_error';
 import { FetchError } from '../../common/errors/fetch_error';
-import { USER_COMMANDS } from '../command_names';
+import { log } from '../../common/log';
+import { USER_COMMANDS as DESKTOP_COMMANDS } from '../command_names';
+import { USER_COMMANDS as COMMON_COMMANDS } from '../../common/command_names';
 
 const DELETE_AND_AUTH = 'Re-authenticate';
 const IGNORE = 'Ignore Error';
@@ -32,7 +33,7 @@ const validateAccount = async (
       switch (choice) {
         case DELETE_AND_AUTH:
           await accountService.removeAccount(account.id);
-          await vscode.commands.executeCommand(USER_COMMANDS.AUTHENTICATE, account.instanceUrl);
+          await vscode.commands.executeCommand(DESKTOP_COMMANDS.AUTHENTICATE, account.instanceUrl);
           break;
         case IGNORE:
           ignoredAccounts.push(account.id);
@@ -41,7 +42,22 @@ const validateAccount = async (
       }
       return { account, status: 'invalid' };
     }
-    handleError(e);
+    const DELETE_ACCOUNT = 'Delete Account';
+    const SHOW_LOGS = 'Show Logs';
+    const message = `Account validation for username ${account.username} on instance ${account.instanceUrl} failed. The extension can't connect to the instance.`;
+
+    log.error(message, e);
+    const response = await vscode.window.showErrorMessage(message, DELETE_ACCOUNT, SHOW_LOGS);
+    switch (response) {
+      case DELETE_ACCOUNT:
+        await accountService.removeAccount(account.id);
+        break;
+      case SHOW_LOGS:
+        await vscode.commands.executeCommand(COMMON_COMMANDS.SHOW_LOGS);
+        break;
+      default:
+        break;
+    }
     return { account, status: 'invalid' };
   }
 };

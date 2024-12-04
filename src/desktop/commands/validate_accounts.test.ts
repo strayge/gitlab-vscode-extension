@@ -5,7 +5,6 @@ import { RefreshingGitLabService } from '../gitlab/refreshing_gitlab_service';
 import { createFakePartial } from '../../common/test_utils/create_fake_partial';
 import { FetchError } from '../../common/errors/fetch_error';
 import { account as patAccount } from '../../common/test_utils/entities';
-import { handleError } from '../../common/errors/handle_error';
 import { createOAuthAccount } from '../test_utils/entities';
 import { USER_COMMANDS } from '../command_names';
 import { validateAccounts } from './validate_accounts';
@@ -56,10 +55,23 @@ describe('validateAccounts', () => {
         error = new FetchError(createFakePartial<Response>({ status: 500 }), 'resource name');
       });
 
-      it('show directly the error', async () => {
+      it('Show error and offer removing the account', async () => {
         mockedAccounts = [patAccount];
         await validateAccounts();
-        expect(handleError).toHaveBeenCalledWith(error);
+        expect(vscode.window.showErrorMessage).toHaveBeenCalledWith(
+          expect.stringMatching(/Account validation .* failed.*/),
+          'Delete Account',
+          'Show Logs',
+        );
+      });
+
+      it('Deletes account', async () => {
+        mockedAccounts = [patAccount];
+        jest
+          .mocked(vscode.window.showErrorMessage)
+          .mockResolvedValue('Delete Account' as unknown as vscode.MessageItem);
+        await validateAccounts();
+        expect(accountService.removeAccount).toHaveBeenCalledWith(patAccount.id);
       });
     });
 
