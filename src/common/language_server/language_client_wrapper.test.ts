@@ -4,6 +4,7 @@ import {
   API_RECOVERY_NOTIFICATION,
   DidChangeDocumentInActiveEditor,
   TRACKING_EVENTS,
+  AiContextEditorRequests,
 } from '@gitlab-org/gitlab-lsp';
 import {
   BaseLanguageClient,
@@ -19,6 +20,7 @@ import { setFakeWorkspaceConfiguration } from '../test_utils/vscode_fakes';
 import { asMutable } from '../test_utils/types';
 import { GitLabTelemetryEnvironment } from '../platform/gitlab_telemetry_environment';
 import { log } from '../log';
+import { LSGitProvider } from '../git/ls_git_provider';
 import { LanguageClientWrapper } from './language_client_wrapper';
 
 jest.mock('../code_suggestions/gitlab_platform_manager_for_code_suggestions');
@@ -37,6 +39,8 @@ describe('LanguageClientWrapper', () => {
 
   let stateManager: CodeSuggestionsStateManager;
 
+  let lsGitProvider: LSGitProvider;
+
   beforeEach(() => {
     const gitLabPlatform: GitLabPlatformForAccount = gitlabPlatformForAccount;
     getGitLabPlatformMock.mockResolvedValue(gitLabPlatform);
@@ -46,9 +50,14 @@ describe('LanguageClientWrapper', () => {
       registerProposedFeatures: jest.fn(),
       onNotification: jest.fn(),
       sendNotification: jest.fn(),
+      onRequest: jest.fn(),
     });
     stateManager = createFakePartial<CodeSuggestionsStateManager>({
       setError: jest.fn(),
+    });
+    lsGitProvider = createFakePartial<LSGitProvider>({
+      getDiffWithHead: jest.fn(),
+      getDiffWithBranch: jest.fn(),
     });
   });
 
@@ -59,6 +68,7 @@ describe('LanguageClientWrapper', () => {
         fakeManager,
         stateManager,
         gitLabTelemetryEnvironment,
+        lsGitProvider,
       );
 
       await wrapper.initAndStart();
@@ -113,6 +123,7 @@ describe('LanguageClientWrapper', () => {
         fakeManager,
         stateManager,
         gitLabTelemetryEnvironment,
+        lsGitProvider,
       );
 
       await wrapper.initAndStart();
@@ -129,6 +140,7 @@ describe('LanguageClientWrapper', () => {
             fakeManager,
             stateManager,
             gitLabTelemetryEnvironment,
+            lsGitProvider,
           );
 
           await wrapper.initAndStart();
@@ -208,6 +220,7 @@ describe('LanguageClientWrapper', () => {
             fakeManager,
             stateManager,
             gitLabTelemetryEnvironment,
+            lsGitProvider,
           );
 
           await wrapper.initAndStart();
@@ -231,6 +244,7 @@ describe('LanguageClientWrapper', () => {
             fakeManager,
             stateManager,
             gitLabTelemetryEnvironment,
+            lsGitProvider,
           );
 
           await wrapper.initAndStart();
@@ -247,6 +261,7 @@ describe('LanguageClientWrapper', () => {
             fakeManager,
             stateManager,
             gitLabTelemetryEnvironment,
+            lsGitProvider,
           );
 
           await wrapper.initAndStart();
@@ -277,6 +292,7 @@ describe('LanguageClientWrapper', () => {
             fakeManager,
             stateManager,
             gitLabTelemetryEnvironment,
+            lsGitProvider,
           );
 
           await wrapper.initAndStart();
@@ -304,6 +320,7 @@ describe('LanguageClientWrapper', () => {
           fakeManager,
           stateManager,
           gitLabTelemetryEnvironment,
+          lsGitProvider,
         );
 
         await wrapper.initAndStart();
@@ -326,6 +343,7 @@ describe('LanguageClientWrapper', () => {
           stop: jest.fn(),
           registerProposedFeatures: jest.fn(),
           onNotification: jest.fn(),
+          onRequest: jest.fn(),
           sendNotification: jest.fn(),
         });
         stateManager = createFakePartial<CodeSuggestionsStateManager>({
@@ -339,6 +357,7 @@ describe('LanguageClientWrapper', () => {
           fakeManager,
           stateManager,
           gitLabTelemetryEnvironment,
+          lsGitProvider,
         );
 
         await wrapper.initAndStart();
@@ -362,6 +381,7 @@ describe('LanguageClientWrapper', () => {
         fakeManager,
         stateManager,
         gitLabTelemetryEnvironment,
+        lsGitProvider,
       );
 
       // this is important step, we reference the function WITHOUT it's class instance
@@ -397,6 +417,7 @@ describe('LanguageClientWrapper', () => {
         fakeManager,
         stateManager,
         gitLabTelemetryEnvironment,
+        lsGitProvider,
       );
       await wrapper.initAndStart();
     });
@@ -423,6 +444,7 @@ describe('LanguageClientWrapper', () => {
         fakeManager,
         stateManager,
         gitLabTelemetryEnvironment,
+        lsGitProvider,
       );
       await subject.initAndStart();
 
@@ -498,6 +520,76 @@ describe('LanguageClientWrapper', () => {
           {
             settings: expect.objectContaining(expected),
           },
+        );
+      });
+    });
+  });
+
+  describe('git diff request handling', () => {
+    let requestHandlers: Record<string, (...args: unknown[]) => unknown>;
+    let wrapper: LanguageClientWrapper;
+
+    beforeEach(async () => {
+      requestHandlers = {};
+      jest.mocked(client.onRequest).mockImplementation((type, handler) => {
+        requestHandlers[type] = handler;
+        return { dispose: () => {} };
+      });
+
+      wrapper = new LanguageClientWrapper(
+        client,
+        fakeManager,
+        stateManager,
+        gitLabTelemetryEnvironment,
+        lsGitProvider,
+      );
+      await wrapper.initAndStart();
+    });
+
+    it('registers git diff request handler', () => {
+      expect(client.onRequest).toHaveBeenCalledWith(
+        AiContextEditorRequests.GIT_DIFF,
+        expect.any(Function),
+      );
+    });
+
+    describe('when requesting diff with HEAD', () => {
+      const repositoryUri = 'file:///path/to/repo';
+      const expectedDiff = 'diff --git a/file.txt b/file.txt';
+
+      beforeEach(() => {
+        jest.mocked(lsGitProvider.getDiffWithHead).mockResolvedValue(expectedDiff);
+      });
+
+      it('returns diff from LSGitProvider', async () => {
+        const result = await requestHandlers[AiContextEditorRequests.GIT_DIFF]({
+          repositoryUri,
+        });
+
+        expect(result).toBe(expectedDiff);
+        expect(lsGitProvider.getDiffWithHead).toHaveBeenCalledWith(vscode.Uri.parse(repositoryUri));
+      });
+    });
+
+    describe('when requesting diff with specific branch', () => {
+      const repositoryUri = 'file:///path/to/repo';
+      const branch = 'feature-branch';
+      const expectedDiff = 'diff --git a/file.txt b/file.txt';
+
+      beforeEach(() => {
+        jest.mocked(lsGitProvider.getDiffWithBranch).mockResolvedValue(expectedDiff);
+      });
+
+      it('returns diff from LSGitProvider', async () => {
+        const result = await requestHandlers[AiContextEditorRequests.GIT_DIFF]({
+          repositoryUri,
+          branch,
+        });
+
+        expect(result).toBe(expectedDiff);
+        expect(lsGitProvider.getDiffWithBranch).toHaveBeenCalledWith(
+          vscode.Uri.parse(repositoryUri),
+          branch,
         );
       });
     });
