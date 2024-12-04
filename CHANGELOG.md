@@ -1,3 +1,15 @@
+# [5.20.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.19.0...v5.20.0) (2024-12-04)
+
+
+### Features
+
+* add scan button in remote scan tree view ([c581874](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/c58187485de9d0fa337efba0a55f9b4108676030))
+* group configuration properties in settings UI ([93b434a](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/93b434a026cf60015ad9f5df6bf4652e957b2d28))
+* order settings in the settings UI ([4dafa88](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/4dafa885af8908feaa4a7a90281f5bec3afb7f78))
+* **workflow:** run Duo Workflow from the command palette ([feaabe5](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/feaabe5d49085b253afc72ce9ddce939fa28f420))
+
+
+
 # [5.19.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.18.1...v5.19.0) (2024-11-26)
 
 
