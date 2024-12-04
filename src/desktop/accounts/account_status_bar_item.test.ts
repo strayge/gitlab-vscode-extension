@@ -77,7 +77,7 @@ describe('AccountStatusBarItem', () => {
 
       expect(statusBarItem.text).toBe('$(gitlab-logo) test-u');
       expect(statusBarItem.tooltip).toBe('Active account: test-u (gitlab.test.com)');
-      expect(statusBarItem.command).toBeUndefined();
+      expect(statusBarItem.command).toBe(USER_COMMANDS.SELECT_WORKSPACE_ACCOUNT);
     });
 
     it('shows selected account state correctly', () => {

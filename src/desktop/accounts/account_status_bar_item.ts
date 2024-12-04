@@ -68,8 +68,7 @@ export class AccountStatusBarItem {
         this.#codeSuggestionsStatusBarItem.show();
         this.#codeSuggestionsStatusBarItem.text = `$(gitlab-logo) ${truncateUsername(state.account.username)}`;
         this.#codeSuggestionsStatusBarItem.tooltip = `Active account: ${state.account.username} (${hostOnly(state.account.instanceUrl)})`;
-        // No command needed for single account as there's no other choice
-        this.#codeSuggestionsStatusBarItem.command = undefined;
+        this.#codeSuggestionsStatusBarItem.command = USER_COMMANDS.SELECT_WORKSPACE_ACCOUNT;
         break;
 
       case 'account-selected':
