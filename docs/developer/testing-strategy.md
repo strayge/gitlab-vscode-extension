@@ -145,7 +145,7 @@ F[GitLab.com]
 
 If an end-to-end test fails in a merge request, it is worth retrying in case of a network or upstream intermittent failure.
 If failures persist, view the Allure report in the job artifacts which will contain screenshots of any test failures.
-The WebdriverIO logs are output to the job log which can be useful in determining the reason for the failure.
+The WebdriverIO logs are saved as an artifact of the `test-e2e` job in `test/e2e/wdio-logs/` which can be useful in determining the reason for the failure.
 It may also help to view the latest scheduled pipeline results, to ensure failures are not also occurring in the `main` branch.
 
 #### Scheduled pipelines

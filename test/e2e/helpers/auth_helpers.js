@@ -1,6 +1,7 @@
 import { browser } from '@wdio/globals';
 import { waitForPromptTitleToContain } from './command_palette_helpers.js';
 import { dismissAllNotifications, waitForNotification } from './notification_helpers.js';
+import { withLoggerAtError } from './general_helpers.js';
 
 /**
  * Executes the 'GitLab: Authenticate' command. Retries if extension is not loaded yet.
@@ -60,7 +61,11 @@ export const completeAuth = async () => {
 
   const prompt = await selectPatAuthenticationAndOpenTokenInput();
 
-  await prompt.setText(process.env.TEST_GITLAB_TOKEN);
+  // Set logger to error level to avoid logging the token
+  await withLoggerAtError(async () => {
+    await prompt.setText(process.env.TEST_GITLAB_TOKEN);
+  });
+
   await prompt.confirm();
 
   await waitForNotification('Added GitLab account for user');

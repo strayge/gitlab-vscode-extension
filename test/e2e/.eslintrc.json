@@ -16,7 +16,8 @@
           "@wdio/globals",
           "allure-commandline",
           "@wdio/json-reporter/mergeResults",
-          "@influxdata/influxdb-client"
+          "@influxdata/influxdb-client",
+          "@wdio/logger"
         ]
       }
     ],

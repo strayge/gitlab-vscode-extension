@@ -1,4 +1,8 @@
-import { selectPatAuthenticationAndOpenTokenInput, waitForNotification } from '../helpers/index.js';
+import {
+  selectPatAuthenticationAndOpenTokenInput,
+  waitForNotification,
+  withLoggerAtError,
+} from '../helpers/index.js';
 
 describe('GitLab Workflow Extension Authorization', () => {
   let prompt;
@@ -15,9 +19,12 @@ describe('GitLab Workflow Extension Authorization', () => {
   });
 
   it('authenticates with a valid token', async () => {
-    await prompt.setText(process.env.TEST_GITLAB_TOKEN);
-    await prompt.confirm();
+    // Set logger to error level to avoid logging the token
+    await withLoggerAtError(async () => {
+      await prompt.setText(process.env.TEST_GITLAB_TOKEN);
+    });
 
+    await prompt.confirm();
     await waitForNotification('Added GitLab account for user');
   });
 });

@@ -200,9 +200,11 @@ test-e2e:
   artifacts:
     expire_in: 10 days
     when: always
+    name: gitlab_vscode_extension_e2e_test_results
     paths:
       - '**/**/allure-report/*.html'
       - '**/**/json-results/*.json'
+      - '**/**/wdio-logs/*.log'
   rules:
     - <<: *if-scheduled-e2e
       when: always
