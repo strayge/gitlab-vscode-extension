@@ -3,33 +3,32 @@ import { Account } from '../../common/platform/gitlab_account';
 import { WorkspaceAccountManager } from './workspace_account_manager';
 
 export interface AccountQuickPickItem extends vscode.QuickPickItem {
-  account: Account | undefined;
+  account: Account;
 }
 
-export const UNSELECT_ITEM: AccountQuickPickItem = {
-  label: 'Unselect active account',
-  description: 'Remove workspace-specific account selection',
-  account: undefined,
+const getAvailableAccounts = (accountManager: WorkspaceAccountManager): Account[] => {
+  if (accountManager.state.type === 'no-accounts') return [];
+  if (accountManager.state.type === 'single-account') return [accountManager.state.account];
+  return accountManager.state.availableAccounts;
 };
 
-export const createSelectWorkspaceAccountCommand = (wam: WorkspaceAccountManager) => async () => {
-  if (wam.state.type === 'single-account' || wam.state.type === 'no-accounts') return;
-  const accounts = wam.state.availableAccounts;
-  const quickPickItems: AccountQuickPickItem[] = [
-    ...accounts.map(account => ({
-      label: account.username,
-      description: account.instanceUrl,
-      account,
-    })),
-    UNSELECT_ITEM,
-  ];
+export const createSelectWorkspaceAccountCommand =
+  (accountManager: WorkspaceAccountManager) => async () => {
+    if (accountManager.state.type === 'no-accounts') return;
+    const quickPickItems: AccountQuickPickItem[] = [
+      ...getAvailableAccounts(accountManager).map(account => ({
+        label: account.username,
+        description: account.instanceUrl,
+        account,
+      })),
+    ];
 
-  const selected = await vscode.window.showQuickPick(quickPickItems, {
-    placeHolder: 'Select GitLab account to use in this workspace',
-    title: 'Select Workspace Account',
-  });
+    const selected = await vscode.window.showQuickPick(quickPickItems, {
+      placeHolder: 'Select GitLab account to use in this workspace',
+      title: 'Select Workspace Account',
+    });
 
-  if (!selected) return;
+    if (!selected) return;
 
-  await wam.selectAccount(selected.account);
-};
+    await accountManager.selectAccount(selected.account);
+  };
