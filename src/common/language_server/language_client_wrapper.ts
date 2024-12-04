@@ -12,6 +12,8 @@ import {
   TokenCheckNotificationParams,
   TokenCheckNotificationType,
   TRACKING_EVENTS,
+  AiContextEditorRequests,
+  GitDiffRequest,
 } from '@gitlab-org/gitlab-lsp';
 import {
   BaseLanguageClient,
@@ -31,6 +33,7 @@ import { log } from '../log';
 import { FeatureFlag, isEnabled } from '../feature_flags/feature_flag_service';
 import { GitLabTelemetryEnvironment } from '../platform/gitlab_telemetry_environment';
 import { QUICK_CHAT_OPEN_TRIGGER } from '../quick_chat/constants';
+import { LSGitProvider } from '../git/ls_git_provider';
 
 export class LanguageClientWrapper {
   #client: BaseLanguageClient;
@@ -41,6 +44,8 @@ export class LanguageClientWrapper {
 
   #telemetryEnvironment: GitLabTelemetryEnvironment;
 
+  #lsGitProvider: LSGitProvider;
+
   #subscriptions: vscode.Disposable[] = [];
 
   constructor(
@@ -48,11 +53,13 @@ export class LanguageClientWrapper {
     suggestionsManager: GitLabPlatformManagerForCodeSuggestions,
     stateManager: CodeSuggestionsStateManager,
     telemetryEnvironment: GitLabTelemetryEnvironment,
+    lsGitProvider: LSGitProvider,
   ) {
     this.#client = client;
     this.#suggestionsManager = suggestionsManager;
     this.#stateManager = stateManager;
     this.#telemetryEnvironment = telemetryEnvironment;
+    this.#lsGitProvider = lsGitProvider;
   }
 
   async initAndStart() {
@@ -82,6 +89,11 @@ export class LanguageClientWrapper {
     this.#client.onNotification(API_RECOVERY_NOTIFICATION, () =>
       this.#stateManager.setError(false),
     );
+    this.#client.onRequest(AiContextEditorRequests.GIT_DIFF, (params: GitDiffRequest) => {
+      log.debug(`Received git diff request: ${JSON.stringify(params)}`);
+      return this.#handleGitDiffRequest(params);
+    });
+
     await this.#client.start();
     this.#subscriptions.push({ dispose: () => this.#client.stop() });
     await this.syncConfig();
@@ -219,6 +231,21 @@ export class LanguageClientWrapper {
         text: textDocument.getText(),
       },
     });
+  }
+
+  async #handleGitDiffRequest({
+    repositoryUri,
+    branch,
+  }: {
+    repositoryUri: string;
+    branch?: string;
+  }) {
+    const uri = vscode.Uri.parse(repositoryUri);
+    log.debug(`Getting git diff for ${repositoryUri} with branch ${branch}`);
+    const diff = branch
+      ? await this.#lsGitProvider.getDiffWithBranch(uri, branch)
+      : await this.#lsGitProvider.getDiffWithHead(uri);
+    return diff;
   }
 
   dispose = () => {

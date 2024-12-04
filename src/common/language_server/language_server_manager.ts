@@ -101,6 +101,7 @@ export class LanguageServerManager implements WebviewInfoProvider, WebviewThemeP
       suggestionsManager,
       stateManager,
       gitLabTelemetryEnvironment,
+      this.#dependencyContainer.lsGitProvider,
     );
 
     await this.#wrapper.initAndStart();
