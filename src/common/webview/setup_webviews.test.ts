@@ -82,7 +82,7 @@ describe('setupWebviews', () => {
       await setupWebviews(mockProvider, mockThemePublisher);
 
       expect(vscode.commands.registerCommand).toHaveBeenCalledWith(
-        'gl.webview.duo-chat.show',
+        'gl.webview.duo-chat-v2.show',
         expect.any(Function),
       );
     });
