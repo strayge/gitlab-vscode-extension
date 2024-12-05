@@ -1,5 +1,9 @@
 import * as vscode from 'vscode';
-import { DUO_CHAT_WEBVIEW_ID, DUO_WORKFLOW_WEBVIEW_ID } from '../constants';
+import {
+  DUO_CHAT_WEBVIEW_ID,
+  DUO_WORKFLOW_WEBVIEW_ID,
+  SECURITY_VULNS_WEBVIEW_ID,
+} from '../constants';
 import { LsWebviewController } from './ls_webview_controller';
 import { WebviewInfo, WebviewInfoProvider } from './webview_info_provider';
 import { WebviewThemePublisher } from './theme/types';
@@ -12,7 +16,14 @@ import { applyMiddleware } from './middleware';
 const PANEL_WEBVIEW_IDS = [DUO_CHAT_WEBVIEW_ID];
 
 // webviews in the editor area (i.e. tabs)
-const EDITOR_WEBVIEW_IDS = [DUO_WORKFLOW_WEBVIEW_ID];
+const EDITOR_WEBVIEW_IDS = [DUO_WORKFLOW_WEBVIEW_ID, SECURITY_VULNS_WEBVIEW_ID];
+
+// custom settings for webviews in the editor area
+const EDITOR_WEBVIEW_SETTINGS: { [webviewId: string]: { viewColumn: vscode.ViewColumn } } = {
+  [SECURITY_VULNS_WEBVIEW_ID]: {
+    viewColumn: vscode.ViewColumn.Beside,
+  },
+};
 
 const setupEditorWebview = async (
   webviewInfo: WebviewInfo,
@@ -27,7 +38,8 @@ const setupEditorWebview = async (
       `${viewId}.show`,
       async (initialState?: Record<string, unknown>) => {
         const panel = vscode.window.createWebviewPanel(webviewInfo.id, webviewInfo.title, {
-          viewColumn: vscode.ViewColumn.One,
+          viewColumn:
+            EDITOR_WEBVIEW_SETTINGS?.[webviewInfo.id]?.viewColumn ?? vscode.ViewColumn.One,
           preserveFocus: true,
         });
         panel.webview.options = {
@@ -41,6 +53,7 @@ const setupEditorWebview = async (
         ];
 
         applyMiddleware(panel, middlewares);
+        return panel;
       },
     ),
   );

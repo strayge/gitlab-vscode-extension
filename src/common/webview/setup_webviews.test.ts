@@ -1,5 +1,9 @@
 import * as vscode from 'vscode';
-import { DUO_CHAT_WEBVIEW_ID, DUO_WORKFLOW_WEBVIEW_ID } from '../constants';
+import {
+  DUO_CHAT_WEBVIEW_ID,
+  DUO_WORKFLOW_WEBVIEW_ID,
+  SECURITY_VULNS_WEBVIEW_ID,
+} from '../constants';
 import { setupWebviews } from './setup_webviews';
 import { WebviewInfoProvider } from './webview_info_provider';
 import { WebviewThemePublisher } from './theme/types';
@@ -24,6 +28,7 @@ jest.mock('vscode', () => ({
   },
   ViewColumn: {
     One: 1,
+    Beside: -2,
   },
   Disposable: jest.fn(),
 }));
@@ -211,6 +216,27 @@ describe('setupWebviews', () => {
     expect(vscode.commands.registerCommand).not.toHaveBeenCalled();
     expect(LsWebviewController).not.toHaveBeenCalled();
     expect(disposable).toBeDefined();
+  });
+
+  it('should handle custom settings for webview', async () => {
+    mockProvider.getWebviewInfos = jest.fn().mockResolvedValue([
+      {
+        id: SECURITY_VULNS_WEBVIEW_ID,
+        title: 'GitLab SAST Remote Scanner',
+        uris: ['https://example.com/security-vuln-details'],
+      },
+    ]);
+    await setupWebviews(mockProvider, mockThemePublisher);
+    const showCommandHandler = (vscode.commands.registerCommand as jest.Mock).mock.calls[0][1];
+    await showCommandHandler();
+    expect(vscode.window.createWebviewPanel).toHaveBeenCalledWith(
+      SECURITY_VULNS_WEBVIEW_ID,
+      'GitLab SAST Remote Scanner',
+      {
+        viewColumn: vscode.ViewColumn.Beside,
+        preserveFocus: true,
+      },
+    );
   });
 
   it('should create webview panel when show command is executed for editor webviews', async () => {

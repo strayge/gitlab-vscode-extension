@@ -13,6 +13,10 @@ export type FileScanResultItemParam = {
 export class FileScanResultItem extends vscode.TreeItem {
   vulnerabilities: Vulnerability[];
 
+  filePath: string;
+
+  timestamp: string;
+
   constructor({ filePath, vulnerabilities, timestamp }: FileScanResultItemParam) {
     const filePathParts = filePath.split(path.sep);
     const fileName = filePathParts[filePathParts.length - 1];
@@ -20,6 +24,8 @@ export class FileScanResultItem extends vscode.TreeItem {
     super(fileName, vscode.TreeItemCollapsibleState.Expanded);
 
     this.vulnerabilities = vulnerabilities;
+    this.filePath = filePath;
+    this.timestamp = this.#getRelativeTimestamp(timestamp);
     this.description = this.#createDescription(filePath, timestamp);
   }
 
