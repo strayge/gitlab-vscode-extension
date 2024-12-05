@@ -1,5 +1,10 @@
 import { browser } from '@wdio/globals';
-import { completeAuth, verifyDuoChatResponse, askDuoChat } from '../helpers/index.js';
+import {
+  completeAuth,
+  verifyDuoChatResponse,
+  askDuoChat,
+  verifyDuoChatEmpty,
+} from '../helpers/index.js';
 
 describe('GitLab Workflow Extension Duo Chat', async () => {
   let workbench;
@@ -18,6 +23,7 @@ describe('GitLab Workflow Extension Duo Chat', async () => {
 
   it('sends a Duo chat request and receives a response', async () => {
     await askDuoChat('/clear');
+    await verifyDuoChatEmpty();
 
     await askDuoChat('hi');
     const expectedOutput = 'GitLab';

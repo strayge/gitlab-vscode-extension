@@ -17,12 +17,18 @@ const verifyDuoChatResponse = async expectedText => {
     async () => {
       duoChatResponses = await browser.$$(DUO_CHAT_RESPONSES_LOCATOR);
 
-      actualText = await duoChatResponses[duoChatResponses.length - 1].getText();
+      const lastResponse = duoChatResponses[duoChatResponses.length - 1];
+
+      if (!lastResponse) {
+        return false;
+      }
+
+      actualText = await lastResponse.getText();
 
       return actualText.includes(expectedText);
     },
     {
-      timeout: 10000,
+      timeout: 20000,
       timeoutMsg: `Expected "${expectedText}" to be included in last Duo Chat response.`,
     },
   );
@@ -38,6 +44,28 @@ const verifyDuoChatResponse = async expectedText => {
 const askDuoChat = async input => {
   await browser.keys(input.split());
   await browser.keys('Enter');
+  await browser.pause(1000);
 };
 
-export { verifyDuoChatResponse, askDuoChat };
+/**
+ * Waits for the Duo Chat to be cleared
+ *
+ * @async
+ * @returns {Promise<void>}
+ */
+const verifyDuoChatEmpty = async () => {
+  const DUO_CHAT_EMPTY_LOCATOR = '.duo-chat-history [data-testid="gl-empty-state-content"]';
+
+  await browser.waitUntil(
+    async () => {
+      const emptyStateElement = await browser.$(DUO_CHAT_EMPTY_LOCATOR);
+      return emptyStateElement.isExisting();
+    },
+    {
+      timeout: 10000,
+      timeoutMsg: `Expected empty state element with selector "${DUO_CHAT_EMPTY_LOCATOR}" to appear within 10 seconds.`,
+    },
+  );
+};
+
+export { verifyDuoChatResponse, askDuoChat, verifyDuoChatEmpty };
