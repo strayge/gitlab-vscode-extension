@@ -40,6 +40,14 @@ If there are multiple features/fixes, we try to release no more than once per we
 
 If you are not a maintainer, ask the [Release DRI](#release-dri) or [one of the maintainers](https://gitlab-org.gitlab.io/gitlab-roulette/?currentProject=gitlab-vscode-extension&mode=show&hidden=reviewer) to release the extension.
 
+### Pre-Release (experimental)
+
+We want to regularly publish [pre-release](https://code.visualstudio.com/api/working-with-extensions/publishing-extension#prerelease-extensions) version of GitLab extension to be able to better dogfood our work and spot any issues early on, and also allow users opt-in into more often updates to get new features faster.
+
+At the moment, we can publish the pre-release version of the extension by manually running `publish-pre-release::manual` CI job. This job will take care of bumping the version, tagging, and crating a GitLab release.
+
+[In future](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/issues/1619) this job will run regularly to provide nightly build stream.
+
 ## Release DRI
 
 The Release DRI is a rotating position. The position exists to ensure the regular release dates are communicated, and that releases are performed necessary.
@@ -86,6 +94,8 @@ This process is recorded in a YouTube video: [GitLab Workflow VS Code Extension 
 
 Perform the following steps to release a new version of the extension.
 
+1. Make sure there's no main pre-release happening right now. Check in `#f_vscode_extension` Slack channel for details.
+1. Anounce the release is about to be published in `#f_vscode_extension`
 1. Fetch all the remote tags before making a new release. Run the command `git fetch --tags`.
 1. (Optional.) Do a quick test of the extension in your local development. At this stage, you
    are only verifying there is no complete failure of the extension.
@@ -160,6 +170,8 @@ You released a critical issue and you need to return to a working version. Don't
 
 1. Rollback
 
+   1. Make sure there's no main pre-release happening right now. Check in `#f_vscode_extension` Slack channel for details.
+   1. Anounce the release rollback is about to be published in `#f_vscode_extension`
    1. Assuming that the faulty version is `3.65.0` and the one before that worked well is `3.64.0`
    1. Checkout the tag of the latest working version `git checkout v3.64.0`
    1. Create a new version by incrementing `patch` version on the **faulty** version and push the tag: `npm version 3.65.1`
@@ -193,6 +205,25 @@ You released a critical issue and you need to return to a working version. Don't
 1. You are done.
 
 This new tag and commit are detached from `main` branch and are not to be merged to `main`. The side effect is that when you make the next release from `main`, you need to **manually specify the version** (`npm version 3.65.2`), otherwise `npm version patch` results in the already-released `3.65.1`.
+
+### Perform pre-release
+
+1. Make sure there's no main release happening right now. Check in `#f_vscode_extension` Slack channel for details.
+1. Anounce the pre-release is about to be published in `#f_vscode_extension`
+1. Open a main branch pipeline on a commit you want to publish as a pre-release
+1. Locate `publish-pre-release::manual` job and start it. The version update, tagging, and creating the GitLab release will happen automatically.
+1. Once it's done, anounce the publishing was succesful in `#f_vscode_extension`
+
+### Rollback pre-release
+
+Since all published extensions are stored on external marketplaces/services we need to roll forward in order to rollback. That means, we revert the problematic commit in the main branch and run new `publish-pre-release::manual` job
+
+1. Revert problematic commit and get it to main branch (usually via a normal process with MR and reviews). Make sure the commit message contains a _release-triggering_ commit message (starting with `fix`, `feat`, etc.)
+1. Make sure there's no main release happening right now. Check in `#f_vscode_extension` Slack channel for details.
+1. Anounce the pre-release rollback is about to be published in `#f_vscode_extension`
+1. Open a main branch pipeline on the commit you'be just merged
+1. Locate `publish-pre-release::manual` job and start it.
+1. Once it's done, anounce the publishing was succesful in `#f_vscode_extension`
 
 ## Access tokens for Marketplaces
 

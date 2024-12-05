@@ -100,6 +100,10 @@ export async function watchDesktop(signal) {
   await buildExtension(['--watch'], signal);
 }
 
-export async function buildPackage(options) {
-  await run('vsce', ['package', '--no-dependencies'], options);
+export async function buildPackage(options, isPreReleaseBuild) {
+  const args = ['--no-dependencies'];
+  if (isPreReleaseBuild) {
+    args.push('--pre-release');
+  }
+  await run('vsce', ['package', ...args], options);
 }
