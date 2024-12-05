@@ -40,7 +40,7 @@ default:
       paths:
         - .npm
 
-image: node:18-slim
+image: node:18.19.1 # we cannot use slim package as we need git installed for semantic-release
 
 stages:
   - test
@@ -296,3 +296,27 @@ make-release:
           url: "$CI_API_V4_URL/projects/$CI_PROJECT_ID/packages/generic/dist-desktop/$CI_COMMIT_TAG/$PACKAGE_NAME"
   only:
     - tags
+
+.publish-pre-release:
+  stage: publish
+  script:
+    - npm ci
+    - npx -y -p node@v20.8.1 -c "npm run semantic-release" # semantic-release only supports node >= v20.8.1, so we run semantic-release command using this version. Everything else runs with node 18
+    - npm run package -- --pre-release
+    - PACKAGE_NAME=$(basename "$(ls "dist-desktop"/*.vsix)")
+    - echo "PACKAGE_NAME=${PACKAGE_NAME}" >> package.env
+    - npx vsce publish --pre-release --packagePath dist-desktop/*.vsix -p $AZURE_ACCESS_TOKEN
+  environment:
+    name: pre-release
+  artifacts:
+    paths:
+      - 'dist-desktop/*.vsix'
+
+publish-pre-release::scheduled:
+  extends: .publish-pre-release
+  rules:
+  - if: '$SCHEDULE_TYPE == "PUBLISH_PRE_RELEASE"' # SCHEDULE_TYPE CI variable is set in the pipeline schedule
+
+publish-pre-release::manual:
+  extends: .publish-pre-release
+  when: manual
