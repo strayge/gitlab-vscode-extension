@@ -9,4 +9,5 @@ export const VS_COMMANDS = {
 
 export const USER_COMMANDS = {
   AUTHENTICATE: 'gl.authenticate',
+  SHOW_LOGS: 'gl.showOutput',
 };
