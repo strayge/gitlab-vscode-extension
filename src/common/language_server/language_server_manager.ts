@@ -34,6 +34,10 @@ import {
   COMMAND_QUICK_CHAT_MESSAGE_TELEMETRY,
   COMMAND_QUICK_CHAT_OPEN_TELEMETRY,
 } from '../quick_chat/constants';
+import {
+  COMMAND_SHOW_VULNS_DETAILS,
+  openRemoteSecurityVulnsDetails,
+} from '../security_scans/open_vulns_details';
 import { LanguageClientFactory } from './client_factory';
 import { getClientContext } from './get_client_context';
 import { LanguageClientMiddleware } from './language_client_middleware';
@@ -129,6 +133,10 @@ export class LanguageServerManager implements WebviewInfoProvider, WebviewThemeP
       vscode.commands.registerCommand(
         COMMAND_RUN_SECURITY_SCAN_VIEW_TITLE,
         runSecurityScan(this.#client, 'command'),
+      ),
+      vscode.commands.registerCommand(
+        COMMAND_SHOW_VULNS_DETAILS,
+        openRemoteSecurityVulnsDetails(this.#client),
       ),
       vscode.workspace.onDidSaveTextDocument(async () => {
         if (this.#client) {

@@ -52,7 +52,7 @@ export class RemoteSecurityScansDataProvider
 
     if (item instanceof FileScanResultItem) {
       return item.vulnerabilities.map(
-        v => new FileScanVulnerabilityItem(v.severity, v.description),
+        v => new FileScanVulnerabilityItem(v, this.#extractFileName(item.filePath), item.timestamp),
       );
     }
 
