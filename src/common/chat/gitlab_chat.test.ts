@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import { GitLabPlatformManager } from '../platform/gitlab_platform';
 import { createFakePartial } from '../test_utils/create_fake_partial';
+import { QuickChat } from '../quick_chat/quick_chat';
 import { activateChat } from './gitlab_chat';
 import { GitLabChatController } from './gitlab_chat_controller';
 import { isDuoChatAvailable } from './utils/chat_availability_utils';
@@ -24,8 +25,6 @@ describe('activateChat', () => {
     } as Partial<vscode.ExtensionContext> as vscode.ExtensionContext;
 
     vscode.window.registerWebviewViewProvider = jest.fn();
-
-    vscode.commands.executeCommand = jest.fn();
 
     vscode.commands.registerCommand = jest
       .fn()
@@ -80,33 +79,6 @@ describe('activateChat', () => {
       'gl.newChatConversation',
       expect.any(Function),
     );
-    expect(vscode.commands.registerCommand).toHaveBeenNthCalledWith(
-      7,
-      'gl.openQuickChat',
-      expect.any(Function),
-    );
-    expect(vscode.commands.registerCommand).toHaveBeenNthCalledWith(
-      8,
-      'gl.openQuickChatWithShortcut',
-      expect.any(Function),
-    );
-    expect(vscode.commands.registerCommand).toHaveBeenNthCalledWith(
-      9,
-      'gl.sendQuickChat',
-      expect.any(Function),
-    );
-
-    expect(vscode.commands.registerCommand).toHaveBeenNthCalledWith(
-      10,
-      'gl.sendQuickChatDup',
-      expect.any(Function),
-    );
-
-    expect(vscode.commands.registerCommand).toHaveBeenNthCalledWith(
-      11,
-      'gl.copyCodeSnippetFromQuickChat',
-      expect.any(Function),
-    );
     expect(context.subscriptions[2]).toEqual('command1');
     expect(context.subscriptions[3]).toEqual('command2');
     expect(context.subscriptions[4]).toEqual('command3');
@@ -121,14 +93,60 @@ describe('activateChat', () => {
     expect(gitlabPlatformManager.onAccountChange).toHaveBeenCalled();
   });
 
+  describe('quick chat', () => {
+    it('creates quick chat when chat is available', async () => {
+      jest.mocked(isDuoChatAvailable).mockResolvedValueOnce(true);
+
+      await activateChat(context, gitlabPlatformManager, aiContextManager);
+
+      // Verify QuickChat was created and subscribed
+      expect(context.subscriptions).toContainEqual(
+        expect.objectContaining({
+          dispose: expect.any(Function),
+        }),
+      );
+    });
+
+    it('disposes quick chat when chat becomes unavailable', async () => {
+      const mockQuickChat = createFakePartial<QuickChat>({
+        dispose: jest.fn(),
+      });
+      jest.mocked(QuickChat).mockReturnValue(mockQuickChat);
+      // First make chat available
+      jest.mocked(isDuoChatAvailable).mockResolvedValueOnce(true);
+      await activateChat(context, gitlabPlatformManager, aiContextManager);
+
+      // Then simulate account change making chat unavailable
+      jest.mocked(isDuoChatAvailable).mockResolvedValueOnce(false);
+      await jest.mocked(gitlabPlatformManager.onAccountChange).mock.calls[0][0]();
+
+      // Verify
+      expect(mockQuickChat.dispose).toHaveBeenCalled();
+    });
+
+    it('does not create quick chat if chat is unavailable', async () => {
+      jest.mocked(isDuoChatAvailable).mockResolvedValueOnce(false);
+
+      await activateChat(context, gitlabPlatformManager, aiContextManager);
+
+      expect(QuickChat).not.toHaveBeenCalled();
+    });
+  });
+
   describe('gitlab:chatAvailable', () => {
     it.each([
       [true, true],
       [false, false],
     ])('is %s when isDuoChatAvailable is %s', async (available, expected) => {
+      // first set the opposite value
+      jest.mocked(isDuoChatAvailable).mockResolvedValueOnce(!available);
+      await activateChat(context, gitlabPlatformManager, aiContextManager);
+
+      // then execute the test
+      jest.mocked(vscode.commands.executeCommand).mockClear();
       jest.mocked(isDuoChatAvailable).mockResolvedValueOnce(available);
 
-      await activateChat(context, gitlabPlatformManager, aiContextManager);
+      await jest.mocked(gitlabPlatformManager.onAccountChange).mock.calls[0][0]();
       expect(vscode.commands.executeCommand).toHaveBeenCalledWith(
         'setContext',
         'gitlab:chatAvailable',

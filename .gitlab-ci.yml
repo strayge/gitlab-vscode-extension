@@ -126,6 +126,8 @@ check-icons:
 
 test-unit:
   stage: test
+  variables:
+    NODE_OPTIONS: "--max-old-space-size=4096"
   script:
     - *npm_ci
     - npm run test:unit -- --coverage

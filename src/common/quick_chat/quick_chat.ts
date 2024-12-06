@@ -32,6 +32,10 @@ import {
   COMMAND_QUICK_CHAT_OPEN_TELEMETRY,
   COMMAND_QUICK_CHAT_MESSAGE_TELEMETRY,
   QUICK_CHAT_OPEN_TRIGGER,
+  COMMAND_OPEN_QUICK_CHAT,
+  COMMAND_SEND_QUICK_CHAT,
+  COMMAND_SEND_QUICK_CHAT_DUPLICATE,
+  COMMAND_OPEN_QUICK_CHAT_WITH_SHORTCUT,
 } from './constants';
 
 interface QuickChatMessageSentOptions {
@@ -109,6 +113,17 @@ export class QuickChat {
         this.#thread.range = updatedRange;
         this.#toggleGutterIcon();
       }),
+      vscode.commands.registerCommand(COMMAND_OPEN_QUICK_CHAT, () => this.show()),
+      vscode.commands.registerCommand(COMMAND_SEND_QUICK_CHAT, (reply: vscode.CommentReply) =>
+        this.send(reply),
+      ),
+      vscode.commands.registerCommand(
+        COMMAND_SEND_QUICK_CHAT_DUPLICATE,
+        (reply: vscode.CommentReply) => this.send(reply),
+      ),
+      vscode.commands.registerCommand(COMMAND_OPEN_QUICK_CHAT_WITH_SHORTCUT, () =>
+        this.show({ trigger: QUICK_CHAT_OPEN_TRIGGER.SHORTCUT }),
+      ),
     );
   }
 
@@ -331,6 +346,8 @@ export class QuickChat {
   }
 
   dispose() {
-    this.#disposables.forEach(disposable => disposable.dispose());
+    this.#disposables.forEach(disposable => disposable?.dispose());
+    this.#keybindingHintDecoration?.dispose();
+    this.#gutterIconDecoration?.dispose();
   }
 }
