@@ -51,6 +51,8 @@ const vocabulary = {
   '--editor-buttonSecondary-foreground': ['--vscode-button-secondaryForeground'],
   '--editor-buttonSecondary-background': ['--vscode-button-secondaryBackground'],
   '--editor-buttonSecondary-background-hover': ['--vscode-button-secondaryHoverBackground'],
+
+  '--editor-textCodeBlock-background': ['--vscode-textCodeBlock-background'],
 };
 
 export const adaptTheme = (theme: Record<string, string>) => {
