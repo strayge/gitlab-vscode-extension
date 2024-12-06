@@ -1,14 +1,7 @@
 import * as vscode from 'vscode';
 import { GitLabPlatformManager } from '../platform/gitlab_platform';
 import { QuickChat } from '../quick_chat/quick_chat';
-import {
-  COMMAND_COPY_CODE_SNIPPET_FROM_QUICK_CHAT,
-  COMMAND_OPEN_QUICK_CHAT,
-  COMMAND_OPEN_QUICK_CHAT_WITH_SHORTCUT,
-  COMMAND_SEND_QUICK_CHAT,
-  COMMAND_SEND_QUICK_CHAT_DUPLICATE,
-  QUICK_CHAT_OPEN_TRIGGER,
-} from '../quick_chat/constants';
+import { COMMAND_COPY_CODE_SNIPPET_FROM_QUICK_CHAT } from '../quick_chat/constants';
 import { GitLabChatController } from './gitlab_chat_controller';
 import { COMMAND_OPEN_GITLAB_CHAT, openGitLabChat } from './commands/open_gitlab_chat';
 import {
@@ -27,12 +20,27 @@ import { COMMAND_REFACTOR_CODE, refactorCode } from './commands/refactor_code';
 import { isDuoChatAvailable } from './utils/chat_availability_utils';
 import { AIContextManager } from './ai_context_manager';
 
-const setChatAvailable = async (manager: GitLabPlatformManager) => {
-  await vscode.commands.executeCommand(
-    'setContext',
-    'gitlab:chatAvailable',
-    await isDuoChatAvailable(manager),
-  );
+let quickChat: QuickChat | undefined;
+let chatActive = false;
+
+const setChatAvailable = async (
+  context: vscode.ExtensionContext,
+  manager: GitLabPlatformManager,
+  aiContextManager: AIContextManager,
+) => {
+  const isActive = await isDuoChatAvailable(manager);
+  if (chatActive === isActive) return;
+  chatActive = isActive;
+
+  await vscode.commands.executeCommand('setContext', 'gitlab:chatAvailable', isActive);
+
+  if (isActive) {
+    const platformManagerForChat = new GitLabPlatformManagerForChat(manager);
+    quickChat = new QuickChat(platformManagerForChat, context, aiContextManager);
+  } else {
+    quickChat?.dispose();
+    quickChat = undefined;
+  }
 };
 
 export const activateChat = async (
@@ -42,20 +50,19 @@ export const activateChat = async (
 ) => {
   const platformManagerForChat = new GitLabPlatformManagerForChat(manager);
   const controller = new GitLabChatController(platformManagerForChat, context, aiContextManager);
-  const quickChat = new QuickChat(platformManagerForChat, context, aiContextManager);
 
-  await setChatAvailable(manager);
+  await setChatAvailable(context, manager, aiContextManager);
 
   manager.onAccountChange(async () => {
-    await setChatAvailable(manager);
+    await setChatAvailable(context, manager, aiContextManager);
   });
 
   context.subscriptions.push(
     // sidebar view
     vscode.window.registerWebviewViewProvider(CHAT_SIDEBAR_VIEW_ID, controller),
-    // inline chat
-    quickChat,
   );
+
+  context.subscriptions.push({ dispose: () => quickChat?.dispose() });
 
   // commands
   context.subscriptions.push(
@@ -77,17 +84,7 @@ export const activateChat = async (
     vscode.commands.registerCommand(COMMAND_NEW_CHAT_CONVERSATION, async () => {
       await newChatConversation(controller);
     }),
-    vscode.commands.registerCommand(COMMAND_OPEN_QUICK_CHAT, () => quickChat.show()),
-    vscode.commands.registerCommand(COMMAND_OPEN_QUICK_CHAT_WITH_SHORTCUT, () =>
-      quickChat.show({ trigger: QUICK_CHAT_OPEN_TRIGGER.SHORTCUT }),
-    ),
-    vscode.commands.registerCommand(COMMAND_SEND_QUICK_CHAT, (reply: vscode.CommentReply) =>
-      quickChat.send(reply),
-    ),
-    vscode.commands.registerCommand(
-      COMMAND_SEND_QUICK_CHAT_DUPLICATE,
-      (reply: vscode.CommentReply) => quickChat.send(reply),
-    ),
+
     vscode.commands.registerCommand(COMMAND_COPY_CODE_SNIPPET_FROM_QUICK_CHAT, async ({ code }) => {
       await vscode.env.clipboard.writeText(code);
       await vscode.window.showInformationMessage('Code copied to clipboard!');

@@ -11,8 +11,12 @@ import {
 } from '../test_utils/vscode_fakes';
 import { QuickChat } from './quick_chat';
 import {
+  COMMAND_OPEN_QUICK_CHAT,
+  COMMAND_OPEN_QUICK_CHAT_WITH_SHORTCUT,
   COMMAND_QUICK_CHAT_MESSAGE_TELEMETRY,
   COMMAND_QUICK_CHAT_OPEN_TELEMETRY,
+  COMMAND_SEND_QUICK_CHAT,
+  COMMAND_SEND_QUICK_CHAT_DUPLICATE,
   QUICK_CHAT_OPEN_TRIGGER,
 } from './constants';
 import * as utils from './utils';
@@ -22,6 +26,7 @@ jest.mock('../chat/gitlab_chat_api');
 
 const mockCommentController = createFakePartial<vscode.CommentController>({
   createCommentThread: jest.fn(),
+  dispose: jest.fn(),
 });
 
 jest.mock('./utils', () => {
@@ -102,6 +107,33 @@ describe('QuickChat', () => {
 
     return { mockUri, mockPosition, mockRange, mockEditor };
   }
+
+  it('registers commands', () => {
+    expect(vscode.commands.registerCommand).toHaveBeenCalledWith(
+      COMMAND_OPEN_QUICK_CHAT,
+      expect.any(Function),
+    );
+    expect(vscode.commands.registerCommand).toHaveBeenCalledWith(
+      COMMAND_SEND_QUICK_CHAT,
+      expect.any(Function),
+    );
+    expect(vscode.commands.registerCommand).toHaveBeenCalledWith(
+      COMMAND_SEND_QUICK_CHAT_DUPLICATE,
+      expect.any(Function),
+    );
+    expect(vscode.commands.registerCommand).toHaveBeenCalledWith(
+      COMMAND_OPEN_QUICK_CHAT_WITH_SHORTCUT,
+      expect.any(Function),
+    );
+  });
+
+  it('disposes commands', () => {
+    const disposeHandler = jest.fn();
+    jest.mocked(vscode.commands.registerCommand).mockReturnValue({ dispose: disposeHandler });
+    quickChat = new QuickChat(mockManager, mockExtensionContext, mockAiContextManager);
+    quickChat.dispose();
+    expect(disposeHandler).toHaveBeenCalledTimes(4);
+  });
 
   describe('show', () => {
     it('creates a new comment thread when an editor is active', async () => {
@@ -321,7 +353,9 @@ describe('QuickChat', () => {
         setDecorations: jest.fn(),
       });
 
-      mockDecorationType = createFakePartial<vscode.TextEditorDecorationType>({});
+      mockDecorationType = createFakePartial<vscode.TextEditorDecorationType>({
+        dispose: jest.fn(),
+      });
       jest.mocked(utils.createKeybindingHintDecoration).mockReturnValue(mockDecorationType);
     });
 

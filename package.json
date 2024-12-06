@@ -307,7 +307,7 @@
           },
           "gitlab.keybindingHints.enabled": {
             "type": "boolean",
-            "default": false,
+            "default": true,
             "order": 7,
             "description": "Enable keybinding hints for GitLab Duo"
           },
