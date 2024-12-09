@@ -73,6 +73,10 @@ describe('show duo quick pick menu command', () => {
     const separator = { label: '', kind: vscode.QuickPickItemKind.Separator };
     const items = [
       {
+        label: 'Status: No problems detected',
+      },
+      separator,
+      {
         label: '$(gitlab-code-suggestions-enabled) GitLab Duo Code Suggestions: Enabled',
         description: 'Code completion + generation',
       },

@@ -13,6 +13,7 @@ import {
   ENABLE_CODE_SUGGESTIONS,
   DISABLE_CODE_SUGGESTIONS,
   NOT_AUTHENTICATED,
+  DUO_STATUS_ZERO_PROBLEMS_DETECTED,
 } from './constants';
 
 export const generateQuickPickItem = (
@@ -83,4 +84,14 @@ export const generateCodeSuggestionsLangToggleItem = (
   }
 
   return quickPickItem;
+};
+
+export const generateDuoDiagnosticsStatusItem = (state: string): vscode.QuickPickItem => {
+  if (state === VisibleCodeSuggestionsState.NO_LICENSE) {
+    const label = '$(error) Status: 1 problem detected, contact your GitLab administrator.';
+    const description = 'Duo license not assigned.';
+    return generateQuickPickItem(label, description);
+  }
+
+  return generateQuickPickItem(DUO_STATUS_ZERO_PROBLEMS_DETECTED);
 };

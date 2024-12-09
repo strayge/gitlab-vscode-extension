@@ -24,3 +24,5 @@ export const CODE_SUGGESTIONS_DISABLED_NOTIFICATION =
 export const DUO_CHAT_DISABLED_NOTIFICATION = 'GitLab Duo Chat is currently disabled.';
 
 export const GITLAB_WORKFLOW_SETTINGS_ANCHOR = '@ext:gitlab.gitlab-workflow';
+
+export const DUO_STATUS_ZERO_PROBLEMS_DETECTED = 'Status: No problems detected';
