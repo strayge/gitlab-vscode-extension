@@ -1,3 +1,18 @@
+# [5.22.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.21.0...v5.22.0) (2024-12-09)
+
+
+### Bug Fixes
+
+* better account validation error ([711d83c](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/711d83cd19eddcff40cd97119e98f6806f06e39a))
+
+
+### Features
+
+* setup security vulnerability webview ([472d0cd](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/472d0cd6a0a28d48e61fc2edecd1159d0cdfe8b2))
+* show quick chat keybindings hint only when chat is available ([9a79bd2](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/9a79bd26e98b41dab3ca09f0fee7bd43788d3359))
+
+
+
 # [5.21.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.20.0...v5.21.0) (2024-12-04)
 
 
