@@ -32,6 +32,11 @@
         "category": "GitLab"
       },
       {
+        "command": "gl.deselectWorkspaceAccount",
+        "title": "GitLab: Remove Workspace Account Selection",
+        "category": "Developer"
+      },
+      {
         "command": "gl.showIssuesAssignedToMe",
         "title": "Show Issues Assigned to Me",
         "category": "GitLab"
@@ -344,6 +349,10 @@
         {
           "command": "gl.selectWorkspaceAccount",
           "when": "gitlab.featureFlags.singleAccount && !gitlab:noAccount"
+        },
+        {
+          "command": "gl.deselectWorkspaceAccount",
+          "when": "gitlab.featureFlags.singleAccount && !gitlab:noAccount && !gitlab:shouldSelectAccount"
         },
         {
           "command": "gl.selectProjectForRepository",
@@ -808,7 +817,6 @@
           }
         }
       },
-
       {
         "id": "other",
         "properties": {

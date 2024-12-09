@@ -7,6 +7,7 @@ export const USER_COMMANDS = {
   REMOVE_ACCOUNT: 'gl.removeAccount',
   VALIDATE_ACCOUNTS: 'gl.validateAccounts',
   SELECT_WORKSPACE_ACCOUNT: 'gl.selectWorkspaceAccount',
+  DESELECT_WORKSPACE_ACCOUNT: 'gl.deselectWorkspaceAccount',
   SHOW_ISSUES_ASSIGNED_TO_ME: 'gl.showIssuesAssignedToMe',
   SHOW_MERGE_REQUESTS_ASSIGNED_TO_ME: 'gl.showMergeRequestsAssignedToMe',
   OPEN_ACTIVE_FILE: 'gl.openActiveFile',
