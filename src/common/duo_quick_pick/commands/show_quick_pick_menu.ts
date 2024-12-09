@@ -9,6 +9,7 @@ import {
   generateCodeSuggestionsLangToggleItem,
   generateQuickPickItem,
   generateDuoUnavailableStatusItem,
+  generateDuoDiagnosticsStatusItem,
 } from '../utils';
 import {
   CODE_SUGGESTIONS_DISABLED_NOTIFICATION,
@@ -71,6 +72,7 @@ export const showDuoQuickPickMenu = async ({
   const codeSuggestionsToggleItem = generateCodeSuggestionsToggleItem(codeSuggestionsEnabled);
   const codeSuggestionsLanguageToggleItem =
     generateCodeSuggestionsLangToggleItem(codeSuggestionsEnabled);
+  const duoDiagnosticsStatusItem = generateDuoDiagnosticsStatusItem(stateManager.getVisibleState());
   if (!isMissingAccount) {
     statusItems.push(codeSuggestionsStatusItem, duoChatStatusItem);
     toggleItems.push(
@@ -88,6 +90,8 @@ export const showDuoQuickPickMenu = async ({
   const gitlabForumItem = generateQuickPickItem(GITLAB_FORUM, GITLAB_FORUM_DESCRIPTION);
   const quickPick = vscode.window.createQuickPick();
   const quickPickItems = [
+    duoDiagnosticsStatusItem,
+    separatorItem,
     ...statusItems,
     separatorItem,
     ...toggleItems,

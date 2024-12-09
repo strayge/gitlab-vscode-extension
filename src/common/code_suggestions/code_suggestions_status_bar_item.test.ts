@@ -79,6 +79,19 @@ describe('code suggestions status bar item', () => {
     },
   );
 
+  it.each([VisibleCodeSuggestionsState.NO_LICENSE])(
+    'should render error color for state %s',
+    (state: VisibleCodeSuggestionsState) => {
+      visibleState = state;
+      notifyStateChange();
+
+      expect(fakeStatusBarItem.tooltip).toBe('GitLab Duo failed diagnostic checks.');
+      expect(fakeStatusBarItem.backgroundColor).toStrictEqual(
+        new vscode.ThemeColor('statusBarItem.errorBackground'),
+      );
+    },
+  );
+
   it('uses correct command for toggling showing the quick pick menu', () => {
     expect(fakeStatusBarItem.command).toBe(SHOW_QUICK_PICK_MENU);
   });

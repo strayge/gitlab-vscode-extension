@@ -64,6 +64,20 @@ export class CodeSuggestionsStatusBarItem {
 
     this.codeSuggestionsStatusBarItem.text = `$(${newUiState.iconName}) ${CODE_SUGGESTION_LABEL}`;
     this.codeSuggestionsStatusBarItem.tooltip = newUiState.tooltip;
+    this.#updateItemForDiagnosticStatus(state);
+  }
+
+  #updateItemForDiagnosticStatus(state: VisibleCodeSuggestionsState) {
+    if (!this.codeSuggestionsStatusBarItem) return;
+
+    if (state === VisibleCodeSuggestionsState.NO_LICENSE) {
+      this.codeSuggestionsStatusBarItem.backgroundColor = new vscode.ThemeColor(
+        'statusBarItem.errorBackground',
+      );
+      this.codeSuggestionsStatusBarItem.tooltip = 'GitLab Duo failed diagnostic checks.';
+    } else {
+      this.codeSuggestionsStatusBarItem.backgroundColor = undefined;
+    }
   }
 
   constructor(state: CodeSuggestionsStateManager) {
