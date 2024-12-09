@@ -113,6 +113,7 @@ import {
 } from './accounts/workspace_account_manager';
 import { createSelectWorkspaceAccountCommand } from './accounts/select_workspace_account_command';
 import { AccountStatusBarItem } from './accounts/account_status_bar_item';
+import { createDeselectWorkspaceAccountCommand } from './accounts/deselect_workspace_account_command';
 
 const registerCommands = (
   context: vscode.ExtensionContext,
@@ -131,6 +132,8 @@ const registerCommands = (
     [USER_COMMANDS.VALIDATE_ACCOUNTS]: validateAccounts,
     [USER_COMMANDS.SELECT_WORKSPACE_ACCOUNT]:
       createSelectWorkspaceAccountCommand(workspaceAccountManager),
+    [USER_COMMANDS.DESELECT_WORKSPACE_ACCOUNT]:
+      createDeselectWorkspaceAccountCommand(workspaceAccountManager),
     [USER_COMMANDS.OPEN_ACTIVE_FILE]: runWithValidProjectFile(openers.openActiveFile),
     [USER_COMMANDS.COPY_LINK_TO_ACTIVE_FILE]: runWithValidProjectFile(openers.copyLinkToActiveFile),
     [USER_COMMANDS.OPEN_CURRENT_MERGE_REQUEST]: runWithValidProject(
