@@ -1,3 +1,12 @@
+# [5.23.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.22.0...v5.23.0) (2024-12-10)
+
+
+### Features
+
+* **status-bar:** add status to quick pick menu ([c142d0f](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/c142d0fe59ad98c28b04767826db8e03c0d5176c))
+
+
+
 # [5.22.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.21.0...v5.22.0) (2024-12-09)
 
 
