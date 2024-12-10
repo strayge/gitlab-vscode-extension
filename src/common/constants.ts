@@ -20,3 +20,5 @@ export const SECURITY_VULNS_WEBVIEW_ID = 'security-vuln-details';
 // TODO: Remove process reference in common constants
 // https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/issues/1615
 export const IS_OSX = typeof process !== 'undefined' && process.platform === 'darwin';
+
+export const LS_WEBVIEW_IDS = [DUO_WORKFLOW_WEBVIEW_ID, DUO_CHAT_WEBVIEW_ID];

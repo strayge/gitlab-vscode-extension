@@ -40,7 +40,7 @@ export const activate = async (context: vscode.ExtensionContext) => {
       dependencyContainer,
     );
     await manager.startLanguageServer();
-    context.subscriptions.push(await setupWebviews(manager, manager));
+    context.subscriptions.push(await setupWebviews(manager));
   } else {
     const codeSuggestions = new CodeSuggestions(context, dependencyContainer.gitLabPlatformManager);
     await codeSuggestions.init();

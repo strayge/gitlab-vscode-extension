@@ -28,8 +28,8 @@ import {
   SHOW_QUICK_PICK_MENU,
   showDuoQuickPickMenu,
 } from '../duo_quick_pick/commands/show_quick_pick_menu';
-import { WebviewInfo, WebviewInfoProvider } from '../webview/webview_info_provider';
-import { WebviewThemePublisher, Theme } from '../webview/theme/types';
+import { WebviewInfo } from '../webview/webview_info_provider';
+import { Theme } from '../webview/theme/types';
 import {
   COMMAND_QUICK_CHAT_MESSAGE_TELEMETRY,
   COMMAND_QUICK_CHAT_OPEN_TELEMETRY,
@@ -38,12 +38,19 @@ import {
   COMMAND_SHOW_VULNS_DETAILS,
   openRemoteSecurityVulnsDetails,
 } from '../security_scans/open_vulns_details';
+import {
+  DEFAULT_WEBVIEW_NOTIFICATION_METHOD,
+  DEFAULT_WEBVIEW_REQUEST_METHOD,
+  handleWebviewNotification,
+  handleWebviewRequest,
+} from '../webview';
+import { WebviewManager } from '../webview/webview_manager';
 import { LanguageClientFactory } from './client_factory';
 import { getClientContext } from './get_client_context';
 import { LanguageClientMiddleware } from './language_client_middleware';
 import { LanguageClientWrapper } from './language_client_wrapper';
 
-export class LanguageServerManager implements WebviewInfoProvider, WebviewThemePublisher {
+export class LanguageServerManager implements WebviewManager {
   #client: BaseLanguageClient | undefined;
 
   #wrapper: LanguageClientWrapper | undefined;
@@ -200,6 +207,17 @@ export class LanguageServerManager implements WebviewInfoProvider, WebviewThemeP
       type: 'setInitialState',
       payload: initialState,
     });
+  }
+
+  registerWebviewNotificationHandlers() {
+    if (!this.#client) {
+      throw new Error(
+        'Language Server client is not initialized. Cannot add webview notification handlers',
+      );
+    }
+
+    this.#client.onRequest(DEFAULT_WEBVIEW_REQUEST_METHOD, handleWebviewRequest());
+    this.#client.onNotification(DEFAULT_WEBVIEW_NOTIFICATION_METHOD, handleWebviewNotification());
   }
 
   async restartLanguageServer() {
