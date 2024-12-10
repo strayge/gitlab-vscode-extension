@@ -23,6 +23,7 @@ import {
   COMMAND_QUICK_CHAT_MESSAGE_TELEMETRY,
   COMMAND_QUICK_CHAT_OPEN_TELEMETRY,
 } from '../quick_chat/constants';
+import { DEFAULT_WEBVIEW_REQUEST_METHOD, DEFAULT_WEBVIEW_NOTIFICATION_METHOD } from '../webview';
 import { LanguageClientWrapper } from './language_client_wrapper';
 import { LanguageServerManager } from './language_server_manager';
 import { LanguageClientFactory } from './client_factory';
@@ -32,6 +33,7 @@ jest.mock('../code_suggestions/code_suggestions_status_bar_item');
 jest.mock('../code_suggestions/code_suggestions_state_manager');
 jest.mock('./language_client_wrapper');
 jest.mock('../code_suggestions/gitlab_platform_manager_for_code_suggestions');
+jest.mock('../webview/setup_webviews');
 
 describe('LanguageServerManager', () => {
   let triggerConfigChange: () => void;
@@ -69,6 +71,8 @@ describe('LanguageServerManager', () => {
       stop: jest.fn(),
       sendNotification: jest.fn(),
       sendRequest: jest.fn(),
+      onRequest: jest.fn(),
+      onNotification: jest.fn(),
     });
 
     languageClientFactory = createFakePartial<LanguageClientFactory>({
@@ -230,6 +234,20 @@ describe('LanguageServerManager', () => {
 
       await expect(() => uninitializedManager.publishWebviewTheme(theme)).toThrow(
         'Language Server client is not initialized. Cannot publish webview theme.',
+      );
+    });
+  });
+
+  describe('registerWebviewNotificationHandlers', () => {
+    it('subscribes for generic request and notification messages from the webviews', async () => {
+      await languageServerManager.registerWebviewNotificationHandlers();
+      expect(client.onRequest).toHaveBeenCalledWith(
+        DEFAULT_WEBVIEW_REQUEST_METHOD,
+        expect.any(Function),
+      );
+      expect(client.onNotification).toHaveBeenCalledWith(
+        DEFAULT_WEBVIEW_NOTIFICATION_METHOD,
+        expect.any(Function),
       );
     });
   });

@@ -334,7 +334,7 @@ export const activate = async (context: vscode.ExtensionContext) => {
       dependencyContainer,
     );
     await languageServerManager.startLanguageServer();
-    context.subscriptions.push(await setupWebviews(languageServerManager, languageServerManager));
+    context.subscriptions.push(await setupWebviews(languageServerManager));
   } else {
     const codeSuggestions = new CodeSuggestions(context, dependencyContainer.gitLabPlatformManager);
     await codeSuggestions.init();
