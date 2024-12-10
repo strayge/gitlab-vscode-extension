@@ -154,16 +154,10 @@ export default {
       }
     },
     onSendChatPrompt(question) {
-      const eventType =
-        question === MESSAGES_WITHOUT_RESPONSES.CLEAR ||
-        question === MESSAGES_WITHOUT_RESPONSES.CLEAN
-          ? 'clearChat'
-          : 'newPrompt';
-
       this.isLoading = !this.isResetMessage(question);
 
       window.vsCodeApi.postMessage({
-        eventType,
+        eventType: 'newPrompt',
         record: {
           content: question,
         },
