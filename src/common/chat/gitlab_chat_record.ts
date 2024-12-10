@@ -1,5 +1,6 @@
 import { v4 as uuidv4 } from 'uuid';
 import { AIContextItem } from '@gitlab-org/gitlab-lsp';
+import { gte } from 'semver';
 import { log } from '../log';
 import { buildCurrentContext, GitLabChatRecordContext } from './gitlab_chat_record_context';
 import { SPECIAL_MESSAGES } from './constants';
@@ -13,6 +14,7 @@ type ChatRecordType =
   | 'generateTests'
   | 'refactorCode'
   | 'newConversation'
+  | 'clearChat'
   | 'fixCode';
 
 type GitLabChatRecordAttributes = {
@@ -29,6 +31,20 @@ type GitLabChatRecordAttributes = {
     contextItems?: AIContextItem[];
   };
 };
+
+export function detectType(content: string, version: string): ChatRecordType {
+  if (content === SPECIAL_MESSAGES.RESET) {
+    return 'newConversation';
+  }
+  if (content === SPECIAL_MESSAGES.CLEAN && gte(version, '17.5.0')) {
+    return 'general';
+  }
+  if (content === SPECIAL_MESSAGES.CLEAN || content === SPECIAL_MESSAGES.CLEAR) {
+    return 'clearChat';
+  }
+
+  return 'general';
+}
 
 export class GitLabChatRecord {
   chunkId?: number | null;
@@ -70,7 +86,7 @@ export class GitLabChatRecord {
     this.chunkId = chunkId;
     this.role = role;
     this.content = content;
-    this.type = type ?? this.#detectType();
+    this.type = type ?? 'general';
     this.state = state ?? 'ready';
     this.requestId = requestId;
     this.errors = errors ?? [];
@@ -105,13 +121,5 @@ export class GitLabChatRecord {
       convertedAttributes.timestamp = Date.parse(attributes.timestamp);
     }
     Object.assign(this, convertedAttributes);
-  }
-
-  #detectType(): ChatRecordType {
-    if (this.content === SPECIAL_MESSAGES.RESET) {
-      return 'newConversation';
-    }
-
-    return 'general';
   }
 }

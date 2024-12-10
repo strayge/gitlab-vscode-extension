@@ -238,7 +238,11 @@ describe('GitLabChatController', () => {
 
     describe('with newChatConversation command', () => {
       beforeEach(() => {
-        userRecord = new GitLabChatRecord({ role: 'user', content: SPECIAL_MESSAGES.RESET });
+        userRecord = new GitLabChatRecord({
+          role: 'user',
+          content: SPECIAL_MESSAGES.RESET,
+          type: 'newConversation',
+        });
       });
 
       it('sends only new user userRecord and doesnt wait for response', async () => {
@@ -263,6 +267,30 @@ describe('GitLabChatController', () => {
           }),
         );
         expect(controller.chatHistory.length).toEqual(1);
+      });
+    });
+
+    describe('with clearChat command', () => {
+      beforeEach(() => {
+        userRecord = new GitLabChatRecord({
+          role: 'user',
+          content: SPECIAL_MESSAGES.CLEAR,
+          type: 'clearChat',
+        });
+
+        apiMock.clearChat.mockResolvedValue({
+          aiAction: {
+            errors: [],
+            requestId: 'uniqueId',
+          },
+        });
+      });
+
+      it('calls clearChatWindow and does not send another message', async () => {
+        await controller.processNewUserRecord(userRecord);
+
+        expect(apiMock.clearChat).toHaveBeenCalled();
+        expect(viewMock.clearChat).toHaveBeenCalled();
       });
     });
 
@@ -493,6 +521,11 @@ describe('GitLabChatController', () => {
       });
     });
     describe('newPrompt', () => {
+      beforeEach(() => {
+        const mockGetGitLabVersion = jest.fn().mockResolvedValue('17.5.0');
+        controller.getGitLabVersionForClear = mockGetGitLabVersion;
+      });
+
       it('processes new userRecord', async () => {
         controller.processNewUserRecord = jest.fn();
 
@@ -562,123 +595,6 @@ describe('GitLabChatController', () => {
       });
     });
 
-    describe('clearChat', () => {
-      beforeEach(() => {
-        apiMock.clearChat.mockResolvedValue({
-          aiAction: {
-            errors: [],
-            requestId: 'uniqueId',
-          },
-        });
-      });
-
-      it('should process new user record for GitLab version >= 17.5.0', async () => {
-        controller.processNewUserRecord = jest.fn();
-        const mockGetGitLabVersion = jest.fn().mockResolvedValue('17.5.0');
-
-        controller.getGitLabVersion = mockGetGitLabVersion;
-        controller.processNewUserRecord = jest.fn();
-        aiContextManager.clearSelectedContextItems = jest.fn();
-
-        await controller.viewMessageHandler({
-          eventType: 'clearChat',
-          record: {
-            content: SPECIAL_MESSAGES.CLEAN,
-          },
-        });
-
-        expect(controller.processNewUserRecord).toHaveBeenCalledWith(
-          expect.objectContaining({
-            content: SPECIAL_MESSAGES.CLEAN,
-          }),
-        );
-        expect(controller.processNewUserRecord).toHaveBeenCalledWith(expect.any(GitLabChatRecord));
-        expect(aiContextManager.clearSelectedContextItems).toHaveBeenCalled();
-      });
-
-      describe('content is /clear or /clean and version < 17.5.0', () => {
-        beforeEach(() => {
-          controller.processNewUserRecord = jest.fn();
-          const mockGetGitLabVersion = jest.fn().mockResolvedValue('17.4.0');
-          controller.getGitLabVersion = mockGetGitLabVersion;
-        });
-
-        it('triggers `clearChat` on the API', async () => {
-          expect(apiMock.clearChat).not.toHaveBeenCalled();
-          await controller.viewMessageHandler({
-            eventType: 'clearChat',
-            record: {
-              content: SPECIAL_MESSAGES.CLEAR,
-            },
-          });
-
-          expect(apiMock.clearChat).toHaveBeenCalled();
-        });
-
-        it('triggers `clearChat` on the view', async () => {
-          expect(viewMock.clearChat).not.toHaveBeenCalled();
-          await controller.viewMessageHandler({
-            eventType: 'clearChat',
-            record: {
-              content: SPECIAL_MESSAGES.CLEAR,
-            },
-          });
-
-          expect(viewMock.clearChat).toHaveBeenCalled();
-        });
-
-        it('handles errors in response by showing VSCode error message', async () => {
-          expect(vscode.window.showErrorMessage).not.toHaveBeenCalled();
-
-          apiMock.clearChat.mockResolvedValue({
-            aiAction: {
-              errors: ['foo', 'bar'],
-              requestId: 'uniqueId',
-            },
-          });
-
-          await controller.viewMessageHandler({
-            eventType: 'clearChat',
-            record: {
-              content: SPECIAL_MESSAGES.CLEAR,
-            },
-          });
-
-          expect(vscode.window.showErrorMessage).toHaveBeenCalledWith('foo, bar');
-        });
-
-        it('handles non-recoverable errors failing the response', async () => {
-          expect(vscode.window.showErrorMessage).not.toHaveBeenCalled();
-
-          apiMock.clearChat.mockRejectedValue(new Error('test problem'));
-
-          await controller.viewMessageHandler({
-            eventType: 'clearChat',
-            record: {
-              content: SPECIAL_MESSAGES.CLEAR,
-            },
-          });
-
-          expect(vscode.window.showErrorMessage).toHaveBeenCalledWith('Error: test problem');
-        });
-
-        it('clears local chatHistory state', async () => {
-          controller.chatHistory.push(
-            new GitLabChatRecord({ role: 'user', content: 'ping' }),
-            new GitLabChatRecord({ role: 'assistant', content: 'pong' }),
-          );
-
-          await controller.viewMessageHandler({
-            eventType: 'clearChat',
-            record: {
-              content: SPECIAL_MESSAGES.CLEAR,
-            },
-          });
-
-          expect(controller.chatHistory).toHaveLength(0);
-        });
-      });
-    });
     describe('contextItemRemoved', () => {
       it('calls aiContextManager.remove and refreshes current context items', async () => {
         const contextItem = createFakePartial<AIContextItem>({

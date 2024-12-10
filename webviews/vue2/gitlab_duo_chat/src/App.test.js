@@ -91,20 +91,6 @@ describe('Duo Chat Vue app', () => {
       });
     });
 
-    it('sends clear command with the `clearChat` event type', async () => {
-      createComponent();
-      const clearChatMessage = '/clear';
-
-      findDuoChat().vm.$emit('send-chat-prompt', clearChatMessage);
-
-      expect(vsCodeApi.postMessage).toHaveBeenCalledWith({
-        eventType: 'clearChat',
-        record: {
-          content: clearChatMessage,
-        },
-      });
-    });
-
     it('correctly sends insert code snippet event', () => {
       createComponent();
       const duoChat = findDuoChat();
