@@ -20,11 +20,16 @@ import { setFakeWorkspaceConfiguration } from '../test_utils/vscode_fakes';
 import { asMutable } from '../test_utils/types';
 import { GitLabTelemetryEnvironment } from '../platform/gitlab_telemetry_environment';
 import { log } from '../log';
+import {
+  getLocalFeatureFlagService,
+  LocalFeatureFlagService,
+} from '../feature_flags/local_feature_flag_service';
 import { LSGitProvider } from '../git/ls_git_provider';
 import { LanguageClientWrapper } from './language_client_wrapper';
 
 jest.mock('../code_suggestions/gitlab_platform_manager_for_code_suggestions');
 jest.mock('../log'); // disable logging in tests
+jest.mock('../feature_flags/local_feature_flag_service');
 
 describe('LanguageClientWrapper', () => {
   let client: BaseLanguageClient;
@@ -59,6 +64,9 @@ describe('LanguageClientWrapper', () => {
       getDiffWithHead: jest.fn(),
       getDiffWithBranch: jest.fn(),
     });
+    jest
+      .mocked(getLocalFeatureFlagService)
+      .mockReturnValue(createFakePartial<LocalFeatureFlagService>({ isEnabled: () => true }));
   });
 
   describe('initAndStart', () => {
@@ -87,7 +95,7 @@ describe('LanguageClientWrapper', () => {
             },
             featureFlags: {
               codeSuggestionsClientDirectToGateway: true,
-              remoteSecurityScans: false,
+              remoteSecurityScans: true,
               streamCodeGenerations: true,
             },
             codeCompletion: {
@@ -453,14 +461,9 @@ describe('LanguageClientWrapper', () => {
     });
 
     it('reads featureFlags configuration', async () => {
-      setFakeWorkspaceConfiguration({
-        featureFlags: {
-          codeSuggestionsClientDirectToGateway: true,
-          streamCodeGenerations: false,
-          // Include somethingElse to show that it is not included
-          somethingElse: false,
-        },
-      });
+      jest
+        .mocked(getLocalFeatureFlagService)
+        .mockReturnValue(createFakePartial<LocalFeatureFlagService>({ isEnabled: () => false }));
 
       await subject.syncConfig();
 
@@ -470,7 +473,7 @@ describe('LanguageClientWrapper', () => {
         {
           settings: expect.objectContaining({
             featureFlags: {
-              codeSuggestionsClientDirectToGateway: true,
+              codeSuggestionsClientDirectToGateway: false,
               remoteSecurityScans: false,
               streamCodeGenerations: false,
             },

@@ -7,7 +7,10 @@ import {
   getExtensionConfiguration,
   GITLAB_DEBUG_MODE,
 } from '../common/utils/extension_configuration';
-import * as featureFlags from '../common/feature_flags/feature_flag_service';
+import {
+  FeatureFlag,
+  getLocalFeatureFlagService,
+} from '../common/feature_flags/local_feature_flag_service';
 import { activateCommon } from '../common/main';
 import { wrapCommandWithCatch } from '../common/utils/wrap_command_with_catch';
 import { LanguageServerManager } from '../common/language_server/language_server_manager';
@@ -318,7 +321,7 @@ export const activate = async (context: vscode.ExtensionContext) => {
     securityFindingWebviewController,
   );
 
-  if (featureFlags.isEnabled(featureFlags.FeatureFlag.RemoteSecurityScans)) {
+  if (getLocalFeatureFlagService().isEnabled(FeatureFlag.RemoteSecurityScans)) {
     vscode.window.registerTreeDataProvider(
       'remoteSecurityScanning',
       new RemoteSecurityScansDataProvider(),
@@ -327,7 +330,7 @@ export const activate = async (context: vscode.ExtensionContext) => {
 
   let languageServerManager: LanguageServerManager | undefined;
 
-  if (featureFlags.isEnabled(featureFlags.FeatureFlag.LanguageServer)) {
+  if (getLocalFeatureFlagService().isEnabled(FeatureFlag.LanguageServer)) {
     languageServerManager = new LanguageServerManager(
       context,
       desktopLanguageClientFactory,

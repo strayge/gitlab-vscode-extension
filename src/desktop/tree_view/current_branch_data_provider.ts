@@ -1,5 +1,8 @@
 import * as vscode from 'vscode';
-import { isEnabled, FeatureFlag } from '../../common/feature_flags/feature_flag_service';
+import {
+  FeatureFlag,
+  getLocalFeatureFlagService,
+} from '../../common/feature_flags/local_feature_flag_service';
 import {
   TreeState,
   BranchState,
@@ -143,7 +146,7 @@ export class CurrentBranchDataProvider
         this.#state.issues,
       );
 
-      if (isEnabled(FeatureFlag.SecurityScans)) {
+      if (getLocalFeatureFlagService().isEnabled(FeatureFlag.SecurityScans)) {
         const securityFindingsItem = CurrentBranchDataProvider.createSecurityFindingsItem(
           this.#state,
         );

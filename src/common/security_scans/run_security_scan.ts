@@ -4,7 +4,10 @@ import {
   RemoteSecurityResponseScanNotificationType,
   RemoteSecurityScanNotificationType,
 } from '@gitlab-org/gitlab-lsp';
-import { isEnabled, FeatureFlag } from '../feature_flags/feature_flag_service';
+import {
+  FeatureFlag,
+  getLocalFeatureFlagService,
+} from '../feature_flags/local_feature_flag_service';
 import { getSecurityScannerConfiguration } from '../utils/extension_configuration';
 import { securityScanEventBus } from './scan_event_bus';
 
@@ -21,7 +24,10 @@ export const COMMAND_RUN_SECURITY_SCAN_VIEW_TITLE = 'gl.runSecurityScanViewActio
 export const runSecurityScan =
   (client: BaseLanguageClient, source: 'save' | 'command') => async () => {
     if (
-      !(isEnabled(FeatureFlag.RemoteSecurityScans) && getSecurityScannerConfiguration().enabled)
+      !(
+        getLocalFeatureFlagService().isEnabled(FeatureFlag.RemoteSecurityScans) &&
+        getSecurityScannerConfiguration().enabled
+      )
     ) {
       return;
     }

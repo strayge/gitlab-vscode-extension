@@ -9,7 +9,10 @@ import { getActiveFileContext } from '../chat/gitlab_chat_file_context';
 import { AIContextManager } from '../chat/ai_context_manager';
 import { SPECIAL_MESSAGES } from '../chat/constants';
 import { doNotAwait } from '../utils/do_not_await';
-import * as featureFlags from '../feature_flags/feature_flag_service';
+import {
+  FeatureFlag,
+  getLocalFeatureFlagService,
+} from '../feature_flags/local_feature_flag_service';
 import {
   addCopyButtonsToCodeBlocks,
   calculateThreadRange,
@@ -328,7 +331,7 @@ export class QuickChat {
   }
 
   #trackChatOpenTelemetry(context?: QuickChatOpenOptions) {
-    if (!featureFlags.isEnabled(featureFlags.FeatureFlag.LanguageServer)) return;
+    if (!getLocalFeatureFlagService().isEnabled(FeatureFlag.LanguageServer)) return;
 
     doNotAwait(
       vscode.commands.executeCommand(COMMAND_QUICK_CHAT_OPEN_TELEMETRY, {
@@ -341,7 +344,7 @@ export class QuickChat {
   }
 
   #trackMessageSentTelemetry(context: QuickChatMessageSentOptions) {
-    if (!featureFlags.isEnabled(featureFlags.FeatureFlag.LanguageServer)) return;
+    if (!getLocalFeatureFlagService().isEnabled(FeatureFlag.LanguageServer)) return;
 
     doNotAwait(
       vscode.commands.executeCommand(COMMAND_QUICK_CHAT_MESSAGE_TELEMETRY, {
