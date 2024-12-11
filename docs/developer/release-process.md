@@ -97,11 +97,6 @@ Perform the following steps to release a new version of the extension.
 1. Make sure there's no main pre-release happening right now. Check in `#f_vscode_extension` Slack channel for details.
 1. Anounce the release is about to be published in `#f_vscode_extension`
 1. Fetch all the remote tags before making a new release. Run the command `git fetch --tags`.
-1. (Optional.) Do a quick test of the extension in your local development. At this stage, you
-   are only verifying there is no complete failure of the extension.
-
-   - Run the extension locally, in the side panel open an issuable. This is a sufficient smoke test.
-
 1. Create a new branch `git checkout -b 2023-11-06-release`
 1. Find out if you release `major`, `minor` or `patch` version:
 
