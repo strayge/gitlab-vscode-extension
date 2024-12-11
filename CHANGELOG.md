@@ -1,3 +1,12 @@
+## [5.23.2](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.23.1...v5.23.2) (2024-12-11)
+
+
+### Bug Fixes
+
+* **quick-chat:** label update steals focus ([6cacec8](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/6cacec8205cd864236f0eca0000e59c0ee4858d7))
+
+
+
 ## [5.23.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.23.0...v5.23.1) (2024-12-10)
 
 
