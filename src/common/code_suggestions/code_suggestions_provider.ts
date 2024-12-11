@@ -3,7 +3,10 @@ import fetch from '../fetch_logged';
 import { log } from '../log';
 import { GITLAB_COM_URL, REQUEST_TIMEOUT_MILLISECONDS } from '../constants';
 import { GitLabProject } from '../platform/gitlab_project';
-import { isEnabled, FeatureFlag } from '../feature_flags/feature_flag_service';
+import {
+  FeatureFlag,
+  getLocalFeatureFlagService,
+} from '../feature_flags/local_feature_flag_service';
 import { prettyJson } from '../utils/json';
 import { PostRequest } from '../platform/web_ide';
 import { GitLabPlatformBase } from '../platform/gitlab_platform';
@@ -245,7 +248,7 @@ export class CodeSuggestionsProvider implements vscode.InlineCompletionItemProvi
 
     const gitlabMonolithApiAvailable =
       !this.#legacyApiFallbackConfig.shouldUseModelGateway() ||
-      isEnabled(FeatureFlag.ForceCodeSuggestionsViaMonolith);
+      getLocalFeatureFlagService().isEnabled(FeatureFlag.ForceCodeSuggestionsViaMonolith);
 
     try {
       this.#stateManager.setLoading(true);

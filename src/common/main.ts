@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { FeatureFlagService } from './feature_flags/feature_flag_service';
+import { InstanceFeatureFlagService } from './feature_flags/instance_feature_flag_service';
 import {
   COMMAND_CODE_SUGGESTION_ACCEPTED,
   codeSuggestionAccepted,
@@ -22,12 +22,13 @@ export const activateCommon = async (
   aiContextManager: AIContextManager,
 ) => {
   setupTelemetry(context, container.gitLabTelemetryEnvironment);
-
-  const featureFlagService = new FeatureFlagService(container.gitLabPlatformManager);
+  const featureFlagService = new InstanceFeatureFlagService(container.gitLabPlatformManager);
+  // FIXME: we probably don't have to call this because at the time we activate the service there are no accounts yet, the account service will be initializing a bit later
+  await featureFlagService.init();
 
   context.subscriptions.push(
     setupVersionCheck(container.gitLabPlatformManager, context),
-    await featureFlagService.init(),
+    featureFlagService,
   );
 
   const commands = {

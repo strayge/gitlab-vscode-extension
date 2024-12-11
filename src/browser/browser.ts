@@ -1,7 +1,10 @@
 import * as vscode from 'vscode';
 import { initializeLogging } from '../common/log';
 import { activateCommon } from '../common/main';
-import * as featureFlags from '../common/feature_flags/feature_flag_service';
+import {
+  FeatureFlag,
+  getLocalFeatureFlagService,
+} from '../common/feature_flags/local_feature_flag_service';
 import { LanguageServerManager } from '../common/language_server/language_server_manager';
 import { CodeSuggestions } from '../common/code_suggestions/code_suggestions';
 import { setupWebviews } from '../common/webview';
@@ -33,7 +36,7 @@ export const activate = async (context: vscode.ExtensionContext) => {
   const aiContextManager = new AIContextManagerWebIde();
   await activateCommon(context, dependencyContainer, outputChannel, aiContextManager);
 
-  if (featureFlags.isEnabled(featureFlags.FeatureFlag.LanguageServerWebIDE)) {
+  if (getLocalFeatureFlagService().isEnabled(FeatureFlag.LanguageServerWebIDE)) {
     const manager = new LanguageServerManager(
       context,
       browserLanguageClientFactory,

@@ -9,10 +9,9 @@ import {
   securityReportComparer,
 } from '../test_utils/entities';
 import {
-  ExtensionConfiguration,
-  getExtensionConfiguration,
-} from '../../common/utils/extension_configuration';
-import { FeatureFlag, isEnabled } from '../../common/feature_flags/feature_flag_service';
+  getLocalFeatureFlagService,
+  LocalFeatureFlagService,
+} from '../../common/feature_flags/local_feature_flag_service';
 import { createFakePartial } from '../../common/test_utils/create_fake_partial';
 import { CurrentBranchDataProvider } from './current_branch_data_provider';
 import { ItemModel } from './items/item_model';
@@ -21,7 +20,7 @@ import { PipelineItemModel } from './items/pipeline_item_model';
 jest.mock('./items/mr_item_model');
 jest.mock('./items/pipeline_item_model');
 jest.mock('../../common/utils/extension_configuration');
-jest.mock('../../common/feature_flags/feature_flag_service');
+jest.mock('../../common/feature_flags/local_feature_flag_service');
 
 const isItemModel = (object: unknown): object is ItemModel => {
   if (object !== null && typeof object === 'object' && 'dispose' in object) {
@@ -56,8 +55,8 @@ describe('CurrentBranchDataProvider', () => {
   describe('instance', () => {
     beforeEach(async () => {
       jest
-        .mocked(getExtensionConfiguration)
-        .mockReturnValue(createFakePartial<ExtensionConfiguration>({ featureFlags: {} }));
+        .mocked(getLocalFeatureFlagService)
+        .mockReturnValue(createFakePartial<LocalFeatureFlagService>({ isEnabled: () => false }));
       currentBranchProvider = new CurrentBranchDataProvider();
       await currentBranchProvider.refresh(branchState);
       [pipelineItem, mrItem] = (await currentBranchProvider.getChildren(undefined)).filter(
@@ -132,8 +131,10 @@ describe('CurrentBranchDataProvider', () => {
       describe('security scans flag off', () => {
         beforeEach(() => {
           jest
-            .mocked(isEnabled)
-            .mockImplementation(feature => feature !== FeatureFlag.SecurityScans);
+            .mocked(getLocalFeatureFlagService)
+            .mockReturnValue(
+              createFakePartial<LocalFeatureFlagService>({ isEnabled: () => false }),
+            );
         });
 
         it('does not render item', async () => {
@@ -149,8 +150,8 @@ describe('CurrentBranchDataProvider', () => {
       describe('security scans flag on', () => {
         beforeEach(() => {
           jest
-            .mocked(isEnabled)
-            .mockImplementation(feature => feature === FeatureFlag.SecurityScans);
+            .mocked(getLocalFeatureFlagService)
+            .mockReturnValue(createFakePartial<LocalFeatureFlagService>({ isEnabled: () => true }));
         });
 
         it('renders no scans found', async () => {

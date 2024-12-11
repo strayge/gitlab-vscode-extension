@@ -4,7 +4,10 @@ import {
   RemoteSecurityScanNotificationParam,
   RemoteSecurityScanNotificationType,
 } from '@gitlab-org/gitlab-lsp';
-import * as featureFlags from '../feature_flags/feature_flag_service';
+import {
+  getLocalFeatureFlagService,
+  LocalFeatureFlagService,
+} from '../feature_flags/local_feature_flag_service';
 import { createFakePartial } from '../test_utils/create_fake_partial';
 import {
   getSecurityScannerConfiguration,
@@ -14,7 +17,7 @@ import { runSecurityScan } from './run_security_scan';
 import { securityScanEventBus } from './scan_event_bus';
 
 jest.mock('../utils/extension_configuration');
-jest.mock('../feature_flags/feature_flag_service');
+jest.mock('../feature_flags/local_feature_flag_service');
 jest.mock('./scan_event_bus');
 
 describe('runSecurityScan command', () => {
@@ -43,7 +46,9 @@ describe('runSecurityScan command', () => {
 
   describe('when disabled', () => {
     it('with feature flag does nothing', async () => {
-      jest.mocked(featureFlags.isEnabled).mockReturnValue(false);
+      jest
+        .mocked(getLocalFeatureFlagService)
+        .mockReturnValue(createFakePartial<LocalFeatureFlagService>({ isEnabled: () => false }));
       mockConfigEnabled(true);
       await doRunSecurityScan('command');
       expect(showInformationMessage).not.toHaveBeenCalled();
@@ -51,7 +56,9 @@ describe('runSecurityScan command', () => {
     });
 
     it('with configuration does nothing', async () => {
-      jest.mocked(featureFlags.isEnabled).mockReturnValue(true);
+      jest
+        .mocked(getLocalFeatureFlagService)
+        .mockReturnValue(createFakePartial<LocalFeatureFlagService>({ isEnabled: () => true }));
       mockConfigEnabled(false);
       await doRunSecurityScan('command');
       expect(showInformationMessage).not.toHaveBeenCalled();
@@ -60,7 +67,9 @@ describe('runSecurityScan command', () => {
   });
   describe('when enabled', () => {
     beforeEach(async () => {
-      jest.mocked(featureFlags.isEnabled).mockReturnValue(true);
+      jest
+        .mocked(getLocalFeatureFlagService)
+        .mockReturnValue(createFakePartial<LocalFeatureFlagService>({ isEnabled: () => true }));
       mockConfigEnabled(true);
     });
 

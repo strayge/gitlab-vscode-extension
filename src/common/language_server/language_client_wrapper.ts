@@ -30,10 +30,11 @@ import {
   parseDisabledSupportedLanguages,
 } from '../utils/extension_configuration';
 import { log } from '../log';
-import { FeatureFlag, isEnabled } from '../feature_flags/feature_flag_service';
 import { GitLabTelemetryEnvironment } from '../platform/gitlab_telemetry_environment';
 import { QUICK_CHAT_OPEN_TRIGGER } from '../quick_chat/constants';
 import { LSGitProvider } from '../git/ls_git_provider';
+import { FeatureFlag } from '../feature_flags/constants';
+import { getLocalFeatureFlagService } from '../feature_flags/local_feature_flag_service';
 
 export class LanguageClientWrapper {
   #client: BaseLanguageClient;
@@ -111,6 +112,7 @@ export class LanguageClientWrapper {
     const httpAgentConfiguration = getHttpAgentConfiguration();
     const codeSuggestionsConfiguration = getDuoCodeSuggestionsConfiguration();
     const securityScannerConfiguration = getSecurityScannerConfiguration();
+    const isEnabled = (flag: FeatureFlag) => getLocalFeatureFlagService().isEnabled(flag);
     const settings: ClientConfig = {
       baseUrl: platform.account.instanceUrl,
       token: platform.account.token,

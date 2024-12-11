@@ -2,7 +2,10 @@ import * as vscode from 'vscode';
 import dayjs from 'dayjs';
 import { log } from '../common/log';
 import { notNullOrUndefined } from '../common/utils/not_null_or_undefined';
-import { isEnabled, FeatureFlag } from '../common/feature_flags/feature_flag_service';
+import {
+  FeatureFlag,
+  getLocalFeatureFlagService,
+} from '../common/feature_flags/local_feature_flag_service';
 import { getExtensionStateSingleton } from './extension_state';
 import { UserFriendlyError } from './errors/user_friendly_error';
 import { getActiveProject } from './commands/run_with_valid_project';
@@ -178,7 +181,7 @@ export class CurrentBranchRefresher {
       );
       const jobs = await getJobs(projectInRepository, pipeline);
       const minimalIssues = mr ? await gitLabService.getMrClosingIssues(project, mr.iid) : [];
-      if (mr && isEnabled(FeatureFlag.SecurityScans)) {
+      if (mr && getLocalFeatureFlagService().isEnabled(FeatureFlag.SecurityScans)) {
         securityFindings = await getAllSecurityReports(
           gitLabService,
           projectInRepository.project,

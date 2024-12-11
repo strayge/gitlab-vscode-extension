@@ -1,29 +1,14 @@
 import * as vscode from 'vscode';
 import { gql } from 'graphql-request';
 import { log } from '../log';
-import { CONFIG_NAMESPACE } from '../constants';
 import { GraphQLRequest } from '../platform/web_ide';
 import { GitLabPlatformManager } from '../platform/gitlab_platform';
-import { getExtensionConfiguration } from '../utils/extension_configuration';
-import {
-  FEATURE_FLAGS_DEFAULT_VALUES,
-  FeatureFlag,
-  INSTANCE_FEATURE_FLAGS,
-  InstanceFeatureFlag,
-} from './constants';
+import { versionRequest } from '../gitlab/check_version';
+import { ifVersionGte } from '../utils/if_version_gte';
+import { INSTANCE_FEATURE_FLAGS, InstanceFeatureFlag } from './constants';
+import { setFeatureFlagContext } from './utils';
 
-export { FeatureFlag, InstanceFeatureFlag, FEATURE_FLAGS_DEFAULT_VALUES } from './constants';
-
-export function isEnabled(feature: FeatureFlag): boolean {
-  const featureFlagUserPreferences = getExtensionConfiguration().featureFlags;
-  const configurationValue = featureFlagUserPreferences[feature];
-  const defaultValue = FEATURE_FLAGS_DEFAULT_VALUES[feature];
-
-  return typeof configurationValue === 'boolean' ? configurationValue : defaultValue;
-}
-
-const setFeatureFlagContext = (name: string, enabled: boolean) =>
-  vscode.commands.executeCommand('setContext', `gitlab.featureFlags.${name}`, enabled);
+export { InstanceFeatureFlag } from './constants';
 
 const queryGetInstanceFlags = gql`
   query featureFlagsEnabled($names: [String!]!) {
@@ -54,20 +39,14 @@ export const getInstanceFeatureFlagsRequest = (
   };
 };
 
-export class FeatureFlagService implements vscode.Disposable {
+export class InstanceFeatureFlagService implements vscode.Disposable {
   readonly #manager: GitLabPlatformManager;
 
   readonly #disposables: vscode.Disposable[] = [];
 
   constructor(manager: GitLabPlatformManager) {
     this.#manager = manager;
-
     this.#disposables.push(
-      vscode.workspace.onDidChangeConfiguration(async event => {
-        if (event.affectsConfiguration(CONFIG_NAMESPACE)) {
-          this.#updateLocalFeatureFlags();
-        }
-      }),
       this.#manager.onAccountChange(async () => {
         await this.#updateInstanceFeatureFlags();
       }),
@@ -75,15 +54,7 @@ export class FeatureFlagService implements vscode.Disposable {
   }
 
   async init() {
-    this.#updateLocalFeatureFlags();
     await this.#updateInstanceFeatureFlags();
-    return this;
-  }
-
-  #updateLocalFeatureFlags() {
-    Object.values(FeatureFlag).forEach(feature =>
-      setFeatureFlagContext(feature, isEnabled(feature)),
-    );
   }
 
   async #updateInstanceFeatureFlags() {
@@ -99,7 +70,6 @@ export class FeatureFlagService implements vscode.Disposable {
   }
 
   async #fetchInstanceFeatureFlags(flags: InstanceFeatureFlag[]): Promise<Record<string, boolean>> {
-    // TODO: We need to check for GitLab instance version 17.4 here
     const platform = await this.#manager.getForActiveAccount(false);
 
     if (!platform) {
@@ -107,14 +77,22 @@ export class FeatureFlagService implements vscode.Disposable {
     }
 
     try {
-      const response = await platform.fetchFromApi(getInstanceFeatureFlagsRequest(flags));
+      const { version } = await platform.fetchFromApi(versionRequest);
+      return await ifVersionGte<Promise<Record<string, boolean>>>(
+        version,
+        '17.4.0',
+        async () => {
+          const response = await platform.fetchFromApi(getInstanceFeatureFlagsRequest(flags));
 
-      if (!response.metadata) {
-        return {};
-      }
+          if (!response.metadata) {
+            return {};
+          }
 
-      return Object.fromEntries(
-        response.metadata.featureFlags.map(({ name, enabled }) => [name, enabled]),
+          return Object.fromEntries(
+            response.metadata.featureFlags.map(({ name, enabled }) => [name, enabled]),
+          );
+        },
+        async () => ({}),
       );
     } catch (e) {
       log.error(e);
