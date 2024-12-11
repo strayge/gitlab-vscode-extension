@@ -43,6 +43,23 @@ jest.mock('./utils', () => {
   };
 });
 
+const mockDebug = jest.fn();
+
+jest.mock('../log', () => {
+  const originalModule = jest.requireActual('../log');
+  const mockModule = jest.createMockFromModule<typeof originalModule>('../log');
+
+  return {
+    ...mockModule,
+    log: {
+      debug: jest.fn().mockImplementation(msg => mockDebug(msg)),
+      log: jest.fn(),
+      error: jest.fn(),
+      warn: jest.fn(),
+    },
+  };
+});
+
 describe('QuickChat', () => {
   let quickChat: QuickChat;
   let mockManager: GitLabPlatformManagerForChat;
@@ -276,10 +293,24 @@ describe('QuickChat', () => {
       start: new vscode.Position(0, 0),
       end: new vscode.Position(0, 0),
     });
+    const mockChangeEvent = createFakePartial<vscode.TextEditorSelectionChangeEvent>({
+      textEditor: {
+        document: {
+          lineAt: jest.fn(),
+          uri: {
+            scheme: 'file',
+            authority: 'other',
+          },
+        },
+        selection: mockSelection,
+      },
+    });
+
+    const originalLabel = 'Original label';
 
     beforeEach(async () => {
       mockThread = createFakePartial<vscode.CommentThread>({
-        label: 'Original label',
+        label: originalLabel,
         range: new vscode.Range(0, 0, 0, 0),
       });
       const mockEditor = createFakePartial<vscode.TextEditor>({
@@ -299,23 +330,24 @@ describe('QuickChat', () => {
       const mockLabel = 'New selection for quick chat';
       jest.mocked(generateThreadLabel).mockReturnValue(mockLabel);
 
-      await triggerTextEditorSelectionChange(
-        createFakePartial<vscode.TextEditorSelectionChangeEvent>({
-          textEditor: {
-            document: {
-              lineAt: jest.fn(),
-              uri: {
-                scheme: 'file',
-                authority: 'other',
-              },
-            },
-            selection: mockSelection,
-          },
-        }),
-      );
+      await triggerTextEditorSelectionChange(mockChangeEvent);
 
       expect(generateThreadLabel).toHaveBeenCalled();
+      expect(mockDebug).toHaveBeenCalledTimes(1);
       expect(mockThread.label).toBe(mockLabel);
+    });
+
+    it('does not update thread label when selection is un-changed', async () => {
+      jest.mocked(generateThreadLabel).mockReturnValue(originalLabel);
+      await triggerTextEditorSelectionChange(mockChangeEvent);
+
+      mockDebug.mockClear();
+
+      await triggerTextEditorSelectionChange(mockChangeEvent);
+
+      expect(generateThreadLabel).toHaveBeenCalled();
+      expect(mockDebug).not.toHaveBeenCalled();
+      expect(mockThread.label).toBe(originalLabel);
     });
 
     it('should not update the label when the thread comment is in focus', () => {

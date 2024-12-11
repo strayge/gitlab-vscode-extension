@@ -279,7 +279,12 @@ export class QuickChat {
 
       const newText = generateThreadLabel(range);
 
-      this.#thread.label = newText;
+      if (this.#thread.label !== newText) {
+        log.debug(
+          `[QuickChat] Selection changed, updating quick chat label: ${newText}, ${this.#thread.label}`,
+        );
+        this.#thread.label = newText;
+      }
     }
   }
 
