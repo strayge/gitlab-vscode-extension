@@ -12,7 +12,7 @@ jest.mock('./webview_message', () => ({
 
 jest.mock('../setup_webviews');
 
-describe('handleWebviewRequest', () => {
+describe('handleWebviewNotification', () => {
   let mockRegistry: WebviewMessageRegistry;
 
   beforeEach(() => {
