@@ -245,4 +245,34 @@ export class LanguageClientMiddleware implements Middleware {
       delete this.#activeStreams[contextId];
     });
   }
+
+  didOpen(
+    document: vscode.TextDocument,
+    next: (document: vscode.TextDocument) => Promise<void>,
+  ): Promise<void> {
+    if (document.uri.scheme !== 'file') {
+      return next(document);
+    }
+
+    const openTabUris = new Set(
+      vscode.window.tabGroups.all.flatMap(tabGroup =>
+        tabGroup.tabs
+          .filter(tab => tab.input instanceof vscode.TabInputText)
+          .map(tab => {
+            const input = tab.input as vscode.TabInputText;
+            return input.uri.toString();
+          }),
+      ),
+    );
+
+    const isDocumentActuallyOpen = openTabUris.has(document.uri.toString());
+    if (isDocumentActuallyOpen) {
+      return next(document);
+    }
+
+    log.debug(
+      `[LanguageClientMiddleware] TextDocument "didOpen" event intercepted, but document is not actually open. Preventing event emitting. ${document.uri.toString()}`,
+    );
+    return Promise.resolve();
+  }
 }
