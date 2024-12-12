@@ -132,8 +132,11 @@ describe('setupWebviews', () => {
           viewColumn: vscode.ViewColumn.One,
           preserveFocus: true,
         },
+        {
+          enableScripts: true,
+          retainContextWhenHidden: true,
+        },
       );
-      expect(webview.options).toEqual({ enableScripts: true });
     });
 
     it('should set correct HTML content for the webview', async () => {
@@ -237,6 +240,10 @@ describe('setupWebviews', () => {
         viewColumn: vscode.ViewColumn.Beside,
         preserveFocus: true,
       },
+      {
+        enableScripts: true,
+        retainContextWhenHidden: true,
+      },
     );
   });
 
@@ -264,10 +271,8 @@ describe('setupWebviews', () => {
         viewColumn: vscode.ViewColumn.One,
         preserveFocus: true,
       },
+      { enableScripts: true, retainContextWhenHidden: true },
     );
-    expect(webview.options).toEqual({
-      enableScripts: true,
-    });
     expect(webview.html).toBe(htmlContent);
   });
 

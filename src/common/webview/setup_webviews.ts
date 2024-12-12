@@ -41,14 +41,20 @@ const setupEditorWebview = async (
     vscode.commands.registerCommand(
       `${viewId}.show`,
       async (initialState?: Record<string, unknown>) => {
-        const panel = vscode.window.createWebviewPanel(webviewInfo.id, webviewInfo.title, {
-          viewColumn:
-            EDITOR_WEBVIEW_SETTINGS?.[webviewInfo.id]?.viewColumn ?? vscode.ViewColumn.One,
-          preserveFocus: true,
-        });
-        panel.webview.options = {
-          enableScripts: true,
-        };
+        const panel = vscode.window.createWebviewPanel(
+          webviewInfo.id,
+          webviewInfo.title,
+          {
+            viewColumn:
+              EDITOR_WEBVIEW_SETTINGS?.[webviewInfo.id]?.viewColumn ?? vscode.ViewColumn.One,
+            preserveFocus: true,
+          },
+          {
+            enableScripts: true,
+            retainContextWhenHidden: true,
+          },
+        );
+
         panel.webview.html = getWebviewContent(new URL(webviewInfo.uris[0]), webviewInfo.title); // FIXME this is not the right way to pick the uri, this should be platform dependent
 
         const middlewares = [
