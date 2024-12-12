@@ -1,3 +1,17 @@
+# [5.24.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.23.2...v5.24.0) (2024-12-12)
+
+
+### Bug Fixes
+
+* prevent feature flags errors on older instances ([f3ff148](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/f3ff14865db1adccfdc7b607c7d6d3e4aa9e263c))
+
+
+### Features
+
+* Duo workflow preserve context ([ee2f65e](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/ee2f65e919c8549432fed726674e9d772e948c50))
+
+
+
 ## [5.23.2](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.23.1...v5.23.2) (2024-12-11)
 
 
