@@ -89,30 +89,30 @@ describe('WebviewMessageRegistry', () => {
   });
 
   describe('handleNotification', () => {
-    it('calls the registered notification handler', () => {
+    it('calls the registered notification handler', async () => {
       const handler = jest.fn();
       registry.registerNotificationHandler('webview1', 'message1', handler);
 
-      registry.handleNotification('webview1', { type: 'message1', payload: 'test' });
+      await registry.handleNotification('webview1', { type: 'message1', payload: 'test' });
 
       expect(handler).toHaveBeenCalledWith('test');
     });
 
-    it('logs a warning if no handler is found', () => {
-      registry.handleNotification('webview1', { type: 'message1', payload: 'test' });
+    it('logs a warning if no handler is found', async () => {
+      await registry.handleNotification('webview1', { type: 'message1', payload: 'test' });
 
       expect(log.warn).toHaveBeenCalledWith(
         "No notification handler found for webview 'webview1' and message 'message1'",
       );
     });
 
-    it('logs an error if the handler throws an error', () => {
+    it('logs an error if the handler throws an error', async () => {
       const handler = jest.fn(() => {
         throw new Error('Handler error');
       });
       registry.registerNotificationHandler('webview1', 'message1', handler);
 
-      registry.handleNotification('webview1', { type: 'message1', payload: 'test' });
+      await registry.handleNotification('webview1', { type: 'message1', payload: 'test' });
 
       expect(log.error).toHaveBeenCalledWith(
         "Error handling notification 'message1' for webview 'webview1':",

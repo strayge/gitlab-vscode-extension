@@ -1,6 +1,6 @@
 import { log } from '../../log';
 
-type NotificationHandler = (payload: unknown) => void;
+type NotificationHandler = (payload: unknown) => Promise<void> | void;
 type RequestHandler = (payload: unknown) => Promise<unknown> | unknown;
 
 export class WebviewMessageRegistry {
@@ -57,7 +57,10 @@ export class WebviewMessageRegistry {
     }
   }
 
-  handleNotification(webviewId: string, message: { type: string; payload: unknown }): void {
+  async handleNotification(
+    webviewId: string,
+    message: { type: string; payload: unknown },
+  ): Promise<void> {
     const { type, payload } = message;
     const handler = this.getNotificationHandler(webviewId, type);
 
@@ -67,7 +70,7 @@ export class WebviewMessageRegistry {
     }
 
     try {
-      handler(payload);
+      await handler(payload);
     } catch (error) {
       log.error(`Error handling notification '${type}' for webview '${webviewId}':`, error);
     }
