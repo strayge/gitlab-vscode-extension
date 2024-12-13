@@ -14,6 +14,11 @@ import { jsonStringifyWithSortedKeys } from '../utils/json_stringify_with_sorted
 import { prettyJson } from '../../common/utils/json';
 import { EnsureLatestPromise } from '../utils/ensure_latest_promise';
 import { Account } from '../../common/platform/gitlab_account';
+import { WorkspaceAccountManager } from '../accounts/workspace_account_manager';
+import {
+  FeatureFlag,
+  LocalFeatureFlagService,
+} from '../../common/feature_flags/local_feature_flag_service';
 import { ExistingProject, ProjectInRepository, SelectedProjectSetting } from './new_project';
 import {
   convertProjectToSetting,
@@ -35,7 +40,10 @@ export interface GitLabProjectRepository {
   /** Returns selected or default project for repository root. If there's no initialized project it throws assertion error. */
   getProjectOrFail(rootFsPath: string): ProjectInRepository;
   repositoryHasAmbiguousProjects(rootFsPath: string): boolean;
-  init(): Promise<void>;
+  init(
+    localFeatureFlagService: LocalFeatureFlagService,
+    workspaceAccountManager: WorkspaceAccountManager,
+  ): Promise<void>;
   reload(): Promise<void>;
   readonly onProjectChange: vscode.Event<readonly ProjectInRepository[]>;
 }
@@ -201,16 +209,33 @@ export class GitLabProjectRepositoryImpl implements GitLabProjectRepository {
 
   #ensureLatestPromise = new EnsureLatestPromise<ProjectInRepository[]>();
 
+  // FIXME: refactor this class into the new singleton pattern (examples: workspaceAccountManager, localFeatureFlagService)
+  // after the refactor we don't have to make these optional
+  // but until then, these dependences are not ready when this class is imported (that's when it gets initialized)
+  #accountManager?: WorkspaceAccountManager;
+
+  #featureFlagService?: LocalFeatureFlagService;
+
   constructor(ts = accountService, gew = gitExtensionWrapper, sps = selectedProjectStore) {
     this.#accountService = ts;
     this.#gitExtensionWrapper = gew;
     this.#selectedProjectsStore = sps;
   }
 
-  async init(): Promise<void> {
+  async init(
+    localFeatureFlagService: LocalFeatureFlagService,
+    workspaceAccountManager: WorkspaceAccountManager,
+  ): Promise<void> {
     this.#accountService.onDidChange(this.#updateProjects, this);
     this.#gitExtensionWrapper.onRepositoryCountChanged(this.#updateProjects, this);
     this.#selectedProjectsStore.onSelectedProjectsChange(this.#updateProjects, this);
+    this.#featureFlagService = localFeatureFlagService;
+    this.#accountManager = workspaceAccountManager;
+    this.#accountManager.onChange(async () => {
+      if (!localFeatureFlagService.isEnabled(FeatureFlag.SingleAccount)) return;
+      await this.#updateProjects();
+    });
+    this.#featureFlagService.onChange(this.#updateProjects, this);
 
     await this.#updateProjects();
   }
@@ -246,12 +271,24 @@ export class GitLabProjectRepositoryImpl implements GitLabProjectRepository {
   }
 
   async #updateProjects() {
+    if (!this.#featureFlagService || !this.#accountManager) {
+      throw new Error(
+        "The project repository has not been correctly initialized with init() function, this error is not recoverable. It's an application bug.",
+      );
+    }
+    let accounts: Account[];
+    if (this.#featureFlagService.isEnabled(FeatureFlag.SingleAccount)) {
+      accounts = this.#accountManager.activeAccount ? [this.#accountManager.activeAccount] : [];
+    } else {
+      accounts = this.#accountService.getAllAccounts();
+    }
+
     const pointers = this.#gitExtensionWrapper.gitRepositories.flatMap(createRemoteUrlPointers);
     log.info(`Extracted urls: ${prettyJson(pointers.map(p => p.urlEntry.url))}`);
     const projects = await this.#ensureLatestPromise.discardIfNotLatest(
       () =>
         initializeAllProjects(
-          this.#accountService.getAllAccounts(),
+          accounts,
           pointers,
           this.#selectedProjectsStore.selectedProjectSettings,
         ),

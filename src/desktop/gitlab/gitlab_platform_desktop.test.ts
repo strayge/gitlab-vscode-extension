@@ -1,14 +1,30 @@
 import { getActiveProjectOrSelectOne, getActiveProject } from '../commands/run_with_valid_project';
-import { createTokenAccount, projectInRepository } from '../test_utils/entities';
+import {
+  createOAuthAccount,
+  createTokenAccount,
+  projectInRepository,
+} from '../test_utils/entities';
 import { account, gqlProject, project } from '../../common/test_utils/entities';
 import { GetRequest } from '../../common/platform/web_ide';
 import { testCredentials } from '../test_utils/test_credentials';
 import { Credentials } from '../../common/platform/gitlab_account';
 import { accountService } from '../accounts/account_service';
+import { TestLocalFeatureFlagService } from '../../common/feature_flags/test_utils/test_local_feature_flag_service';
+import {
+  FeatureFlag,
+  getLocalFeatureFlagService,
+} from '../../common/feature_flags/local_feature_flag_service';
+import {
+  getWorkspaceAccountManager,
+  WorkspaceAccountManager,
+} from '../accounts/workspace_account_manager';
+import { createFakePartial } from '../../common/test_utils/create_fake_partial';
 import { pickAccount } from './pick_account';
 import { getGitLabService, getGitLabServiceForAccount } from './get_gitlab_service';
 import { gitlabPlatformManagerDesktop } from './gitlab_platform_desktop';
 
+jest.mock('../../common/feature_flags/local_feature_flag_service');
+jest.mock('../accounts/workspace_account_manager');
 jest.mock('./pick_account', () => ({
   pickAccount: jest.fn(),
 }));
@@ -38,6 +54,13 @@ jest.mock('./get_gitlab_service', () => ({
 }));
 
 describe('gitlabPlatformManagerDesktop', () => {
+  let ffService: TestLocalFeatureFlagService;
+
+  beforeEach(() => {
+    ffService = new TestLocalFeatureFlagService({ [FeatureFlag.SingleAccount]: false });
+    jest.mocked(getLocalFeatureFlagService).mockReturnValue(ffService);
+  });
+
   afterEach(() => {
     jest.clearAllMocks();
     (getGitLabService as jest.Mock).mockReturnValue({
@@ -85,6 +108,25 @@ describe('gitlabPlatformManagerDesktop', () => {
   });
 
   describe('getForActiveAccount', () => {
+    describe('with single account FF enabled', () => {
+      beforeEach(() => {
+        ffService.setFlags({ [FeatureFlag.SingleAccount]: true });
+      });
+
+      it('returns the account from workspace account manager', async () => {
+        const activeAccount = createOAuthAccount();
+        jest.mocked(getWorkspaceAccountManager).mockReturnValue(
+          createFakePartial<WorkspaceAccountManager>({
+            activeAccount,
+          }),
+        );
+
+        const platform = await gitlabPlatformManagerDesktop.getForActiveAccount(false);
+
+        expect(platform?.account).toBe(activeAccount);
+      });
+    });
+
     it('returns one account if there is only one', async () => {
       const platform = await gitlabPlatformManagerDesktop.getForActiveAccount(false);
 
@@ -126,6 +168,17 @@ describe('gitlabPlatformManagerDesktop', () => {
       const listener = jest.fn();
 
       gitlabPlatformManagerDesktop.onAccountChange(listener); // the project repository mock will immediately call the listener
+
+      expect(listener).toHaveBeenCalled();
+    });
+
+    it('listens on FF changes', async () => {
+      const listener = jest.fn();
+      gitlabPlatformManagerDesktop.onAccountChange(listener); // the project repository mock will immediately call the listener
+      listener.mockClear();
+
+      ffService.setFlags({ [FeatureFlag.SingleAccount]: true });
+      ffService.fireChange();
 
       expect(listener).toHaveBeenCalled();
     });

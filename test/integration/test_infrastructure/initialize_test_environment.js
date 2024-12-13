@@ -21,6 +21,9 @@ const {
   initWorkspaceAccountManager,
   getWorkspaceAccountManager,
 } = require('../../../src/desktop/accounts/workspace_account_manager');
+const {
+  getLocalFeatureFlagService,
+} = require('../../../src/common/feature_flags/local_feature_flag_service');
 const { GITLAB_URL } = require('./constants');
 const { InMemoryMemento } = require('./in_memory_memento');
 const { getServer } = require('./mock_server');
@@ -32,7 +35,7 @@ const rejectAfter = (reason, durationInMs) =>
 
 const ensureProject = async () => {
   await gitExtensionWrapper.init();
-  await gitlabProjectRepository.init();
+  await gitlabProjectRepository.init(getLocalFeatureFlagService(), getWorkspaceAccountManager());
   const projects = gitlabProjectRepository.getDefaultAndSelectedProjects();
   if (projects.length > 0) return undefined;
   const createPromiseThatResolvesWhenRepoCountChanges = () =>

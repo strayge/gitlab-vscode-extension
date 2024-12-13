@@ -7,6 +7,9 @@ import { account, gitlabPlatformForAccount } from '../test_utils/entities';
 import { Account } from '../platform/gitlab_account';
 import { createFakePartial } from '../test_utils/create_fake_partial';
 import { GitLabProject } from '../platform/gitlab_project';
+import { getLocalFeatureFlagService } from '../feature_flags/local_feature_flag_service';
+import { FeatureFlag } from '../feature_flags/constants';
+import { TestLocalFeatureFlagService } from '../feature_flags/test_utils/test_local_feature_flag_service';
 import { getChatSupport, ChatSupportResponseInterface } from './api/get_chat_support';
 import {
   GitLabEnvironment,
@@ -17,6 +20,7 @@ import {
   GITLAB_STAGING_URL,
 } from './get_platform_manager_for_chat';
 
+jest.mock('../feature_flags/local_feature_flag_service');
 jest.mock('../utils/extension_configuration');
 jest.mock('./api/get_chat_support', () => ({
   getChatSupport: jest.fn(),
@@ -25,6 +29,7 @@ jest.mock('./api/get_chat_support', () => ({
 describe('GitLabPlatformManagerForChat', () => {
   let platformManagerForChat: GitLabPlatformManagerForChat;
   let gitlabPlatformManager: GitLabPlatformManager;
+  let ffService: TestLocalFeatureFlagService;
 
   const buildGitLabPlatformForAccount = (useAccount: Account): GitLabPlatformForAccount => ({
     ...gitlabPlatformForAccount,
@@ -41,6 +46,8 @@ describe('GitLabPlatformManagerForChat', () => {
   });
 
   beforeEach(() => {
+    ffService = new TestLocalFeatureFlagService({ [FeatureFlag.SingleAccount]: false });
+    jest.mocked(getLocalFeatureFlagService).mockReturnValue(ffService);
     gitlabPlatformManager = createFakePartial<GitLabPlatformManager>({
       getForActiveProject: jest.fn(),
       getForActiveAccount: jest.fn(),
@@ -53,6 +60,22 @@ describe('GitLabPlatformManagerForChat', () => {
 
   afterEach(() => {
     jest.clearAllMocks();
+  });
+
+  describe('with single account FF enabled', () => {
+    beforeEach(() => {
+      ffService.setFlags({ [FeatureFlag.SingleAccount]: true });
+    });
+
+    it('returns the same platform as the platform manager', async () => {
+      jest
+        .mocked(gitlabPlatformManager.getForActiveAccount)
+        .mockResolvedValue(firstGitlabPlatformForAccount);
+
+      const platform = await platformManagerForChat.getGitLabPlatform();
+
+      expect(platform).toBe(firstGitlabPlatformForAccount);
+    });
   });
 
   describe('when no gitlab account is available', () => {

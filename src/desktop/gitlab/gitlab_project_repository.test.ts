@@ -2,9 +2,14 @@ import { GitExtensionWrapper } from '../git/git_extension_wrapper';
 import { createRemoteUrlPointers, GitRepositoryImpl } from '../git/new_git';
 import { log } from '../../common/log';
 import { AccountService } from '../accounts/account_service';
-import { createTokenAccount } from '../test_utils/entities';
+import { createOAuthAccount, createTokenAccount } from '../test_utils/entities';
 import { createFakeRepository } from '../test_utils/fake_git_extension';
 import { GitLabProject } from '../../common/platform/gitlab_project';
+import { FeatureFlag } from '../../common/feature_flags/local_feature_flag_service';
+import { WorkspaceAccountManager } from '../accounts/workspace_account_manager';
+import { TestLocalFeatureFlagService } from '../../common/feature_flags/test_utils/test_local_feature_flag_service';
+import { createFakePartial } from '../../common/test_utils/create_fake_partial';
+import { Account } from '../../common/platform/gitlab_account';
 import { GitLabProjectRepositoryImpl, initializeAllProjects } from './gitlab_project_repository';
 import { SelectedProjectSetting } from './new_project';
 import { SelectedProjectStore } from './selected_project_store';
@@ -15,6 +20,9 @@ jest.mock('./try_to_get_project_from_instance');
 
 describe('gitlab_project_repository', () => {
   let projects: Record<string, string[]> = {};
+  let ffService: TestLocalFeatureFlagService;
+  let workspaceAccountManager: WorkspaceAccountManager;
+  let activeAccount: Account;
 
   const fakeGetProject: typeof tryToGetProjectFromInstance = async (
     credentials,
@@ -34,6 +42,14 @@ describe('gitlab_project_repository', () => {
   };
   beforeEach(() => {
     projects = {};
+    activeAccount = createOAuthAccount();
+    ffService = new TestLocalFeatureFlagService({ [FeatureFlag.SingleAccount]: false });
+    workspaceAccountManager = createFakePartial<WorkspaceAccountManager>({
+      get activeAccount() {
+        return activeAccount;
+      },
+      onChange: jest.fn(),
+    });
   });
   describe('initializeAllProjects', () => {
     const defaultAccount = createTokenAccount('https://gitlab.com', 1, 'abc');
@@ -285,7 +301,7 @@ describe('gitlab_project_repository', () => {
   describe('GitLabProjectRepositoryImpl', () => {
     let repository: GitLabProjectRepositoryImpl;
 
-    beforeEach(async () => {
+    beforeEach(() => {
       const fakeAccountService: Partial<AccountService> = {
         getAllAccounts: () => [createTokenAccount()],
         onDidChange: jest.fn(),
@@ -311,11 +327,18 @@ describe('gitlab_project_repository', () => {
         fakeGitWrapper as GitExtensionWrapper,
         fakeSettingStore as SelectedProjectStore,
       );
-      await repository.init();
     });
 
-    it('initializes projects', () => {
+    it('initializes projects', async () => {
+      await repository.init(ffService, workspaceAccountManager);
       expect(repository.getDefaultAndSelectedProjects()).toHaveLength(1);
+    });
+
+    it('initializes single account with single account FF enabled', async () => {
+      ffService.setFlags({ [FeatureFlag.SingleAccount]: true });
+      await repository.init(ffService, workspaceAccountManager);
+      const [project] = repository.getDefaultAndSelectedProjects();
+      expect(project.account).toBe(activeAccount);
     });
   });
 });
