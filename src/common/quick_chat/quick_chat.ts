@@ -14,7 +14,7 @@ import {
   getLocalFeatureFlagService,
 } from '../feature_flags/local_feature_flag_service';
 import {
-  addCopyButtonsToCodeBlocks,
+  addCopyAndInsertButtonsToCodeBlocks,
   calculateThreadRange,
   COMMENT_CONTROLLER_ID,
   createChatResetComment,
@@ -32,6 +32,7 @@ import {
 } from './utils';
 import {
   COMMAND_COPY_CODE_SNIPPET_FROM_QUICK_CHAT,
+  COMMAND_INSERT_CODE_SNIPPET_FROM_QUICK_CHAT,
   COMMAND_QUICK_CHAT_OPEN_TELEMETRY,
   COMMAND_QUICK_CHAT_MESSAGE_TELEMETRY,
   QUICK_CHAT_OPEN_TRIGGER,
@@ -64,7 +65,7 @@ export class QuickChat {
 
   #chunkBuffer: { [id: number]: string | undefined } = {};
 
-  #markdownPipeline = new MarkdownProcessorPipeline([addCopyButtonsToCodeBlocks]);
+  #markdownPipeline = new MarkdownProcessorPipeline([addCopyAndInsertButtonsToCodeBlocks]);
 
   #disposables: vscode.Disposable[] = [];
 
@@ -258,7 +259,12 @@ export class QuickChat {
   #processFullResponse(content: string) {
     if (!this.#response) return;
 
-    this.#response.isTrusted = { enabledCommands: [COMMAND_COPY_CODE_SNIPPET_FROM_QUICK_CHAT] };
+    this.#response.isTrusted = {
+      enabledCommands: [
+        COMMAND_COPY_CODE_SNIPPET_FROM_QUICK_CHAT,
+        COMMAND_INSERT_CODE_SNIPPET_FROM_QUICK_CHAT,
+      ],
+    };
     this.#response.value = this.#markdownPipeline.process(content);
   }
 

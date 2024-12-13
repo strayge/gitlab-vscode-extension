@@ -1,7 +1,11 @@
 import * as vscode from 'vscode';
 import { GitLabPlatformManager } from '../platform/gitlab_platform';
 import { QuickChat } from '../quick_chat/quick_chat';
-import { COMMAND_COPY_CODE_SNIPPET_FROM_QUICK_CHAT } from '../quick_chat/constants';
+import {
+  COMMAND_COPY_CODE_SNIPPET_FROM_QUICK_CHAT,
+  COMMAND_INSERT_CODE_SNIPPET_FROM_QUICK_CHAT,
+} from '../quick_chat/constants';
+import { insertQuickChatSnippetCommand } from '../quick_chat/utils';
 import { GitLabChatController } from './gitlab_chat_controller';
 import { COMMAND_OPEN_GITLAB_CHAT, openGitLabChat } from './commands/open_gitlab_chat';
 import {
@@ -89,5 +93,9 @@ export const activateChat = async (
       await vscode.env.clipboard.writeText(code);
       await vscode.window.showInformationMessage('Code copied to clipboard!');
     }),
+    vscode.commands.registerCommand(
+      COMMAND_INSERT_CODE_SNIPPET_FROM_QUICK_CHAT,
+      insertQuickChatSnippetCommand,
+    ),
   );
 };

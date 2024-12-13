@@ -1,6 +1,9 @@
 import vscode from 'vscode';
 import { IS_OSX } from '../constants';
-import { COMMAND_COPY_CODE_SNIPPET_FROM_QUICK_CHAT } from './constants';
+import {
+  COMMAND_COPY_CODE_SNIPPET_FROM_QUICK_CHAT,
+  COMMAND_INSERT_CODE_SNIPPET_FROM_QUICK_CHAT,
+} from './constants';
 
 const COMMENT_LOADING_CONTEXT = 'duoCommentLoading';
 export const COMMENT_CONTROLLER_ID = 'duo-quick-chat';
@@ -100,7 +103,7 @@ export class MarkdownProcessorPipeline {
 /**
  * Function to parse the markdown and add "Copy" buttons to code blocks.
  */
-export const addCopyButtonsToCodeBlocks: MarkdownProcessor = markdown => {
+export const addCopyAndInsertButtonsToCodeBlocks: MarkdownProcessor = markdown => {
   // Regular expression to match code blocks in markdown (` ```language \n code... \n``` `)
   const codeBlockRegex = /^\s*```(\w+)?\s*$\n([\s\S]*?)\n^\s*```\s*$/gm;
 
@@ -119,9 +122,10 @@ export const addCopyButtonsToCodeBlocks: MarkdownProcessor = markdown => {
       };
 
       const copyLink = `[**Copy Snippet**](command:${COMMAND_COPY_CODE_SNIPPET_FROM_QUICK_CHAT}?${encodeURIComponent(JSON.stringify(commandArgs))} "Click to copy this code snippet!")`;
+      const insertLink = `[**Insert Snippet**](command:${COMMAND_INSERT_CODE_SNIPPET_FROM_QUICK_CHAT}?${encodeURIComponent(JSON.stringify(commandArgs))} "Click to insert this code snippet!")`;
 
-      // Reconstruct the original code block and prepend the copy link
-      return `\n${copyLink}\n\`\`\`${languageIdentifier}\n${codeContent}\n\`\`\``;
+      // Reconstruct the original code block and prepend the copy and insert links
+      return `\n${copyLink} | ${insertLink}\n\`\`\`${languageIdentifier}\n${codeContent}\n\`\`\``;
     },
   );
 
@@ -166,4 +170,21 @@ export const calculateThreadRange = (
   const newEnd = new vscode.Position(thread.range.end.line + delta, thread.range.end.character);
 
   return new vscode.Range(thread.range.start, newEnd);
+};
+
+export const insertQuickChatSnippetCommand: ({ code }: { code: string }) => void = async ({
+  code,
+}) => {
+  if (code) {
+    const editor = vscode.window.activeTextEditor;
+    if (editor) {
+      const snippet = new vscode.SnippetString(code);
+      await editor.insertSnippet(snippet);
+      await vscode.window.showInformationMessage('Code inserted to editor!');
+    } else {
+      await vscode.window.showWarningMessage(
+        "There's no active editor to insert the snippet into.",
+      );
+    }
+  }
 };
