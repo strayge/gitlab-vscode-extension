@@ -120,6 +120,7 @@ export class RemoteSecurityScansDataProvider
       this.#scanState.lastScan = {
         fileName,
         status: res.status === 200 ? 'success' : 'error',
+        error: res.error,
       };
       this.#updateScanResults(res);
       this.#statusItem.updateState(this.#scanState);

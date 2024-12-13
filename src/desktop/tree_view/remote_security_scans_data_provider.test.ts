@@ -19,7 +19,7 @@ describe('RemoteSecurityScansDataProvider', () => {
     scanEventBus = securityScanEventBus;
   });
 
-  describe('Items are displayed correctly', () => {
+  describe('Scan completed', () => {
     it('show status item on start', async () => {
       await scanDataprovider.refresh();
       const children = await scanDataprovider.getChildren(undefined);
@@ -92,6 +92,34 @@ describe('RemoteSecurityScansDataProvider', () => {
       expect(vulnitem).toBeInstanceOf(FileScanVulnerabilityItem);
       expect((vulnitem as FileScanVulnerabilityItem).label).toBe(
         '[High] Vulnerability description',
+      );
+    });
+  });
+
+  describe('Scan failed', () => {
+    const errorResult: SecurityScanClientResponse = {
+      filePath: './test.js',
+      status: 500,
+      error: 'unknown error',
+      timestamp: 1731552844336,
+    };
+    it('show error status', async () => {
+      scanEventBus.updateScanResults(errorResult);
+      const children = await scanDataprovider.getChildren(undefined);
+      const statusItem = children[0];
+      expect((statusItem as FileScanStatusItem).iconPath).toStrictEqual(
+        new vscode.ThemeIcon('error'),
+      );
+    });
+
+    it('show latest error message', async () => {
+      scanEventBus.updateScanResults(errorResult);
+      const children = await scanDataprovider.getChildren(undefined);
+      const statusItem = children[0] as FileScanStatusItem;
+      expect(statusItem.iconPath).toStrictEqual(new vscode.ThemeIcon('error'));
+      // checking command argument is updated to the latest error
+      expect(statusItem.command?.arguments?.[0]).toEqual(
+        `GitLab Remote Scan (SAST): ${errorResult.error}`,
       );
     });
   });

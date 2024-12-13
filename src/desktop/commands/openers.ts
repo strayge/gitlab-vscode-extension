@@ -181,3 +181,7 @@ export const compareCurrentBranch: ProjectCommand = async projectInRepository =>
     );
   }
 };
+
+export const showErrorMessage = async (message: string) => {
+  await vscode.window.showErrorMessage(message);
+};
