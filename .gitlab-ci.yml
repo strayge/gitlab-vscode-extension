@@ -233,6 +233,7 @@ package-release:
 # Without this task we would only find out packaging errors after tagging a release
 package-test:
   extends: .package
+  needs: []
   artifacts:
     expire_in: 10 days
   except:
