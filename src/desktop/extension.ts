@@ -210,6 +210,7 @@ const registerCommands = (
       }
       await languageServerManager.restartLanguageServer();
     },
+    [PROGRAMMATIC_COMMANDS.SHOW_ERROR_MESSAGE]: openers.showErrorMessage,
   };
 
   Object.keys(commands).forEach(cmd => {

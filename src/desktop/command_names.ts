@@ -74,4 +74,5 @@ export const USER_COMMANDS = {
 */
 export const PROGRAMMATIC_COMMANDS = {
   SHOW_RICH_CONTENT: 'gl.showRichContent',
+  SHOW_ERROR_MESSAGE: 'gl.showErrorMessage',
 };
