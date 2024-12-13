@@ -10,14 +10,18 @@ import {
   getLastCommentContextValue,
   generateThreadLabel,
   provideCompletionItems,
-  addCopyButtonsToCodeBlocks,
+  addCopyAndInsertButtonsToCodeBlocks,
   MarkdownProcessorPipeline,
   createChatResetComment,
   createKeybindingHintDecoration,
   createGutterIconDecoration,
   calculateThreadRange,
+  insertQuickChatSnippetCommand,
 } from './utils';
-import { COMMAND_COPY_CODE_SNIPPET_FROM_QUICK_CHAT } from './constants';
+import {
+  COMMAND_COPY_CODE_SNIPPET_FROM_QUICK_CHAT,
+  COMMAND_INSERT_CODE_SNIPPET_FROM_QUICK_CHAT,
+} from './constants';
 
 describe('Quick Chat Utils', () => {
   beforeEach(() => {
@@ -230,50 +234,63 @@ describe('Quick Chat Utils', () => {
     });
   });
 
-  describe('addCopyButtonsToCodeBlocks', () => {
-    it('adds copy buttons to code blocks', () => {
+  describe('addCopyAndInsertButtonsToCodeBlocks', () => {
+    it(`adds copy and insert buttons to code blocks`, () => {
       const markdown = '```javascript\nconst x = 1;\n```';
-      const result = addCopyButtonsToCodeBlocks(markdown);
+      const result = addCopyAndInsertButtonsToCodeBlocks(markdown);
       expect(result).toContain('```javascript\nconst x = 1;\n```');
       expect(result).toContain(
         `[**Copy Snippet**](command:${COMMAND_COPY_CODE_SNIPPET_FROM_QUICK_CHAT}?`,
+      );
+      expect(result).toContain(
+        `[**Insert Snippet**](command:${COMMAND_INSERT_CODE_SNIPPET_FROM_QUICK_CHAT}?`,
       );
     });
 
     it('handles multiple code blocks', () => {
       const markdown = '```python\nprint("Hello")\n```\nSome text\n```ruby\nputs "World"\n```';
-      const result = addCopyButtonsToCodeBlocks(markdown);
+      const result = addCopyAndInsertButtonsToCodeBlocks(markdown);
       expect(result).toContain('```python\nprint("Hello")\n```');
       expect(result).toContain('```ruby\nputs "World"\n```');
       expect(result.match(/\[\*\*Copy Snippet\*\*\]/g)).toHaveLength(2);
+      expect(result.match(/\[\*\*Insert Snippet\*\*\]/g)).toHaveLength(2);
     });
 
     it('preserves non-code block content', () => {
       const markdown = 'Some text\n```css\nbody { color: red; }\n```\nMore text';
-      const result = addCopyButtonsToCodeBlocks(markdown);
+      const result = addCopyAndInsertButtonsToCodeBlocks(markdown);
       expect(result).toContain('Some text');
       expect(result).toContain('```css\nbody { color: red; }\n```');
       expect(result).toContain('More text');
       expect(result).toContain(
         `[**Copy Snippet**](command:${COMMAND_COPY_CODE_SNIPPET_FROM_QUICK_CHAT}?`,
       );
+      expect(result).toContain(
+        `[**Insert Snippet**](command:${COMMAND_INSERT_CODE_SNIPPET_FROM_QUICK_CHAT}?`,
+      );
     });
 
     it('handles code blocks without language specification', () => {
       const markdown = '```\nconst y = 2;\n```';
-      const result = addCopyButtonsToCodeBlocks(markdown);
+      const result = addCopyAndInsertButtonsToCodeBlocks(markdown);
       expect(result).toContain('```\nconst y = 2;\n```');
       expect(result).toContain(
         `[**Copy Snippet**](command:${COMMAND_COPY_CODE_SNIPPET_FROM_QUICK_CHAT}?`,
+      );
+      expect(result).toContain(
+        `[**Insert Snippet**](command:${COMMAND_INSERT_CODE_SNIPPET_FROM_QUICK_CHAT}?`,
       );
     });
 
     it('encodes command arguments correctly', () => {
       const markdown = '```json\n{"key": "value"}\n```';
-      const result = addCopyButtonsToCodeBlocks(markdown);
+      const result = addCopyAndInsertButtonsToCodeBlocks(markdown);
       const encodedArgs = encodeURIComponent(JSON.stringify({ code: '{"key": "value"}' }));
       expect(result).toContain(
         `command:${COMMAND_COPY_CODE_SNIPPET_FROM_QUICK_CHAT}?${encodedArgs}`,
+      );
+      expect(result).toContain(
+        `command:${COMMAND_INSERT_CODE_SNIPPET_FROM_QUICK_CHAT}?${encodedArgs}`,
       );
     });
   });
@@ -400,6 +417,45 @@ describe('Quick Chat Utils', () => {
 
       const removeLine = calculateThreadRange(thread, createChange(2, ''));
       expect(removeLine?.end.line).toBe(5);
+    });
+  });
+
+  describe('insertQuickChatSnippetCommand', () => {
+    const mockSnippetString = createFakePartial<vscode.SnippetString>({});
+    const mockEditor = createFakePartial<vscode.TextEditor>({
+      insertSnippet: jest.fn(),
+    });
+    const code = 'const x = 1;';
+
+    beforeEach(() => {
+      vscode.window.activeTextEditor = mockEditor;
+    });
+
+    it('inserts the code snippet when an active editor is present', async () => {
+      await insertQuickChatSnippetCommand({ code });
+
+      expect(mockEditor.insertSnippet).toHaveBeenCalledWith(mockSnippetString);
+      expect(vscode.window.showWarningMessage).not.toHaveBeenCalled();
+      expect(vscode.window.showInformationMessage).toHaveBeenCalledWith('Code inserted to editor!');
+    });
+
+    it('shows warning message when there is no active editor', async () => {
+      vscode.window.activeTextEditor = undefined;
+      await insertQuickChatSnippetCommand({ code });
+
+      expect(mockEditor.insertSnippet).not.toHaveBeenCalled();
+      expect(vscode.window.showInformationMessage).not.toHaveBeenCalled();
+      expect(vscode.window.showWarningMessage).toHaveBeenCalledWith(
+        "There's no active editor to insert the snippet into.",
+      );
+    });
+
+    it('does nothing when an invalid code is passed', async () => {
+      await insertQuickChatSnippetCommand({ code: '' });
+
+      expect(mockEditor.insertSnippet).not.toHaveBeenCalled();
+      expect(vscode.window.showWarningMessage).not.toHaveBeenCalled();
+      expect(vscode.window.showInformationMessage).not.toHaveBeenCalled();
     });
   });
 });

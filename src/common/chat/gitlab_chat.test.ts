@@ -2,6 +2,7 @@ import * as vscode from 'vscode';
 import { GitLabPlatformManager } from '../platform/gitlab_platform';
 import { createFakePartial } from '../test_utils/create_fake_partial';
 import { QuickChat } from '../quick_chat/quick_chat';
+import { insertQuickChatSnippetCommand } from '../quick_chat/utils';
 import { activateChat } from './gitlab_chat';
 import { GitLabChatController } from './gitlab_chat_controller';
 import { isDuoChatAvailable } from './utils/chat_availability_utils';
@@ -33,7 +34,9 @@ describe('activateChat', () => {
       .mockReturnValueOnce('command3')
       .mockReturnValueOnce('command4')
       .mockReturnValueOnce('command5')
-      .mockReturnValueOnce('command6');
+      .mockReturnValueOnce('command6')
+      .mockReturnValueOnce('command7')
+      .mockReturnValueOnce('command8');
   });
 
   it('registers view provider', async () => {
@@ -79,11 +82,24 @@ describe('activateChat', () => {
       'gl.newChatConversation',
       expect.any(Function),
     );
+    expect(vscode.commands.registerCommand).toHaveBeenNthCalledWith(
+      7,
+      'gl.copyCodeSnippetFromQuickChat',
+      expect.any(Function),
+    );
+    expect(vscode.commands.registerCommand).toHaveBeenNthCalledWith(
+      8,
+      'gl.insertCodeSnippetFromQuickChat',
+      insertQuickChatSnippetCommand,
+    );
     expect(context.subscriptions[2]).toEqual('command1');
     expect(context.subscriptions[3]).toEqual('command2');
     expect(context.subscriptions[4]).toEqual('command3');
     expect(context.subscriptions[5]).toEqual('command4');
     expect(context.subscriptions[6]).toEqual('command5');
+    expect(context.subscriptions[7]).toEqual('command6');
+    expect(context.subscriptions[8]).toEqual('command7');
+    expect(context.subscriptions[9]).toEqual('command8');
   });
 
   it('listens to the account changes', async () => {
