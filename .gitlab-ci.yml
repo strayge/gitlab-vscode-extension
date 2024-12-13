@@ -58,6 +58,13 @@ no-squash-with-tags:
   script: &npm_ci
     - npm ci --cache "$CI_PROJECT_DIR/.npm" --prefer-offline
 
+package-lock-integrity:
+  stage: test
+  script:
+    - cp package-lock.json package-lock.json.bak
+    - npm install --ignore-scripts
+    - diff package-lock.json package-lock.json.bak || (echo "package-lock.json is out of sync with package.json. Run npm install locally to fix it." && exit 1)
+
 check-docs-markdown:
   stage: test
   needs: []
@@ -100,7 +107,7 @@ check-ci-variables:
     - npm run update-ci-variables
   allow_failure: true # could be caused by changes in gitlab-org/gitlab repo, not related to current branch
   rules:
-    - <<: *if-scheduled-e2e
+    - !!merge <<: *if-scheduled-e2e
       when: never
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
       when: always
@@ -116,7 +123,7 @@ check-icons:
     - ./scripts/check_icons_are_up_to_date.sh
   allow_failure: true # can be caused by changes in https://gitlab.com/gitlab-org/editor-extensions/gitlab-ide-icons
   rules:
-    - <<: *if-scheduled-e2e
+    - !!merge <<: *if-scheduled-e2e
       when: never
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
       when: always
@@ -204,7 +211,7 @@ test-e2e:
       - '**/**/allure-report/*.html'
       - '**/**/json-results/*.json'
   rules:
-    - <<: *if-scheduled-e2e
+    - !!merge <<: *if-scheduled-e2e
       when: always
     - if: '$TEST_GITLAB_TOKEN'
       when: always
@@ -261,9 +268,7 @@ upload-package:
   stage: publish
   image: curlimages/curl:latest
   script:
-    - 'curl --header "JOB-TOKEN: $CI_JOB_TOKEN" --fail
-      --upload-file "dist-desktop/$PACKAGE_NAME"
-      "$CI_API_V4_URL/projects/$CI_PROJECT_ID/packages/generic/dist-desktop/$CI_COMMIT_TAG/$PACKAGE_NAME"'
+    - 'curl --header "JOB-TOKEN: $CI_JOB_TOKEN" --fail --upload-file "dist-desktop/$PACKAGE_NAME" "$CI_API_V4_URL/projects/$CI_PROJECT_ID/packages/generic/dist-desktop/$CI_COMMIT_TAG/$PACKAGE_NAME"'
   only:
     - tags
 
@@ -317,7 +322,7 @@ make-release:
 publish-pre-release::scheduled:
   extends: .publish-pre-release
   rules:
-  - if: '$SCHEDULE_TYPE == "PUBLISH_PRE_RELEASE"' # SCHEDULE_TYPE CI variable is set in the pipeline schedule
+    - if: '$SCHEDULE_TYPE == "PUBLISH_PRE_RELEASE"' # SCHEDULE_TYPE CI variable is set in the pipeline schedule
 
 publish-pre-release::manual:
   extends: .publish-pre-release
