@@ -1,3 +1,18 @@
+# [5.25.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.24.0...v5.25.0) (2024-12-13)
+
+
+### Bug Fixes
+
+* prevent TextDocument onDidOpen if document is not actually open ([e5ce365](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/e5ce365ab4247115415758606ac827487a666273))
+
+
+### Features
+
+* **quick-chat:** Add one-click button to insert code snippet ([171a539](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/171a539cb822fff9b1ceccc212c0c31e5d0f1c3f))
+* show error message popup ([ede779b](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/ede779bed10834ebe4dfd34e5e8ee30b3266013c))
+
+
+
 # [5.24.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.23.2...v5.24.0) (2024-12-12)
 
 
