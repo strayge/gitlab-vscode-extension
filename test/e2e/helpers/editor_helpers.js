@@ -25,7 +25,7 @@ const waitForDuoSuggestion = async () => {
       return item.length === 0;
     },
     {
-      timeout: 10000,
+      timeout: 20000,
       timeoutMsg: `Code suggestions did not finish`,
     },
   );

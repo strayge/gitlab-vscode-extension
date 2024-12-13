@@ -16,6 +16,7 @@ const invokeAuthPrompt = async () => {
   await browser.waitUntil(
     async () => {
       prompt = await workbench.executeCommand('GitLab: Authenticate');
+      await browser.pause(500);
 
       const promptText = await prompt.getTitle();
       return typeof promptText === 'string' && promptText.includes('Select GitLab instance');
@@ -33,6 +34,7 @@ export const selectPatAuthenticationAndOpenTokenInput = async () => {
   await dismissAllNotifications();
 
   const prompt = await invokeAuthPrompt();
+  await prompt.setText('');
   await prompt.selectQuickPick('https://gitlab.com');
 
   await waitForPromptTitleToContain(prompt, 'Select authentication method');

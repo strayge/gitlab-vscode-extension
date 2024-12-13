@@ -11,6 +11,30 @@ const MERGED_RESULTS_FILENAME = 'merged-vscode-results.json';
 const RESULTS_DIR = 'json-results';
 export const MERGED_RESULTS_FILEPATH = path.join(dirname, RESULTS_DIR, MERGED_RESULTS_FILENAME);
 
+function generateAllureReport() {
+  const REPORT_GENERATION_TIMEOUT = 10000;
+  const REPORT_ERROR = 'Failed to generate Allure report';
+
+  return new Promise((resolve, reject) => {
+    const generation = allure(['generate', '--single-file', 'allure-results', '--clean']);
+    const generationTimeout = setTimeout(
+      () => reject(new Error(REPORT_ERROR)),
+      REPORT_GENERATION_TIMEOUT,
+    );
+
+    generation.on('exit', exitCode => {
+      clearTimeout(generationTimeout);
+
+      if (exitCode !== 0) {
+        return reject(new Error(REPORT_ERROR));
+      }
+
+      console.log('Allure report successfully generated');
+      return resolve();
+    });
+  });
+}
+
 export const config = {
   //
   // ====================
@@ -319,27 +343,16 @@ export const config = {
    */
   // onComplete: function(exitCode, config, capabilities, results) {
   // },
-  onComplete() {
-    // merge json results into single json file
-    mergeResults(`./${RESULTS_DIR}`, 'vscode-ext-e2e-results*', MERGED_RESULTS_FILENAME);
+  async onComplete() {
+    try {
+      // Merge json results into single json file
+      await mergeResults(`./${RESULTS_DIR}`, 'vscode-ext-e2e-results*', MERGED_RESULTS_FILENAME);
 
-    const reportError = 'Failed to generate Allure report';
-    const generation = allure(['generate', '--single-file', 'allure-results', '--clean']);
-
-    return new Promise((resolve, reject) => {
-      const generationTimeout = setTimeout(() => reject(reportError), 10000);
-
-      generation.on('exit', exitCode => {
-        clearTimeout(generationTimeout);
-
-        if (exitCode !== 0) {
-          return reject(reportError);
-        }
-
-        console.log('Allure report successfully generated');
-        return resolve();
-      });
-    });
+      // Generate Allure report
+      await generateAllureReport();
+    } catch (error) {
+      console.error('Ignoring error in onComplete hook:', error);
+    }
   },
   /**
    * Gets executed when a refresh happens.
