@@ -616,7 +616,7 @@
     "@snowplow/tracker-core": "4.0.2",
     "cross-fetch": "^4.0.0",
     "dayjs": "^1.11.13",
-    "graphql": "^16.9.0",
+    "graphql": "^16.10.0",
     "graphql-request": "^6.1.0",
     "https-proxy-agent": "^7.0.6",
     "isomorphic-ws": "^5.0.0",
