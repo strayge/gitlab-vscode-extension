@@ -2,7 +2,6 @@ import * as vscode from 'vscode';
 import { DUO_CHAT_WEBVIEW_ID } from '../../constants';
 import { WebviewMessageRegistry } from '../message_handlers/webview_message_registry';
 import { createFakePartial } from '../../test_utils/create_fake_partial';
-import { getWebviewMessageRegistrySingleton } from '../setup_webviews';
 import {
   registerDuoChatHandlers,
   showUserMessage,
@@ -35,7 +34,6 @@ describe('registerDuoChatHandlers', () => {
       registerNotificationHandler: jest.fn(),
     });
 
-    jest.mocked(getWebviewMessageRegistrySingleton).mockReturnValue(mockRegistry);
     registerDuoChatHandlers(mockRegistry);
   });
 

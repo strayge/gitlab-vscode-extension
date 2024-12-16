@@ -38,12 +38,7 @@ import {
   COMMAND_SHOW_VULNS_DETAILS,
   openRemoteSecurityVulnsDetails,
 } from '../security_scans/open_vulns_details';
-import {
-  DEFAULT_WEBVIEW_NOTIFICATION_METHOD,
-  DEFAULT_WEBVIEW_REQUEST_METHOD,
-  handleWebviewNotification,
-  handleWebviewRequest,
-} from '../webview';
+import { WebviewMessageRegistry } from '../webview';
 import { WebviewManager } from '../webview/webview_manager';
 import { LanguageClientFactory } from './client_factory';
 import { getClientContext } from './get_client_context';
@@ -61,16 +56,20 @@ export class LanguageServerManager implements WebviewManager {
 
   #clientFactory: LanguageClientFactory;
 
+  #webviewMessageRegistry: WebviewMessageRegistry;
+
   #subscriptions: vscode.Disposable[] = [];
 
   constructor(
     context: vscode.ExtensionContext,
     clientFactory: LanguageClientFactory,
     dependencyContainer: DependencyContainer,
+    webviewMessageRegistry: WebviewMessageRegistry,
   ) {
     this.#context = context;
     this.#clientFactory = clientFactory;
     this.#dependencyContainer = dependencyContainer;
+    this.#webviewMessageRegistry = webviewMessageRegistry;
   }
 
   async startLanguageServer() {
@@ -113,6 +112,7 @@ export class LanguageServerManager implements WebviewManager {
       stateManager,
       gitLabTelemetryEnvironment,
       this.#dependencyContainer.lsGitProvider,
+      this.#webviewMessageRegistry,
     );
 
     await this.#wrapper.initAndStart();
@@ -207,17 +207,6 @@ export class LanguageServerManager implements WebviewManager {
       type: 'setInitialState',
       payload: initialState,
     });
-  }
-
-  registerWebviewNotificationHandlers() {
-    if (!this.#client) {
-      throw new Error(
-        'Language Server client is not initialized. Cannot add webview notification handlers',
-      );
-    }
-
-    this.#client.onRequest(DEFAULT_WEBVIEW_REQUEST_METHOD, handleWebviewRequest());
-    this.#client.onNotification(DEFAULT_WEBVIEW_NOTIFICATION_METHOD, handleWebviewNotification());
   }
 
   async restartLanguageServer() {

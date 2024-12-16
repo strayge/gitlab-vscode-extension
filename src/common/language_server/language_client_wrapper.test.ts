@@ -25,6 +25,7 @@ import {
   LocalFeatureFlagService,
 } from '../feature_flags/local_feature_flag_service';
 import { LSGitProvider } from '../git/ls_git_provider';
+import { WebviewMessageRegistry } from '../webview';
 import { LanguageClientWrapper } from './language_client_wrapper';
 
 jest.mock('../code_suggestions/gitlab_platform_manager_for_code_suggestions');
@@ -45,6 +46,8 @@ describe('LanguageClientWrapper', () => {
   let stateManager: CodeSuggestionsStateManager;
 
   let lsGitProvider: LSGitProvider;
+
+  let webviewMessageRegistry: WebviewMessageRegistry;
 
   beforeEach(() => {
     const gitLabPlatform: GitLabPlatformForAccount = gitlabPlatformForAccount;
@@ -67,6 +70,8 @@ describe('LanguageClientWrapper', () => {
     jest
       .mocked(getLocalFeatureFlagService)
       .mockReturnValue(createFakePartial<LocalFeatureFlagService>({ isEnabled: () => true }));
+
+    webviewMessageRegistry = createFakePartial<WebviewMessageRegistry>({});
   });
 
   describe('initAndStart', () => {
@@ -77,6 +82,7 @@ describe('LanguageClientWrapper', () => {
         stateManager,
         gitLabTelemetryEnvironment,
         lsGitProvider,
+        webviewMessageRegistry,
       );
 
       await wrapper.initAndStart();
@@ -132,6 +138,7 @@ describe('LanguageClientWrapper', () => {
         stateManager,
         gitLabTelemetryEnvironment,
         lsGitProvider,
+        webviewMessageRegistry,
       );
 
       await wrapper.initAndStart();
@@ -149,6 +156,7 @@ describe('LanguageClientWrapper', () => {
             stateManager,
             gitLabTelemetryEnvironment,
             lsGitProvider,
+            webviewMessageRegistry,
           );
 
           await wrapper.initAndStart();
@@ -229,6 +237,7 @@ describe('LanguageClientWrapper', () => {
             stateManager,
             gitLabTelemetryEnvironment,
             lsGitProvider,
+            webviewMessageRegistry,
           );
 
           await wrapper.initAndStart();
@@ -253,6 +262,7 @@ describe('LanguageClientWrapper', () => {
             stateManager,
             gitLabTelemetryEnvironment,
             lsGitProvider,
+            webviewMessageRegistry,
           );
 
           await wrapper.initAndStart();
@@ -270,6 +280,7 @@ describe('LanguageClientWrapper', () => {
             stateManager,
             gitLabTelemetryEnvironment,
             lsGitProvider,
+            webviewMessageRegistry,
           );
 
           await wrapper.initAndStart();
@@ -301,6 +312,7 @@ describe('LanguageClientWrapper', () => {
             stateManager,
             gitLabTelemetryEnvironment,
             lsGitProvider,
+            webviewMessageRegistry,
           );
 
           await wrapper.initAndStart();
@@ -329,6 +341,7 @@ describe('LanguageClientWrapper', () => {
           stateManager,
           gitLabTelemetryEnvironment,
           lsGitProvider,
+          webviewMessageRegistry,
         );
 
         await wrapper.initAndStart();
@@ -366,6 +379,7 @@ describe('LanguageClientWrapper', () => {
           stateManager,
           gitLabTelemetryEnvironment,
           lsGitProvider,
+          webviewMessageRegistry,
         );
 
         await wrapper.initAndStart();
@@ -390,6 +404,7 @@ describe('LanguageClientWrapper', () => {
         stateManager,
         gitLabTelemetryEnvironment,
         lsGitProvider,
+        webviewMessageRegistry,
       );
 
       // this is important step, we reference the function WITHOUT it's class instance
@@ -426,6 +441,7 @@ describe('LanguageClientWrapper', () => {
         stateManager,
         gitLabTelemetryEnvironment,
         lsGitProvider,
+        webviewMessageRegistry,
       );
       await wrapper.initAndStart();
     });
@@ -453,6 +469,7 @@ describe('LanguageClientWrapper', () => {
         stateManager,
         gitLabTelemetryEnvironment,
         lsGitProvider,
+        webviewMessageRegistry,
       );
       await subject.initAndStart();
 
@@ -545,6 +562,7 @@ describe('LanguageClientWrapper', () => {
         stateManager,
         gitLabTelemetryEnvironment,
         lsGitProvider,
+        webviewMessageRegistry,
       );
       await wrapper.initAndStart();
     });

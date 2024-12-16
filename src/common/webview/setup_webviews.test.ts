@@ -4,7 +4,8 @@ import {
   DUO_WORKFLOW_WEBVIEW_ID,
   SECURITY_VULNS_WEBVIEW_ID,
 } from '../constants';
-import { getWebviewMessageRegistrySingleton, setupWebviews } from './setup_webviews';
+import { createFakePartial } from '../test_utils/create_fake_partial';
+import { setupWebviews } from './setup_webviews';
 import { LsWebviewController } from './ls_webview_controller';
 import { getWebviewContent } from './get_ls_webview_content';
 import { applyMiddleware } from './middleware';
@@ -40,15 +41,16 @@ describe('setupWebviews', () => {
   let webviewManager: WebviewManager;
   let webview: vscode.Webview;
   let panel: vscode.WebviewPanel;
+  let webviewMessageRegistry: WebviewMessageRegistry;
 
   beforeEach(() => {
     jest.clearAllMocks();
+    webviewMessageRegistry = createFakePartial<WebviewMessageRegistry>({});
 
     webviewManager = {
       getWebviewInfos: jest.fn().mockResolvedValue([]),
       publishWebviewTheme: jest.fn(),
       setDuoWorkflowInitialState: jest.fn(),
-      registerWebviewNotificationHandlers: jest.fn(),
     };
 
     webview = {} as vscode.Webview;
@@ -68,7 +70,7 @@ describe('setupWebviews', () => {
         },
       ]);
 
-      const disposable = await setupWebviews(webviewManager);
+      const disposable = await setupWebviews(webviewManager, webviewMessageRegistry);
 
       expect(vscode.window.registerWebviewViewProvider).toHaveBeenCalledTimes(1);
       expect(vscode.commands.registerCommand).toHaveBeenCalledTimes(1);
@@ -85,7 +87,7 @@ describe('setupWebviews', () => {
         },
       ]);
 
-      await setupWebviews(webviewManager);
+      await setupWebviews(webviewManager, webviewMessageRegistry);
 
       expect(vscode.commands.registerCommand).toHaveBeenCalledWith(
         'gl.webview.duo-chat-v2.show',
@@ -105,7 +107,7 @@ describe('setupWebviews', () => {
     beforeEach(async () => {
       webviewManager.getWebviewInfos = jest.fn().mockResolvedValue([editorWebviewInfo]);
 
-      await setupWebviews(webviewManager);
+      await setupWebviews(webviewManager, webviewMessageRegistry);
 
       const [, handler] = jest.mocked(vscode.commands.registerCommand).mock.calls[0];
       showCommandHandler = handler;
@@ -114,7 +116,7 @@ describe('setupWebviews', () => {
     it('should register the correct command', async () => {
       webviewManager.getWebviewInfos = jest.fn().mockResolvedValue([editorWebviewInfo]);
 
-      const disposable = await setupWebviews(webviewManager);
+      const disposable = await setupWebviews(webviewManager, webviewMessageRegistry);
 
       expect(vscode.commands.registerCommand).toHaveBeenCalledWith(
         `gl.webview.${DUO_WORKFLOW_WEBVIEW_ID}.show`,
@@ -167,7 +169,7 @@ describe('setupWebviews', () => {
     });
 
     it('should return a disposable', async () => {
-      const result = await setupWebviews(webviewManager);
+      const result = await setupWebviews(webviewManager, webviewMessageRegistry);
 
       expect(result).toBeInstanceOf(vscode.Disposable);
     });
@@ -187,7 +189,7 @@ describe('setupWebviews', () => {
       },
     ]);
 
-    const disposable = await setupWebviews(webviewManager);
+    const disposable = await setupWebviews(webviewManager, webviewMessageRegistry);
 
     expect(vscode.commands.registerCommand).toHaveBeenCalledTimes(2);
     expect(jest.mocked(vscode.commands.registerCommand).mock.calls).toEqual([
@@ -214,7 +216,7 @@ describe('setupWebviews', () => {
   it('should handle empty webview infos', async () => {
     webviewManager.getWebviewInfos = jest.fn().mockResolvedValue([]);
 
-    const disposable = await setupWebviews(webviewManager);
+    const disposable = await setupWebviews(webviewManager, webviewMessageRegistry);
 
     expect(vscode.window.registerWebviewViewProvider).not.toHaveBeenCalled();
     expect(vscode.commands.registerCommand).not.toHaveBeenCalled();
@@ -230,7 +232,7 @@ describe('setupWebviews', () => {
         uris: ['https://example.com/security-vuln-details'],
       },
     ]);
-    await setupWebviews(webviewManager);
+    await setupWebviews(webviewManager, webviewMessageRegistry);
     const showCommandHandler = (vscode.commands.registerCommand as jest.Mock).mock.calls[0][1];
     await showCommandHandler();
     expect(vscode.window.createWebviewPanel).toHaveBeenCalledWith(
@@ -259,7 +261,7 @@ describe('setupWebviews', () => {
       },
     ]);
 
-    await setupWebviews(webviewManager);
+    await setupWebviews(webviewManager, webviewMessageRegistry);
 
     const showCommandHandler = (vscode.commands.registerCommand as jest.Mock).mock.calls[0][1];
     await showCommandHandler();
@@ -278,21 +280,12 @@ describe('setupWebviews', () => {
 
   describe('should setup webview message handlers', () => {
     beforeEach(async () => {
-      await setupWebviews(webviewManager);
-    });
-
-    it('should create webview message registry', () => {
-      expect(getWebviewMessageRegistrySingleton()).toBeInstanceOf(WebviewMessageRegistry);
-    });
-
-    it('should register generic webview notitication handlers ', () => {
-      expect(webviewManager.registerWebviewNotificationHandlers).toHaveBeenCalled();
+      await setupWebviews(webviewManager, webviewMessageRegistry);
     });
 
     describe('should register feature-specific handlers', () => {
       it('should register Duo chat messages in the registry', () => {
-        const registry = getWebviewMessageRegistrySingleton();
-        expect(registerDuoChatHandlers).toHaveBeenCalledWith(registry);
+        expect(registerDuoChatHandlers).toHaveBeenCalledWith(webviewMessageRegistry);
       });
     });
   });
