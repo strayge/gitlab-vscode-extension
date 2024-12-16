@@ -15,7 +15,7 @@ import { activateCommon } from '../common/main';
 import { wrapCommandWithCatch } from '../common/utils/wrap_command_with_catch';
 import { LanguageServerManager } from '../common/language_server/language_server_manager';
 import { CodeSuggestions } from '../common/code_suggestions/code_suggestions';
-import { setupWebviews } from '../common/webview';
+import { setupWebviews, WebviewMessageRegistry } from '../common/webview';
 import { runExtensionConfigurationMigrations } from '../common/utils/extension_configuration_migrations/migrations';
 import { DefaultAIContextManager } from '../common/chat/ai_context_manager';
 import { runDuoWorkflowCommand } from './workflow/commands';
@@ -332,13 +332,15 @@ export const activate = async (context: vscode.ExtensionContext) => {
   let languageServerManager: LanguageServerManager | undefined;
 
   if (getLocalFeatureFlagService().isEnabled(FeatureFlag.LanguageServer)) {
+    const webviewMessageRegistry = new WebviewMessageRegistry();
     languageServerManager = new LanguageServerManager(
       context,
       desktopLanguageClientFactory,
       dependencyContainer,
+      webviewMessageRegistry,
     );
     await languageServerManager.startLanguageServer();
-    context.subscriptions.push(await setupWebviews(languageServerManager));
+    context.subscriptions.push(await setupWebviews(languageServerManager, webviewMessageRegistry));
   } else {
     const codeSuggestions = new CodeSuggestions(context, dependencyContainer.gitLabPlatformManager);
     await codeSuggestions.init();

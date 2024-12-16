@@ -1,10 +1,9 @@
 import { log } from '../../log';
-import { getWebviewMessageRegistrySingleton } from '../setup_webviews';
 import { WebviewMessageRegistry } from './webview_message_registry';
 import { isWebviewMessage } from './webview_message';
 
 export const handleWebviewRequest =
-  (handlerRegistry: WebviewMessageRegistry = getWebviewMessageRegistrySingleton()) =>
+  (handlerRegistry: WebviewMessageRegistry) =>
   async (message: unknown): Promise<unknown> => {
     if (!isWebviewMessage(message)) {
       log.debug(`Received invalid request message: ${JSON.stringify(message)}`);

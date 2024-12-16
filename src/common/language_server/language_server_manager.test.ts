@@ -23,7 +23,7 @@ import {
   COMMAND_QUICK_CHAT_MESSAGE_TELEMETRY,
   COMMAND_QUICK_CHAT_OPEN_TELEMETRY,
 } from '../quick_chat/constants';
-import { DEFAULT_WEBVIEW_REQUEST_METHOD, DEFAULT_WEBVIEW_NOTIFICATION_METHOD } from '../webview';
+import { WebviewMessageRegistry } from '../webview';
 import { LanguageClientWrapper } from './language_client_wrapper';
 import { LanguageServerManager } from './language_server_manager';
 import { LanguageClientFactory } from './client_factory';
@@ -46,6 +46,7 @@ describe('LanguageServerManager', () => {
   let stateManager: CodeSuggestionsStateManager;
   let context: vscode.ExtensionContext;
   let languageServerManager: LanguageServerManager;
+  let webviewMessageRegistry: WebviewMessageRegistry;
   const triggerActiveTextEditorChange = createActiveTextEditorChangeTrigger();
 
   beforeEach(async () => {
@@ -101,10 +102,12 @@ describe('LanguageServerManager', () => {
     context = createExtensionContext();
     jest.mocked(CodeSuggestionsStateManager).mockReturnValue(stateManager);
 
+    webviewMessageRegistry = createFakePartial<WebviewMessageRegistry>({});
     languageServerManager = new LanguageServerManager(
       context,
       languageClientFactory,
       dependencyContainer,
+      webviewMessageRegistry,
     );
     await languageServerManager.startLanguageServer();
   });
@@ -230,24 +233,11 @@ describe('LanguageServerManager', () => {
         context,
         languageClientFactory,
         dependencyContainer,
+        webviewMessageRegistry,
       );
 
       await expect(() => uninitializedManager.publishWebviewTheme(theme)).toThrow(
         'Language Server client is not initialized. Cannot publish webview theme.',
-      );
-    });
-  });
-
-  describe('registerWebviewNotificationHandlers', () => {
-    it('subscribes for generic request and notification messages from the webviews', async () => {
-      await languageServerManager.registerWebviewNotificationHandlers();
-      expect(client.onRequest).toHaveBeenCalledWith(
-        DEFAULT_WEBVIEW_REQUEST_METHOD,
-        expect.any(Function),
-      );
-      expect(client.onNotification).toHaveBeenCalledWith(
-        DEFAULT_WEBVIEW_NOTIFICATION_METHOD,
-        expect.any(Function),
       );
     });
   });
@@ -292,6 +282,7 @@ describe('LanguageServerManager', () => {
         context,
         languageClientFactory,
         dependencyContainer,
+        webviewMessageRegistry,
       );
     });
 

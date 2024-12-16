@@ -11,10 +11,9 @@ import { createThemeHandlerMiddleware } from './theme/create_theme_handler_middl
 import { createInitialStateMiddleware } from './theme/create_initial_state_middleware';
 import { getWebviewContent } from './get_ls_webview_content';
 import { applyMiddleware } from './middleware';
-import { WebviewMessageRegistry } from './message_handlers/webview_message_registry';
 import { registerDuoChatHandlers } from './duo_chat/duo_chat_handlers';
 import { WebviewManager } from './webview_manager';
-import { WebviewNotificationHandlersRegistrar } from './message_handlers/types';
+import { WebviewMessageRegistry } from './message_handlers';
 
 // webviews that show in the VS Code panels, sidebar or other custom views (like activity bar)
 const PANEL_WEBVIEW_IDS = [DUO_CHAT_WEBVIEW_ID];
@@ -104,22 +103,10 @@ const setupPanelWebview = async (
   return new vscode.Disposable(() => disposables.forEach(x => x.dispose()));
 };
 
-let webviewMessageRegistry: WebviewMessageRegistry;
-
-export const setWebviewMessageRegistrySingleton = (registry: WebviewMessageRegistry) => {
-  webviewMessageRegistry = registry;
-};
-
-const registerWebviewMessageHandlers = (registrar: WebviewNotificationHandlersRegistrar) => {
-  const registry = new WebviewMessageRegistry();
-  setWebviewMessageRegistrySingleton(registry);
-
-  registrar.registerWebviewNotificationHandlers();
-
-  registerDuoChatHandlers(registry);
-};
-
-export const setupWebviews = async (webviewManager: WebviewManager): Promise<vscode.Disposable> => {
+export const setupWebviews = async (
+  webviewManager: WebviewManager,
+  webviewMessageRegistry: WebviewMessageRegistry,
+): Promise<vscode.Disposable> => {
   const allInfos = await webviewManager.getWebviewInfos();
   const panelWebviewInfos = allInfos.filter(i => PANEL_WEBVIEW_IDS.includes(i.id));
   const editorWebviewInfos = allInfos.filter(i => EDITOR_WEBVIEW_IDS.includes(i.id));
@@ -128,15 +115,7 @@ export const setupWebviews = async (webviewManager: WebviewManager): Promise<vsc
     ...editorWebviewInfos.map(webviewInfo => setupEditorWebview(webviewInfo, webviewManager)),
   ]);
 
-  registerWebviewMessageHandlers(webviewManager);
+  registerDuoChatHandlers(webviewMessageRegistry);
 
   return new vscode.Disposable(() => disposables.forEach(x => x.dispose()));
-};
-
-/* @deprecated Try to pass in the WebviewMessageRegistry in the constructor rather than using this singleton */
-export const getWebviewMessageRegistrySingleton = () => {
-  if (!webviewMessageRegistry)
-    throw new Error('Webview message registry has not been initialized.');
-
-  return webviewMessageRegistry;
 };

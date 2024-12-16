@@ -1,5 +1,4 @@
 import { log } from '../../log';
-import { getWebviewMessageRegistrySingleton } from '../setup_webviews';
 import { createFakePartial } from '../../test_utils/create_fake_partial';
 import { WebviewMessageRegistry } from './webview_message_registry';
 import { isWebviewMessage } from './webview_message';
@@ -20,7 +19,6 @@ describe('handleWebviewNotification', () => {
       handleNotification: jest.fn(),
     });
 
-    jest.mocked(getWebviewMessageRegistrySingleton).mockReturnValue(mockRegistry);
     jest.clearAllMocks();
   });
 

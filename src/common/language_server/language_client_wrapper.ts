@@ -35,6 +35,13 @@ import { QUICK_CHAT_OPEN_TRIGGER } from '../quick_chat/constants';
 import { LSGitProvider } from '../git/ls_git_provider';
 import { FeatureFlag } from '../feature_flags/constants';
 import { getLocalFeatureFlagService } from '../feature_flags/local_feature_flag_service';
+import {
+  DEFAULT_WEBVIEW_NOTIFICATION_METHOD,
+  DEFAULT_WEBVIEW_REQUEST_METHOD,
+  handleWebviewNotification,
+  handleWebviewRequest,
+  WebviewMessageRegistry,
+} from '../webview';
 
 export class LanguageClientWrapper {
   #client: BaseLanguageClient;
@@ -49,18 +56,22 @@ export class LanguageClientWrapper {
 
   #subscriptions: vscode.Disposable[] = [];
 
+  #webviewMessageRegistry: WebviewMessageRegistry;
+
   constructor(
     client: BaseLanguageClient,
     suggestionsManager: GitLabPlatformManagerForCodeSuggestions,
     stateManager: CodeSuggestionsStateManager,
     telemetryEnvironment: GitLabTelemetryEnvironment,
     lsGitProvider: LSGitProvider,
+    webviewMessageRegistry: WebviewMessageRegistry,
   ) {
     this.#client = client;
     this.#suggestionsManager = suggestionsManager;
     this.#stateManager = stateManager;
     this.#telemetryEnvironment = telemetryEnvironment;
     this.#lsGitProvider = lsGitProvider;
+    this.#webviewMessageRegistry = webviewMessageRegistry;
   }
 
   async initAndStart() {
@@ -94,6 +105,14 @@ export class LanguageClientWrapper {
       log.debug(`Received git diff request: ${JSON.stringify(params)}`);
       return this.#handleGitDiffRequest(params);
     });
+    this.#client.onRequest(
+      DEFAULT_WEBVIEW_REQUEST_METHOD,
+      handleWebviewRequest(this.#webviewMessageRegistry),
+    );
+    this.#client.onNotification(
+      DEFAULT_WEBVIEW_NOTIFICATION_METHOD,
+      handleWebviewNotification(this.#webviewMessageRegistry),
+    );
 
     await this.#client.start();
     this.#subscriptions.push({ dispose: () => this.#client.stop() });

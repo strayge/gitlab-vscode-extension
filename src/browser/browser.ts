@@ -7,7 +7,7 @@ import {
 } from '../common/feature_flags/local_feature_flag_service';
 import { LanguageServerManager } from '../common/language_server/language_server_manager';
 import { CodeSuggestions } from '../common/code_suggestions/code_suggestions';
-import { setupWebviews } from '../common/webview';
+import { setupWebviews, WebviewMessageRegistry } from '../common/webview';
 import { WEB_IDE_EXTENSION_ID, WebIDEExtension } from '../common/platform/web_ide';
 import { runExtensionConfigurationMigrations } from '../common/utils/extension_configuration_migrations/migrations';
 import { AIContextManagerWebIde } from '../common/chat/ai_context_manager_web_ide';
@@ -37,13 +37,15 @@ export const activate = async (context: vscode.ExtensionContext) => {
   await activateCommon(context, dependencyContainer, outputChannel, aiContextManager);
 
   if (getLocalFeatureFlagService().isEnabled(FeatureFlag.LanguageServerWebIDE)) {
+    const webviewMessageRegistry = new WebviewMessageRegistry();
     const manager = new LanguageServerManager(
       context,
       browserLanguageClientFactory,
       dependencyContainer,
+      webviewMessageRegistry,
     );
     await manager.startLanguageServer();
-    context.subscriptions.push(await setupWebviews(manager));
+    context.subscriptions.push(await setupWebviews(manager, webviewMessageRegistry));
   } else {
     const codeSuggestions = new CodeSuggestions(context, dependencyContainer.gitLabPlatformManager);
     await codeSuggestions.init();
