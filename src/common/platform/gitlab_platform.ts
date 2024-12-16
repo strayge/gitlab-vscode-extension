@@ -66,5 +66,6 @@ export interface GitLabPlatformManager {
   /**
    * Returns GitLabPlatformForAccount if there is a SaaS account added. Otherwise returns undefined.
    */
+  // FIXME remove this unused method
   getForSaaSAccount(): Promise<GitLabPlatformForAccount | undefined>;
 }

@@ -149,6 +149,7 @@ export class AccountService {
   /**
    * @returns The first SaaS account registered
    */
+  // FIXME: this is not used
   getSaaSAccount(): Account | undefined {
     // Retrieve SaaS instance URL from GITLAB_WORKFLOW_INSTANCE_URL for development
     return this.getOneAccountForInstance(

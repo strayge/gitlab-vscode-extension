@@ -18,7 +18,12 @@ export function isEnabled(feature: FeatureFlag): boolean {
   return typeof configurationValue === 'boolean' ? configurationValue : defaultValue;
 }
 
-export class LocalFeatureFlagService implements vscode.Disposable {
+export interface LocalFeatureFlagService {
+  onChange: vscode.Event<AllFeatureFlags>;
+  isEnabled(flag: FeatureFlag): boolean;
+}
+
+export class DefaultLocalFeatureFlagService implements LocalFeatureFlagService, vscode.Disposable {
   readonly #disposables: vscode.Disposable[] = [];
 
   readonly #onChangeEmitter = diffEmitter(new vscode.EventEmitter<AllFeatureFlags>());
@@ -60,8 +65,8 @@ export class LocalFeatureFlagService implements vscode.Disposable {
   }
 }
 
-const service = new LocalFeatureFlagService();
+const service = new DefaultLocalFeatureFlagService();
 
-export const getLocalFeatureFlagService = () => {
+export const getLocalFeatureFlagService = (): LocalFeatureFlagService => {
   return service;
 };

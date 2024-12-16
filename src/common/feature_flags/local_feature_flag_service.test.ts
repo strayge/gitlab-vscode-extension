@@ -10,6 +10,7 @@ import {
   isEnabled,
   FeatureFlag,
   FEATURE_FLAGS_DEFAULT_VALUES,
+  DefaultLocalFeatureFlagService,
 } from './local_feature_flag_service';
 
 jest.mock('../utils/extension_configuration');
@@ -53,7 +54,7 @@ describe('LocalFeatureFlagService', () => {
   beforeEach(() => {
     mockExtensionConfiguration();
 
-    featureFlagService = new LocalFeatureFlagService();
+    featureFlagService = new DefaultLocalFeatureFlagService();
   });
 
   describe('isEnabled', () => {
@@ -81,7 +82,7 @@ describe('LocalFeatureFlagService', () => {
       mockExtensionConfiguration({ [FeatureFlag.TestFlag]: true });
       jest.mocked(vscode.workspace.onDidChangeConfiguration).mockClear();
       jest.mocked(vscode.commands.executeCommand).mockClear();
-      featureFlagService = new LocalFeatureFlagService();
+      featureFlagService = new DefaultLocalFeatureFlagService();
     });
 
     it('sets context in the constructor', () => {

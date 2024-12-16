@@ -355,7 +355,7 @@ export const activate = async (context: vscode.ExtensionContext) => {
       vscode.commands.executeCommand(USER_COMMANDS.VALIDATE_ACCOUNTS, true),
       setSidebarViewState(SidebarViewState.ListView),
       gitExtensionWrapper.init(),
-      gitlabProjectRepository.init(),
+      gitlabProjectRepository.init(getLocalFeatureFlagService(), getWorkspaceAccountManager()),
       currentBranchRefresher.refresh(),
       pendingWebviewController.init(context),
       securityFindingWebviewController.init(context),

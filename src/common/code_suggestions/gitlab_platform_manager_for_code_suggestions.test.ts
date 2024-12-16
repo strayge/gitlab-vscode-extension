@@ -11,14 +11,21 @@ import {
   setDuoCodeSuggestionsConfiguration,
 } from '../utils/extension_configuration';
 import { createFakePartial } from '../test_utils/create_fake_partial';
+import { TestLocalFeatureFlagService } from '../feature_flags/test_utils/test_local_feature_flag_service';
+import {
+  getLocalFeatureFlagService,
+  FeatureFlag,
+} from '../feature_flags/local_feature_flag_service';
 import { GqlCurrentUser } from './api/get_code_suggestions_support';
 import { GitLabPlatformManagerForCodeSuggestions } from './gitlab_platform_manager_for_code_suggestions';
 
+jest.mock('../feature_flags/local_feature_flag_service');
 jest.mock('../utils/extension_configuration');
 
 describe('code_suggestions/GitLabPlatformForCodeSuggestions', () => {
   let platformManagerForCodeSuggestions: GitLabPlatformManagerForCodeSuggestions;
   let gitlabPlatformManager: GitLabPlatformManager;
+  let ffService: TestLocalFeatureFlagService;
 
   const buildGitLabPlatformForAccount = (useAccount: Account): GitLabPlatformForAccount => ({
     ...gitlabPlatformForAccount,
@@ -33,6 +40,8 @@ describe('code_suggestions/GitLabPlatformForCodeSuggestions', () => {
   });
 
   beforeEach(() => {
+    ffService = new TestLocalFeatureFlagService({ [FeatureFlag.SingleAccount]: false });
+    jest.mocked(getLocalFeatureFlagService).mockReturnValue(ffService);
     gitlabPlatformManager = createFakePartial<GitLabPlatformManager>({
       getForActiveProject: jest.fn(),
       getForActiveAccount: jest.fn(),
@@ -54,6 +63,26 @@ describe('code_suggestions/GitLabPlatformForCodeSuggestions', () => {
 
   afterEach(() => {
     jest.clearAllMocks();
+  });
+
+  describe('with single account FF enabled', () => {
+    beforeEach(() => {
+      ffService.setFlags({ [FeatureFlag.SingleAccount]: true });
+    });
+
+    it('returns the same platform as the platform manager', async () => {
+      const firstGitlabPlatformForAccount = buildGitLabPlatformForAccount({
+        ...account,
+        username: 'first-account',
+      });
+      jest
+        .mocked(gitlabPlatformManager.getForActiveAccount)
+        .mockResolvedValue(firstGitlabPlatformForAccount);
+
+      const platform = await platformManagerForCodeSuggestions.getGitLabPlatform();
+
+      expect(platform).toBe(firstGitlabPlatformForAccount);
+    });
   });
 
   describe('when an active project is available', () => {

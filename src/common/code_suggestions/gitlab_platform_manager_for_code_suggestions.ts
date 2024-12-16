@@ -8,6 +8,10 @@ import {
   getDuoCodeSuggestionsConfiguration,
   setDuoCodeSuggestionsConfiguration,
 } from '../utils/extension_configuration';
+import {
+  FeatureFlag,
+  getLocalFeatureFlagService,
+} from '../feature_flags/local_feature_flag_service';
 import { getCodeSuggestionsSupport } from './api/get_code_suggestions_support';
 import { diffEmitter } from './diff_emitter';
 
@@ -64,6 +68,11 @@ export class GitLabPlatformManagerForCodeSuggestions {
    * - Otherwise, it returns undefined
    */
   async getGitLabPlatform(): Promise<GitLabPlatform | undefined> {
+    // TODO(single-account): use the platform manager directly, delete the whole gitlab_platform_manager_for_code_suggestions.ts
+    if (getLocalFeatureFlagService().isEnabled(FeatureFlag.SingleAccount)) {
+      return this.#platformManager.getForActiveAccount(false);
+    }
+
     const projectPlatform = await this.#platformManager.getForActiveProject(false);
     const { preferredAccount } = getDuoCodeSuggestionsConfiguration();
 

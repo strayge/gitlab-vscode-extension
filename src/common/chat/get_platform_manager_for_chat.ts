@@ -1,3 +1,7 @@
+import {
+  FeatureFlag,
+  getLocalFeatureFlagService,
+} from '../feature_flags/local_feature_flag_service';
 import { GitLabPlatformManager, GitLabPlatformForAccount } from '../platform/gitlab_platform';
 import { getChatSupport } from './api/get_chat_support';
 
@@ -34,6 +38,11 @@ export class GitLabPlatformManagerForChat {
    * - It returns undefined if there are no accounts linked
    */
   async getGitLabPlatform(): Promise<GitLabPlatformForAccount | undefined> {
+    if (getLocalFeatureFlagService().isEnabled(FeatureFlag.SingleAccount)) {
+      return this.#platformManager.getForActiveAccount(false);
+    }
+
+    // TODO(single-account): remove this whole class and use the helper methods (getProjectGqlId and getGitLabEnvironment to classes that use it)
     const platforms = await this.#platformManager.getForAllAccounts();
 
     if (!platforms.length) {
