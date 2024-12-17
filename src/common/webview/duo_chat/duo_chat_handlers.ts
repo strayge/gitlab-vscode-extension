@@ -3,6 +3,7 @@ import { log } from '../../log';
 import { DUO_CHAT_WEBVIEW_ID } from '../../constants';
 import { getActiveFileContext } from '../../chat/gitlab_chat_file_context';
 import { WebviewMessageRegistry } from '../message_handlers/webview_message_registry';
+import { insertCodeSnippet as insertCodeSnippetFn } from '../../chat/insert_code_snippet';
 
 interface InsertSnippetParams {
   snippet: string;
@@ -11,14 +12,7 @@ interface InsertSnippetParams {
 export const insertCodeSnippet = async (params: InsertSnippetParams | unknown) => {
   const { snippet } = params as InsertSnippetParams;
   if (snippet) {
-    if (!vscode.window.activeTextEditor) {
-      await vscode.window.showWarningMessage(
-        "There's no active editor to insert the snippet into.",
-      );
-      return;
-    }
-
-    await vscode.window.activeTextEditor.insertSnippet(new vscode.SnippetString(snippet));
+    await insertCodeSnippetFn(snippet);
   }
 };
 
