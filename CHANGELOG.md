@@ -1,3 +1,13 @@
+## [5.25.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.25.0...v5.25.1) (2024-12-17)
+
+
+### Bug Fixes
+
+* duo chat insert code snippet variable replacements ([4dcdc21](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/4dcdc21a6f935da85e88218ea74acd0961b6c81d))
+* ensure_npm pre-install script incorrectly triggered ([b228f36](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/b228f363fa07d169e127f515ac8210f14e95bf82))
+
+
+
 # [5.25.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.24.0...v5.25.0) (2024-12-13)
 
 
