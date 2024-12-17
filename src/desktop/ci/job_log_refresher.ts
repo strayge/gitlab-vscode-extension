@@ -1,6 +1,6 @@
 import { currentBranchRefresher } from '../current_branch_refresher';
 import { getGitLabService } from '../gitlab/get_gitlab_service';
-import { gitlabProjectRepository } from '../gitlab/gitlab_project_repository';
+import { getProjectRepository } from '../gitlab/gitlab_project_repository';
 import { doNotAwait } from '../../common/utils/do_not_await';
 import type { JobLogCache } from './job_log_cache';
 
@@ -34,7 +34,7 @@ export class JobLogRefresher {
     try {
       const { rawTrace: oldTrace, repositoryRoot, eTag } = cacheItem;
 
-      const projectInRepository = gitlabProjectRepository.getProjectOrFail(repositoryRoot);
+      const projectInRepository = getProjectRepository().getProjectOrFail(repositoryRoot);
       const gitlabService = getGitLabService(projectInRepository);
 
       const newResult = await gitlabService.getJobTrace(

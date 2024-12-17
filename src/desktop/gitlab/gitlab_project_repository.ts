@@ -1,12 +1,12 @@
 import assert from 'assert';
 import vscode from 'vscode';
 import { groupBy } from 'lodash';
-import { accountService, AccountService } from '../accounts/account_service';
+import { AccountService } from '../accounts/account_service';
 import { cartesianProduct } from '../utils/cartesian_product';
 import { hasPresentKey } from '../utils/has_present_key';
 import { notNullOrUndefined } from '../../common/utils/not_null_or_undefined';
 import { uniq } from '../utils/uniq';
-import { GitExtensionWrapper, gitExtensionWrapper } from '../git/git_extension_wrapper';
+import { GitExtensionWrapper } from '../git/git_extension_wrapper';
 import { parseGitLabRemote } from '../git/git_remote_parser';
 import { createRemoteUrlPointers, GitRemoteUrlPointer } from '../git/new_git';
 import { log } from '../../common/log';
@@ -20,11 +20,7 @@ import {
   LocalFeatureFlagService,
 } from '../../common/feature_flags/local_feature_flag_service';
 import { ExistingProject, ProjectInRepository, SelectedProjectSetting } from './new_project';
-import {
-  convertProjectToSetting,
-  SelectedProjectStore,
-  selectedProjectStore,
-} from './selected_project_store';
+import { convertProjectToSetting, SelectedProjectStore } from './selected_project_store';
 import { tryToGetProjectFromInstance } from './try_to_get_project_from_instance';
 
 interface ParsedProject {
@@ -209,30 +205,30 @@ export class GitLabProjectRepositoryImpl implements GitLabProjectRepository {
 
   #ensureLatestPromise = new EnsureLatestPromise<ProjectInRepository[]>();
 
-  // FIXME: refactor this class into the new singleton pattern (examples: workspaceAccountManager, localFeatureFlagService)
-  // after the refactor we don't have to make these optional
-  // but until then, these dependences are not ready when this class is imported (that's when it gets initialized)
-  #accountManager?: WorkspaceAccountManager;
+  #accountManager: WorkspaceAccountManager;
 
-  #featureFlagService?: LocalFeatureFlagService;
+  #featureFlagService: LocalFeatureFlagService;
 
-  constructor(ts = accountService, gew = gitExtensionWrapper, sps = selectedProjectStore) {
-    this.#accountService = ts;
-    this.#gitExtensionWrapper = gew;
-    this.#selectedProjectsStore = sps;
+  constructor(
+    accountService: AccountService,
+    gitExtensionWrapper: GitExtensionWrapper,
+    selectedProjectStore: SelectedProjectStore,
+    workspaceAccountManager: WorkspaceAccountManager,
+    localFeatureFlagService: LocalFeatureFlagService,
+  ) {
+    this.#accountService = accountService;
+    this.#gitExtensionWrapper = gitExtensionWrapper;
+    this.#selectedProjectsStore = selectedProjectStore;
+    this.#accountManager = workspaceAccountManager;
+    this.#featureFlagService = localFeatureFlagService;
   }
 
-  async init(
-    localFeatureFlagService: LocalFeatureFlagService,
-    workspaceAccountManager: WorkspaceAccountManager,
-  ): Promise<void> {
+  async init(): Promise<void> {
     this.#accountService.onDidChange(this.#updateProjects, this);
     this.#gitExtensionWrapper.onRepositoryCountChanged(this.#updateProjects, this);
     this.#selectedProjectsStore.onSelectedProjectsChange(this.#updateProjects, this);
-    this.#featureFlagService = localFeatureFlagService;
-    this.#accountManager = workspaceAccountManager;
     this.#accountManager.onChange(async () => {
-      if (!localFeatureFlagService.isEnabled(FeatureFlag.SingleAccount)) return;
+      if (!this.#featureFlagService.isEnabled(FeatureFlag.SingleAccount)) return;
       await this.#updateProjects();
     });
     this.#featureFlagService.onChange(this.#updateProjects, this);
@@ -314,4 +310,14 @@ export class GitLabProjectRepositoryImpl implements GitLabProjectRepository {
   }
 }
 
-export const gitlabProjectRepository: GitLabProjectRepository = new GitLabProjectRepositoryImpl();
+let repository: GitLabProjectRepository;
+
+export const setGlobalProjectRepository = (r: GitLabProjectRepository) => {
+  repository = r;
+};
+
+export const getProjectRepository = () => {
+  if (!repository)
+    throw new Error('ProjectRepository has not been initialized. This is not recoverable error.');
+  return repository;
+};

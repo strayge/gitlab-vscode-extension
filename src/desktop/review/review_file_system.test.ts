@@ -1,5 +1,5 @@
 import { getFileContent } from '../git/get_file_content';
-import { gitlabProjectRepository } from '../gitlab/gitlab_project_repository';
+import { getProjectRepository, GitLabProjectRepository } from '../gitlab/gitlab_project_repository';
 import { projectInRepository } from '../test_utils/entities';
 import { getGitLabService } from '../gitlab/get_gitlab_service';
 import { MODIFIED } from '../constants';
@@ -26,7 +26,11 @@ describe('ReviewFileSystem', () => {
   };
 
   beforeEach(() => {
-    jest.mocked(gitlabProjectRepository.getProjectOrFail).mockReturnValue(projectInRepository);
+    jest.mocked(getProjectRepository).mockReturnValue(
+      createFakePartial<GitLabProjectRepository>({
+        getProjectOrFail: jest.fn().mockReturnValue(projectInRepository),
+      }),
+    );
   });
 
   it('provides file content from a git repository', async () => {

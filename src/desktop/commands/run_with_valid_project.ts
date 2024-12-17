@@ -3,7 +3,7 @@ import { fromJobLogUri } from '../ci/job_log_uri';
 import { fromMergedYamlUri } from '../ci/merged_yaml_uri';
 import { JOB_LOG_URI_SCHEME, MERGED_YAML_URI_SCHEME, REVIEW_URI_SCHEME } from '../constants';
 import { gitExtensionWrapper } from '../git/git_extension_wrapper';
-import { gitlabProjectRepository } from '../gitlab/gitlab_project_repository';
+import { getProjectRepository } from '../gitlab/gitlab_project_repository';
 import { ProjectInRepository } from '../gitlab/new_project';
 import { fromReviewUri } from '../review/review_uri';
 
@@ -68,10 +68,10 @@ export const getActiveProject: () => ProjectInRepository | undefined = () => {
   const activeEditorRootFsPath = getRepositoryRootForActiveEditor();
 
   if (activeEditorRootFsPath) {
-    return gitlabProjectRepository.getSelectedOrDefaultForRepository(activeEditorRootFsPath);
+    return getProjectRepository().getSelectedOrDefaultForRepository(activeEditorRootFsPath);
   }
 
-  const projects = gitlabProjectRepository.getDefaultAndSelectedProjects();
+  const projects = getProjectRepository().getDefaultAndSelectedProjects();
   if (projects.length === 1) return projects[0];
 
   return undefined;
@@ -90,14 +90,16 @@ export const getActiveProjectOrSelectOne: () => Promise<
     return activeProject;
   }
 
-  if (gitlabProjectRepository.getDefaultAndSelectedProjects().length === 0) {
+  if (getProjectRepository().getDefaultAndSelectedProjects().length === 0) {
     return undefined;
   }
 
-  const projectOptions = gitlabProjectRepository.getDefaultAndSelectedProjects().map(p => ({
-    label: p.project.name,
-    project: p,
-  }));
+  const projectOptions = getProjectRepository()
+    .getDefaultAndSelectedProjects()
+    .map(p => ({
+      label: p.project.name,
+      project: p,
+    }));
   const selection = await vscode.window.showQuickPick(projectOptions, {
     placeHolder: 'Select a project',
   });

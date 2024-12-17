@@ -15,7 +15,7 @@ import { getGitLabService, getGitLabServiceForAccount } from './get_gitlab_servi
 import { ProjectInRepository } from './new_project';
 import { getUserAgentHeader } from './http/get_user_agent_header';
 import { pickAccount } from './pick_account';
-import { gitlabProjectRepository } from './gitlab_project_repository';
+import { getProjectRepository } from './gitlab_project_repository';
 
 const getProjectInRepository = async (userInitiated: boolean) => {
   let projectInRepository: ProjectInRepository | undefined;
@@ -91,7 +91,7 @@ export const gitlabPlatformManagerDesktop: GitLabPlatformManager = {
   // See sequence diagrams: https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/merge_requests/1174#note_1658575653
   onAccountChange: listener =>
     vscode.Disposable.from(
-      gitlabProjectRepository.onProjectChange(() => listener()),
+      getProjectRepository().onProjectChange(() => listener()),
 
       // TODO(single-account): remove
       // In the case we changed the singleAccount FF, we want the extension ask for an account again

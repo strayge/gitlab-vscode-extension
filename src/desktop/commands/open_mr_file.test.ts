@@ -5,7 +5,7 @@ import { toReviewUri } from '../review/review_uri';
 import { mrVersion, projectInRepository, reviewUriParams } from '../test_utils/entities';
 import { CachedMr, mrCache } from '../gitlab/mr_cache';
 import { createFakePartial } from '../../common/test_utils/create_fake_partial';
-import { gitlabProjectRepository } from '../gitlab/gitlab_project_repository';
+import { getProjectRepository, GitLabProjectRepository } from '../gitlab/gitlab_project_repository';
 import { openMrFile } from './open_mr_file';
 
 jest.mock('../gitlab/mr_cache');
@@ -19,7 +19,11 @@ jest.mock('fs', () => ({
 
 describe('openMrFile', () => {
   beforeEach(() => {
-    jest.mocked(gitlabProjectRepository.getProjectOrFail).mockReturnValue(projectInRepository);
+    jest.mocked(getProjectRepository).mockReturnValue(
+      createFakePartial<GitLabProjectRepository>({
+        getProjectOrFail: jest.fn().mockReturnValue(projectInRepository),
+      }),
+    );
     jest.mocked(mrCache.getMr).mockReturnValue(createFakePartial<CachedMr>({ mrVersion }));
     jest.mocked(fs.promises.access).mockResolvedValue(undefined);
   });

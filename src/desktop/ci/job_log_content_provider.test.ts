@@ -2,7 +2,7 @@ import { promises as fs } from 'fs';
 import * as path from 'path';
 import { getGitLabService } from '../gitlab/get_gitlab_service';
 import { GitLabService } from '../gitlab/gitlab_service';
-import { gitlabProjectRepository } from '../gitlab/gitlab_project_repository';
+import { getProjectRepository, GitLabProjectRepository } from '../gitlab/gitlab_project_repository';
 import { job, projectInRepository } from '../test_utils/entities';
 import { BranchState, currentBranchRefresher } from '../current_branch_refresher';
 import { createFakePartial } from '../../common/test_utils/create_fake_partial';
@@ -30,7 +30,11 @@ describe('JobLogContentProvider', () => {
       },
     });
     jest.mocked(getGitLabService).mockReturnValue(gitlabService);
-    jest.mocked(gitlabProjectRepository.getProjectOrFail).mockReturnValue(projectInRepository);
+    jest.mocked(getProjectRepository).mockReturnValue(
+      createFakePartial<GitLabProjectRepository>({
+        getProjectOrFail: jest.fn().mockReturnValue(projectInRepository),
+      }),
+    );
     jest.mocked(currentBranchRefresher.getOrRetrieveState).mockResolvedValue({ type: 'invalid' });
   });
 

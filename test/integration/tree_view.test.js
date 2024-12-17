@@ -1,7 +1,7 @@
 const assert = require('assert');
 const vscode = require('vscode');
 const { IssuableDataProvider } = require('../../src/desktop/tree_view/issuable_data_provider');
-const { gitlabProjectRepository } = require('../../src/desktop/gitlab/gitlab_project_repository');
+const { getProjectRepository } = require('../../src/desktop/gitlab/gitlab_project_repository');
 const { getExtensionStateSingleton } = require('../../src/desktop/extension_state');
 const openIssueResponse = require('./fixtures/rest/open_issue.json');
 const openMergeRequestResponse = require('./fixtures/rest/open_mr.json');
@@ -87,7 +87,7 @@ describe('GitLab tree view', () => {
   beforeEach(async () => {
     server.resetHandlers();
     dataProvider = new IssuableDataProvider(getExtensionStateSingleton());
-    await gitlabProjectRepository.reload();
+    await getProjectRepository().reload();
   });
 
   after(async () => {

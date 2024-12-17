@@ -302,41 +302,43 @@ describe('gitlab_project_repository', () => {
     let repository: GitLabProjectRepositoryImpl;
 
     beforeEach(() => {
-      const fakeAccountService: Partial<AccountService> = {
+      const fakeAccountService = createFakePartial<AccountService>({
         getAllAccounts: () => [createTokenAccount()],
         onDidChange: jest.fn(),
-      };
+      });
 
       const [pointer] = createPointers([
         ['origin', 'git@gitlab.com:gitlab-org/gitlab-vscode-extension'],
       ]);
-      const fakeGitWrapper: Partial<GitExtensionWrapper> = {
+      const fakeGitWrapper = createFakePartial<GitExtensionWrapper>({
         gitRepositories: [pointer.repository],
         onRepositoryCountChanged: jest.fn(),
-      };
-      const fakeSettingStore: Partial<SelectedProjectStore> = {
+      });
+      const fakeSettingStore = createFakePartial<SelectedProjectStore>({
         selectedProjectSettings: [],
         onSelectedProjectsChange: jest.fn(),
-      };
+      });
       jest.mocked(tryToGetProjectFromInstance).mockImplementation(fakeGetProject);
       projects = {
         'https://gitlab.com-abc': ['gitlab-org/gitlab-vscode-extension'],
       };
       repository = new GitLabProjectRepositoryImpl(
-        fakeAccountService as AccountService,
-        fakeGitWrapper as GitExtensionWrapper,
-        fakeSettingStore as SelectedProjectStore,
+        fakeAccountService,
+        fakeGitWrapper,
+        fakeSettingStore,
+        workspaceAccountManager,
+        ffService,
       );
     });
 
     it('initializes projects', async () => {
-      await repository.init(ffService, workspaceAccountManager);
+      await repository.init();
       expect(repository.getDefaultAndSelectedProjects()).toHaveLength(1);
     });
 
     it('initializes single account with single account FF enabled', async () => {
       ffService.setFlags({ [FeatureFlag.SingleAccount]: true });
-      await repository.init(ffService, workspaceAccountManager);
+      await repository.init();
       const [project] = repository.getDefaultAndSelectedProjects();
       expect(project.account).toBe(activeAccount);
     });

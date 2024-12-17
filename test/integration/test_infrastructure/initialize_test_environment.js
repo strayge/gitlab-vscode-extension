@@ -6,7 +6,9 @@ const {
 } = require('../../../src/desktop/extension_state');
 const { gitExtensionWrapper } = require('../../../src/desktop/git/git_extension_wrapper');
 const {
-  gitlabProjectRepository,
+  getProjectRepository,
+  setGlobalProjectRepository,
+  GitLabProjectRepositoryImpl,
 } = require('../../../src/desktop/gitlab/gitlab_project_repository');
 const { selectedProjectStore } = require('../../../src/desktop/gitlab/selected_project_store');
 const { accountService } = require('../../../src/desktop/accounts/account_service');
@@ -35,12 +37,12 @@ const rejectAfter = (reason, durationInMs) =>
 
 const ensureProject = async () => {
   await gitExtensionWrapper.init();
-  await gitlabProjectRepository.init(getLocalFeatureFlagService(), getWorkspaceAccountManager());
-  const projects = gitlabProjectRepository.getDefaultAndSelectedProjects();
+  await getProjectRepository().init();
+  const projects = getProjectRepository().getDefaultAndSelectedProjects();
   if (projects.length > 0) return undefined;
   const createPromiseThatResolvesWhenRepoCountChanges = () =>
     new Promise(resolve => {
-      const sub = gitlabProjectRepository.onProjectChange(() => {
+      const sub = getProjectRepository().onProjectChange(() => {
         sub.dispose();
         resolve(undefined);
       });
@@ -67,6 +69,15 @@ const initializeTestEnvironment = async testRoot => {
   pendingWebviewController.init(extensionContext);
   issuableController.init(extensionContext);
   selectedProjectStore.init(extensionContext);
+  setGlobalProjectRepository(
+    new GitLabProjectRepositoryImpl(
+      accountService,
+      gitExtensionWrapper,
+      selectedProjectStore,
+      getWorkspaceAccountManager(),
+      getLocalFeatureFlagService(),
+    ),
+  );
   const ext = vscode.extensions.getExtension('gitlab.gitlab-workflow');
   // run the extension activation and project load with a mock server
   const server = getServer();

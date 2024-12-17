@@ -3,7 +3,7 @@ import * as vscode from 'vscode';
 import { FAILED_COMMENT_CONTEXT } from '../constants';
 import { getNewLineForOldUnchangedLine } from '../git/diff_line_count';
 import { getGitLabService } from '../gitlab/get_gitlab_service';
-import { gitlabProjectRepository } from '../gitlab/gitlab_project_repository';
+import { getProjectRepository } from '../gitlab/gitlab_project_repository';
 import { mrCache } from '../gitlab/mr_cache';
 import { GitLabComment } from '../review/gitlab_comment';
 import { GitLabCommentThread } from '../review/gitlab_comment_thread';
@@ -17,7 +17,7 @@ const createNewComment = async (
   thread: vscode.CommentThread,
 ): Promise<GitLabCommentThread> => {
   const { path, commit, repositoryRoot, mrId } = fromReviewUri(thread.uri);
-  const projectInRepository = gitlabProjectRepository.getProjectOrFail(repositoryRoot);
+  const projectInRepository = getProjectRepository().getProjectOrFail(repositoryRoot);
   const cachedMr = mrCache.getMr(mrId, projectInRepository);
   assert(cachedMr);
   const { mr, mrVersion } = cachedMr;

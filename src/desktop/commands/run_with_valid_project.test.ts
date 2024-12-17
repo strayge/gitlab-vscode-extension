@@ -1,7 +1,8 @@
 import { projectInRepository } from '../test_utils/entities';
-import { gitlabProjectRepository } from '../gitlab/gitlab_project_repository';
+import { getProjectRepository, GitLabProjectRepository } from '../gitlab/gitlab_project_repository';
 import { toJobLogUri } from '../ci/job_log_uri';
 import { toMergedYamlUri } from '../ci/merged_yaml_uri';
+import { createFakePartial } from '../../common/test_utils/create_fake_partial';
 import { getRepositoryRootForUri, runWithValidProject } from './run_with_valid_project';
 
 jest.mock('../gitlab/gitlab_project_repository');
@@ -11,9 +12,11 @@ jest.mock('../../common/log');
 describe('runWithValidProject', () => {
   describe('with valid project', () => {
     beforeEach(() => {
-      jest
-        .mocked(gitlabProjectRepository.getDefaultAndSelectedProjects)
-        .mockReturnValue([projectInRepository]);
+      jest.mocked(getProjectRepository).mockReturnValue(
+        createFakePartial<GitLabProjectRepository>({
+          getDefaultAndSelectedProjects: jest.fn().mockReturnValue([projectInRepository]),
+        }),
+      );
     });
 
     it('injects repository, remote, and GitLab project into the command', async () => {
@@ -44,7 +47,11 @@ describe('runWithValidProject', () => {
 
   describe('without project', () => {
     beforeEach(() => {
-      jest.mocked(gitlabProjectRepository.getDefaultAndSelectedProjects).mockReturnValue([]);
+      jest.mocked(getProjectRepository).mockReturnValue(
+        createFakePartial<GitLabProjectRepository>({
+          getDefaultAndSelectedProjects: jest.fn().mockReturnValue([]),
+        }),
+      );
     });
 
     it('does not run the command', async () => {

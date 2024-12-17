@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import { getGitLabService } from '../gitlab/get_gitlab_service';
-import { gitlabProjectRepository } from '../gitlab/gitlab_project_repository';
+import { getProjectRepository, GitLabProjectRepository } from '../gitlab/gitlab_project_repository';
 import { GitLabService, ValidationResponse } from '../gitlab/gitlab_service';
 import { projectInRepository } from '../test_utils/entities';
 import { createFakePartial } from '../../common/test_utils/create_fake_partial';
@@ -27,7 +27,11 @@ describe('MergedYamlContentProvider', () => {
 
   beforeEach(() => {
     jest.mocked(getGitLabService).mockReturnValue(gitlabService);
-    jest.mocked(gitlabProjectRepository.getProjectOrFail).mockReturnValue(projectInRepository);
+    jest.mocked(getProjectRepository).mockReturnValue(
+      createFakePartial<GitLabProjectRepository>({
+        getProjectOrFail: jest.fn().mockReturnValue(projectInRepository),
+      }),
+    );
     jest
       .mocked(vscode.workspace.onDidCloseTextDocument)
       .mockImplementation(() => ({ dispose: jest.fn() }));

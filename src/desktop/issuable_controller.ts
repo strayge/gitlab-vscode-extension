@@ -8,7 +8,7 @@ import { prepareWebviewSource } from '../common/utils/webviews/prepare_webview_s
 import { isMr } from './utils/is_mr';
 import { makeHtmlLinksAbsolute } from './utils/make_html_links_absolute';
 import { GitLabService } from './gitlab/gitlab_service';
-import { gitlabProjectRepository } from './gitlab/gitlab_project_repository';
+import { getProjectRepository } from './gitlab/gitlab_project_repository';
 import { ProjectInRepository } from './gitlab/new_project';
 import { getGitLabService } from './gitlab/get_gitlab_service';
 import { WEBVIEW_WORKFLOW } from './constants';
@@ -148,7 +148,7 @@ class IssuableController implements RepositoryRootWebviewProvider {
 
   async #create(issuable: RestIssuable, repositoryRoot: string) {
     assert(this.context);
-    const projectInRepository = gitlabProjectRepository.getProjectOrFail(repositoryRoot);
+    const projectInRepository = getProjectRepository().getProjectOrFail(repositoryRoot);
 
     const panel = this.#createPanel(issuable);
     panel.webview.html = await prepareWebviewSource(panel.webview, this.context, 'issuable');

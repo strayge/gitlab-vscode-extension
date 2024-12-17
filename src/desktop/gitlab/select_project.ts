@@ -6,7 +6,7 @@ import { NoProjectItem } from '../tree_view/items/no_project_item';
 import { ProjectItemModel } from '../tree_view/items/project_item_model';
 import { convertToGitLabProject, getProject } from '../../common/gitlab/api/get_project';
 import { getGitLabServiceForAccount } from './get_gitlab_service';
-import { gitlabProjectRepository } from './gitlab_project_repository';
+import { getProjectRepository } from './gitlab_project_repository';
 import { ProjectInRepository } from './new_project';
 import { pickAccount } from './pick_account';
 import { pickProject } from './pick_project';
@@ -57,7 +57,7 @@ const manuallyAssignProject = async (repository: GitRepository) => {
 };
 
 const selectProject = async (repository: GitRepository) => {
-  const projects = gitlabProjectRepository.getProjectsForRepository(repository.rootFsPath);
+  const projects = getProjectRepository().getProjectsForRepository(repository.rootFsPath);
   const options = [
     ...projects.map(p => ({
       ...p,

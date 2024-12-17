@@ -2,14 +2,14 @@ import { assert } from 'console';
 import * as vscode from 'vscode';
 import { JOB_LOG_URI_SCHEME } from '../constants';
 import { getGitLabService } from '../gitlab/get_gitlab_service';
-import { gitlabProjectRepository } from '../gitlab/gitlab_project_repository';
+import { getProjectRepository } from '../gitlab/gitlab_project_repository';
 import { fromJobLogUri } from './job_log_uri';
 import { jobLogCache } from './job_log_cache';
 
 export async function saveRawJobTrace(jobUri: vscode.Uri): Promise<void> {
   assert(jobUri.scheme === JOB_LOG_URI_SCHEME);
   const { repositoryRoot, job } = fromJobLogUri(jobUri);
-  const projectInRepository = gitlabProjectRepository.getProjectOrFail(repositoryRoot);
+  const projectInRepository = getProjectRepository().getProjectOrFail(repositoryRoot);
   const gitlabService = getGitLabService(projectInRepository);
 
   const saveUri = await vscode.window.showSaveDialog({
