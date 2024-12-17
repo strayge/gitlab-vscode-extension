@@ -1,6 +1,7 @@
 import vscode from 'vscode';
 import { createFakePartial } from '../test_utils/create_fake_partial';
 import * as constants from '../constants';
+import * as InsertCodeSnippetModule from '../chat/insert_code_snippet';
 import {
   createCommentController,
   createComment,
@@ -22,6 +23,8 @@ import {
   COMMAND_COPY_CODE_SNIPPET_FROM_QUICK_CHAT,
   COMMAND_INSERT_CODE_SNIPPET_FROM_QUICK_CHAT,
 } from './constants';
+
+jest.mock('../chat/insert_code_snippet');
 
 describe('Quick Chat Utils', () => {
   beforeEach(() => {
@@ -421,7 +424,6 @@ describe('Quick Chat Utils', () => {
   });
 
   describe('insertQuickChatSnippetCommand', () => {
-    const mockSnippetString = createFakePartial<vscode.SnippetString>({});
     const mockEditor = createFakePartial<vscode.TextEditor>({
       insertSnippet: jest.fn(),
     });
@@ -433,21 +435,7 @@ describe('Quick Chat Utils', () => {
 
     it('inserts the code snippet when an active editor is present', async () => {
       await insertQuickChatSnippetCommand({ code });
-
-      expect(mockEditor.insertSnippet).toHaveBeenCalledWith(mockSnippetString);
-      expect(vscode.window.showWarningMessage).not.toHaveBeenCalled();
-      expect(vscode.window.showInformationMessage).toHaveBeenCalledWith('Code inserted to editor!');
-    });
-
-    it('shows warning message when there is no active editor', async () => {
-      vscode.window.activeTextEditor = undefined;
-      await insertQuickChatSnippetCommand({ code });
-
-      expect(mockEditor.insertSnippet).not.toHaveBeenCalled();
-      expect(vscode.window.showInformationMessage).not.toHaveBeenCalled();
-      expect(vscode.window.showWarningMessage).toHaveBeenCalledWith(
-        "There's no active editor to insert the snippet into.",
-      );
+      expect(InsertCodeSnippetModule.insertCodeSnippet).toHaveBeenCalledWith(code);
     });
 
     it('does nothing when an invalid code is passed', async () => {

@@ -11,6 +11,7 @@ import { GitLabChatApi } from './gitlab_chat_api';
 import { GitLabPlatformManagerForChat } from './get_platform_manager_for_chat';
 import { submitFeedback } from './utils/submit_feedback';
 import { AIContextManager } from './ai_context_manager';
+import { insertCodeSnippet } from './insert_code_snippet';
 
 export class GitLabChatController implements vscode.WebviewViewProvider {
   readonly chatHistory: GitLabChatRecord[];
@@ -84,15 +85,7 @@ export class GitLabChatController implements vscode.WebviewViewProvider {
       }
       case 'insertCodeSnippet': {
         if (message.data && message.data.snippet) {
-          if (!vscode.window.activeTextEditor) {
-            await vscode.window.showWarningMessage(
-              "There's no active editor to insert the snippet into.",
-            );
-            return;
-          }
-          await vscode.window.activeTextEditor.insertSnippet(
-            new vscode.SnippetString(message.data.snippet),
-          );
+          await insertCodeSnippet(message.data.snippet);
         }
 
         break;

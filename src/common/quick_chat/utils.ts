@@ -1,5 +1,6 @@
 import vscode from 'vscode';
 import { IS_OSX } from '../constants';
+import { insertCodeSnippet } from '../chat/insert_code_snippet';
 import {
   COMMAND_COPY_CODE_SNIPPET_FROM_QUICK_CHAT,
   COMMAND_INSERT_CODE_SNIPPET_FROM_QUICK_CHAT,
@@ -176,15 +177,6 @@ export const insertQuickChatSnippetCommand: ({ code }: { code: string }) => void
   code,
 }) => {
   if (code) {
-    const editor = vscode.window.activeTextEditor;
-    if (editor) {
-      const snippet = new vscode.SnippetString(code);
-      await editor.insertSnippet(snippet);
-      await vscode.window.showInformationMessage('Code inserted to editor!');
-    } else {
-      await vscode.window.showWarningMessage(
-        "There's no active editor to insert the snippet into.",
-      );
-    }
+    await insertCodeSnippet(code);
   }
 };
