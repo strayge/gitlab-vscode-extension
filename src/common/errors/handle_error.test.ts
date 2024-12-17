@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import { initializeLogging } from '../log';
-import { COMMAND_SHOW_OUTPUT } from '../show_output_command';
+import { USER_COMMANDS } from '../command_names';
 import { handleError } from './handle_error';
 import { UiError } from './ui_error';
 
@@ -39,7 +39,7 @@ describe('handleError', () => {
 
     await waitForPromises();
 
-    expect(executeCommand).toBeCalledWith(COMMAND_SHOW_OUTPUT);
+    expect(executeCommand).toBeCalledWith(USER_COMMANDS.SHOW_LOGS);
   });
 
   describe('when handling an UI Error', () => {

@@ -8,12 +8,13 @@ import {
   COMMAND_TOGGLE_CODE_SUGGESTIONS_FOR_LANGUAGE,
   toggleCodeSuggestionsForLanguage,
 } from './code_suggestions/commands/toggle_language';
-import { COMMAND_SHOW_OUTPUT, createShowOutputCommand } from './show_output_command';
+import { createShowOutputCommand } from './show_output_command';
 import { activateChat } from './chat/gitlab_chat';
 import { setupTelemetry } from './snowplow/setup_telemetry';
 import { DependencyContainer } from './dependency_container';
 import { setupVersionCheck } from './gitlab/check_version';
 import { AIContextManager } from './chat/ai_context_manager';
+import { USER_COMMANDS } from './command_names';
 
 export const activateCommon = async (
   context: vscode.ExtensionContext,
@@ -32,7 +33,7 @@ export const activateCommon = async (
   );
 
   const commands = {
-    [COMMAND_SHOW_OUTPUT]: createShowOutputCommand(outputChannel),
+    [USER_COMMANDS.SHOW_LOGS]: createShowOutputCommand(outputChannel),
     [COMMAND_CODE_SUGGESTION_ACCEPTED]: codeSuggestionAccepted,
     [COMMAND_TOGGLE_CODE_SUGGESTIONS_FOR_LANGUAGE]: toggleCodeSuggestionsForLanguage,
   };
