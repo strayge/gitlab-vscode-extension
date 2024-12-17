@@ -11,7 +11,7 @@ import { mr, mrVersion, projectInRepository } from '../test_utils/entities';
 import { FAILED_COMMENT_CONTEXT, SYNCED_COMMENT_CONTEXT } from '../constants';
 import { mrCache } from '../gitlab/mr_cache';
 import { getGitLabService } from '../gitlab/get_gitlab_service';
-import { gitlabProjectRepository } from '../gitlab/gitlab_project_repository';
+import { getProjectRepository, GitLabProjectRepository } from '../gitlab/gitlab_project_repository';
 import { createFakePartial } from '../../common/test_utils/create_fake_partial';
 import { GitLabService } from '../gitlab/gitlab_service';
 import {
@@ -142,7 +142,11 @@ describe('MR discussion commands', () => {
 
       beforeEach(() => {
         mockedCreateDiffNote = jest.fn().mockResolvedValue(discussionOnDiff);
-        jest.mocked(gitlabProjectRepository.getProjectOrFail).mockReturnValue(projectInRepository);
+        jest.mocked(getProjectRepository).mockReturnValue(
+          createFakePartial<GitLabProjectRepository>({
+            getProjectOrFail: jest.fn().mockReturnValue(projectInRepository),
+          }),
+        );
         jest.mocked(mrCache.getMr).mockReturnValue({ mr, mrVersion: customMrVersion });
         jest.mocked(getGitLabService).mockReturnValue(
           createFakePartial<GitLabService>({

@@ -5,7 +5,7 @@ import * as vscode from 'vscode';
 import { VS_COMMANDS } from '../../common/command_names';
 import { fromReviewUri, isEmptyFileUri } from '../review/review_uri';
 import { removeLeadingSlash } from '../utils/remove_leading_slash';
-import { gitlabProjectRepository } from '../gitlab/gitlab_project_repository';
+import { getProjectRepository } from '../gitlab/gitlab_project_repository';
 import { mrCache } from '../gitlab/mr_cache';
 import { ChangedFileItem } from '../tree_view/items/changed_file_item';
 import { findDiffWithPath } from '../review/utils/find_diff_with_path';
@@ -24,7 +24,7 @@ const tryToOpen = async (filePath: string): Promise<boolean> => {
 const openMrFileFromUri = async (uri: vscode.Uri): Promise<void> => {
   const params = fromReviewUri(uri);
   assert(params.path);
-  const projectInRepository = gitlabProjectRepository.getProjectOrFail(params.repositoryRoot);
+  const projectInRepository = getProjectRepository().getProjectOrFail(params.repositoryRoot);
   const cachedMr = mrCache.getMr(params.mrId, projectInRepository);
   assert(cachedMr);
   const diff = findDiffWithPath(cachedMr.mrVersion.diffs, removeLeadingSlash(params.path));

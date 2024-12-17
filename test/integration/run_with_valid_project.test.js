@@ -5,7 +5,7 @@ const {
   getActiveProject,
   getActiveProjectOrSelectOne,
 } = require('../../src/desktop/commands/run_with_valid_project');
-const { gitlabProjectRepository } = require('../../src/desktop/gitlab/gitlab_project_repository');
+const { getProjectRepository } = require('../../src/desktop/gitlab/gitlab_project_repository');
 const { job, projectInRepository } = require('../../src/desktop/test_utils/entities');
 const { WEBVIEW_PENDING_JOB } = require('../../src/desktop/constants');
 const { pendingWebviewController } = require('../../src/desktop/ci/pending_job_webview_controller');
@@ -36,9 +36,9 @@ describe('run_with_valid_project', () => {
 
     describe('multiple repositories', () => {
       beforeEach(() => {
-        const originalProjects = gitlabProjectRepository.getDefaultAndSelectedProjects();
+        const originalProjects = getProjectRepository().getDefaultAndSelectedProjects();
         sandbox
-          .stub(gitlabProjectRepository, 'getDefaultAndSelectedProjects')
+          .stub(getProjectRepository(), 'getDefaultAndSelectedProjects')
           .returns([...originalProjects, projectInRepository]);
       });
 
@@ -88,7 +88,7 @@ describe('run_with_valid_project', () => {
         });
 
         it('getActiveRepository returns repository for Pending Job', async () => {
-          const project = gitlabProjectRepository.getDefaultAndSelectedProjects()[0];
+          const project = getProjectRepository().getDefaultAndSelectedProjects()[0];
           const pendingJobModel = new JobItemModel(project, {
             ...job,
             status: 'pending',

@@ -3,7 +3,7 @@ import * as path from 'path';
 import * as vscode from 'vscode';
 import { getGitLabService } from '../gitlab/get_gitlab_service';
 import { GitLabService } from '../gitlab/gitlab_service';
-import { gitlabProjectRepository } from '../gitlab/gitlab_project_repository';
+import { getProjectRepository, GitLabProjectRepository } from '../gitlab/gitlab_project_repository';
 import { projectInRepository } from '../test_utils/entities';
 import { createFakePartial } from '../../common/test_utils/create_fake_partial';
 import { toJobLogUri } from './job_log_uri';
@@ -18,7 +18,11 @@ describe('saveRawJobTrace', () => {
 
   beforeEach(async () => {
     jest.mocked(vscode.window.showSaveDialog).mockResolvedValue(vscode.Uri.file('job.log'));
-    jest.mocked(gitlabProjectRepository.getProjectOrFail).mockReturnValue(projectInRepository);
+    jest.mocked(getProjectRepository).mockReturnValue(
+      createFakePartial<GitLabProjectRepository>({
+        getProjectOrFail: jest.fn().mockReturnValue(projectInRepository),
+      }),
+    );
   });
 
   afterEach(() => {

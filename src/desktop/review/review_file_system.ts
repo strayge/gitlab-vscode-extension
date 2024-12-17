@@ -1,6 +1,6 @@
 import assert from 'assert';
 import * as vscode from 'vscode';
-import { gitlabProjectRepository } from '../gitlab/gitlab_project_repository';
+import { getProjectRepository } from '../gitlab/gitlab_project_repository';
 import { getFileContent, getFileSize } from '../git/get_file_content';
 import { ReadOnlyFileSystem } from '../remotefs/readonly_file_system';
 import { getGitLabService } from '../gitlab/get_gitlab_service';
@@ -23,7 +23,7 @@ export class ReviewFileSystem extends ReadOnlyFileSystem {
     if (isEmptyFileUri(uri)) {
       size = 0;
     } else {
-      const projectInRepository = gitlabProjectRepository.getProjectOrFail(params.repositoryRoot);
+      const projectInRepository = getProjectRepository().getProjectOrFail(params.repositoryRoot);
 
       const localSize = await this.#sizeLocal(projectInRepository, params);
 
@@ -76,7 +76,7 @@ export class ReviewFileSystem extends ReadOnlyFileSystem {
 
   async #readFileLocal(params: ReviewParams): Promise<Uint8Array | null> {
     assert(params.commit);
-    const projectInRepository = gitlabProjectRepository.getProjectOrFail(params.repositoryRoot);
+    const projectInRepository = getProjectRepository().getProjectOrFail(params.repositoryRoot);
     const result = await getFileContent(
       projectInRepository.pointer.repository.rawRepository,
       params.path,
@@ -88,7 +88,7 @@ export class ReviewFileSystem extends ReadOnlyFileSystem {
   async #readFileRemote(params: ReviewParams) {
     assert(params.commit);
 
-    const projectInRepository = gitlabProjectRepository.getProjectOrFail(params.repositoryRoot);
+    const projectInRepository = getProjectRepository().getProjectOrFail(params.repositoryRoot);
     const service = getGitLabService(projectInRepository);
     try {
       const content = await service.getFileContent(params.path, params.commit, params.projectId);

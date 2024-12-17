@@ -74,7 +74,11 @@ import {
 } from './commands/run_with_valid_project';
 import { triggerPipelineAction } from './commands/trigger_pipeline_action';
 import { setSidebarViewState, SidebarViewState } from './tree_view/sidebar_view_state';
-import { gitlabProjectRepository } from './gitlab/gitlab_project_repository';
+import {
+  getProjectRepository,
+  setGlobalProjectRepository,
+  GitLabProjectRepositoryImpl,
+} from './gitlab/gitlab_project_repository';
 import {
   assignProject,
   clearSelectedProjects,
@@ -175,7 +179,7 @@ const registerCommands = (
     [USER_COMMANDS.SIDEBAR_VIEW_AS_TREE]: () => setSidebarViewState(SidebarViewState.TreeView),
     [USER_COMMANDS.REFRESH_SIDEBAR]: async () => {
       await accountService.reloadCache();
-      await gitlabProjectRepository.reload();
+      await getProjectRepository().reload();
       await currentBranchRefresher.refresh(true);
     },
     [USER_COMMANDS.OPEN_MR_FILE]: openMrFile,
@@ -281,6 +285,14 @@ export const activate = async (context: vscode.ExtensionContext) => {
     throw e;
   });
   initWorkspaceAccountManager(context, accountService);
+  const projectRepository = new GitLabProjectRepositoryImpl(
+    accountService,
+    gitExtensionWrapper,
+    selectedProjectStore,
+    getWorkspaceAccountManager(),
+    getLocalFeatureFlagService(),
+  );
+  setGlobalProjectRepository(projectRepository);
   context.subscriptions.push(new AccountStatusBarItem(getWorkspaceAccountManager()));
   selectedProjectStore.init(context);
   registerCiCompletion(context);
@@ -294,7 +306,7 @@ export const activate = async (context: vscode.ExtensionContext) => {
 
   context.subscriptions.push(jobLogContentProvider);
   context.subscriptions.push(
-    new ProtectedBranchManager(gitExtensionWrapper, gitlabProjectRepository),
+    new ProtectedBranchManager(gitExtensionWrapper, getProjectRepository()),
   );
 
   vscode.window.registerFileDecorationProvider(hasCommentsDecorationProvider);
@@ -355,7 +367,7 @@ export const activate = async (context: vscode.ExtensionContext) => {
       vscode.commands.executeCommand(USER_COMMANDS.VALIDATE_ACCOUNTS, true),
       setSidebarViewState(SidebarViewState.ListView),
       gitExtensionWrapper.init(),
-      gitlabProjectRepository.init(getLocalFeatureFlagService(), getWorkspaceAccountManager()),
+      projectRepository.init(),
       currentBranchRefresher.refresh(),
       pendingWebviewController.init(context),
       securityFindingWebviewController.init(context),

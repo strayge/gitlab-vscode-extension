@@ -1,5 +1,5 @@
 import { currentBranchRefresher } from '../current_branch_refresher';
-import { gitlabProjectRepository } from '../gitlab/gitlab_project_repository';
+import { getProjectRepository, GitLabProjectRepository } from '../gitlab/gitlab_project_repository';
 import { projectInRepository } from '../test_utils/entities';
 import { getGitLabService } from '../gitlab/get_gitlab_service';
 import { GitLabService } from '../gitlab/gitlab_service';
@@ -15,7 +15,11 @@ describe('JobLogRefresher', () => {
   beforeEach(() => {
     jest.useFakeTimers();
     jest.mocked(currentBranchRefresher.refresh).mockResolvedValue(undefined);
-    jest.mocked(gitlabProjectRepository.getProjectOrFail).mockReturnValue(projectInRepository);
+    jest.mocked(getProjectRepository).mockReturnValue(
+      createFakePartial<GitLabProjectRepository>({
+        getProjectOrFail: jest.fn().mockReturnValue(projectInRepository),
+      }),
+    );
   });
 
   afterEach(() => {

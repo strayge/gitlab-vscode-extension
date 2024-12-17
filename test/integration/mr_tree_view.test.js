@@ -11,7 +11,7 @@ const { IssuableDataProvider } = require('../../src/desktop/tree_view/issuable_d
 const { MrItemModel } = require('../../src/desktop/tree_view/items/mr_item_model');
 const { ChangedFolderItem } = require('../../src/desktop/tree_view/items/changed_folder_item');
 const { ChangedFileItem } = require('../../src/desktop/tree_view/items/changed_file_item');
-const { gitlabProjectRepository } = require('../../src/desktop/gitlab/gitlab_project_repository');
+const { getProjectRepository } = require('../../src/desktop/gitlab/gitlab_project_repository');
 const { getExtensionStateSingleton } = require('../../src/desktop/extension_state');
 const { getServer, createJsonEndpoint } = require('./test_infrastructure/mock_server');
 
@@ -83,7 +83,7 @@ describe('MR in tree view', () => {
     const dataProvider = new IssuableDataProvider(getExtensionStateSingleton());
     const mrItemModel = new MrItemModel(
       openMergeRequestResponse,
-      await gitlabProjectRepository.getSelectedOrDefaultForRepository(getRepositoryRoot()),
+      await getProjectRepository().getSelectedOrDefaultForRepository(getRepositoryRoot()),
     );
 
     const mrContent = await dataProvider.getChildren(mrItemModel);

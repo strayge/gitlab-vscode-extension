@@ -7,7 +7,7 @@ const { IssuableDataProvider } = require('../../src/desktop/tree_view/issuable_d
 const { MrItemModel } = require('../../src/desktop/tree_view/items/mr_item_model');
 const { submitEdit, createComment } = require('../../src/desktop/commands/mr_discussion_commands');
 const { toReviewUri } = require('../../src/desktop/review/review_uri');
-const { gitlabProjectRepository } = require('../../src/desktop/gitlab/gitlab_project_repository');
+const { getProjectRepository } = require('../../src/desktop/gitlab/gitlab_project_repository');
 const { ReviewFileSystem } = require('../../src/desktop/review/review_file_system');
 const { getExtensionStateSingleton } = require('../../src/desktop/extension_state');
 const openMergeRequestResponse = require('./fixtures/rest/open_mr.json');
@@ -72,7 +72,7 @@ describe('MR Review', () => {
     dataProvider = new IssuableDataProvider(getExtensionStateSingleton());
     mrItemModel = new MrItemModel(
       openMergeRequestResponse,
-      gitlabProjectRepository.getProjectOrFail(getRepositoryRoot()),
+      getProjectRepository().getProjectOrFail(getRepositoryRoot()),
     );
   });
 

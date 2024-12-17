@@ -1,7 +1,7 @@
 import { createFakePartial } from '../../common/test_utils/create_fake_partial';
 import { ExtensionState } from '../extension_state';
 import { gitExtensionWrapper } from '../git/git_extension_wrapper';
-import { gitlabProjectRepository } from '../gitlab/gitlab_project_repository';
+import { getProjectRepository, GitLabProjectRepository } from '../gitlab/gitlab_project_repository';
 import { gitRepository } from '../test_utils/entities';
 import { IssuableDataProvider } from './issuable_data_provider';
 import { ItemModel } from './items/item_model';
@@ -11,6 +11,11 @@ jest.mock('../gitlab/gitlab_project_repository');
 describe('Issuable Data Provider', () => {
   let provider: IssuableDataProvider;
   beforeEach(() => {
+    jest.mocked(getProjectRepository).mockReturnValue(
+      createFakePartial<GitLabProjectRepository>({
+        onProjectChange: jest.fn(),
+      }),
+    );
     provider = new IssuableDataProvider(
       createFakePartial<ExtensionState>({ isValid: () => true, onDidChangeValid: jest.fn() }),
     );
@@ -23,9 +28,13 @@ describe('Issuable Data Provider', () => {
 
   it('returns an error item if the repository does not contain GitLab project', async () => {
     jest.spyOn(gitExtensionWrapper, 'gitRepositories', 'get').mockReturnValue([gitRepository]);
-    jest
-      .mocked(gitlabProjectRepository.getSelectedOrDefaultForRepository)
-      .mockReturnValue(undefined);
+    jest.mocked(getProjectRepository).mockReturnValue(
+      createFakePartial<GitLabProjectRepository>({
+        getSelectedOrDefaultForRepository: jest.fn().mockReturnValue(undefined),
+        repositoryHasAmbiguousProjects: jest.fn().mockReturnValue(false),
+        onProjectChange: jest.fn(),
+      }),
+    );
     const children = await provider.getChildren(undefined);
     const firstChild = children[0];
     expect(children.length).toBe(1);

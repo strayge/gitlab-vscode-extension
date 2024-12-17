@@ -9,7 +9,7 @@ import assert from 'assert';
 import * as vscode from 'vscode';
 import { JOB_LOG_URI_SCHEME } from '../constants';
 import { getGitLabService } from '../gitlab/get_gitlab_service';
-import { gitlabProjectRepository } from '../gitlab/gitlab_project_repository';
+import { getProjectRepository } from '../gitlab/gitlab_project_repository';
 import { doNotAwait } from '../../common/utils/do_not_await';
 import { currentBranchRefresher } from '../current_branch_refresher';
 import { log } from '../../common/log';
@@ -227,7 +227,7 @@ export class JobLogContentProvider implements vscode.TextDocumentContentProvider
     const { repositoryRoot, job: id } = fromJobLogUri(uri);
 
     if (!jobLogCache.get(id)) {
-      const projectInRepository = gitlabProjectRepository.getProjectOrFail(repositoryRoot);
+      const projectInRepository = getProjectRepository().getProjectOrFail(repositoryRoot);
       const gitlabService = getGitLabService(projectInRepository);
 
       const response = await gitlabService.getJobTrace(projectInRepository.project, id);

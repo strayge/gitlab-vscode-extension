@@ -22,6 +22,7 @@ import { createFakePartial } from '../../common/test_utils/create_fake_partial';
 import { pickAccount } from './pick_account';
 import { getGitLabService, getGitLabServiceForAccount } from './get_gitlab_service';
 import { gitlabPlatformManagerDesktop } from './gitlab_platform_desktop';
+import { getProjectRepository, GitLabProjectRepository } from './gitlab_project_repository';
 
 jest.mock('../../common/feature_flags/local_feature_flag_service');
 jest.mock('../accounts/workspace_account_manager');
@@ -37,11 +38,7 @@ jest.mock('../accounts/account_service', () => ({
   },
 }));
 
-jest.mock('./gitlab_project_repository', () => ({
-  gitlabProjectRepository: {
-    onProjectChange: jest.fn(listener => listener([])), // immediately invoke added listener
-  },
-}));
+jest.mock('./gitlab_project_repository');
 
 jest.mock('../commands/run_with_valid_project', () => ({
   getActiveProject: jest.fn(),
@@ -59,6 +56,11 @@ describe('gitlabPlatformManagerDesktop', () => {
   beforeEach(() => {
     ffService = new TestLocalFeatureFlagService({ [FeatureFlag.SingleAccount]: false });
     jest.mocked(getLocalFeatureFlagService).mockReturnValue(ffService);
+    jest.mocked(getProjectRepository).mockReturnValue(
+      createFakePartial<GitLabProjectRepository>({
+        onProjectChange: jest.fn(listener => listener([])), // immediately invoke added listener
+      }),
+    );
   });
 
   afterEach(() => {

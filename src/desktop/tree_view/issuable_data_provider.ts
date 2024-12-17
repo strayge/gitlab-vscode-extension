@@ -2,7 +2,7 @@ import * as vscode from 'vscode';
 import { ExtensionState } from '../extension_state';
 import { gitExtensionWrapper } from '../git/git_extension_wrapper';
 import { getExtensionConfiguration } from '../../common/utils/extension_configuration';
-import { gitlabProjectRepository } from '../gitlab/gitlab_project_repository';
+import { getProjectRepository } from '../gitlab/gitlab_project_repository';
 import { onSidebarViewStateChange } from './sidebar_view_state';
 import { ItemModel } from './items/item_model';
 import { MultipleProjectsItem } from './items/multiple_projects_item';
@@ -22,7 +22,7 @@ export class IssuableDataProvider implements vscode.TreeDataProvider<ItemModel |
   constructor(extensionState: ExtensionState) {
     this.#extensionState = extensionState;
     this.#extensionState.onDidChangeValid(this.refresh, this);
-    gitlabProjectRepository.onProjectChange(this.refresh, this);
+    getProjectRepository().onProjectChange(this.refresh, this);
     onSidebarViewStateChange(this.refresh, this);
   }
 
@@ -33,12 +33,12 @@ export class IssuableDataProvider implements vscode.TreeDataProvider<ItemModel |
     if (!this.#extensionState.isValid()) return []; // show welcome screen
     const { customQueries } = getExtensionConfiguration();
     const children = gitExtensionWrapper.gitRepositories.map(r => {
-      const selected = gitlabProjectRepository.getSelectedOrDefaultForRepository(r.rootFsPath);
+      const selected = getProjectRepository().getSelectedOrDefaultForRepository(r.rootFsPath);
       if (selected) {
         const shouldExpandItem = gitExtensionWrapper.gitRepositories.length === 1;
         return new ProjectItemModel(selected, customQueries, shouldExpandItem);
       }
-      if (gitlabProjectRepository.repositoryHasAmbiguousProjects(r.rootFsPath)) {
+      if (getProjectRepository().repositoryHasAmbiguousProjects(r.rootFsPath)) {
         return new MultipleProjectsItem(r);
       }
       return new NoProjectItem(r);

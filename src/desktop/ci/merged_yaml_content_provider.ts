@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import { MERGED_YAML_URI_SCHEME } from '../constants';
 import { getGitLabService } from '../gitlab/get_gitlab_service';
-import { gitlabProjectRepository } from '../gitlab/gitlab_project_repository';
+import { getProjectRepository } from '../gitlab/gitlab_project_repository';
 import { fromMergedYamlUri } from './merged_yaml_uri';
 
 export class MergedYamlContentProvider implements vscode.TextDocumentContentProvider {
@@ -66,7 +66,7 @@ export class MergedYamlContentProvider implements vscode.TextDocumentContentProv
       throw new vscode.CancellationError();
     }
 
-    const projectInRepository = gitlabProjectRepository.getProjectOrFail(params.repositoryRoot);
+    const projectInRepository = getProjectRepository().getProjectOrFail(params.repositoryRoot);
 
     const { merged_yaml: merged } = await getGitLabService(projectInRepository).validateCIConfig(
       projectInRepository.project,
