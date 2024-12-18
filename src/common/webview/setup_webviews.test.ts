@@ -40,8 +40,12 @@ jest.mock('vscode', () => ({
 describe('setupWebviews', () => {
   let webviewManager: WebviewManager;
   let webview: vscode.Webview;
-  let panel: vscode.WebviewPanel;
+  let panel: vscode.WebviewPanel | undefined;
   let webviewMessageRegistry: WebviewMessageRegistry;
+
+  const revealSpy = jest.fn();
+  const onDidDisposeSpy = jest.fn();
+  const disposeSpy = jest.fn();
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -56,7 +60,10 @@ describe('setupWebviews', () => {
     webview = {} as vscode.Webview;
     panel = {
       webview,
-    } as vscode.WebviewPanel;
+      dispose: disposeSpy,
+      onDidDispose: onDidDisposeSpy,
+      reveal: revealSpy,
+    } as unknown as vscode.WebviewPanel;
     vscode.window.createWebviewPanel = jest.fn().mockReturnValue(panel);
   });
 
@@ -172,6 +179,56 @@ describe('setupWebviews', () => {
       const result = await setupWebviews(webviewManager, webviewMessageRegistry);
 
       expect(result).toBeInstanceOf(vscode.Disposable);
+    });
+
+    it('calls the onDidDispose method', async () => {
+      await showCommandHandler();
+      expect(onDidDisposeSpy).toHaveBeenCalled();
+    });
+
+    describe('when the panel already exists', () => {
+      beforeEach(async () => {
+        panel = undefined;
+        webviewManager.getWebviewInfos = jest.fn().mockResolvedValue([editorWebviewInfo]);
+        await setupWebviews(webviewManager, webviewMessageRegistry);
+      });
+
+      describe('and there is an initialState', () => {
+        const initialState = { foo: 'bar' };
+        beforeEach(async () => {
+          await showCommandHandler(initialState);
+        });
+
+        it('should dispose of the existing panel', async () => {
+          expect(vscode.window.createWebviewPanel).toHaveBeenCalledTimes(1);
+          expect(disposeSpy).not.toHaveBeenCalled();
+
+          await showCommandHandler(initialState);
+          expect(disposeSpy).toHaveBeenCalled();
+        });
+
+        it('should not reveal an existing panel', () => {
+          expect(revealSpy).not.toHaveBeenCalled();
+        });
+      });
+
+      describe('and there are no initialState', () => {
+        beforeEach(async () => {
+          await showCommandHandler();
+        });
+
+        it('should reuse the existing panel', async () => {
+          expect(revealSpy).not.toHaveBeenCalled();
+          expect(vscode.window.createWebviewPanel).toHaveBeenCalledTimes(1);
+
+          webviewManager.getWebviewInfos = jest.fn().mockResolvedValue([editorWebviewInfo]);
+          await setupWebviews(webviewManager, webviewMessageRegistry);
+          await showCommandHandler();
+
+          expect(revealSpy).toHaveBeenCalled();
+          expect(vscode.window.createWebviewPanel).toHaveBeenCalledTimes(1);
+        });
+      });
     });
   });
 
