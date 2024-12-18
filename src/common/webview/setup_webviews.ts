@@ -34,34 +34,48 @@ const setupEditorWebview = async (
 ): Promise<vscode.Disposable> => {
   const viewId = `gl.webview.${webviewInfo.id}`;
 
+  let panel: vscode.WebviewPanel | undefined;
   const disposables: vscode.Disposable[] = [];
 
   disposables.push(
     vscode.commands.registerCommand(
       `${viewId}.show`,
       async (initialState?: Record<string, unknown>) => {
-        const panel = vscode.window.createWebviewPanel(
-          webviewInfo.id,
-          webviewInfo.title,
-          {
-            viewColumn:
-              EDITOR_WEBVIEW_SETTINGS?.[webviewInfo.id]?.viewColumn ?? vscode.ViewColumn.One,
-            preserveFocus: true,
-          },
-          {
-            enableScripts: true,
-            retainContextWhenHidden: true,
-          },
-        );
+        const viewColumn =
+          EDITOR_WEBVIEW_SETTINGS?.[webviewInfo.id]?.viewColumn ?? vscode.ViewColumn.One;
 
-        panel.webview.html = getWebviewContent(new URL(webviewInfo.uris[0]), webviewInfo.title); // FIXME this is not the right way to pick the uri, this should be platform dependent
+        if (panel && !initialState) {
+          panel.reveal(viewColumn);
+        } else {
+          if (panel) {
+            panel.dispose();
+          }
 
-        const middlewares = [
-          createThemeHandlerMiddleware(themePublisher),
-          createInitialStateMiddleware(themePublisher, initialState),
-        ];
+          panel = vscode.window.createWebviewPanel(
+            webviewInfo.id,
+            webviewInfo.title,
+            {
+              viewColumn,
+              preserveFocus: true,
+            },
+            {
+              enableScripts: true,
+              retainContextWhenHidden: true,
+            },
+          );
+          panel.webview.html = getWebviewContent(new URL(webviewInfo.uris[0]), webviewInfo.title); // FIXME this is not the right way to pick the uri, this should be platform dependent
 
-        applyMiddleware(panel, middlewares);
+          const middlewares = [
+            createThemeHandlerMiddleware(themePublisher),
+            createInitialStateMiddleware(themePublisher, initialState),
+          ];
+
+          applyMiddleware(panel, middlewares);
+
+          panel.onDidDispose(() => {
+            panel = undefined;
+          });
+        }
         return panel;
       },
     ),
