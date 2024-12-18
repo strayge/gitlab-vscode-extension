@@ -6,7 +6,6 @@ import {
 } from '../test_utils/entities';
 import { account, gqlProject, project } from '../../common/test_utils/entities';
 import { GetRequest } from '../../common/platform/web_ide';
-import { testCredentials } from '../test_utils/test_credentials';
 import { Credentials } from '../../common/platform/gitlab_account';
 import { accountService } from '../accounts/account_service';
 import { TestLocalFeatureFlagService } from '../../common/feature_flags/test_utils/test_local_feature_flag_service';
@@ -183,22 +182,6 @@ describe('gitlabPlatformManagerDesktop', () => {
       ffService.fireChange();
 
       expect(listener).toHaveBeenCalled();
-    });
-  });
-
-  describe('getForSaaSAccount', () => {
-    it('fetches the platform for active SaaS account when it exists', async () => {
-      saasAccount = testCredentials('https://gitlab.com');
-
-      const platform = await gitlabPlatformManagerDesktop.getForSaaSAccount();
-      expect(platform).toBeDefined();
-    });
-
-    it('returns undefined when there is noactive SaaS account', async () => {
-      saasAccount = undefined;
-
-      const platform = await gitlabPlatformManagerDesktop.getForSaaSAccount();
-      expect(platform).toBeUndefined();
     });
   });
 

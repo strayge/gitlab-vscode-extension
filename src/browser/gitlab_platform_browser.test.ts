@@ -86,34 +86,6 @@ describe('createGitLabPlatformManagerBrowser', () => {
       });
     });
 
-    describe('with SaaS account', () => {
-      let platform: GitLabPlatformForAccount | undefined;
-
-      beforeEach(async () => {
-        platform = await manager.getForSaaSAccount();
-      });
-
-      it('forwards all calls to fetchFromApi to the mediator command', async () => {
-        expect(platform).toBeDefined();
-
-        jest.resetAllMocks();
-
-        const testRequest = { type: 'rest', method: 'GET', path: '/test' } as const;
-        const testResponse = { value: 'test' };
-
-        jest.mocked(vscode.commands.executeCommand).mockResolvedValue(testResponse);
-
-        const result = await platform?.fetchFromApi(testRequest);
-
-        expect(result).toEqual(testResponse);
-        expect(vscode.commands.executeCommand).toHaveBeenCalledWith(
-          COMMAND_FETCH_FROM_API,
-          FAKE_MEDIATOR_TOKEN,
-          testRequest,
-        );
-      });
-    });
-
     describe('with GitLab hosted project', () => {
       let platform: GitLabPlatformForProject | undefined;
 

@@ -37,10 +37,6 @@ const manager: GitLabPlatformManager = createFakePartial<GitLabPlatformManager>(
     ...gitlabPlatformForAccount,
     fetchFromApi: apiClientMock,
   })),
-  getForSaaSAccount: jest.fn(async () => ({
-    ...gitlabPlatformForAccount,
-    fetchFromApi: apiClientMock,
-  })),
   getForAllAccounts: jest.fn(),
   onAccountChange: jest.fn().mockImplementation(() => ({ dispose: () => {} })),
 });

@@ -62,10 +62,4 @@ export interface GitLabPlatformManager {
   onAccountChange: vscode.Event<void>;
 
   getForAllAccounts(): Promise<GitLabPlatformForAccount[]>;
-
-  /**
-   * Returns GitLabPlatformForAccount if there is a SaaS account added. Otherwise returns undefined.
-   */
-  // FIXME remove this unused method
-  getForSaaSAccount(): Promise<GitLabPlatformForAccount | undefined>;
 }
