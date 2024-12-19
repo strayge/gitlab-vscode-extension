@@ -14,6 +14,7 @@ import { createInitialStateMiddleware } from './theme/create_initial_state_middl
 import { WebviewManager } from './webview_manager';
 import { WebviewMessageRegistry } from './message_handlers/webview_message_registry';
 import { registerDuoChatHandlers } from './duo_chat/duo_chat_handlers';
+import { registerDuoChatCommands } from './duo_chat/duo_chat_commands';
 
 jest.mock('./middleware');
 jest.mock('./get_ls_webview_content');
@@ -21,6 +22,7 @@ jest.mock('./theme/create_theme_handler_middleware');
 jest.mock('./theme/create_initial_state_middleware');
 jest.mock('./ls_webview_controller');
 jest.mock('./duo_chat/duo_chat_handlers');
+jest.mock('./duo_chat/duo_chat_commands');
 
 jest.mock('vscode', () => ({
   window: {
@@ -336,14 +338,17 @@ describe('setupWebviews', () => {
   });
 
   describe('should setup webview message handlers', () => {
-    beforeEach(async () => {
+    it('should register Duo chat messages in the registry', async () => {
       await setupWebviews(webviewManager, webviewMessageRegistry);
+      expect(registerDuoChatHandlers).toHaveBeenCalledWith(webviewMessageRegistry);
     });
+  });
 
-    describe('should register feature-specific handlers', () => {
-      it('should register Duo chat messages in the registry', () => {
-        expect(registerDuoChatHandlers).toHaveBeenCalledWith(webviewMessageRegistry);
-      });
+  describe('registerDuoChatCommands', () => {
+    it('should register Duo chat commands', async () => {
+      await setupWebviews(webviewManager, webviewMessageRegistry);
+
+      expect(registerDuoChatCommands).toHaveBeenCalledWith(webviewMessageRegistry);
     });
   });
 });

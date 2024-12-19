@@ -30,15 +30,15 @@ describe('registerDuoChatHandlers', () => {
 
   beforeEach(() => {
     mockRegistry = createFakePartial<WebviewMessageRegistry>({
-      registerRequestHandler: jest.fn(),
-      registerNotificationHandler: jest.fn(),
+      onRequest: jest.fn(),
+      onNotification: jest.fn(),
     });
 
     registerDuoChatHandlers(mockRegistry);
   });
 
   it('should register a handler for `getCurrentFileContext` request', () => {
-    expect(mockRegistry.registerRequestHandler).toHaveBeenCalledWith(
+    expect(mockRegistry.onRequest).toHaveBeenCalledWith(
       DUO_CHAT_WEBVIEW_ID,
       'getCurrentFileContext',
       expect.any(Function),
@@ -46,7 +46,7 @@ describe('registerDuoChatHandlers', () => {
   });
 
   it('should register a handler for `insertCodeSnippet` notification', () => {
-    expect(mockRegistry.registerNotificationHandler).toHaveBeenCalledWith(
+    expect(mockRegistry.onNotification).toHaveBeenCalledWith(
       DUO_CHAT_WEBVIEW_ID,
       'insertCodeSnippet',
       expect.any(Function),
@@ -54,7 +54,7 @@ describe('registerDuoChatHandlers', () => {
   });
 
   it('should register a handler for `showMessage` notification', () => {
-    expect(mockRegistry.registerNotificationHandler).toHaveBeenCalledWith(
+    expect(mockRegistry.onNotification).toHaveBeenCalledWith(
       DUO_CHAT_WEBVIEW_ID,
       'showMessage',
       expect.any(Function),

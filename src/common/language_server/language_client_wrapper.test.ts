@@ -25,12 +25,20 @@ import {
   LocalFeatureFlagService,
 } from '../feature_flags/local_feature_flag_service';
 import { LSGitProvider } from '../git/ls_git_provider';
-import { WebviewMessageRegistry } from '../webview';
+import {
+  WebviewMessageRegistry,
+  handleWebviewNotification,
+  handleWebviewRequest,
+  DEFAULT_WEBVIEW_NOTIFICATION_METHOD,
+  DEFAULT_WEBVIEW_REQUEST_METHOD,
+} from '../webview';
 import { LanguageClientWrapper } from './language_client_wrapper';
 
 jest.mock('../code_suggestions/gitlab_platform_manager_for_code_suggestions');
 jest.mock('../log'); // disable logging in tests
 jest.mock('../feature_flags/local_feature_flag_service');
+
+jest.mock('../webview');
 
 describe('LanguageClientWrapper', () => {
   let client: BaseLanguageClient;
@@ -71,7 +79,9 @@ describe('LanguageClientWrapper', () => {
       .mocked(getLocalFeatureFlagService)
       .mockReturnValue(createFakePartial<LocalFeatureFlagService>({ isEnabled: () => true }));
 
-    webviewMessageRegistry = createFakePartial<WebviewMessageRegistry>({});
+    webviewMessageRegistry = createFakePartial<WebviewMessageRegistry>({
+      initNotifier: jest.fn(),
+    });
   });
 
   describe('initAndStart', () => {
@@ -394,6 +404,60 @@ describe('LanguageClientWrapper', () => {
         );
       });
     });
+
+    describe('registers webviews-related notifications', () => {
+      it('registers handlers for DEFAULT_WEBVIEW_REQUEST_METHOD and DEFAULT_WEBVIEW_NOTIFICATION_METHOD', async () => {
+        const mockRequestHandler = jest.fn();
+        const mockNotificationHandler = jest.fn();
+
+        jest.mocked(handleWebviewRequest).mockReturnValue(mockRequestHandler);
+        jest.mocked(handleWebviewNotification).mockReturnValue(mockNotificationHandler);
+
+        const wrapper = new LanguageClientWrapper(
+          client,
+          fakeManager,
+          stateManager,
+          gitLabTelemetryEnvironment,
+          lsGitProvider,
+          webviewMessageRegistry,
+        );
+
+        await wrapper.initAndStart();
+
+        expect(client.onRequest).toHaveBeenCalledWith(
+          DEFAULT_WEBVIEW_REQUEST_METHOD,
+          mockRequestHandler,
+        );
+        expect(client.onNotification).toHaveBeenCalledWith(
+          DEFAULT_WEBVIEW_NOTIFICATION_METHOD,
+          mockNotificationHandler,
+        );
+      });
+
+      it('initializes the webview message registry notifier', async () => {
+        const wrapper = new LanguageClientWrapper(
+          client,
+          fakeManager,
+          stateManager,
+          gitLabTelemetryEnvironment,
+          lsGitProvider,
+          webviewMessageRegistry,
+        );
+
+        await wrapper.initAndStart();
+
+        expect(webviewMessageRegistry.initNotifier).toHaveBeenCalledWith(expect.any(Function));
+
+        const notifierFunction = jest.mocked(webviewMessageRegistry.initNotifier).mock.calls[0][0];
+        const testMessage = { type: 'test', payload: 'data' };
+        await notifierFunction(testMessage);
+
+        expect(client.sendNotification).toHaveBeenCalledWith(
+          DEFAULT_WEBVIEW_NOTIFICATION_METHOD,
+          testMessage,
+        );
+      });
+    });
   });
 
   describe('sendSuggestionAcceptedEvent', () => {
@@ -433,7 +497,9 @@ describe('LanguageClientWrapper', () => {
       notificationHandlers = {};
       jest.mocked(client.onNotification).mockImplementation((type, handler) => {
         notificationHandlers[type] = handler;
-        return { dispose: () => {} };
+        return {
+          dispose: () => {},
+        };
       });
       wrapper = new LanguageClientWrapper(
         client,
@@ -553,7 +619,9 @@ describe('LanguageClientWrapper', () => {
       requestHandlers = {};
       jest.mocked(client.onRequest).mockImplementation((type, handler) => {
         requestHandlers[type] = handler;
-        return { dispose: () => {} };
+        return {
+          dispose: () => {},
+        };
       });
 
       wrapper = new LanguageClientWrapper(

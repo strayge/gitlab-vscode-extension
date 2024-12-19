@@ -42,12 +42,8 @@ export const showUserMessage = async (params: UserMessageParams | unknown) => {
 };
 
 export const registerDuoChatHandlers = (registry: WebviewMessageRegistry) => {
-  registry.registerRequestHandler(
-    DUO_CHAT_WEBVIEW_ID,
-    'getCurrentFileContext',
-    getActiveFileContext,
-  );
+  registry.onRequest(DUO_CHAT_WEBVIEW_ID, 'getCurrentFileContext', getActiveFileContext);
 
-  registry.registerNotificationHandler(DUO_CHAT_WEBVIEW_ID, 'insertCodeSnippet', insertCodeSnippet);
-  registry.registerNotificationHandler(DUO_CHAT_WEBVIEW_ID, 'showMessage', showUserMessage);
+  registry.onNotification(DUO_CHAT_WEBVIEW_ID, 'insertCodeSnippet', insertCodeSnippet);
+  registry.onNotification(DUO_CHAT_WEBVIEW_ID, 'showMessage', showUserMessage);
 };

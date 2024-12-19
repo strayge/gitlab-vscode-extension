@@ -43,6 +43,11 @@ import {
   WebviewMessageRegistry,
 } from '../webview';
 
+const createNotifyFn =
+  <T>(client: BaseLanguageClient, method: string) =>
+  (param: T) =>
+    client.sendNotification(method, param);
+
 export class LanguageClientWrapper {
   #client: BaseLanguageClient;
 
@@ -112,6 +117,10 @@ export class LanguageClientWrapper {
     this.#client.onNotification(
       DEFAULT_WEBVIEW_NOTIFICATION_METHOD,
       handleWebviewNotification(this.#webviewMessageRegistry),
+    );
+
+    this.#webviewMessageRegistry.initNotifier(
+      createNotifyFn(this.#client, DEFAULT_WEBVIEW_NOTIFICATION_METHOD),
     );
 
     await this.#client.start();
