@@ -14,7 +14,7 @@ describe('WebviewMessageRegistry', () => {
   describe('registerRequestHandler', () => {
     it('registers a request handler for a specific webview and message type', () => {
       const handler = jest.fn();
-      registry.registerRequestHandler('webview1', 'message1', handler);
+      registry.onRequest('webview1', 'message1', handler);
 
       const retrievedHandler = registry.getRequestHandler('webview1', 'message1');
       expect(retrievedHandler).toBe(handler);
@@ -24,7 +24,7 @@ describe('WebviewMessageRegistry', () => {
   describe('registerNotificationHandler', () => {
     it('registers a notification handler for a specific webview and message type', () => {
       const handler = jest.fn();
-      registry.registerNotificationHandler('webview1', 'message1', handler);
+      registry.onNotification('webview1', 'message1', handler);
 
       const retrievedHandler = registry.getNotificationHandler('webview1', 'message1');
       expect(retrievedHandler).toBe(handler);
@@ -48,7 +48,7 @@ describe('WebviewMessageRegistry', () => {
   describe('handleRequest', () => {
     it('calls the registered request handler and returns its result', async () => {
       const handler = jest.fn().mockResolvedValue('response');
-      registry.registerRequestHandler('webview1', 'message1', handler);
+      registry.onRequest('webview1', 'message1', handler);
 
       const result = await registry.handleRequest('webview1', {
         type: 'message1',
@@ -73,7 +73,7 @@ describe('WebviewMessageRegistry', () => {
 
     it('logs an error and returns undefined if the handler throws an error', async () => {
       const handler = jest.fn().mockRejectedValue(new Error('Handler error'));
-      registry.registerRequestHandler('webview1', 'message1', handler);
+      registry.onRequest('webview1', 'message1', handler);
 
       const result = await registry.handleRequest('webview1', {
         type: 'message1',
@@ -91,7 +91,7 @@ describe('WebviewMessageRegistry', () => {
   describe('handleNotification', () => {
     it('calls the registered notification handler', async () => {
       const handler = jest.fn();
-      registry.registerNotificationHandler('webview1', 'message1', handler);
+      registry.onNotification('webview1', 'message1', handler);
 
       await registry.handleNotification('webview1', { type: 'message1', payload: 'test' });
 
@@ -110,12 +110,59 @@ describe('WebviewMessageRegistry', () => {
       const handler = jest.fn(() => {
         throw new Error('Handler error');
       });
-      registry.registerNotificationHandler('webview1', 'message1', handler);
+      registry.onNotification('webview1', 'message1', handler);
 
       await registry.handleNotification('webview1', { type: 'message1', payload: 'test' });
 
       expect(log.error).toHaveBeenCalledWith(
         "Error handling notification 'message1' for webview 'webview1':",
+        expect.any(Error),
+      );
+    });
+  });
+
+  describe('sendNotification', () => {
+    it('calls the notify function with the correct parameters', async () => {
+      const mockNotify = jest.fn();
+      registry.initNotifier(mockNotify);
+
+      const webviewId = 'testWebview';
+      const type = 'testType';
+      const payload = { data: 'testData' };
+
+      await registry.sendNotification(webviewId, type, payload);
+
+      expect(mockNotify).toHaveBeenCalledWith({
+        pluginId: webviewId,
+        type,
+        payload,
+      });
+    });
+
+    it('logs an error if notify function is not registered', async () => {
+      const webviewId = 'testWebview';
+      const type = 'testType';
+      const payload = { data: 'testData' };
+
+      await registry.sendNotification(webviewId, type, payload);
+
+      expect(log.error).toHaveBeenCalledWith(
+        "No notifier function was registered. Message 'testType' won't be sent to  webview 'testWebview'",
+      );
+    });
+
+    it('logs an error if notify function throws', async () => {
+      const mockNotify = jest.fn().mockRejectedValue(new Error('Notify error'));
+      registry.initNotifier(mockNotify);
+
+      const webviewId = 'testWebview';
+      const type = 'testType';
+      const payload = { data: 'testData' };
+
+      await registry.sendNotification(webviewId, type, payload);
+
+      expect(log.error).toHaveBeenCalledWith(
+        "Error sending notification 'testType' for webview 'testWebview':",
         expect.any(Error),
       );
     });

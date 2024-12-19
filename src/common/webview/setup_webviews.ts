@@ -14,6 +14,7 @@ import { applyMiddleware } from './middleware';
 import { registerDuoChatHandlers } from './duo_chat/duo_chat_handlers';
 import { WebviewManager } from './webview_manager';
 import { WebviewMessageRegistry } from './message_handlers';
+import { registerDuoChatCommands } from './duo_chat/duo_chat_commands';
 
 // webviews that show in the VS Code panels, sidebar or other custom views (like activity bar)
 const PANEL_WEBVIEW_IDS = [DUO_CHAT_WEBVIEW_ID];
@@ -130,6 +131,7 @@ export const setupWebviews = async (
   ]);
 
   registerDuoChatHandlers(webviewMessageRegistry);
+  disposables.push(await registerDuoChatCommands(webviewMessageRegistry));
 
   return new vscode.Disposable(() => disposables.forEach(x => x.dispose()));
 };
