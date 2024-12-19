@@ -1,3 +1,12 @@
+# [5.26.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.25.1...v5.26.0) (2024-12-19)
+
+
+### Features
+
+* Prevent multiple workflow tabs ([d23252c](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/d23252c3e80d215c8882f95b8a61fdf3342be9e2))
+
+
+
 ## [5.25.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.25.0...v5.25.1) (2024-12-17)
 
 
