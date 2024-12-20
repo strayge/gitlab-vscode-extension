@@ -3,6 +3,7 @@ import vscode from 'vscode';
 
 export type ScanState = {
   isRunning: boolean;
+  // list of files being scanned
   fileNames: Set<string>;
   lastScan?: {
     fileName: string;
