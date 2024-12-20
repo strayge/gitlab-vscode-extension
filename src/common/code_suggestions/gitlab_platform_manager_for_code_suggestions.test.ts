@@ -67,20 +67,26 @@ describe('code_suggestions/GitLabPlatformForCodeSuggestions', () => {
   describe('with single account FF enabled', () => {
     beforeEach(() => {
       ffService.setFlags({ [FeatureFlag.SingleAccount]: true });
-    });
-
-    it('returns the same platform as the platform manager', async () => {
-      const firstGitlabPlatformForAccount = buildGitLabPlatformForAccount({
-        ...account,
-        username: 'first-account',
-      });
+      jest
+        .mocked(gitlabPlatformManager.getForActiveProject)
+        .mockResolvedValue(gitlabPlatformForProject);
       jest
         .mocked(gitlabPlatformManager.getForActiveAccount)
-        .mockResolvedValue(firstGitlabPlatformForAccount);
+        .mockResolvedValue(gitlabPlatformForAccount);
+    });
+
+    it('tries to return project platform first', async () => {
+      const platform = await platformManagerForCodeSuggestions.getGitLabPlatform();
+
+      expect(platform).toBe(gitlabPlatformForProject);
+    });
+
+    it('returns account platform if project platform does not exist', async () => {
+      jest.mocked(gitlabPlatformManager.getForActiveProject).mockResolvedValue(undefined);
 
       const platform = await platformManagerForCodeSuggestions.getGitLabPlatform();
 
-      expect(platform).toBe(firstGitlabPlatformForAccount);
+      expect(platform).toBe(gitlabPlatformForAccount);
     });
   });
 

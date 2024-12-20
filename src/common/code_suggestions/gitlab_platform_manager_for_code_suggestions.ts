@@ -68,8 +68,12 @@ export class GitLabPlatformManagerForCodeSuggestions {
    * - Otherwise, it returns undefined
    */
   async getGitLabPlatform(): Promise<GitLabPlatform | undefined> {
-    // TODO(single-account): use the platform manager directly, delete the whole gitlab_platform_manager_for_code_suggestions.ts
+    // TODO(single-account): use the platform manager directly (copy the following 5 lines from the if), delete the whole gitlab_platform_manager_for_code_suggestions.ts
     if (getLocalFeatureFlagService().isEnabled(FeatureFlag.SingleAccount)) {
+      const projectPlatform = await this.#platformManager.getForActiveProject(false);
+      if (projectPlatform) {
+        return projectPlatform;
+      }
       return this.#platformManager.getForActiveAccount(false);
     }
 
