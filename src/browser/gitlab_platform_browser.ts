@@ -6,7 +6,6 @@ import type { WebIDEExtension } from '../common/platform/web_ide';
 import { convertToGitLabProject, getProject } from '../common/gitlab/api/get_project';
 import { currentUserRequest } from '../common/gitlab/api/get_current_user';
 import type { TokenAccount } from '../common/platform/gitlab_account';
-import { GITLAB_COM_URL } from '../common/constants';
 import { connectToCable } from '../common/gitlab/api/action_cable';
 import type { ApiClient } from '../common/gitlab/api/api_client';
 import type { Authentication } from './auth';
@@ -76,11 +75,5 @@ export const createGitLabPlatformManagerBrowser = async ({
     getForActiveAccount: async () => accountPlatform,
     onAccountChange: authentication.onChange,
     getForAllAccounts: async () => [accountPlatform],
-    getForSaaSAccount: async () => {
-      if (gitlabUrl.startsWith(GITLAB_COM_URL)) {
-        return accountPlatform;
-      }
-      return undefined;
-    },
   };
 };

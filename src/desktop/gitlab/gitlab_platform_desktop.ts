@@ -102,13 +102,4 @@ export const gitlabPlatformManagerDesktop: GitLabPlatformManager = {
   // this won't be needed when we support only single account
   getForAllAccounts: async () =>
     accountService.getAllAccounts().map(createGitLabPlatformForAccount),
-
-  getForSaaSAccount: async () => {
-    const account = accountService.getSaaSAccount();
-    if (!account) {
-      return undefined;
-    }
-
-    return createGitLabPlatformForAccount(account);
-  },
 };

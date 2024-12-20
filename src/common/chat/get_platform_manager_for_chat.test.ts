@@ -52,7 +52,6 @@ describe('GitLabPlatformManagerForChat', () => {
       getForActiveProject: jest.fn(),
       getForActiveAccount: jest.fn(),
       getForAllAccounts: jest.fn(),
-      getForSaaSAccount: jest.fn(),
     });
 
     platformManagerForChat = new GitLabPlatformManagerForChat(gitlabPlatformManager);
