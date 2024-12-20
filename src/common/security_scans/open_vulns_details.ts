@@ -4,7 +4,7 @@ import { Vulnerability } from '@gitlab-org/gitlab-lsp';
 import { SECURITY_VULNS_WEBVIEW_ID } from '../constants';
 
 export const COMMAND_SHOW_VULNS_DETAILS = 'gl.webview.security-vuln-details';
-const COMMAND_CREATE_VULNS_DETAILS = 'gl.webview.security-vuln-details.show';
+export const COMMAND_CREATE_VULNS_DETAILS = 'gl.webview.security-vuln-details.show';
 
 let webviewPanel: vscode.WebviewPanel | undefined;
 

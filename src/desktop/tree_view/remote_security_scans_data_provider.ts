@@ -21,11 +21,13 @@ const SeverityLevelsMapping: Record<Severity, number> = {
   UNKNOWN: 0,
 };
 export class RemoteSecurityScansDataProvider
-  implements vscode.TreeDataProvider<ItemModel | vscode.TreeItem>
+  implements vscode.TreeDataProvider<ItemModel | vscode.TreeItem>, vscode.Disposable
 {
   #eventEmitter = new vscode.EventEmitter<void>();
 
   onDidChangeTreeData = this.#eventEmitter.event;
+
+  getScanState: () => ScanState = () => this.#scanState;
 
   #results: Map<string, FileScanResultItemParam> = new Map();
 
@@ -36,11 +38,13 @@ export class RemoteSecurityScansDataProvider
 
   #statusItem: FileScanStatusItem;
 
+  #refreshIntervalId: NodeJS.Timer;
+
   constructor() {
     this.#statusItem = new FileScanStatusItem(this.#scanState);
     this.#initializeEventListeners();
     // refresh to update the relative timestamp (eg. "5 minutes ago")
-    setInterval(() => this.refresh(), REFRESH_INTERVAL_MS);
+    this.#refreshIntervalId = setInterval(() => this.refresh(), REFRESH_INTERVAL_MS);
   }
 
   async getChildren(item: ItemModel | undefined): Promise<(ItemModel | vscode.TreeItem)[]> {
@@ -126,5 +130,11 @@ export class RemoteSecurityScansDataProvider
       this.#statusItem.updateState(this.#scanState);
       this.refresh();
     });
+  }
+
+  dispose() {
+    if (this.#refreshIntervalId) {
+      clearInterval(this.#refreshIntervalId);
+    }
   }
 }

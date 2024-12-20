@@ -335,10 +335,12 @@ export const activate = async (context: vscode.ExtensionContext) => {
   );
 
   if (getLocalFeatureFlagService().isEnabled(FeatureFlag.RemoteSecurityScans)) {
+    const remoteSecurityScansDataProvider = new RemoteSecurityScansDataProvider();
     vscode.window.registerTreeDataProvider(
       'remoteSecurityScanning',
-      new RemoteSecurityScansDataProvider(),
+      remoteSecurityScansDataProvider,
     );
+    context.subscriptions.push(remoteSecurityScansDataProvider);
   }
 
   let languageServerManager: LanguageServerManager | undefined;

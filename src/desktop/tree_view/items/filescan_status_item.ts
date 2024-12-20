@@ -17,11 +17,13 @@ export class FileScanStatusItem extends vscode.TreeItem {
 
   updateState(newState: ScanState) {
     this.#currentState = newState;
-    this.command = {
-      command: PROGRAMMATIC_COMMANDS.SHOW_ERROR_MESSAGE,
-      title: 'Error',
-      arguments: [this.#createDisplayErrorMessage(this.#currentState.lastScan?.error)],
-    };
+    if (this.#currentState.lastScan?.error) {
+      this.command = {
+        command: PROGRAMMATIC_COMMANDS.SHOW_ERROR_MESSAGE,
+        title: 'Error',
+        arguments: [this.#createDisplayErrorMessage(this.#currentState.lastScan?.error)],
+      };
+    }
     this.label = this.#getLabel();
     this.iconPath = this.#getIcon();
     this.description = this.#getDescription();
