@@ -330,3 +330,18 @@ publish-pre-release::scheduled:
 publish-pre-release::manual:
   extends: .publish-pre-release
   when: manual
+
+publish-release::manual:
+  stage: publish
+  script:
+    - npm ci
+    - npx -y -p node@v20.8.1 -c "npm run semantic-release"
+    - npm run package
+    - npx vsce publish --packagePath dist-desktop/*.vsix -p $AZURE_ACCESS_TOKEN
+    - npx -y -p node@v20.8.1 -c "npm run publish-ovsx -- dist-desktop/*.vsix -p $OPENVSX_ACCESS_TOKEN"
+  environment:
+    name: release
+  artifacts:
+    paths:
+      - 'dist-desktop/*.vsix'
+  when: manual

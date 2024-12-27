@@ -40,13 +40,13 @@ If there are multiple features/fixes, we try to release no more than once per we
 
 If you are not a maintainer, ask the [Release DRI](#release-dri) or [one of the maintainers](https://gitlab-org.gitlab.io/gitlab-roulette/?currentProject=gitlab-vscode-extension&mode=show&hidden=reviewer) to release the extension.
 
-### Pre-Release (experimental)
+### Pre-Release
 
-We want to regularly publish [pre-release](https://code.visualstudio.com/api/working-with-extensions/publishing-extension#prerelease-extensions) version of GitLab extension to be able to better dogfood our work and spot any issues early on, and also allow users opt-in into more often updates to get new features faster.
+We regularly publish [pre-release](https://code.visualstudio.com/api/working-with-extensions/publishing-extension#prerelease-extensions) version of GitLab extension to be able to better dogfood our work and spot any issues early on, and also allow users opt-in into more often updates to get new features faster.
 
-At the moment, we can publish the pre-release version of the extension by manually running `publish-pre-release::manual` CI job. This job will take care of bumping the version, tagging, and crating a GitLab release.
+`publish-pre-release::scheduled` job runs regularly to provide nightly build stream.
 
-[In future](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/issues/1619) this job will run regularly to provide nightly build stream.
+We can also publish the pre-release version of the extension by manually running `publish-pre-release::manual` CI job. This job will take care of bumping the version, tagging, and crating a GitLab release.
 
 ## Release DRI
 
@@ -89,6 +89,18 @@ Example:
 | 11 June 2024     | `@tristan.read` | Released :white_check_mark: | [Marketplace version 4.10.0](https://marketplace.visualstudio.com/_apis/public/gallery/publishers/GitLab/vsextensions/gitlab-workflow/4.10.0/vspackage) |
 
 ## Perform release
+
+### One-click way
+
+Perform the following steps to release a new version of the extension.
+
+1. Make sure there's no main pre-release happening right now. Check in `#f_vscode_extension` Slack channel for details.
+1. Anounce the release is about to be published in `#f_vscode_extension`
+1. Open a main branch pipeline on a commit you want to publish as a release. This commit has to be after any previous release commits.
+1. Locate `publish-release::manual` job and start it. The version update, tagging, and creating the GitLab release will happen automatically.
+1. Once it's done, anounce the publishing was succesful in `#f_vscode_extension`
+
+### Traditional way
 
 This process is recorded in a YouTube video: [GitLab Workflow VS Code Extension - Release and Rollback](https://www.youtube.com/watch?v=anW0R9AtH5k).
 
