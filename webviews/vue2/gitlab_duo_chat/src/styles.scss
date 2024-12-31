@@ -102,6 +102,9 @@ a,
   }
 }
 // This `.duo-chat-message` style overrides the gitlab-ui style for chat message that's ATM incompatible with VS Code
+.duo-chat-message {
+  border-color: var(--glDuoChat-border-color);
+}
 .duo-chat-message pre {
   @apply gl-shadow-none;
   background-color: var(--glDuoChat-textPreformat-background);
@@ -252,6 +255,7 @@ a,
   color: var(--glDuoChat-button-foreground);
 }
 .gl-button.gl-button.btn-default,
+.gl-button.gl-button.btn-default-secondary,
 .gl-button.gl-button.btn-dashed,
 .gl-button.gl-button.btn-block.btn-default,
 .gl-button.gl-button.btn-block.btn-dashed {
