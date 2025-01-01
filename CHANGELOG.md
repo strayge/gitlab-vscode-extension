@@ -1,3 +1,12 @@
+# [5.27.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.26.0...v5.27.0) (2025-01-01)
+
+
+### Features
+
+* update empty state colors ([afed844](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/afed844e149cf1977e2a7a8ada6c1687994fa1ad))
+
+
+
 # [5.26.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.25.1...v5.26.0) (2024-12-19)
 
 
