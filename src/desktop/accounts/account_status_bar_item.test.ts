@@ -95,6 +95,21 @@ describe('AccountStatusBarItem', () => {
       expect(statusBarItem.command).toBe(USER_COMMANDS.SELECT_WORKSPACE_ACCOUNT);
     });
 
+    it('shows preselected account state correctly', () => {
+      state = {
+        type: 'account-preselected',
+        account,
+        availableAccounts: [account],
+      };
+      accountStatusBarItem.updateCodeSuggestionsItem(state);
+
+      expect(statusBarItem.text).toBe('$(gitlab-logo) test-u');
+      expect(statusBarItem.tooltip).toBe(
+        'Preselected account: test-u (gitlab.test.com). Click to change.',
+      );
+      expect(statusBarItem.command).toBe(USER_COMMANDS.SELECT_WORKSPACE_ACCOUNT);
+    });
+
     it('shows multiple accounts state correctly', () => {
       state = {
         type: 'multiple-available-accounts',

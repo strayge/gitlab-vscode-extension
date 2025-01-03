@@ -78,6 +78,13 @@ export class AccountStatusBarItem {
         this.#codeSuggestionsStatusBarItem.command = USER_COMMANDS.SELECT_WORKSPACE_ACCOUNT;
         break;
 
+      case 'account-preselected':
+        this.#codeSuggestionsStatusBarItem.show();
+        this.#codeSuggestionsStatusBarItem.text = `$(gitlab-logo) ${truncateUsername(state.account.username)}`;
+        this.#codeSuggestionsStatusBarItem.tooltip = `Preselected account: ${state.account.username} (${hostOnly(state.account.instanceUrl)}). Click to change.`;
+        this.#codeSuggestionsStatusBarItem.command = USER_COMMANDS.SELECT_WORKSPACE_ACCOUNT;
+        break;
+
       case 'multiple-available-accounts':
         this.#codeSuggestionsStatusBarItem.show();
         this.#codeSuggestionsStatusBarItem.text = `$(question) Multiple GitLab Accounts`;

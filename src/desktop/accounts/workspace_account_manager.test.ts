@@ -103,4 +103,50 @@ describe('WorkspaceAccountManager', () => {
     });
     expect(manager.activeAccount).toBeUndefined();
   });
+
+  it('returns account-preselected state when account is preselected', async () => {
+    const account1 = createTokenAccount('https://gitlab.com', 1);
+    const account2 = createTokenAccount('https://gitlab.com', 2);
+    allAccounts = [account1, account2];
+
+    await manager.preselectAccount(account1);
+
+    expect(manager.state).toEqual({
+      type: 'account-preselected',
+      account: account1,
+      availableAccounts: allAccounts,
+    });
+    expect(manager.activeAccount).toBe(account1);
+  });
+
+  it('clears preselected account when accounts are refreshed', async () => {
+    const account1 = createTokenAccount('https://gitlab.com', 1);
+    const account2 = createTokenAccount('https://gitlab.com', 2);
+    allAccounts = [account1, account2];
+
+    await manager.preselectAccount(account1);
+    listener(); // Trigger refresh
+
+    expect(manager.state).toEqual({
+      type: 'multiple-available-accounts',
+      availableAccounts: allAccounts,
+    });
+    expect(manager.activeAccount).toBeUndefined();
+  });
+
+  it('does not preselect account when user has manually selected an account', async () => {
+    const account1 = createTokenAccount('https://gitlab.com', 1);
+    const account2 = createTokenAccount('https://gitlab.com', 2);
+    allAccounts = [account1, account2];
+
+    await manager.selectAccount(account1);
+    await manager.preselectAccount(account2);
+
+    expect(manager.state).toEqual({
+      type: 'account-selected',
+      account: account1,
+      availableAccounts: allAccounts,
+    });
+    expect(manager.activeAccount).toBe(account1);
+  });
 });

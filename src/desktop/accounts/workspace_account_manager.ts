@@ -9,6 +9,7 @@ export type WorkspaceAccountState =
   | { type: 'no-accounts' }
   | { type: 'single-account'; account: Account }
   | { type: 'account-selected'; account: Account; availableAccounts: Account[] }
+  | { type: 'account-preselected'; account: Account; availableAccounts: Account[] }
   | { type: 'multiple-available-accounts'; availableAccounts: Account[] };
 
 export class WorkspaceAccountManager {
@@ -17,6 +18,8 @@ export class WorkspaceAccountManager {
   #workspaceState: vscode.Memento;
 
   #selectedAccount?: Account;
+
+  #preselectedAccount?: Account;
 
   #diffEmitter = diffEmitter(new vscode.EventEmitter<WorkspaceAccountState>());
 
@@ -46,15 +49,29 @@ export class WorkspaceAccountManager {
         account: this.#selectedAccount,
         availableAccounts,
       };
+    if (this.#preselectedAccount)
+      return {
+        type: 'account-preselected',
+        account: this.#preselectedAccount,
+        availableAccounts,
+      };
     return { type: 'multiple-available-accounts', availableAccounts };
   }
 
   get activeAccount(): Account | undefined {
-    return this.state.type === 'single-account' || this.state.type === 'account-selected'
+    return this.state.type === 'single-account' ||
+      this.state.type === 'account-selected' ||
+      this.state.type === 'account-preselected'
       ? this.state.account
       : undefined;
   }
 
+  async preselectAccount(account: Account) {
+    this.#preselectedAccount = account;
+    this.#diffEmitter.fire(this.state);
+  }
+
+  /* The account can be undefined so that we can remove selection (mainly for testing) */
   async selectAccount(account: Account | undefined) {
     await this.#workspaceState.update(SELECTED_ACCOUNT_KEY, account?.id);
     this.#selectedAccount = account;
@@ -62,6 +79,7 @@ export class WorkspaceAccountManager {
   }
 
   #refreshAccounts() {
+    this.#preselectedAccount = undefined;
     const accounts = this.#accountService.getAllAccounts();
     if (accounts.length < 2) {
       this.#selectedAccount = undefined;
