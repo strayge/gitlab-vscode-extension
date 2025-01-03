@@ -179,8 +179,17 @@ export const config = {
       {
         outputDir: 'allure-results',
         disableMochaHooks: true,
-        disableWebdriverScreenshotsReporting: false,
+        disableWebdriverScreenshotsReporting: true,
         disableWebdriverStepsReporting: true,
+      },
+    ],
+    [
+      'video',
+      {
+        saveAllVideos: false,
+        videoFormat: 'mp4',
+        screenshotIntervalSecs: 1,
+        onlyRecordLastFailure: true,
       },
     ],
     [

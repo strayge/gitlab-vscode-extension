@@ -143,10 +143,10 @@ F[GitLab.com]
 
 #### Debugging End-to-End tests
 
-If an end-to-end test fails in a merge request, it is worth retrying in case of a network or upstream intermittent failure.
-If failures persist, view the Allure report in the job artifacts which will contain screenshots of any test failures.
+The end-to-end tests automatically retry once on failure. It can be helpful to retry the job again, in case of a network or upstream intermittent failure.
+If failures persist, view the Allure report in the job artifacts `test/e2e/allure-report/` directory, which will contain videos of any test failures. A link to the report can be found at the end of the job log. Raw failure videos can be found in the `test/e2e/allure-results/` directory. Please note that failure videos are only captured when retrying a test.
 The WebdriverIO logs are saved as an artifact of the `test-e2e` job in `test/e2e/wdio-logs/` which can be useful in determining the reason for the failure.
-It may also help to view the latest scheduled pipeline results, to ensure failures are not also occurring in the `main` branch.
+It may also help to view the latest [scheduled pipeline results](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/pipeline_schedules), to ensure failures are not also occurring in the `main` branch.
 
 #### Scheduled pipelines
 
