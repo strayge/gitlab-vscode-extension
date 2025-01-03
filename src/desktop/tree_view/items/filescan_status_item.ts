@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import { ScanState } from '../../../common/security_scans/scan_event_bus';
 import { PROGRAMMATIC_COMMANDS } from '../../command_names';
+import { createRemoteScanMessage } from '../../../common/security_scans/utils';
 
 export class FileScanStatusItem extends vscode.TreeItem {
   #currentState: ScanState = {
@@ -21,17 +22,13 @@ export class FileScanStatusItem extends vscode.TreeItem {
       this.command = {
         command: PROGRAMMATIC_COMMANDS.SHOW_ERROR_MESSAGE,
         title: 'Error',
-        arguments: [this.#createDisplayErrorMessage(this.#currentState.lastScan?.error)],
+        arguments: [createRemoteScanMessage(this.#currentState.lastScan?.error)],
       };
     }
     this.label = this.#getLabel();
     this.iconPath = this.#getIcon();
     this.description = this.#getDescription();
   }
-
-  #createDisplayErrorMessage = (error: unknown) => {
-    return `GitLab Remote Scan (SAST): ${error}`;
-  };
 
   #getLabel() {
     return this.#currentState.isRunning ? 'Scanning' : 'Last scan';
