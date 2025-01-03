@@ -326,7 +326,8 @@
       {
         "command": "gl.runSecurityScan",
         "title": "Run Remote Scan (SAST)",
-        "category": "GitLab"
+        "category": "GitLab",
+        "enablement": "!gitlab:noAccount"
       },
       {
         "command": "gl.runSecurityScanViewAction",
@@ -738,8 +739,8 @@
         },
         {
           "id": "remoteSecurityScanning",
-          "name": "Remote Scanning (SAST)",
-          "when": "gitlab.featureFlags.remoteSecurityScans"
+          "name": "GitLab Remote Scan (SAST)",
+          "when": "gitlab.featureFlags.remoteSecurityScans && !gitlab:noAccount"
         },
         {
           "id": "currentBranchInfo",

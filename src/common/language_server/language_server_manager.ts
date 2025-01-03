@@ -135,11 +135,11 @@ export class LanguageServerManager implements WebviewManager {
       ),
       vscode.commands.registerCommand(
         COMMAND_RUN_SECURITY_SCAN,
-        runSecurityScan(this.#client, 'command'),
+        runSecurityScan(this.#client, gitLabPlatformManager, 'command'),
       ),
       vscode.commands.registerCommand(
         COMMAND_RUN_SECURITY_SCAN_VIEW_TITLE,
-        runSecurityScan(this.#client, 'command'),
+        runSecurityScan(this.#client, gitLabPlatformManager, 'command'),
       ),
       vscode.commands.registerCommand(
         COMMAND_SHOW_VULNS_DETAILS,
@@ -147,7 +147,7 @@ export class LanguageServerManager implements WebviewManager {
       ),
       vscode.workspace.onDidSaveTextDocument(async () => {
         if (this.#client) {
-          await runSecurityScan(this.#client, 'save')();
+          await runSecurityScan(this.#client, gitLabPlatformManager, 'save')();
         }
       }),
       vscode.commands.registerCommand(

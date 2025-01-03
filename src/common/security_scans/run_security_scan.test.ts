@@ -13,6 +13,8 @@ import {
   getSecurityScannerConfiguration,
   SecurityScannerConfiguration,
 } from '../utils/extension_configuration';
+import { GitLabPlatformForAccount, GitLabPlatformManager } from '../platform/gitlab_platform';
+import { Account } from '../platform/gitlab_account';
 import { runSecurityScan } from './run_security_scan';
 import { securityScanEventBus } from './scan_event_bus';
 
@@ -20,16 +22,24 @@ jest.mock('../utils/extension_configuration');
 jest.mock('../feature_flags/local_feature_flag_service');
 jest.mock('./scan_event_bus');
 
+const mockAccount = createFakePartial<GitLabPlatformForAccount>({
+  account: createFakePartial<Account>({}),
+});
+
 describe('runSecurityScan command', () => {
   let showInformationMessage: jest.Mock;
   let client: BaseLanguageClient;
   let doRunSecurityScan: (source: RemoteSecurityScanNotificationParam['source']) => Promise<void>;
+  let mockGitLabPlatformManager: GitLabPlatformManager;
   beforeEach(async () => {
     client = createFakePartial<BaseLanguageClient>({
       sendNotification: jest.fn(),
       onNotification: jest.fn(),
     });
-    doRunSecurityScan = source => runSecurityScan(client, source)();
+    mockGitLabPlatformManager = createFakePartial<GitLabPlatformManager>({
+      getForActiveAccount: jest.fn(async () => mockAccount),
+    });
+    doRunSecurityScan = source => runSecurityScan(client, mockGitLabPlatformManager, source)();
 
     showInformationMessage = jest.fn(() => Promise.resolve());
     (vscode.window.showInformationMessage as jest.Mock).mockImplementation(showInformationMessage);
@@ -65,6 +75,7 @@ describe('runSecurityScan command', () => {
       expect(client.sendNotification).not.toHaveBeenCalled();
     });
   });
+
   describe('when enabled', () => {
     beforeEach(async () => {
       jest
@@ -76,7 +87,16 @@ describe('runSecurityScan command', () => {
     it('when there is no active editor shows a message', async () => {
       vscode.window.activeTextEditor = undefined;
       await doRunSecurityScan('command');
-      expect(showInformationMessage).toHaveBeenCalledWith('GitLab Workflow: No open file.');
+      expect(showInformationMessage).toHaveBeenCalledWith(
+        'GitLab Remote Scan (SAST): No open file.',
+      );
+    });
+
+    it('with no active account does nothing', async () => {
+      jest.mocked(mockGitLabPlatformManager.getForActiveAccount).mockResolvedValue(undefined);
+      await doRunSecurityScan('command');
+      expect(showInformationMessage).not.toHaveBeenCalled();
+      expect(client.sendNotification).not.toHaveBeenCalled();
     });
 
     describe('when there is active editor', () => {

@@ -9,7 +9,9 @@ import {
   getLocalFeatureFlagService,
 } from '../feature_flags/local_feature_flag_service';
 import { getSecurityScannerConfiguration } from '../utils/extension_configuration';
+import { GitLabPlatformManager } from '../platform/gitlab_platform';
 import { securityScanEventBus } from './scan_event_bus';
+import { createRemoteScanMessage } from './utils';
 
 /**
  * Used for command palette
@@ -22,7 +24,12 @@ export const COMMAND_RUN_SECURITY_SCAN = 'gl.runSecurityScan';
 export const COMMAND_RUN_SECURITY_SCAN_VIEW_TITLE = 'gl.runSecurityScanViewAction';
 
 export const runSecurityScan =
-  (client: BaseLanguageClient, source: 'save' | 'command') => async () => {
+  (
+    client: BaseLanguageClient,
+    gitLabPlatformManager: GitLabPlatformManager,
+    source: 'save' | 'command',
+  ) =>
+  async () => {
     if (
       !(
         getLocalFeatureFlagService().isEnabled(FeatureFlag.RemoteSecurityScans) &&
@@ -32,10 +39,16 @@ export const runSecurityScan =
       return;
     }
 
+    const platformForActiveAccount = await gitLabPlatformManager.getForActiveAccount(false);
+
+    if (!platformForActiveAccount) {
+      return;
+    }
+
     const editor = vscode.window.activeTextEditor;
 
     if (!editor) {
-      await vscode.window.showInformationMessage('GitLab Workflow: No open file.');
+      await vscode.window.showInformationMessage(createRemoteScanMessage('No open file.'));
       return;
     }
 
