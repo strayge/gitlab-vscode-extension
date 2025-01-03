@@ -1,4 +1,6 @@
 import { tryParseUrl } from '../utils/try_parse_url';
+import { cartesianProduct } from '../utils/cartesian_product';
+import { notNullOrUndefined } from '../../common/utils/not_null_or_undefined';
 
 /**
  * GitLabRemote represents a parsed git remote URL that could potentially point to a GitLab project.
@@ -90,3 +92,21 @@ export function parseGitLabRemote(remote: string, instanceUrl?: string): GitLabR
 
   return { host, namespace, projectPath, namespaceWithPath };
 }
+
+export interface ParsedProject {
+  namespaceWithPath: string;
+  remoteUrl: string;
+  instanceUrl: string;
+}
+
+export const parseProject = (remoteUrl: string, instanceUrl: string): ParsedProject | undefined => {
+  const { host } = parseGitLabRemote(remoteUrl) || {};
+  if (new URL(instanceUrl).host !== host) return undefined;
+  const remote = parseGitLabRemote(remoteUrl, instanceUrl);
+  return remote && { remoteUrl, instanceUrl, ...remote };
+};
+
+export const parseProjects = (remoteUrls: string[], instanceUrls: string[]): ParsedProject[] =>
+  cartesianProduct(remoteUrls, instanceUrls) // all possible combinations of remoteUrl and instanceUrl
+    .map(([remoteUrl, instanceUrl]) => parseProject(remoteUrl, instanceUrl))
+    .filter(notNullOrUndefined);
