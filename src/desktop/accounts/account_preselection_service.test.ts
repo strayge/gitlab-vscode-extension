@@ -1,0 +1,137 @@
+import { Account } from '../../common/platform/gitlab_account';
+import { GitExtensionWrapper } from '../git/git_extension_wrapper';
+import { createTokenAccount } from '../test_utils/entities';
+import { createFakePartial } from '../../common/test_utils/create_fake_partial';
+import { createFakeRepository } from '../test_utils/fake_git_extension';
+import { GitLabProject } from '../../common/platform/gitlab_project';
+import { tryToGetProjectFromInstance } from '../gitlab/try_to_get_project_from_instance';
+import { GitRepositoryImpl } from '../git/new_git';
+import { Repository } from '../api/git';
+import { WorkspaceAccountManager, WorkspaceAccountState } from './workspace_account_manager';
+import { AccountPreselectionService } from './account_preselection_service';
+
+jest.mock('../gitlab/try_to_get_project_from_instance');
+
+describe('AccountPreselectionService', () => {
+  let workspaceAccountManager: WorkspaceAccountManager;
+  let gitExtensionWrapper: GitExtensionWrapper;
+  let accountChangeCallback: (state: WorkspaceAccountState) => Promise<void>;
+  let repoCountChangeCallback: () => Promise<void>;
+  let selectAccountMock: jest.Mock;
+  let state: WorkspaceAccountState;
+  let repositories: Repository[];
+
+  beforeEach(() => {
+    selectAccountMock = jest.fn();
+    state = { type: 'no-accounts' };
+    repositories = [];
+
+    workspaceAccountManager = createFakePartial<WorkspaceAccountManager>({
+      get state() {
+        return state;
+      },
+      selectAccount: selectAccountMock,
+      onChange: cb => {
+        accountChangeCallback = cb;
+        return { dispose: jest.fn() };
+      },
+    });
+
+    gitExtensionWrapper = createFakePartial<GitExtensionWrapper>({
+      get gitRepositories() {
+        return repositories.map(r => new GitRepositoryImpl(r));
+      },
+      onRepositoryCountChanged: cb => {
+        repoCountChangeCallback = cb;
+        return { dispose: jest.fn() };
+      },
+    });
+
+    // this side-effect is expected, production code keeps a reference of the Disposable class
+    // but the tests don't have to
+    // eslint-disable-next-line no-new
+    new AccountPreselectionService(workspaceAccountManager, gitExtensionWrapper);
+  });
+
+  it('does nothing when the state is not multiple available accounts', async () => {
+    const account = createTokenAccount();
+    state = { type: 'single-account', account };
+    await accountChangeCallback(state);
+    expect(selectAccountMock).not.toHaveBeenCalled();
+  });
+
+  describe('with multiple accounts and repositories', () => {
+    let firstAccount: Account;
+    let secondAccount: Account;
+
+    beforeEach(() => {
+      firstAccount = createTokenAccount('https://gitlab.com', 1);
+      secondAccount = createTokenAccount('https://gitlab.com', 2);
+
+      const repository = createFakeRepository({
+        remotes: [['origin', 'https://gitlab.com/namespace/project.git']],
+      });
+      repositories = [repository];
+
+      state = {
+        type: 'multiple-available-accounts',
+        availableAccounts: [firstAccount, secondAccount],
+      };
+    });
+
+    it('selects account when only one account has matching projects', async () => {
+      jest.mocked(tryToGetProjectFromInstance).mockImplementation(async (account, path) => {
+        if (account.id === firstAccount.id) {
+          return { namespaceWithPath: path } as GitLabProject;
+        }
+        return undefined;
+      });
+
+      await accountChangeCallback(state);
+
+      expect(selectAccountMock).toHaveBeenCalledWith(firstAccount);
+    });
+
+    it('does not select account when multiple accounts have matching projects', async () => {
+      jest
+        .mocked(tryToGetProjectFromInstance)
+        .mockImplementation(
+          async (_account, path) => ({ namespaceWithPath: path }) as GitLabProject,
+        );
+
+      await accountChangeCallback(state);
+
+      expect(selectAccountMock).not.toHaveBeenCalled();
+    });
+
+    it('does not select account when account state changes during project detection', async () => {
+      const thirdAccount = createTokenAccount('https://gitlab.com', 3);
+
+      jest.mocked(tryToGetProjectFromInstance).mockImplementation(async () => {
+        // Simulate account state change during project detection
+        state = {
+          type: 'multiple-available-accounts',
+          availableAccounts: [firstAccount, secondAccount, thirdAccount],
+        };
+        return { namespaceWithPath: 'namespace/project' } as GitLabProject;
+      });
+
+      await accountChangeCallback(state);
+
+      expect(selectAccountMock).not.toHaveBeenCalled();
+    });
+
+    it('responds to repository count changes', async () => {
+      jest.mocked(tryToGetProjectFromInstance).mockImplementation(async (account, path) => {
+        if (account.id === firstAccount.id) {
+          return { namespaceWithPath: path } as GitLabProject;
+        }
+        return undefined;
+      });
+
+      await repoCountChangeCallback();
+
+      expect(selectAccountMock).toHaveBeenCalledWith(firstAccount);
+    });
+  });
+});

@@ -121,6 +121,7 @@ import {
 import { createSelectWorkspaceAccountCommand } from './accounts/select_workspace_account_command';
 import { AccountStatusBarItem } from './accounts/account_status_bar_item';
 import { createDeselectWorkspaceAccountCommand } from './accounts/deselect_workspace_account_command';
+import { AccountPreselectionService } from './accounts/account_preselection_service';
 
 const registerCommands = (
   context: vscode.ExtensionContext,
@@ -294,6 +295,9 @@ export const activate = async (context: vscode.ExtensionContext) => {
   );
   setGlobalProjectRepository(projectRepository);
   context.subscriptions.push(new AccountStatusBarItem(getWorkspaceAccountManager()));
+  context.subscriptions.push(
+    new AccountPreselectionService(getWorkspaceAccountManager(), gitExtensionWrapper),
+  );
   selectedProjectStore.init(context);
   registerCiCompletion(context);
   setupYamlSupport(context);

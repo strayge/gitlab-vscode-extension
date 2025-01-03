@@ -2,12 +2,10 @@ import assert from 'assert';
 import vscode from 'vscode';
 import { groupBy } from 'lodash';
 import { AccountService } from '../accounts/account_service';
-import { cartesianProduct } from '../utils/cartesian_product';
 import { hasPresentKey } from '../utils/has_present_key';
 import { notNullOrUndefined } from '../../common/utils/not_null_or_undefined';
 import { uniq } from '../utils/uniq';
 import { GitExtensionWrapper } from '../git/git_extension_wrapper';
-import { parseGitLabRemote } from '../git/git_remote_parser';
 import { createRemoteUrlPointers, GitRemoteUrlPointer } from '../git/new_git';
 import { log } from '../../common/log';
 import { jsonStringifyWithSortedKeys } from '../utils/json_stringify_with_sorted_keys';
@@ -19,15 +17,10 @@ import {
   FeatureFlag,
   LocalFeatureFlagService,
 } from '../../common/feature_flags/local_feature_flag_service';
+import { parseProjects } from '../git/git_remote_parser';
 import { ExistingProject, ProjectInRepository, SelectedProjectSetting } from './new_project';
 import { convertProjectToSetting, SelectedProjectStore } from './selected_project_store';
 import { tryToGetProjectFromInstance } from './try_to_get_project_from_instance';
-
-interface ParsedProject {
-  namespaceWithPath: string;
-  remoteUrl: string;
-  instanceUrl: string;
-}
 
 export interface GitLabProjectRepository {
   getDefaultAndSelectedProjects(): ProjectInRepository[];
@@ -43,18 +36,6 @@ export interface GitLabProjectRepository {
   reload(): Promise<void>;
   readonly onProjectChange: vscode.Event<readonly ProjectInRepository[]>;
 }
-
-const parseProject = (remoteUrl: string, instanceUrl: string): ParsedProject | undefined => {
-  const { host } = parseGitLabRemote(remoteUrl) || {};
-  if (new URL(instanceUrl).host !== host) return undefined;
-  const remote = parseGitLabRemote(remoteUrl, instanceUrl);
-  return remote && { remoteUrl, instanceUrl, ...remote };
-};
-
-const parseProjects = (remoteUrls: string[], instanceUrls: string[]): ParsedProject[] =>
-  cartesianProduct(remoteUrls, instanceUrls) // all possible combinations of remoteUrl and instanceUrl
-    .map(([remoteUrl, instanceUrl]) => parseProject(remoteUrl, instanceUrl))
-    .filter(notNullOrUndefined);
 
 const detectProjects = async (
   remoteUrls: string[],

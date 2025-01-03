@@ -1,4 +1,4 @@
-import { parseGitLabRemote } from './git_remote_parser';
+import { parseGitLabRemote, parseProject, parseProjects } from './git_remote_parser';
 
 describe('git_remote_parser', () => {
   it.each([
@@ -119,5 +119,57 @@ describe('git_remote_parser', () => {
 
   it('fails to parse relative path', () => {
     expect(parseGitLabRemote('../relative/path')).toBeUndefined();
+  });
+});
+
+describe('parseProject', () => {
+  it('parses project when remote URL matches instance URL host', () => {
+    const result = parseProject(
+      'git@gitlab.com:gitlab-org/gitlab-vscode-extension.git',
+      'https://gitlab.com',
+    );
+
+    expect(result).toEqual({
+      host: 'gitlab.com',
+      namespace: 'gitlab-org',
+      projectPath: 'gitlab-vscode-extension',
+      namespaceWithPath: 'gitlab-org/gitlab-vscode-extension',
+      remoteUrl: 'git@gitlab.com:gitlab-org/gitlab-vscode-extension.git',
+      instanceUrl: 'https://gitlab.com',
+    });
+  });
+
+  it('returns undefined when remote URL host does not match instance URL host', () => {
+    const result = parseProject(
+      'git@gitlab.com:gitlab-org/gitlab-vscode-extension.git',
+      'https://example.com',
+    );
+
+    expect(result).toBeUndefined();
+  });
+});
+
+describe('parseProjects', () => {
+  it('parses multiple remotes and instances', () => {
+    const remoteUrls = [
+      'git@gitlab.com:gitlab-org/gitlab-vscode-extension.git',
+      'git@example.com:group/project.git',
+    ];
+    const instanceUrls = ['https://gitlab.com', 'https://example.com'];
+
+    const results = parseProjects(remoteUrls, instanceUrls);
+
+    expect(results).toHaveLength(2);
+    expect(results[0]?.namespaceWithPath).toBe('gitlab-org/gitlab-vscode-extension');
+    expect(results[1]?.namespaceWithPath).toBe('group/project');
+  });
+
+  it('filters out non-matching combinations', () => {
+    const remoteUrls = ['git@gitlab.com:gitlab-org/gitlab-vscode-extension.git'];
+    const instanceUrls = ['https://example.com'];
+
+    const results = parseProjects(remoteUrls, instanceUrls);
+
+    expect(results).toHaveLength(0);
   });
 });
