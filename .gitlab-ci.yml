@@ -204,12 +204,18 @@ test-e2e:
     - cd test/e2e
     - npm install
     - npm run test:e2e:metrics
+    - |
+      echo "Allure test report:"
+      echo "https://gitlab-org.gitlab.io/-/gitlab-vscode-extension/-/jobs/${CI_JOB_ID}/artifacts/test/e2e/allure-report/index.html"
+
   artifacts:
     expire_in: 10 days
     when: always
     name: gitlab_vscode_extension_e2e_test_results
     paths:
       - '**/**/allure-report/*.html'
+      - '**/**/allure-results/*.png'
+      - '**/**/allure-results/*.mp4'
       - '**/**/json-results/*.json'
       - '**/**/wdio-logs/*.log'
   rules:
