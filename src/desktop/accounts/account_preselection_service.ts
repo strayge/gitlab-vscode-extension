@@ -8,7 +8,11 @@ import { ExistingProject } from '../gitlab/new_project';
 import { tryToGetProjectFromInstance } from '../gitlab/try_to_get_project_from_instance';
 import { hasPresentKey } from '../utils/has_present_key';
 import { parseProjects } from '../git/git_remote_parser';
-import { WorkspaceAccountManager } from './workspace_account_manager';
+import {
+  WorkspaceAccountManager,
+  MULTIPLE_AVAILABLE_ACCOUNTS,
+  ACCOUNT_PRESELECTED,
+} from './workspace_account_manager';
 
 export class AccountPreselectionService implements vscode.Disposable {
   #workspaceAccountManager: WorkspaceAccountManager;
@@ -39,7 +43,7 @@ export class AccountPreselectionService implements vscode.Disposable {
 
   async #tryToPreselectAccount(): Promise<void> {
     const { state } = this.#workspaceAccountManager;
-    if (state.type !== 'multiple-available-accounts' && state.type !== 'account-preselected') {
+    if (state.type !== MULTIPLE_AVAILABLE_ACCOUNTS && state.type !== ACCOUNT_PRESELECTED) {
       return;
     }
 
@@ -82,7 +86,7 @@ export class AccountPreselectionService implements vscode.Disposable {
   #stateHasNotChanged(initialAccountIds: Set<string>): boolean {
     const currentState = this.#workspaceAccountManager.state;
     return (
-      currentState.type === 'multiple-available-accounts' &&
+      currentState.type === MULTIPLE_AVAILABLE_ACCOUNTS &&
       isEqual(new Set(currentState.availableAccounts.map(a => a.id)), initialAccountIds)
     );
   }

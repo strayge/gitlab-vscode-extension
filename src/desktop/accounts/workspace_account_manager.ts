@@ -5,12 +5,28 @@ import { AccountService } from './account_service';
 
 const SELECTED_ACCOUNT_KEY = 'workspaceSelectedAccountId';
 
+export enum WorkspaceAccountStateType {
+  NO_ACCOUNTS = 'no-accounts',
+  SINGLE_ACCOUNT = 'single-account',
+  ACCOUNT_SELECTED = 'account-selected',
+  ACCOUNT_PRESELECTED = 'account-preselected',
+  MULTIPLE_AVAILABLE_ACCOUNTS = 'multiple-available-accounts',
+}
+
+export const {
+  NO_ACCOUNTS,
+  SINGLE_ACCOUNT,
+  ACCOUNT_SELECTED,
+  ACCOUNT_PRESELECTED,
+  MULTIPLE_AVAILABLE_ACCOUNTS,
+} = WorkspaceAccountStateType;
+
 export type WorkspaceAccountState =
-  | { type: 'no-accounts' }
-  | { type: 'single-account'; account: Account }
-  | { type: 'account-selected'; account: Account; availableAccounts: Account[] }
-  | { type: 'account-preselected'; account: Account; availableAccounts: Account[] }
-  | { type: 'multiple-available-accounts'; availableAccounts: Account[] };
+  | { type: typeof NO_ACCOUNTS }
+  | { type: typeof SINGLE_ACCOUNT; account: Account }
+  | { type: typeof ACCOUNT_SELECTED; account: Account; availableAccounts: Account[] }
+  | { type: typeof ACCOUNT_PRESELECTED; account: Account; availableAccounts: Account[] }
+  | { type: typeof MULTIPLE_AVAILABLE_ACCOUNTS; availableAccounts: Account[] };
 
 export class WorkspaceAccountManager {
   #accountService: AccountService;
@@ -40,28 +56,28 @@ export class WorkspaceAccountManager {
 
   get state(): WorkspaceAccountState {
     const availableAccounts = this.#accountService.getAllAccounts();
-    if (availableAccounts.length === 0) return { type: 'no-accounts' };
+    if (availableAccounts.length === 0) return { type: NO_ACCOUNTS };
     if (availableAccounts.length === 1)
-      return { type: 'single-account', account: availableAccounts[0] };
+      return { type: SINGLE_ACCOUNT, account: availableAccounts[0] };
     if (this.#selectedAccount)
       return {
-        type: 'account-selected',
+        type: ACCOUNT_SELECTED,
         account: this.#selectedAccount,
         availableAccounts,
       };
     if (this.#preselectedAccount)
       return {
-        type: 'account-preselected',
+        type: ACCOUNT_PRESELECTED,
         account: this.#preselectedAccount,
         availableAccounts,
       };
-    return { type: 'multiple-available-accounts', availableAccounts };
+    return { type: MULTIPLE_AVAILABLE_ACCOUNTS, availableAccounts };
   }
 
   get activeAccount(): Account | undefined {
-    return this.state.type === 'single-account' ||
-      this.state.type === 'account-selected' ||
-      this.state.type === 'account-preselected'
+    return this.state.type === SINGLE_ACCOUNT ||
+      this.state.type === ACCOUNT_SELECTED ||
+      this.state.type === ACCOUNT_PRESELECTED
       ? this.state.account
       : undefined;
   }

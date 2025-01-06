@@ -4,7 +4,14 @@ import { Account } from '../../common/platform/gitlab_account';
 import { createFakePartial } from '../../common/test_utils/create_fake_partial';
 import { createTokenAccount } from '../test_utils/entities';
 import { AccountService } from './account_service';
-import { WorkspaceAccountManager } from './workspace_account_manager';
+import {
+  WorkspaceAccountManager,
+  NO_ACCOUNTS,
+  SINGLE_ACCOUNT,
+  ACCOUNT_SELECTED,
+  MULTIPLE_AVAILABLE_ACCOUNTS,
+  ACCOUNT_PRESELECTED,
+} from './workspace_account_manager';
 
 describe('WorkspaceAccountManager', () => {
   let workspaceState: vscode.Memento;
@@ -28,7 +35,7 @@ describe('WorkspaceAccountManager', () => {
   });
 
   it('returns no-accounts state', () => {
-    expect(manager.state).toEqual({ type: 'no-accounts' });
+    expect(manager.state).toEqual({ type: NO_ACCOUNTS });
     expect(manager.activeAccount).toBeUndefined();
   });
 
@@ -37,7 +44,7 @@ describe('WorkspaceAccountManager', () => {
     allAccounts = [account];
 
     expect(manager.state).toEqual({
-      type: 'single-account',
+      type: SINGLE_ACCOUNT,
       account,
     });
     expect(manager.activeAccount).toBe(account);
@@ -50,7 +57,7 @@ describe('WorkspaceAccountManager', () => {
     ];
 
     expect(manager.state).toEqual({
-      type: 'multiple-available-accounts',
+      type: MULTIPLE_AVAILABLE_ACCOUNTS,
       availableAccounts: allAccounts,
     });
     expect(manager.activeAccount).toBeUndefined();
@@ -64,7 +71,7 @@ describe('WorkspaceAccountManager', () => {
     await manager.selectAccount(account1);
 
     expect(manager.state).toEqual({
-      type: 'account-selected',
+      type: ACCOUNT_SELECTED,
       account: account1,
       availableAccounts: allAccounts,
     });
@@ -80,7 +87,7 @@ describe('WorkspaceAccountManager', () => {
     listener();
 
     expect(onChangeSpy).toHaveBeenCalledWith({
-      type: 'single-account',
+      type: SINGLE_ACCOUNT,
       account: allAccounts[0],
     });
   });
@@ -98,7 +105,7 @@ describe('WorkspaceAccountManager', () => {
     listener();
 
     expect(manager.state).toEqual({
-      type: 'multiple-available-accounts',
+      type: MULTIPLE_AVAILABLE_ACCOUNTS,
       availableAccounts: [account2, account3],
     });
     expect(manager.activeAccount).toBeUndefined();
@@ -112,7 +119,7 @@ describe('WorkspaceAccountManager', () => {
     await manager.preselectAccount(account1);
 
     expect(manager.state).toEqual({
-      type: 'account-preselected',
+      type: ACCOUNT_PRESELECTED,
       account: account1,
       availableAccounts: allAccounts,
     });
@@ -128,7 +135,7 @@ describe('WorkspaceAccountManager', () => {
     listener(); // Trigger refresh
 
     expect(manager.state).toEqual({
-      type: 'multiple-available-accounts',
+      type: MULTIPLE_AVAILABLE_ACCOUNTS,
       availableAccounts: allAccounts,
     });
     expect(manager.activeAccount).toBeUndefined();
@@ -143,7 +150,7 @@ describe('WorkspaceAccountManager', () => {
     await manager.preselectAccount(account2);
 
     expect(manager.state).toEqual({
-      type: 'account-selected',
+      type: ACCOUNT_SELECTED,
       account: account1,
       availableAccounts: allAccounts,
     });

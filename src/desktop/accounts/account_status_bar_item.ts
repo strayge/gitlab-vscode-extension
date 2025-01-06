@@ -4,7 +4,15 @@ import { log } from '../../common/log';
 import { createStatusBarItem } from '../../common/utils/status_bar_item';
 import { getExtensionConfiguration } from '../../common/utils/extension_configuration';
 import { USER_COMMANDS } from '../command_names';
-import { WorkspaceAccountManager, WorkspaceAccountState } from './workspace_account_manager';
+import {
+  WorkspaceAccountManager,
+  WorkspaceAccountState,
+  NO_ACCOUNTS,
+  SINGLE_ACCOUNT,
+  ACCOUNT_SELECTED,
+  ACCOUNT_PRESELECTED,
+  MULTIPLE_AVAILABLE_ACCOUNTS,
+} from './workspace_account_manager';
 
 const truncateUsername = (str: string) => truncate(str, { length: 7 });
 
@@ -58,34 +66,34 @@ export class AccountStatusBarItem {
     if (!this.#enabled || !this.#codeSuggestionsStatusBarItem) return;
 
     switch (state.type) {
-      case 'no-accounts':
+      case NO_ACCOUNTS:
         this.#codeSuggestionsStatusBarItem.text = `$(close) No GitLab Account`;
         this.#codeSuggestionsStatusBarItem.tooltip = 'Click to authenticate';
         this.#codeSuggestionsStatusBarItem.command = 'gl.authenticate';
         break;
 
-      case 'single-account':
+      case SINGLE_ACCOUNT:
         this.#codeSuggestionsStatusBarItem.show();
         this.#codeSuggestionsStatusBarItem.text = `$(gitlab-logo) ${truncateUsername(state.account.username)}`;
         this.#codeSuggestionsStatusBarItem.tooltip = `Active account: ${state.account.username} (${hostOnly(state.account.instanceUrl)})`;
         this.#codeSuggestionsStatusBarItem.command = USER_COMMANDS.SELECT_WORKSPACE_ACCOUNT;
         break;
 
-      case 'account-selected':
+      case ACCOUNT_SELECTED:
         this.#codeSuggestionsStatusBarItem.show();
         this.#codeSuggestionsStatusBarItem.text = `$(gitlab-logo) ${truncateUsername(state.account.username)}`;
         this.#codeSuggestionsStatusBarItem.tooltip = `Active account: ${state.account.username} (${hostOnly(state.account.instanceUrl)}). Click to change.`;
         this.#codeSuggestionsStatusBarItem.command = USER_COMMANDS.SELECT_WORKSPACE_ACCOUNT;
         break;
 
-      case 'account-preselected':
+      case ACCOUNT_PRESELECTED:
         this.#codeSuggestionsStatusBarItem.show();
         this.#codeSuggestionsStatusBarItem.text = `$(gitlab-logo) ${truncateUsername(state.account.username)}`;
         this.#codeSuggestionsStatusBarItem.tooltip = `Preselected account: ${state.account.username} (${hostOnly(state.account.instanceUrl)}). Click to change.`;
         this.#codeSuggestionsStatusBarItem.command = USER_COMMANDS.SELECT_WORKSPACE_ACCOUNT;
         break;
 
-      case 'multiple-available-accounts':
+      case MULTIPLE_AVAILABLE_ACCOUNTS:
         this.#codeSuggestionsStatusBarItem.show();
         this.#codeSuggestionsStatusBarItem.text = `$(question) Multiple GitLab Accounts`;
         this.#codeSuggestionsStatusBarItem.tooltip = 'Click to select the account to use';

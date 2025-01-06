@@ -6,13 +6,13 @@ import {
   AccountQuickPickItem,
   createSelectWorkspaceAccountCommand,
 } from './select_workspace_account_command';
-import { WorkspaceAccountManager } from './workspace_account_manager';
+import { WorkspaceAccountManager, MULTIPLE_AVAILABLE_ACCOUNTS } from './workspace_account_manager';
 
 describe('select workspace account command', () => {
   it('selects account', async () => {
     const manager = createFakePartial<WorkspaceAccountManager>({
       state: {
-        type: 'multiple-available-accounts',
+        type: MULTIPLE_AVAILABLE_ACCOUNTS,
         availableAccounts: [account, createOAuthAccount()],
       },
       selectAccount: jest.fn(),
