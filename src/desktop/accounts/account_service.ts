@@ -13,7 +13,6 @@ import {
   OAuthAccount,
   TokenAccount,
 } from '../../common/platform/gitlab_account';
-import { GITLAB_COM_URL } from '../../common/constants';
 import { readSingleLineFromFile, setEnvVariableFromFile } from '../utils/env_var_helpers';
 import { Credentials } from './credentials';
 
@@ -144,17 +143,6 @@ export class AccountService {
           `Extension will use the one for user ${accounts[0].username}`,
       );
     return accounts[0];
-  }
-
-  /**
-   * @returns The first SaaS account registered
-   */
-  // FIXME: this is not used
-  getSaaSAccount(): Account | undefined {
-    // Retrieve SaaS instance URL from GITLAB_WORKFLOW_INSTANCE_URL for development
-    return this.getOneAccountForInstance(
-      process.env.GITLAB_WORKFLOW_INSTANCE_URL || GITLAB_COM_URL,
-    );
   }
 
   getAllAccounts(): Account[] {
