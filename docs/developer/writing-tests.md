@@ -73,7 +73,7 @@ We solve this issue with two different approaches:
    ```typescript
    jest.mock('../accounts/account_service', () => ({
      accountService: {
-       getSaaSAccount: jest.fn().mockImplementation(() => saasAccount),
+       getAllAccounts: jest.fn().mockImplementation(() => [account]),
      },
    }));
    ```
