@@ -53,6 +53,15 @@ const vocabulary = {
   '--editor-buttonSecondary-background-hover': ['--vscode-button-secondaryHoverBackground'],
 
   '--editor-textCodeBlock-background': ['--vscode-textCodeBlock-background'],
+  '--editor-widget-shadow': ['--vscode-widget-shadow'],
+  '--editor-error-foreground': ['--vscode-editorError-foreground'],
+
+  '--editor-dropdown-background': ['--vscode-dropdown-background'],
+  '--editor-dropdown-foreground': ['--vscode-dropdown-foreground'],
+  '--editor-dropdown-border': ['--vscode-dropdown-border'],
+
+  '--editor-list-activeSelection-background': ['--vscode-list-activeSelectionBackground'],
+  '--editor-list-activeSelection-foreground': ['--vscode-list-activeSelectionForeground'],
 };
 
 export const adaptTheme = (theme: Record<string, string>) => {
