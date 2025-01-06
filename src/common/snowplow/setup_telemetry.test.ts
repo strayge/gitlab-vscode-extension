@@ -40,7 +40,7 @@ describe('setupTelemetry', () => {
     expect(getSnowplowInstanceOptions()).toEqual({
       appId: 'gitlab_ide_extension',
       enabled: expect.any(Function),
-      endpoint: 'https://snowplow.trx.gitlab.net',
+      endpoint: 'https://snowplowprd.trx.gitlab.net',
       ideExtensionContext: {
         data: {
           extension_name: 'GitLab Workflow',

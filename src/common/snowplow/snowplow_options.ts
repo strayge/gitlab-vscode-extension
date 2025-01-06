@@ -24,7 +24,7 @@ export type SnowplowOptions = {
 
 export const snowplowBaseOptions: Omit<SnowplowOptions, 'enabled' | 'ideExtensionContext'> = {
   appId: 'gitlab_ide_extension',
-  endpoint: 'https://snowplow.trx.gitlab.net',
+  endpoint: 'https://snowplowprd.trx.gitlab.net',
   timeInterval: 5000,
   maxItems: 10,
 };
