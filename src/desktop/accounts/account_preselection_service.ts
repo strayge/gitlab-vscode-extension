@@ -39,7 +39,7 @@ export class AccountPreselectionService implements vscode.Disposable {
 
   async #tryToPreselectAccount(): Promise<void> {
     const { state } = this.#workspaceAccountManager;
-    if (state.type !== 'multiple-available-accounts') {
+    if (state.type !== 'multiple-available-accounts' && state.type !== 'account-preselected') {
       return;
     }
 
@@ -58,7 +58,7 @@ export class AccountPreselectionService implements vscode.Disposable {
     const accountsWithProjects = accountsWithMaybeProjects.filter(ap => ap.projects.length > 0);
 
     if (this.#stateHasNotChanged(initialAccountIds) && accountsWithProjects.length === 1) {
-      await this.#workspaceAccountManager.selectAccount(accountsWithProjects[0].account);
+      await this.#workspaceAccountManager.preselectAccount(accountsWithProjects[0].account);
     }
   }
 

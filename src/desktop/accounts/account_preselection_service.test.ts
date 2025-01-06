@@ -17,12 +17,12 @@ describe('AccountPreselectionService', () => {
   let gitExtensionWrapper: GitExtensionWrapper;
   let accountChangeCallback: (state: WorkspaceAccountState) => Promise<void>;
   let repoCountChangeCallback: () => Promise<void>;
-  let selectAccountMock: jest.Mock;
+  let preselectAccountMock: jest.Mock;
   let state: WorkspaceAccountState;
   let repositories: Repository[];
 
   beforeEach(() => {
-    selectAccountMock = jest.fn();
+    preselectAccountMock = jest.fn();
     state = { type: 'no-accounts' };
     repositories = [];
 
@@ -30,7 +30,7 @@ describe('AccountPreselectionService', () => {
       get state() {
         return state;
       },
-      selectAccount: selectAccountMock,
+      preselectAccount: preselectAccountMock,
       onChange: cb => {
         accountChangeCallback = cb;
         return { dispose: jest.fn() };
@@ -53,11 +53,18 @@ describe('AccountPreselectionService', () => {
     new AccountPreselectionService(workspaceAccountManager, gitExtensionWrapper);
   });
 
-  it('does nothing when the state is not multiple available accounts', async () => {
-    const account = createTokenAccount();
-    state = { type: 'single-account', account };
+  it.each([
+    { type: 'no-accounts' },
+    { type: 'single-account', account: createTokenAccount() },
+    {
+      type: 'account-selected',
+      account: createTokenAccount(),
+      availableAccounts: [createTokenAccount()],
+    },
+  ] satisfies WorkspaceAccountState[])('does nothing when the state is %s', async testState => {
+    state = testState;
     await accountChangeCallback(state);
-    expect(selectAccountMock).not.toHaveBeenCalled();
+    expect(preselectAccountMock).not.toHaveBeenCalled();
   });
 
   describe('with multiple accounts and repositories', () => {
@@ -89,7 +96,7 @@ describe('AccountPreselectionService', () => {
 
       await accountChangeCallback(state);
 
-      expect(selectAccountMock).toHaveBeenCalledWith(firstAccount);
+      expect(preselectAccountMock).toHaveBeenCalledWith(firstAccount);
     });
 
     it('does not select account when multiple accounts have matching projects', async () => {
@@ -101,7 +108,7 @@ describe('AccountPreselectionService', () => {
 
       await accountChangeCallback(state);
 
-      expect(selectAccountMock).not.toHaveBeenCalled();
+      expect(preselectAccountMock).not.toHaveBeenCalled();
     });
 
     it('does not select account when account state changes during project detection', async () => {
@@ -118,7 +125,7 @@ describe('AccountPreselectionService', () => {
 
       await accountChangeCallback(state);
 
-      expect(selectAccountMock).not.toHaveBeenCalled();
+      expect(preselectAccountMock).not.toHaveBeenCalled();
     });
 
     it('responds to repository count changes', async () => {
@@ -131,7 +138,7 @@ describe('AccountPreselectionService', () => {
 
       await repoCountChangeCallback();
 
-      expect(selectAccountMock).toHaveBeenCalledWith(firstAccount);
+      expect(preselectAccountMock).toHaveBeenCalledWith(firstAccount);
     });
   });
 });
