@@ -1,3 +1,14 @@
+# [5.28.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.27.0...v5.28.0) (2025-01-06)
+
+
+### Features
+
+* Add account preselection state management (behind FF) ([b4a7d93](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/b4a7d93313405fc7c636df9a1c54d9ab04086ddd))
+* Add service for automatic account selection (behind FF) ([02a5ee7](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/02a5ee794b1190cd6afa332cd18c979efb9c8d54))
+* hide sast scan when no account ([177b822](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/177b8227bd04b6afb5cdb4c88a9f5a42ffbcae57))
+
+
+
 # [5.27.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.26.0...v5.27.0) (2025-01-01)
 
 
