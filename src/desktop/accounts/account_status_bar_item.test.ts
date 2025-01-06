@@ -7,7 +7,15 @@ import {
 } from '../../common/utils/extension_configuration';
 import { Account } from '../../common/platform/gitlab_account';
 import { createTokenAccount } from '../test_utils/entities';
-import { WorkspaceAccountManager, WorkspaceAccountState } from './workspace_account_manager';
+import {
+  WorkspaceAccountManager,
+  WorkspaceAccountState,
+  NO_ACCOUNTS,
+  SINGLE_ACCOUNT,
+  ACCOUNT_SELECTED,
+  ACCOUNT_PRESELECTED,
+  MULTIPLE_AVAILABLE_ACCOUNTS,
+} from './workspace_account_manager';
 import { AccountStatusBarItem } from './account_status_bar_item';
 
 jest.mock('../../common/utils/extension_configuration');
@@ -53,7 +61,7 @@ describe('AccountStatusBarItem', () => {
       },
     });
 
-    state = { type: 'no-accounts' };
+    state = { type: NO_ACCOUNTS };
     accountStatusBarItem = new AccountStatusBarItem(workspaceAccountManager);
   });
 
@@ -63,7 +71,7 @@ describe('AccountStatusBarItem', () => {
 
   describe('status bar item states', () => {
     it('shows no account state correctly', () => {
-      state = { type: 'no-accounts' };
+      state = { type: NO_ACCOUNTS };
       accountStatusBarItem.updateCodeSuggestionsItem(state);
 
       expect(statusBarItem.text).toBe('$(close) No GitLab Account');
@@ -72,7 +80,7 @@ describe('AccountStatusBarItem', () => {
     });
 
     it('shows single account state correctly', () => {
-      state = { type: 'single-account', account };
+      state = { type: SINGLE_ACCOUNT, account };
       accountStatusBarItem.updateCodeSuggestionsItem(state);
 
       expect(statusBarItem.text).toBe('$(gitlab-logo) test-u');
@@ -82,7 +90,7 @@ describe('AccountStatusBarItem', () => {
 
     it('shows selected account state correctly', () => {
       state = {
-        type: 'account-selected',
+        type: ACCOUNT_SELECTED,
         account,
         availableAccounts: [account],
       };
@@ -97,7 +105,7 @@ describe('AccountStatusBarItem', () => {
 
     it('shows preselected account state correctly', () => {
       state = {
-        type: 'account-preselected',
+        type: ACCOUNT_PRESELECTED,
         account,
         availableAccounts: [account],
       };
@@ -112,7 +120,7 @@ describe('AccountStatusBarItem', () => {
 
     it('shows multiple accounts state correctly', () => {
       state = {
-        type: 'multiple-available-accounts',
+        type: MULTIPLE_AVAILABLE_ACCOUNTS,
         availableAccounts: [account, { ...account, id: '2' }],
       };
       accountStatusBarItem.updateCodeSuggestionsItem(state);
@@ -129,7 +137,7 @@ describe('AccountStatusBarItem', () => {
       expect(statusBarItem.text).toBe('$(close) No GitLab Account');
 
       // Change state
-      state = { type: 'single-account', account };
+      state = { type: SINGLE_ACCOUNT, account };
       notifyStateChange();
 
       expect(statusBarItem.text).toBe('$(gitlab-logo) test-u');
@@ -172,7 +180,7 @@ describe('AccountStatusBarItem', () => {
   describe('username truncation', () => {
     it('truncates long usernames', () => {
       state = {
-        type: 'single-account',
+        type: SINGLE_ACCOUNT,
         account: { ...account, username: 'very-long-username' },
       };
       accountStatusBarItem.updateCodeSuggestionsItem(state);
@@ -182,7 +190,7 @@ describe('AccountStatusBarItem', () => {
 
     it('does not truncate short usernames', () => {
       state = {
-        type: 'single-account',
+        type: SINGLE_ACCOUNT,
         account: { ...account, username: 'short' },
       };
       accountStatusBarItem.updateCodeSuggestionsItem(state);

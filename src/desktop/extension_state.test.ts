@@ -11,22 +11,25 @@ import { GitRepository } from './git/new_git';
 import {
   WorkspaceAccountManager,
   WorkspaceAccountState,
+  NO_ACCOUNTS,
+  SINGLE_ACCOUNT,
+  MULTIPLE_AVAILABLE_ACCOUNTS,
 } from './accounts/workspace_account_manager';
 import { createTokenAccount } from './test_utils/entities';
 
 jest.mock('../common/utils/extension_configuration');
 
 const noAccountsState: WorkspaceAccountState = {
-  type: 'no-accounts',
+  type: NO_ACCOUNTS,
 };
 
 const singleAccountState: WorkspaceAccountState = {
-  type: 'single-account',
+  type: SINGLE_ACCOUNT,
   account,
 };
 
 const multipleAccountsState: WorkspaceAccountState = {
-  type: 'multiple-available-accounts',
+  type: MULTIPLE_AVAILABLE_ACCOUNTS,
   availableAccounts: [createTokenAccount('A'), createTokenAccount('B')],
 };
 

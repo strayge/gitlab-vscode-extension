@@ -7,7 +7,14 @@ import { GitLabProject } from '../../common/platform/gitlab_project';
 import { tryToGetProjectFromInstance } from '../gitlab/try_to_get_project_from_instance';
 import { GitRepositoryImpl } from '../git/new_git';
 import { Repository } from '../api/git';
-import { WorkspaceAccountManager, WorkspaceAccountState } from './workspace_account_manager';
+import {
+  WorkspaceAccountManager,
+  WorkspaceAccountState,
+  NO_ACCOUNTS,
+  SINGLE_ACCOUNT,
+  ACCOUNT_SELECTED,
+  MULTIPLE_AVAILABLE_ACCOUNTS,
+} from './workspace_account_manager';
 import { AccountPreselectionService } from './account_preselection_service';
 
 jest.mock('../gitlab/try_to_get_project_from_instance');
@@ -23,7 +30,7 @@ describe('AccountPreselectionService', () => {
 
   beforeEach(() => {
     preselectAccountMock = jest.fn();
-    state = { type: 'no-accounts' };
+    state = { type: NO_ACCOUNTS };
     repositories = [];
 
     workspaceAccountManager = createFakePartial<WorkspaceAccountManager>({
@@ -54,10 +61,10 @@ describe('AccountPreselectionService', () => {
   });
 
   it.each([
-    { type: 'no-accounts' },
-    { type: 'single-account', account: createTokenAccount() },
+    { type: NO_ACCOUNTS },
+    { type: SINGLE_ACCOUNT, account: createTokenAccount() },
     {
-      type: 'account-selected',
+      type: ACCOUNT_SELECTED,
       account: createTokenAccount(),
       availableAccounts: [createTokenAccount()],
     },
@@ -81,7 +88,7 @@ describe('AccountPreselectionService', () => {
       repositories = [repository];
 
       state = {
-        type: 'multiple-available-accounts',
+        type: MULTIPLE_AVAILABLE_ACCOUNTS,
         availableAccounts: [firstAccount, secondAccount],
       };
     });
@@ -117,7 +124,7 @@ describe('AccountPreselectionService', () => {
       jest.mocked(tryToGetProjectFromInstance).mockImplementation(async () => {
         // Simulate account state change during project detection
         state = {
-          type: 'multiple-available-accounts',
+          type: MULTIPLE_AVAILABLE_ACCOUNTS,
           availableAccounts: [firstAccount, secondAccount, thirdAccount],
         };
         return { namespaceWithPath: 'namespace/project' } as GitLabProject;

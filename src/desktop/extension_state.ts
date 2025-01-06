@@ -1,7 +1,11 @@
 import * as vscode from 'vscode';
 import { getExtensionConfiguration } from '../common/utils/extension_configuration';
 import { gitExtensionWrapper } from './git/git_extension_wrapper';
-import { WorkspaceAccountManager } from './accounts/workspace_account_manager';
+import {
+  WorkspaceAccountManager,
+  NO_ACCOUNTS,
+  MULTIPLE_AVAILABLE_ACCOUNTS,
+} from './accounts/workspace_account_manager';
 
 const CONTEXT_NO_ACCOUNT = 'gitlab:noAccount';
 const CONTEXT_OPEN_REPO_COUNT = 'gitlab:openRepositoryCount';
@@ -38,7 +42,7 @@ export class ExtensionState {
   }
 
   #hasAnyAccounts(): boolean {
-    return this.#workspaceAccountManager.state.type !== 'no-accounts';
+    return this.#workspaceAccountManager.state.type !== NO_ACCOUNTS;
   }
 
   isValid(): boolean {
@@ -48,7 +52,7 @@ export class ExtensionState {
   #shouldSelectAccount(): boolean {
     return (
       Boolean(getExtensionConfiguration().featureFlags.singleAccount) &&
-      this.#workspaceAccountManager.state.type === 'multiple-available-accounts'
+      this.#workspaceAccountManager.state.type === MULTIPLE_AVAILABLE_ACCOUNTS
     );
   }
 
