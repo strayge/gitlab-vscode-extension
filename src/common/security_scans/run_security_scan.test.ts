@@ -13,7 +13,11 @@ import {
   getSecurityScannerConfiguration,
   SecurityScannerConfiguration,
 } from '../utils/extension_configuration';
-import { GitLabPlatformForAccount, GitLabPlatformManager } from '../platform/gitlab_platform';
+import {
+  GitLabPlatformForAccount,
+  GitLabPlatformForProject,
+  GitLabPlatformManager,
+} from '../platform/gitlab_platform';
 import { Account } from '../platform/gitlab_account';
 import { runSecurityScan } from './run_security_scan';
 import { securityScanEventBus } from './scan_event_bus';
@@ -24,6 +28,10 @@ jest.mock('./scan_event_bus');
 
 const mockAccount = createFakePartial<GitLabPlatformForAccount>({
   account: createFakePartial<Account>({}),
+});
+
+const mockProject = createFakePartial<GitLabPlatformForProject>({
+  account: mockAccount.account,
 });
 
 describe('runSecurityScan command', () => {
@@ -38,6 +46,7 @@ describe('runSecurityScan command', () => {
     });
     mockGitLabPlatformManager = createFakePartial<GitLabPlatformManager>({
       getForActiveAccount: jest.fn(async () => mockAccount),
+      getForActiveProject: jest.fn(async () => mockProject),
     });
     doRunSecurityScan = source => runSecurityScan(client, mockGitLabPlatformManager, source)();
 
@@ -93,7 +102,10 @@ describe('runSecurityScan command', () => {
     });
 
     it('with no active account does nothing', async () => {
-      jest.mocked(mockGitLabPlatformManager.getForActiveAccount).mockResolvedValue(undefined);
+      const project = createFakePartial<GitLabPlatformForProject>({
+        account: undefined,
+      });
+      jest.mocked(mockGitLabPlatformManager.getForActiveProject).mockResolvedValue(project);
       await doRunSecurityScan('command');
       expect(showInformationMessage).not.toHaveBeenCalled();
       expect(client.sendNotification).not.toHaveBeenCalled();
