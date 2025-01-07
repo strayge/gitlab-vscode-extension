@@ -39,9 +39,14 @@ export const runSecurityScan =
       return;
     }
 
-    const platformForActiveAccount = await gitLabPlatformManager.getForActiveAccount(false);
+    // TODO (single-account): use platformForActiveAccount instead of platformForActiveProject
+    // const platformForActiveAccount = await gitLabPlatformManager.getForActiveAccount(false);
+    // if (!platformForActiveAccount) {
+    //   return;
+    // }
 
-    if (!platformForActiveAccount) {
+    const platformForActiveProject = await gitLabPlatformManager.getForActiveProject(false);
+    if (!platformForActiveProject?.account) {
       return;
     }
 
