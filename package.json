@@ -630,7 +630,7 @@
     "@babel/preset-env": "^7.26.0",
     "@gitlab/eslint-plugin": "^20.7.1",
     "@jest/globals": "^29.7.0",
-    "@semantic-release/commit-analyzer": "^13.0.0",
+    "@semantic-release/commit-analyzer": "^13.0.1",
     "@semantic-release/git": "^10.0.1",
     "@semantic-release/gitlab": "^13.2.3",
     "@semantic-release/npm": "^12.0.1",
