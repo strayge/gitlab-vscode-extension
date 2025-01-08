@@ -383,7 +383,13 @@ export const activate = async (context: vscode.ExtensionContext) => {
       currentBranchRefresher.refresh(),
       pendingWebviewController.init(context),
       securityFindingWebviewController.init(context),
-      activateCommon(context, dependencyContainer, outputChannel, aiContextManager),
+      activateCommon(
+        context,
+        dependencyContainer,
+        outputChannel,
+        aiContextManager,
+        featureStateManager,
+      ),
     ]).catch(e => handleError(e)),
   );
 };
