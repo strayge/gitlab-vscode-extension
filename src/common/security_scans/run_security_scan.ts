@@ -53,7 +53,10 @@ export const runSecurityScan =
     const editor = vscode.window.activeTextEditor;
 
     if (!editor) {
-      await vscode.window.showInformationMessage(createRemoteScanMessage('No open file.'));
+      // To avoid showing the message when the user didn't trigger the save.
+      // ex: when the user updates the settings through the UI, settings.json is saved.
+      if (source !== 'save')
+        await vscode.window.showInformationMessage(createRemoteScanMessage('No open file.'));
       return;
     }
 
