@@ -1,3 +1,12 @@
+# [5.30.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.29.0...v5.30.0) (2025-01-09)
+
+
+### Features
+
+* Create Chat State Manager ([0d15cba](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/0d15cba124271434914593dc5ac4e9aac8599faa))
+
+
+
 # [5.29.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.28.0...v5.29.0) (2025-01-09)
 
 
