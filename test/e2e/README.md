@@ -1,3 +1,15 @@
+## End-to-End tests
+
+Utilises the WebdriverIO [VS Code Extension Testing service](https://webdriver.io/docs/extension-testing/vscode-extensions/) to test the GitLab Workflow extension using a real
+instance of VSCode and `gitlab.com`. These tests will launch the latest `stable` version of VSCode with the GitLab Workflow extension installed from source.
+
+- [Instructions for running End-to-End tests locally](#instructions-for-running-end-to-end-tests-locally)
+- [Testing AI-assisted features](#testing-ai-assisted-features)
+  - [Rate limiting of AI features](#rate-limiting-of-ai-features)
+- [Debugging End-to-End tests](#debugging-end-to-end-tests)
+- [Working with the VSCode DOM in End-to-End tests](#working-with-the-vscode-dom-in-end-to-end-tests)
+- [Scheduled pipelines](#scheduled-pipelines)
+
 ### Instructions for running End-to-End tests locally
 
 1. Clone this repository
@@ -14,3 +26,40 @@ Note: the first time `test:e2e` is run, VSCode will be downloaded.
 
 After the tests finish, an Allure report will be generated in `test/e2e/allure-report`.
 If run in a CI pipeline, the Allure report will be stored in job artifacts for 10 days.
+
+### Testing AI-assisted features
+
+To successfully test [AI-assisted features](https://gitlab.com/gitlab-org/gitlab-vscode-extension#ai-assisted-features) the personal access token set with `TEST_GITLAB_TOKEN` must have access to the AI-assisted features under test.
+
+#### Rate limiting of AI features
+
+Please note that AI-assisted features are rate limited, so depending on how many times the end-to-end tests are run, it can cause the test user to hit a rate limit which can cause test failures.
+Running the test locally with a different personal access token may help confirm if the failure is caused by rate limiting. There is currently two relevant rate limits:
+
+- `ai_action` (includes duo chat requests) rate limit is 160 across an 8 hour interval
+- `code_suggestions_api_endpoint` rate limit is 60 across a 1 minute interval
+
+See this [issue](https://gitlab.com/gitlab-org/gitlab/-/issues/494140) and [GitLab.com-specific rate limits](https://docs.gitlab.com/ee/user/gitlab_com/index.html#gitlabcom-specific-rate-limits) for more details. To workaround this issue this project has a dedicated test user.
+
+### Debugging End-to-End tests
+
+In CI, the end-to-end tests automatically retry once if they fail. It can be helpful to retry the job in case of a network or upstream intermittent failure. It may also help to view the latest [`main` pipeline results](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/pipelines?page=1&scope=all&ref=main), to confirm if the failures are also occurring against the `main` branch.
+
+If failures persist, view the Allure report in the job artifacts `test/e2e/allure-report/` directory, which will contain videos of any test failures. A link to the report can be found at the end of the job log. Raw failure videos can be found in the `test/e2e/allure-results/` directory. Please note that failure videos are only captured when retrying a test.
+The WebdriverIO logs are saved as an artifact of the `test-e2e` job in `test/e2e/wdio-logs/` which can be useful in determining the reason for the failure.
+
+### Working with the VSCode DOM in End-to-End tests
+
+When writing or debugging tests, Chrome Developer Tools can be used to view the underlying elements of VSCode.
+
+To open Developer Tools in VSCode select `Help -> Toggle Developer Tools`, select the `Elements` tab to view the DOM.
+
+Since some of the elements required to excercise the GitLab VSCode extension are nested under multiple iframes, they can be difficult to find. To jump to the element within the DOM, select the `Select an element in the page to inspect it` (top left of the Elements toolbar) button and then select the desired element.
+
+For a detailed overview of WebdriverIO selector usage, see the [WebdriverIO Selectors documentation.](https://webdriver.io/docs/selectors/)
+
+### Scheduled pipelines
+
+Using the `main` branch, the end-to-end tests are run daily against GitLab.com in a scheduled pipeline. This is to monitor if upstream changes have caused failures in the extension.
+
+The latest result can be viewed on the [Pipeline schedules page.](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/pipeline_schedules)
