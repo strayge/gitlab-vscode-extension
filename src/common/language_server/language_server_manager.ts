@@ -44,6 +44,7 @@ import { LanguageClientFactory } from './client_factory';
 import { getClientContext } from './get_client_context';
 import { LanguageClientMiddleware } from './language_client_middleware';
 import { LanguageClientWrapper } from './language_client_wrapper';
+import { FeatureStateManager } from './feature_state_manager';
 
 export class LanguageServerManager implements WebviewManager {
   #client: BaseLanguageClient | undefined;
@@ -58,6 +59,8 @@ export class LanguageServerManager implements WebviewManager {
 
   #webviewMessageRegistry: WebviewMessageRegistry;
 
+  #featureStateManager: FeatureStateManager;
+
   #subscriptions: vscode.Disposable[] = [];
 
   constructor(
@@ -65,11 +68,13 @@ export class LanguageServerManager implements WebviewManager {
     clientFactory: LanguageClientFactory,
     dependencyContainer: DependencyContainer,
     webviewMessageRegistry: WebviewMessageRegistry,
+    featureStateManager: FeatureStateManager,
   ) {
     this.#context = context;
     this.#clientFactory = clientFactory;
     this.#dependencyContainer = dependencyContainer;
     this.#webviewMessageRegistry = webviewMessageRegistry;
+    this.#featureStateManager = featureStateManager;
   }
 
   async startLanguageServer() {
@@ -78,7 +83,11 @@ export class LanguageServerManager implements WebviewManager {
       return;
     }
     const { gitLabPlatformManager, gitLabTelemetryEnvironment } = this.#dependencyContainer;
-    const stateManager = new CodeSuggestionsStateManager(gitLabPlatformManager, this.#context);
+    const stateManager = new CodeSuggestionsStateManager(
+      gitLabPlatformManager,
+      this.#context,
+      this.#featureStateManager,
+    );
     const statusBarItem = new CodeSuggestionsStatusBarItem(stateManager);
     const gutterIcon = new CodeSuggestionsGutterIcon(this.#context, stateManager);
     const middleware = new LanguageClientMiddleware(stateManager);
@@ -102,7 +111,6 @@ export class LanguageServerManager implements WebviewManager {
     });
 
     middleware.client = this.#client;
-    stateManager.client = this.#client;
     await stateManager.init();
 
     const suggestionsManager = new GitLabPlatformManagerForCodeSuggestions(gitLabPlatformManager);
@@ -113,6 +121,7 @@ export class LanguageServerManager implements WebviewManager {
       gitLabTelemetryEnvironment,
       this.#dependencyContainer.lsGitProvider,
       this.#webviewMessageRegistry,
+      this.#featureStateManager,
     );
 
     await this.#wrapper.initAndStart();

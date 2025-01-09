@@ -1,17 +1,16 @@
 import vscode from 'vscode';
-import { BaseLanguageClient } from 'vscode-languageclient';
 import {
   CODE_SUGGESTIONS,
   CHAT,
   StateCheckId,
-  FeatureStateChangeNotificationType,
-  FeatureStateNotificationParams,
   UNSUPPORTED_GITLAB_VERSION,
   FeatureStateCheck,
   MINIMUM_CODE_SUGGESTIONS_VERSION,
+  FeatureState,
 } from '@gitlab-org/gitlab-lsp';
 import { log } from '../../log';
 import { DO_NOT_SHOW_CODE_SUGGESTIONS_VERSION_WARNING } from '../../constants';
+import { FeatureStateManager } from '../../language_server/feature_state_manager';
 import { StatePolicy } from './state_policy';
 
 export const UNSUPPORTED_LANGUAGE = 'code-suggestions-document-unsupported-language';
@@ -21,7 +20,7 @@ export class LanguageServerPolicy implements StatePolicy {
 
   #eventEmitter = new vscode.EventEmitter<boolean>();
 
-  #client: BaseLanguageClient;
+  #featureStateManager: FeatureStateManager;
 
   state?: StateCheckId;
 
@@ -31,15 +30,15 @@ export class LanguageServerPolicy implements StatePolicy {
 
   #instanceUrlsWithShownDeprecatedVersionWarning: Record<string, boolean> = {};
 
-  constructor(client: BaseLanguageClient, context: vscode.ExtensionContext) {
-    this.#client = client;
+  constructor(featureStateManager: FeatureStateManager, context: vscode.ExtensionContext) {
+    this.#featureStateManager = featureStateManager;
     this.#context = context;
   }
 
   async init() {
     this.#subscriptions.push(
-      this.#client.onNotification(FeatureStateChangeNotificationType, async params => {
-        const engagedCheck = LanguageServerPolicy.#getEngagedCheck(params);
+      this.#featureStateManager.onChange(async state => {
+        const engagedCheck = LanguageServerPolicy.#getEngagedCheck(state);
         const newState = engagedCheck?.checkId;
         const changed = newState !== this.state;
         this.state = newState;
@@ -49,7 +48,7 @@ export class LanguageServerPolicy implements StatePolicy {
           this.#eventEmitter.fire(this.engaged);
         }
         await this.#handleState(engagedCheck);
-        await this.#setChatState(params);
+        await this.#setChatState(state);
       }),
     );
   }
@@ -60,13 +59,13 @@ export class LanguageServerPolicy implements StatePolicy {
     this.#subscriptions.forEach(s => s.dispose());
   }
 
-  static #getEngagedCheck(newState: FeatureStateNotificationParams) {
+  static #getEngagedCheck(newState: FeatureState[]) {
     const featureState = newState.find(({ featureId }) => featureId === CODE_SUGGESTIONS);
 
     return featureState?.engagedChecks[0];
   }
 
-  async #setChatState(newState: FeatureStateNotificationParams) {
+  async #setChatState(newState: FeatureState[]) {
     const featureState = newState.find(({ featureId }) => featureId === CHAT);
 
     const isChatEnabled = !featureState?.engagedChecks[0]?.checkId;

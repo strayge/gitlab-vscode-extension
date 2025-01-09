@@ -14,6 +14,7 @@ import {
   TRACKING_EVENTS,
   AiContextEditorRequests,
   GitDiffRequest,
+  FeatureStateChangeNotificationType,
 } from '@gitlab-org/gitlab-lsp';
 import {
   BaseLanguageClient,
@@ -42,6 +43,7 @@ import {
   handleWebviewRequest,
   WebviewMessageRegistry,
 } from '../webview';
+import { FeatureStateManager } from './feature_state_manager';
 
 const createNotifyFn =
   <T>(client: BaseLanguageClient, method: string) =>
@@ -63,6 +65,8 @@ export class LanguageClientWrapper {
 
   #webviewMessageRegistry: WebviewMessageRegistry;
 
+  #featureStateManager: FeatureStateManager;
+
   constructor(
     client: BaseLanguageClient,
     suggestionsManager: GitLabPlatformManagerForCodeSuggestions,
@@ -70,6 +74,7 @@ export class LanguageClientWrapper {
     telemetryEnvironment: GitLabTelemetryEnvironment,
     lsGitProvider: LSGitProvider,
     webviewMessageRegistry: WebviewMessageRegistry,
+    featureStateManager: FeatureStateManager,
   ) {
     this.#client = client;
     this.#suggestionsManager = suggestionsManager;
@@ -77,6 +82,7 @@ export class LanguageClientWrapper {
     this.#telemetryEnvironment = telemetryEnvironment;
     this.#lsGitProvider = lsGitProvider;
     this.#webviewMessageRegistry = webviewMessageRegistry;
+    this.#featureStateManager = featureStateManager;
   }
 
   async initAndStart() {
@@ -118,6 +124,10 @@ export class LanguageClientWrapper {
       DEFAULT_WEBVIEW_NOTIFICATION_METHOD,
       handleWebviewNotification(this.#webviewMessageRegistry),
     );
+
+    this.#client.onNotification(FeatureStateChangeNotificationType, async params => {
+      this.#featureStateManager.setStates(params);
+    });
 
     this.#webviewMessageRegistry.initNotifier(
       createNotifyFn(this.#client, DEFAULT_WEBVIEW_NOTIFICATION_METHOD),

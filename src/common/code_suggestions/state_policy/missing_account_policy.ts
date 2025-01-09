@@ -1,6 +1,6 @@
 import vscode from 'vscode';
 import { GitLabPlatformManagerForCodeSuggestions } from '../gitlab_platform_manager_for_code_suggestions';
-import { diffEmitter } from '../diff_emitter';
+import { diffEmitter } from '../../utils/diff_emitter';
 import { StatePolicy, VisibleState } from './state_policy';
 
 export const NO_ACCOUNT: VisibleState = 'code-suggestions-no-account';

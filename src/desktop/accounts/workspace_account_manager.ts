@@ -1,6 +1,6 @@
 import vscode from 'vscode';
 import { Account } from '../../common/platform/gitlab_account';
-import { diffEmitter } from '../../common/code_suggestions/diff_emitter';
+import { diffEmitter } from '../../common/utils/diff_emitter';
 import { AccountService } from './account_service';
 
 const SELECTED_ACCOUNT_KEY = 'workspaceSelectedAccountId';

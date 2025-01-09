@@ -1,5 +1,5 @@
 import vscode from 'vscode';
-import { diffEmitter } from '../diff_emitter';
+import { diffEmitter } from '../../utils/diff_emitter';
 import { StatePolicy } from './state_policy';
 
 export class CombinedPolicy implements StatePolicy {

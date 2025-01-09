@@ -1,5 +1,4 @@
 import vscode from 'vscode';
-import { BaseLanguageClient } from 'vscode-languageclient';
 import {
   CHAT,
   CODE_SUGGESTIONS,
@@ -7,10 +6,12 @@ import {
   UNSUPPORTED_GITLAB_VERSION,
   FeatureStateNotificationParams,
   StateCheckId,
+  FeatureState,
 } from '@gitlab-org/gitlab-lsp';
 import { createFakePartial } from '../../test_utils/create_fake_partial';
 import { createExtensionContext } from '../../test_utils/entities';
 import { DO_NOT_SHOW_CODE_SUGGESTIONS_VERSION_WARNING } from '../../constants';
+import { FeatureStateManager } from '../../language_server/feature_state_manager';
 import { LanguageServerPolicy, UNSUPPORTED_LANGUAGE } from './language_server_policy';
 
 const waitForPromises = () => new Promise(process.nextTick);
@@ -18,13 +19,12 @@ const waitForPromises = () => new Promise(process.nextTick);
 describe('LanguageServerPolicy', () => {
   let policy: LanguageServerPolicy;
   let context: vscode.ExtensionContext;
-  const mockOnNotification = jest.fn();
-  const mockOnNotificationDisposable = jest.fn();
-  const client = createFakePartial<BaseLanguageClient>({
-    onNotification: mockOnNotification,
-    sendNotification: jest.fn(),
+  const mockOnChange = jest.fn();
+  const mockOnChangeDisposable = jest.fn();
+  const featureStateManager = createFakePartial<FeatureStateManager>({
+    onChange: mockOnChange,
   });
-  let sendNotification: (params: FeatureStateNotificationParams) => void;
+  let triggerOnChange: (params: FeatureState[]) => void;
   const engageListener = jest.fn();
 
   const engagedPolicyParams = createFakePartial<FeatureStateNotificationParams>([
@@ -56,10 +56,10 @@ describe('LanguageServerPolicy', () => {
   beforeEach(async () => {
     context = createExtensionContext();
     jest.resetAllMocks();
-    policy = new LanguageServerPolicy(client, context);
-    mockOnNotification.mockImplementation((_, _callback) => {
-      sendNotification = _callback;
-      return { dispose: mockOnNotificationDisposable };
+    policy = new LanguageServerPolicy(featureStateManager, context);
+    mockOnChange.mockImplementation(_callback => {
+      triggerOnChange = _callback;
+      return { dispose: mockOnChangeDisposable };
     });
     await policy.init();
 
@@ -67,7 +67,7 @@ describe('LanguageServerPolicy', () => {
   });
 
   it('is engaged when LS notifies about the code suggestions state change with NON-empty state', () => {
-    sendNotification(engagedPolicyParams);
+    triggerOnChange(engagedPolicyParams);
 
     expect(policy.engaged).toBe(true);
     expect(policy.state).toBe(UNSUPPORTED_LANGUAGE);
@@ -75,7 +75,7 @@ describe('LanguageServerPolicy', () => {
 
   it('is NOT engaged when LS notifies about the code suggestions state with an empty state', () => {
     const params = createFakePartial<FeatureStateNotificationParams>([]);
-    sendNotification(params);
+    triggerOnChange(params);
 
     expect(policy.engaged).toBe(false);
     expect(policy.state).toBe(undefined);
@@ -89,28 +89,28 @@ describe('LanguageServerPolicy', () => {
 
     expect(engageListener).not.toHaveBeenCalled();
 
-    sendNotification(engagedPolicyParams);
+    triggerOnChange(engagedPolicyParams);
 
     expect(engageListener).toHaveBeenCalledTimes(1);
   });
 
   it('fires onEngagedChange only when state changes', () => {
-    sendNotification(notEngagedParams);
-    sendNotification(notEngagedParams);
-    sendNotification(engagedPolicyParams); // triggers change -> true
-    sendNotification(engagedPolicyParams);
-    sendNotification(anotherEngagedPolicyParams); // triggers change -> true
-    sendNotification(notEngagedParams); // triggers change -> false
+    triggerOnChange(notEngagedParams);
+    triggerOnChange(notEngagedParams);
+    triggerOnChange(engagedPolicyParams); // triggers change -> true
+    triggerOnChange(engagedPolicyParams);
+    triggerOnChange(anotherEngagedPolicyParams); // triggers change -> true
+    triggerOnChange(notEngagedParams); // triggers change -> false
 
     expect(engageListener.mock.calls).toEqual([[true], [true], [false]]);
   });
 
   it('disposes the client notification disposable', () => {
-    expect(mockOnNotificationDisposable).not.toHaveBeenCalled();
+    expect(mockOnChangeDisposable).not.toHaveBeenCalled();
 
     policy.dispose();
 
-    expect(mockOnNotificationDisposable).toHaveBeenCalledTimes(1);
+    expect(mockOnChangeDisposable).toHaveBeenCalledTimes(1);
   });
 
   describe('Special state handling', () => {
@@ -134,14 +134,14 @@ describe('LanguageServerPolicy', () => {
       ]);
 
       it(`shows error notification when version is below 16.8`, async () => {
-        await sendNotification(engagedMinGitLabVersionCheckParams);
+        await triggerOnChange(engagedMinGitLabVersionCheckParams);
         expect(vscode.window.showWarningMessage).toHaveBeenCalled();
       });
 
       it('stores user preference for not showing the warning', async () => {
         (vscode.window.showWarningMessage as jest.Mock).mockResolvedValue('Do not show again');
 
-        await sendNotification(engagedMinGitLabVersionCheckParams);
+        await triggerOnChange(engagedMinGitLabVersionCheckParams);
 
         expect(context.globalState.get(DO_NOT_SHOW_CODE_SUGGESTIONS_VERSION_WARNING)).toStrictEqual(
           {
@@ -155,7 +155,7 @@ describe('LanguageServerPolicy', () => {
           [baseUrl]: true,
         });
 
-        await sendNotification(engagedMinGitLabVersionCheckParams);
+        await triggerOnChange(engagedMinGitLabVersionCheckParams);
 
         expect(vscode.window.showWarningMessage).not.toHaveBeenCalled();
       });
@@ -175,7 +175,7 @@ describe('LanguageServerPolicy', () => {
         },
       ]);
 
-      sendNotification(chatDisabledParams);
+      triggerOnChange(chatDisabledParams);
       await waitForPromises();
       expect(vscode.commands.executeCommand).toHaveBeenCalledWith(
         'setContext',
@@ -200,7 +200,7 @@ describe('LanguageServerPolicy', () => {
         },
       ]);
 
-      sendNotification(chatDisabledParams);
+      triggerOnChange(chatDisabledParams);
       await waitForPromises();
       expect(vscode.commands.executeCommand).toHaveBeenCalledWith(
         'setContext',

@@ -4,7 +4,7 @@ import { getProjectCodeSuggestionsEnabled } from '../api/get_project_code_sugges
 import { GitLabPlatform, GitLabPlatformForProject } from '../../platform/gitlab_platform';
 import { log } from '../../log';
 import { GitLabPlatformManagerForCodeSuggestions } from '../gitlab_platform_manager_for_code_suggestions';
-import { diffEmitter } from '../diff_emitter';
+import { diffEmitter } from '../../utils/diff_emitter';
 import {
   DUO_ENABLE_WITHOUT_GITLAB_PROJECT,
   getExtensionConfiguration,

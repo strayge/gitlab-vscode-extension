@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { diffEmitter } from '../../code_suggestions/diff_emitter';
+import { diffEmitter } from '../../utils/diff_emitter';
 import { AllFeatureFlags, LocalFeatureFlagService } from '../local_feature_flag_service';
 import { FEATURE_FLAGS_DEFAULT_VALUES, FeatureFlag } from '../constants';
 

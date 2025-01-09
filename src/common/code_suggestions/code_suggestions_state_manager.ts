@@ -1,10 +1,14 @@
 import * as vscode from 'vscode';
-import { BaseLanguageClient } from 'vscode-languageclient';
 import { GitLabPlatformManager } from '../platform/gitlab_platform';
 import { log } from '../log';
+import { FeatureStateManager } from '../language_server/feature_state_manager';
+import {
+  FeatureFlag,
+  getLocalFeatureFlagService,
+} from '../feature_flags/local_feature_flag_service';
+import { diffEmitter } from '../utils/diff_emitter';
 import { GitLabPlatformManagerForCodeSuggestions } from './gitlab_platform_manager_for_code_suggestions';
 import { DISABLED_BY_PROJECT, ProjectDisabledPolicy } from './state_policy/project_disabled_policy';
-import { diffEmitter } from './diff_emitter';
 import { StatePolicy } from './state_policy/state_policy';
 import {
   DISABLED_VIA_SETTINGS,
@@ -74,14 +78,14 @@ export class CodeSuggestionsStateManager {
 
   #missingAccountPolicy: MissingAccountPolicy;
 
-  #client?: BaseLanguageClient;
+  #featureStateManager?: FeatureStateManager;
 
   #extensionContext: vscode.ExtensionContext;
 
   constructor(
     gitlabPlatformManager: GitLabPlatformManager,
     context: vscode.ExtensionContext,
-    client?: BaseLanguageClient,
+    featureStateManager?: FeatureStateManager,
   ) {
     this.#gitlabPlatformManager = gitlabPlatformManager;
     this.#manager = new GitLabPlatformManagerForCodeSuggestions(this.#gitlabPlatformManager);
@@ -101,16 +105,18 @@ export class CodeSuggestionsStateManager {
     );
 
     this.#subscriptions.push(this.#manager);
-    this.#client = client;
+    this.#featureStateManager = featureStateManager;
   }
 
   async init() {
     try {
-      if (this.#client) {
-        // LS policy needs the client to be available - it happens between current instance is created and `init` call
-        // If the client is available, the LS FFs are enabled. We can't get rid of the client policies just yet
-        // as the LanguageServerWebIDE FF is set to `false` by default
-        this.#policies.push(new LanguageServerPolicy(this.#client, this.#extensionContext));
+      if (
+        getLocalFeatureFlagService().isEnabled(FeatureFlag.LanguageServer) &&
+        this.#featureStateManager
+      ) {
+        this.#policies.push(
+          new LanguageServerPolicy(this.#featureStateManager, this.#extensionContext),
+        );
       } else {
         const minimumGitLabVersionPolicy = new MinimumGitLabVersionPolicy(
           this.#manager,
@@ -209,9 +215,5 @@ export class CodeSuggestionsStateManager {
 
   dispose() {
     this.#subscriptions.forEach(s => s.dispose());
-  }
-
-  set client(client: BaseLanguageClient) {
-    this.#client = client;
   }
 }

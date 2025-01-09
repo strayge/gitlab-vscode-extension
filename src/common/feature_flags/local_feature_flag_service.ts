@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import { CONFIG_NAMESPACE } from '../constants';
 import { getExtensionConfiguration } from '../utils/extension_configuration';
-import { diffEmitter } from '../code_suggestions/diff_emitter';
+import { diffEmitter } from '../utils/diff_emitter';
 import { FEATURE_FLAGS_DEFAULT_VALUES, FeatureFlag } from './constants';
 import { setFeatureFlagContext } from './utils';
 

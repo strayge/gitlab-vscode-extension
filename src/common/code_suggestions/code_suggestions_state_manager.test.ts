@@ -1,5 +1,4 @@
 import * as vscode from 'vscode';
-import { BaseLanguageClient } from 'vscode-languageclient';
 import {
   createConfigurationChangeTrigger,
   createFakeWorkspaceConfiguration,
@@ -8,6 +7,7 @@ import { createFakePartial } from '../test_utils/create_fake_partial';
 import { GitLabPlatformManager } from '../platform/gitlab_platform';
 import { createExtensionContext, gitlabPlatformForProject } from '../test_utils/entities';
 import { waitForMs } from '../utils/wait_for_ms';
+import { FeatureStateManager } from '../language_server/feature_state_manager';
 import {
   CodeSuggestionsStateManager,
   VisibleCodeSuggestionsState,
@@ -43,7 +43,7 @@ describe('Code suggestions state manager', () => {
   let languagePolicyMock: StatePolicy;
   let languageServerPolicyMock: StatePolicy;
   let missingAccountPolicyMock: StatePolicy;
-  let client: BaseLanguageClient;
+  let featureStateManager: FeatureStateManager;
   const context = createExtensionContext();
   let mockedPolicies: StatePolicy[] = [];
 
@@ -117,7 +117,7 @@ describe('Code suggestions state manager', () => {
       missingAccountPolicyMock,
     ];
 
-    client = createFakePartial<BaseLanguageClient>({});
+    featureStateManager = createFakePartial<FeatureStateManager>({});
     stateManager = new CodeSuggestionsStateManager(platformManager, context);
     disabledForSessionPolicy.setTemporaryDisabled(false);
     await stateManager.init();
@@ -152,7 +152,7 @@ describe('Code suggestions state manager', () => {
     it('if a policy initialization fails, the init does not crash', async () => {
       licensePolicyMock.init = jest.fn().mockRejectedValue(new Error('init error'));
 
-      stateManager = new CodeSuggestionsStateManager(platformManager, context, client);
+      stateManager = new CodeSuggestionsStateManager(platformManager, context, featureStateManager);
 
       await expect(stateManager.init()).resolves.not.toThrow();
     });
@@ -286,11 +286,15 @@ describe('Code suggestions state manager', () => {
               minGitlabVersionPolicy,
               accountPolicy,
             ];
-        const lsClient = enabled ? client : undefined;
+        const availableFeatureStateManager = enabled ? featureStateManager : undefined;
 
         mutations = [...mutationsFromLeastImportant];
         mutations.splice(2, 0, ...clientOrLSPolicies);
-        stateManager = new CodeSuggestionsStateManager(platformManager, context, lsClient);
+        stateManager = new CodeSuggestionsStateManager(
+          platformManager,
+          context,
+          availableFeatureStateManager,
+        );
         await stateManager.init();
       });
 

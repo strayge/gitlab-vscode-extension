@@ -3,7 +3,7 @@ import {
   DUO_CODE_SUGGESTIONS_MODE,
   getDuoCodeSuggestionsConfiguration,
 } from '../../utils/extension_configuration';
-import { diffEmitter } from '../diff_emitter';
+import { diffEmitter } from '../../utils/diff_emitter';
 import { StatePolicy, VisibleState } from './state_policy';
 
 export const DISABLED_VIA_SETTINGS: VisibleState = 'code-suggestions-global-disabled-via-settings';
