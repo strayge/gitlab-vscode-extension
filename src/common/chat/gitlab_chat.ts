@@ -6,6 +6,11 @@ import {
   COMMAND_INSERT_CODE_SNIPPET_FROM_QUICK_CHAT,
 } from '../quick_chat/constants';
 import { insertQuickChatSnippetCommand } from '../quick_chat/utils';
+import {
+  FeatureFlag,
+  getLocalFeatureFlagService,
+} from '../feature_flags/local_feature_flag_service';
+import { FeatureStateManager } from '../language_server/feature_state_manager';
 import { GitLabChatController } from './gitlab_chat_controller';
 import { COMMAND_OPEN_GITLAB_CHAT, openGitLabChat } from './commands/open_gitlab_chat';
 import {
@@ -23,6 +28,7 @@ import { CHAT_SIDEBAR_VIEW_ID } from './gitlab_chat_view';
 import { COMMAND_REFACTOR_CODE, refactorCode } from './commands/refactor_code';
 import { isDuoChatAvailable } from './utils/chat_availability_utils';
 import { AIContextManager } from './ai_context_manager';
+import { ChatStateManager } from './chat_state_manager';
 
 let quickChat: QuickChat | undefined;
 let chatActive = false;
@@ -51,15 +57,20 @@ export const activateChat = async (
   context: vscode.ExtensionContext,
   manager: GitLabPlatformManager,
   aiContextManager: AIContextManager,
+  featureStateManager?: FeatureStateManager,
 ) => {
+  if (getLocalFeatureFlagService().isEnabled(FeatureFlag.LanguageServer) && featureStateManager) {
+    context.subscriptions.push(new ChatStateManager(featureStateManager));
+  } else {
+    await setChatAvailable(context, manager, aiContextManager);
+
+    manager.onAccountChange(async () => {
+      await setChatAvailable(context, manager, aiContextManager);
+    });
+  }
+
   const platformManagerForChat = new GitLabPlatformManagerForChat(manager);
   const controller = new GitLabChatController(platformManagerForChat, context, aiContextManager);
-
-  await setChatAvailable(context, manager, aiContextManager);
-
-  manager.onAccountChange(async () => {
-    await setChatAvailable(context, manager, aiContextManager);
-  });
 
   context.subscriptions.push(
     // sidebar view

@@ -37,8 +37,6 @@ export const activate = async (context: vscode.ExtensionContext) => {
   const aiContextManager = new AIContextManagerWebIde();
   let featureStateManager: FeatureStateManager | undefined;
 
-  await activateCommon(context, dependencyContainer, outputChannel, aiContextManager);
-
   if (getLocalFeatureFlagService().isEnabled(FeatureFlag.LanguageServerWebIDE)) {
     const webviewMessageRegistry = new WebviewMessageRegistry();
     featureStateManager = new FeatureStateManager();
@@ -56,4 +54,12 @@ export const activate = async (context: vscode.ExtensionContext) => {
     await codeSuggestions.init();
     context.subscriptions.push(codeSuggestions);
   }
+
+  await activateCommon(
+    context,
+    dependencyContainer,
+    outputChannel,
+    aiContextManager,
+    featureStateManager,
+  );
 };

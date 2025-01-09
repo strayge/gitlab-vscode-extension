@@ -58,7 +58,7 @@
           "type": "webview",
           "id": "gl.webview.duo-chat-v2",
           "name": "",
-          "when": "gitlab.featureFlags.languageServerWebviews"
+          "when": "gitlab.featureFlags.languageServerWebviews && config.gitlab.duoChat.enabled && gitlab:chatAvailable && gitlab:chatAvailableForProject"
         }
       ]
     },

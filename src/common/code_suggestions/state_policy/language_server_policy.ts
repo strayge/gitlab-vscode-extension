@@ -1,7 +1,6 @@
 import vscode from 'vscode';
 import {
   CODE_SUGGESTIONS,
-  CHAT,
   StateCheckId,
   UNSUPPORTED_GITLAB_VERSION,
   FeatureStateCheck,
@@ -48,7 +47,6 @@ export class LanguageServerPolicy implements StatePolicy {
           this.#eventEmitter.fire(this.engaged);
         }
         await this.#handleState(engagedCheck);
-        await this.#setChatState(state);
       }),
     );
   }
@@ -63,17 +61,6 @@ export class LanguageServerPolicy implements StatePolicy {
     const featureState = newState.find(({ featureId }) => featureId === CODE_SUGGESTIONS);
 
     return featureState?.engagedChecks[0];
-  }
-
-  async #setChatState(newState: FeatureState[]) {
-    const featureState = newState.find(({ featureId }) => featureId === CHAT);
-
-    const isChatEnabled = !featureState?.engagedChecks[0]?.checkId;
-    await vscode.commands.executeCommand(
-      'setContext',
-      'gitlab:chatAvailableForProject',
-      isChatEnabled,
-    );
   }
 
   async #handleState(stateCheck?: FeatureStateCheck<StateCheckId>) {

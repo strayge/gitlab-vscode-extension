@@ -3,19 +3,28 @@ import { GitLabPlatformManager } from '../platform/gitlab_platform';
 import { createFakePartial } from '../test_utils/create_fake_partial';
 import { QuickChat } from '../quick_chat/quick_chat';
 import { insertQuickChatSnippetCommand } from '../quick_chat/utils';
+import {
+  getLocalFeatureFlagService,
+  LocalFeatureFlagService,
+} from '../feature_flags/local_feature_flag_service';
+import { FeatureStateManager } from '../language_server/feature_state_manager';
 import { activateChat } from './gitlab_chat';
 import { GitLabChatController } from './gitlab_chat_controller';
 import { isDuoChatAvailable } from './utils/chat_availability_utils';
 import { AIContextManager } from './ai_context_manager';
+import { ChatStateManager } from './chat_state_manager';
 
 jest.mock('vscode');
 jest.mock('./utils/chat_availability_utils');
 jest.mock('../quick_chat/quick_chat');
+jest.mock('../feature_flags/local_feature_flag_service');
+jest.mock('./chat_state_manager');
 
 describe('activateChat', () => {
   let context: vscode.ExtensionContext;
   let gitlabPlatformManager: GitLabPlatformManager;
   const aiContextManager = createFakePartial<AIContextManager>({});
+  const isLanguageServerEnabledMock = jest.fn().mockReturnValue(false);
 
   beforeEach(() => {
     gitlabPlatformManager = createFakePartial<GitLabPlatformManager>({
@@ -37,6 +46,12 @@ describe('activateChat', () => {
       .mockReturnValueOnce('command6')
       .mockReturnValueOnce('command7')
       .mockReturnValueOnce('command8');
+
+    jest
+      .mocked(getLocalFeatureFlagService)
+      .mockReturnValue(
+        createFakePartial<LocalFeatureFlagService>({ isEnabled: isLanguageServerEnabledMock }),
+      );
   });
 
   it('registers view provider', async () => {
@@ -102,11 +117,36 @@ describe('activateChat', () => {
     expect(context.subscriptions[9]).toEqual('command8');
   });
 
-  it('listens to the account changes', async () => {
-    jest.mocked(isDuoChatAvailable).mockResolvedValueOnce(true);
+  describe('Chat state', () => {
+    describe('when Language Server is enabled ', () => {
+      beforeEach(async () => {
+        isLanguageServerEnabledMock.mockReturnValue(true);
+        const featureStateManager = createFakePartial<FeatureStateManager>({});
+        await activateChat(context, gitlabPlatformManager, aiContextManager, featureStateManager);
+      });
 
-    await activateChat(context, gitlabPlatformManager, aiContextManager);
-    expect(gitlabPlatformManager.onAccountChange).toHaveBeenCalled();
+      it('should create "ChatStateManager" to handle chat availability', () => {
+        expect(ChatStateManager).toHaveBeenCalled();
+      });
+    });
+
+    describe('when Language Server is disabled', () => {
+      beforeEach(async () => {
+        isLanguageServerEnabledMock.mockReturnValue(false);
+        await activateChat(context, gitlabPlatformManager, aiContextManager);
+      });
+
+      it('should not create "ChatStateManager"', () => {
+        expect(ChatStateManager).not.toHaveBeenCalled();
+      });
+
+      it('should listen to the account changes', async () => {
+        jest.mocked(isDuoChatAvailable).mockResolvedValueOnce(true);
+
+        await activateChat(context, gitlabPlatformManager, aiContextManager);
+        expect(gitlabPlatformManager.onAccountChange).toHaveBeenCalled();
+      });
+    });
   });
 
   describe('quick chat', () => {

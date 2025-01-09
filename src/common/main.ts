@@ -15,12 +15,14 @@ import { DependencyContainer } from './dependency_container';
 import { setupVersionCheck } from './gitlab/check_version';
 import { AIContextManager } from './chat/ai_context_manager';
 import { USER_COMMANDS } from './command_names';
+import { FeatureStateManager } from './language_server/feature_state_manager';
 
 export const activateCommon = async (
   context: vscode.ExtensionContext,
   container: DependencyContainer,
   outputChannel: vscode.OutputChannel,
   aiContextManager: AIContextManager,
+  featureStateManager?: FeatureStateManager,
 ) => {
   setupTelemetry(context, container.gitLabTelemetryEnvironment);
   const featureFlagService = new InstanceFeatureFlagService(container.gitLabPlatformManager);
@@ -41,5 +43,10 @@ export const activateCommon = async (
     context.subscriptions.push(vscode.commands.registerCommand(cmdName, cmd));
   });
 
-  await activateChat(context, container.gitLabPlatformManager, aiContextManager);
+  await activateChat(
+    context,
+    container.gitLabPlatformManager,
+    aiContextManager,
+    featureStateManager,
+  );
 };
