@@ -7,7 +7,7 @@ import { log } from '../../log';
 import { ifVersionGte } from '../../utils/if_version_gte';
 import { GetRequest } from '../../platform/web_ide';
 import { GitLabPlatformManagerForCodeSuggestions } from '../gitlab_platform_manager_for_code_suggestions';
-import { diffEmitter } from '../diff_emitter';
+import { diffEmitter } from '../../utils/diff_emitter';
 import { doNotAwait } from '../../utils/do_not_await';
 import { DUO_CODE_SUGGESTIONS_CONFIG_NAMESPACE } from '../constants';
 import { StatePolicy, VisibleState } from './state_policy';

@@ -12,8 +12,8 @@ import {
   FeatureFlag,
   getLocalFeatureFlagService,
 } from '../feature_flags/local_feature_flag_service';
+import { diffEmitter } from '../utils/diff_emitter';
 import { getCodeSuggestionsSupport } from './api/get_code_suggestions_support';
-import { diffEmitter } from './diff_emitter';
 
 const supportsCodeSuggestions = async (platform: GitLabPlatformForAccount) => {
   let codeSuggestionsEnabled;

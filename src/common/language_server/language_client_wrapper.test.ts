@@ -5,11 +5,14 @@ import {
   DidChangeDocumentInActiveEditor,
   TRACKING_EVENTS,
   AiContextEditorRequests,
+  FeatureStateChangeNotificationType,
+  FeatureState,
 } from '@gitlab-org/gitlab-lsp';
 import {
   BaseLanguageClient,
   DidChangeConfigurationNotification,
   GenericNotificationHandler,
+  NotificationType,
 } from 'vscode-languageclient';
 import { createFakePartial } from '../test_utils/create_fake_partial';
 import { GitLabPlatformManagerForCodeSuggestions } from '../code_suggestions/gitlab_platform_manager_for_code_suggestions';
@@ -33,6 +36,7 @@ import {
   DEFAULT_WEBVIEW_REQUEST_METHOD,
 } from '../webview';
 import { LanguageClientWrapper } from './language_client_wrapper';
+import { FeatureStateManager } from './feature_state_manager';
 
 jest.mock('../code_suggestions/gitlab_platform_manager_for_code_suggestions');
 jest.mock('../log'); // disable logging in tests
@@ -56,6 +60,39 @@ describe('LanguageClientWrapper', () => {
   let lsGitProvider: LSGitProvider;
 
   let webviewMessageRegistry: WebviewMessageRegistry;
+
+  let featureStateManager: FeatureStateManager;
+  const createWrapper = (
+    options: Partial<{
+      mockClient: BaseLanguageClient;
+      mockSuggestionsManager: GitLabPlatformManagerForCodeSuggestions;
+      mockStateManager: CodeSuggestionsStateManager;
+      mockTelemetryEnvironment: GitLabTelemetryEnvironment;
+      mockLsGitProvider: LSGitProvider;
+      mockWebviewMessageRegistry: WebviewMessageRegistry;
+      mockFeatureStateManager: FeatureStateManager;
+    }> = {},
+  ) => {
+    const {
+      mockClient = client,
+      mockSuggestionsManager = fakeManager,
+      mockStateManager = stateManager,
+      mockTelemetryEnvironment = gitLabTelemetryEnvironment,
+      mockLsGitProvider = lsGitProvider,
+      mockWebviewMessageRegistry = webviewMessageRegistry,
+      mockFeatureStateManager = featureStateManager,
+    } = options;
+
+    return new LanguageClientWrapper(
+      mockClient,
+      mockSuggestionsManager,
+      mockStateManager,
+      mockTelemetryEnvironment,
+      mockLsGitProvider,
+      mockWebviewMessageRegistry,
+      mockFeatureStateManager,
+    );
+  };
 
   beforeEach(() => {
     const gitLabPlatform: GitLabPlatformForAccount = gitlabPlatformForAccount;
@@ -82,18 +119,15 @@ describe('LanguageClientWrapper', () => {
     webviewMessageRegistry = createFakePartial<WebviewMessageRegistry>({
       initNotifier: jest.fn(),
     });
+
+    featureStateManager = createFakePartial<FeatureStateManager>({
+      setStates: jest.fn(),
+    });
   });
 
   describe('initAndStart', () => {
     it('starts the client and synchronizes the configuration', async () => {
-      const wrapper = new LanguageClientWrapper(
-        client,
-        fakeManager,
-        stateManager,
-        gitLabTelemetryEnvironment,
-        lsGitProvider,
-        webviewMessageRegistry,
-      );
+      const wrapper = createWrapper();
 
       await wrapper.initAndStart();
 
@@ -142,14 +176,7 @@ describe('LanguageClientWrapper', () => {
     });
 
     it('stops client when disposed', async () => {
-      const wrapper = new LanguageClientWrapper(
-        client,
-        fakeManager,
-        stateManager,
-        gitLabTelemetryEnvironment,
-        lsGitProvider,
-        webviewMessageRegistry,
-      );
+      const wrapper = createWrapper();
 
       await wrapper.initAndStart();
       wrapper.dispose();
@@ -160,14 +187,7 @@ describe('LanguageClientWrapper', () => {
     describe('sendOpenTabs', () => {
       describe('with no open tabs', () => {
         it('does not send and "textDocument/didOpen" events', async () => {
-          const wrapper = new LanguageClientWrapper(
-            client,
-            fakeManager,
-            stateManager,
-            gitLabTelemetryEnvironment,
-            lsGitProvider,
-            webviewMessageRegistry,
-          );
+          const wrapper = createWrapper();
 
           await wrapper.initAndStart();
 
@@ -241,14 +261,7 @@ describe('LanguageClientWrapper', () => {
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           asMutable(vscode.window.tabGroups).all = null as any; // Force an invalid vscode state
 
-          const wrapper = new LanguageClientWrapper(
-            client,
-            fakeManager,
-            stateManager,
-            gitLabTelemetryEnvironment,
-            lsGitProvider,
-            webviewMessageRegistry,
-          );
+          const wrapper = createWrapper();
 
           await wrapper.initAndStart();
 
@@ -266,14 +279,7 @@ describe('LanguageClientWrapper', () => {
             }
             return Promise.resolve(createFakePartial<vscode.TextDocument>({}));
           });
-          const wrapper = new LanguageClientWrapper(
-            client,
-            fakeManager,
-            stateManager,
-            gitLabTelemetryEnvironment,
-            lsGitProvider,
-            webviewMessageRegistry,
-          );
+          const wrapper = createWrapper();
 
           await wrapper.initAndStart();
 
@@ -284,14 +290,7 @@ describe('LanguageClientWrapper', () => {
         });
 
         it('sends "textDocument/didOpen" event for each open document', async () => {
-          const wrapper = new LanguageClientWrapper(
-            client,
-            fakeManager,
-            stateManager,
-            gitLabTelemetryEnvironment,
-            lsGitProvider,
-            webviewMessageRegistry,
-          );
+          const wrapper = createWrapper();
 
           await wrapper.initAndStart();
 
@@ -316,14 +315,7 @@ describe('LanguageClientWrapper', () => {
         });
 
         it('does not send "textDocument/didOpen" event for unsupported document types', async () => {
-          const wrapper = new LanguageClientWrapper(
-            client,
-            fakeManager,
-            stateManager,
-            gitLabTelemetryEnvironment,
-            lsGitProvider,
-            webviewMessageRegistry,
-          );
+          const wrapper = createWrapper();
 
           await wrapper.initAndStart();
 
@@ -345,14 +337,7 @@ describe('LanguageClientWrapper', () => {
           document: { uri: activeEditorDocumentFileUri },
         });
 
-        const wrapper = new LanguageClientWrapper(
-          client,
-          fakeManager,
-          stateManager,
-          gitLabTelemetryEnvironment,
-          lsGitProvider,
-          webviewMessageRegistry,
-        );
+        const wrapper = createWrapper();
 
         await wrapper.initAndStart();
       });
@@ -383,14 +368,7 @@ describe('LanguageClientWrapper', () => {
       });
 
       it('sends the project path', async () => {
-        const wrapper = new LanguageClientWrapper(
-          client,
-          fakeManager,
-          stateManager,
-          gitLabTelemetryEnvironment,
-          lsGitProvider,
-          webviewMessageRegistry,
-        );
+        const wrapper = createWrapper();
 
         await wrapper.initAndStart();
 
@@ -413,14 +391,7 @@ describe('LanguageClientWrapper', () => {
         jest.mocked(handleWebviewRequest).mockReturnValue(mockRequestHandler);
         jest.mocked(handleWebviewNotification).mockReturnValue(mockNotificationHandler);
 
-        const wrapper = new LanguageClientWrapper(
-          client,
-          fakeManager,
-          stateManager,
-          gitLabTelemetryEnvironment,
-          lsGitProvider,
-          webviewMessageRegistry,
-        );
+        const wrapper = createWrapper();
 
         await wrapper.initAndStart();
 
@@ -435,14 +406,7 @@ describe('LanguageClientWrapper', () => {
       });
 
       it('initializes the webview message registry notifier', async () => {
-        const wrapper = new LanguageClientWrapper(
-          client,
-          fakeManager,
-          stateManager,
-          gitLabTelemetryEnvironment,
-          lsGitProvider,
-          webviewMessageRegistry,
-        );
+        const wrapper = createWrapper();
 
         await wrapper.initAndStart();
 
@@ -458,18 +422,39 @@ describe('LanguageClientWrapper', () => {
         );
       });
     });
+
+    describe('Feature State Manager notification', () => {
+      const notificationHandlers: Map<
+        NotificationType<unknown> | string,
+        GenericNotificationHandler
+      > = new Map();
+
+      let wrapper: LanguageClientWrapper;
+
+      beforeEach(async () => {
+        jest.mocked(client.onNotification).mockImplementation((type, handler) => {
+          notificationHandlers.set(type, handler);
+          return {
+            dispose: () => {},
+          };
+        });
+
+        wrapper = createWrapper();
+        await wrapper.initAndStart();
+      });
+
+      it('sets feature manager states when receiving "FeatureStateChangeNotification"', async () => {
+        const notificationPayload = createFakePartial<FeatureState[]>([]);
+        notificationHandlers.get(FeatureStateChangeNotificationType)?.(notificationPayload);
+
+        expect(featureStateManager.setStates).toHaveBeenLastCalledWith(notificationPayload);
+      });
+    });
   });
 
   describe('sendSuggestionAcceptedEvent', () => {
     it('sends accepted notification', async () => {
-      const wrapper = new LanguageClientWrapper(
-        client,
-        fakeManager,
-        stateManager,
-        gitLabTelemetryEnvironment,
-        lsGitProvider,
-        webviewMessageRegistry,
-      );
+      const wrapper = createWrapper();
 
       // this is important step, we reference the function WITHOUT it's class instance
       // to test that we can pass it around as a command
@@ -501,14 +486,7 @@ describe('LanguageClientWrapper', () => {
           dispose: () => {},
         };
       });
-      wrapper = new LanguageClientWrapper(
-        client,
-        fakeManager,
-        stateManager,
-        gitLabTelemetryEnvironment,
-        lsGitProvider,
-        webviewMessageRegistry,
-      );
+      wrapper = createWrapper();
       await wrapper.initAndStart();
     });
 
@@ -529,14 +507,7 @@ describe('LanguageClientWrapper', () => {
     let subject: LanguageClientWrapper;
 
     beforeEach(async () => {
-      subject = new LanguageClientWrapper(
-        client,
-        fakeManager,
-        stateManager,
-        gitLabTelemetryEnvironment,
-        lsGitProvider,
-        webviewMessageRegistry,
-      );
+      subject = createWrapper();
       await subject.initAndStart();
 
       // initAndStart() will trigger some mocks, so let's start from a clean slate
@@ -624,14 +595,7 @@ describe('LanguageClientWrapper', () => {
         };
       });
 
-      wrapper = new LanguageClientWrapper(
-        client,
-        fakeManager,
-        stateManager,
-        gitLabTelemetryEnvironment,
-        lsGitProvider,
-        webviewMessageRegistry,
-      );
+      wrapper = createWrapper();
       await wrapper.initAndStart();
     });
 

@@ -11,6 +11,7 @@ import { setupWebviews, WebviewMessageRegistry } from '../common/webview';
 import { WEB_IDE_EXTENSION_ID, WebIDEExtension } from '../common/platform/web_ide';
 import { runExtensionConfigurationMigrations } from '../common/utils/extension_configuration_migrations/migrations';
 import { AIContextManagerWebIde } from '../common/chat/ai_context_manager_web_ide';
+import { FeatureStateManager } from '../common/language_server/feature_state_manager';
 import { browserLanguageClientFactory } from './language_server/browser_language_client_factory';
 import { createDependencyContainer } from './dependency_container_browser';
 
@@ -34,15 +35,19 @@ export const activate = async (context: vscode.ExtensionContext) => {
 
   // TODO: integrate language server into web IDE duo chat
   const aiContextManager = new AIContextManagerWebIde();
+  let featureStateManager: FeatureStateManager | undefined;
+
   await activateCommon(context, dependencyContainer, outputChannel, aiContextManager);
 
   if (getLocalFeatureFlagService().isEnabled(FeatureFlag.LanguageServerWebIDE)) {
     const webviewMessageRegistry = new WebviewMessageRegistry();
+    featureStateManager = new FeatureStateManager();
     const manager = new LanguageServerManager(
       context,
       browserLanguageClientFactory,
       dependencyContainer,
       webviewMessageRegistry,
+      featureStateManager,
     );
     await manager.startLanguageServer();
     context.subscriptions.push(await setupWebviews(manager, webviewMessageRegistry));

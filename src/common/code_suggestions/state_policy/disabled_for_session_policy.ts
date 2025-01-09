@@ -1,5 +1,5 @@
 import vscode from 'vscode';
-import { diffEmitter } from '../diff_emitter';
+import { diffEmitter } from '../../utils/diff_emitter';
 import { StatePolicy, VisibleState } from './state_policy';
 
 export const DISABLED_BY_USER: VisibleState = 'code-suggestions-disabled-by-user';

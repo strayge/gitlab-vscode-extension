@@ -1,6 +1,6 @@
 import vscode from 'vscode';
 import { GitLabPlatformManagerForCodeSuggestions } from '../gitlab_platform_manager_for_code_suggestions';
-import { diffEmitter } from '../diff_emitter';
+import { diffEmitter } from '../../utils/diff_emitter';
 import { GitLabPlatform } from '../../platform/gitlab_platform';
 import { getSuggestionsAvailability } from '../api/get_code_suggestion_availability';
 import { log } from '../../log';
