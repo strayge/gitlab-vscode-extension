@@ -1,3 +1,13 @@
+# [5.29.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.28.0...v5.29.0) (2025-01-09)
+
+
+### Features
+
+* Add Show Status button in Duo Chat Sidebar Toolbar ([63ff658](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/63ff658f26b9ef02bffd37c89484ab8a6cc8947c))
+* hide scan command when no activeTextEditor ([9947125](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/99471254f19a8d54de22c7d316ce64d8371b1b78))
+
+
+
 # [5.28.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.27.0...v5.28.0) (2025-01-06)
 
 
