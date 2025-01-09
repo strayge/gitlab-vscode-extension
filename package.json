@@ -64,6 +64,11 @@
     },
     "commands": [
       {
+        "command": "gl.showDuoQuickPickMenu",
+        "title": "Show Status",
+        "category": "GitLab Duo Chat"
+      },
+      {
         "command": "gl.openQuickChat",
         "title": "Open Quick Chat",
         "category": "GitLab Duo Chat"
@@ -171,6 +176,13 @@
       }
     ],
     "menus": {
+      "view/title": [
+        {
+          "command": "gl.showDuoQuickPickMenu",
+          "when": "view =~ /(gl.chatView|gl.webview.duo-chat-v2)/",
+          "group": "navigation"
+        }
+      ],
       "commandPalette": [
         {
           "command": "gl.openQuickChat",
