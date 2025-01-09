@@ -129,11 +129,11 @@ They are not intended to test every possible user flow in the extension.
 
 In CI, the end-to-end tests are a separate job and are invoked only when running `npm run test:e2e`, failure in this job will block a merge request from being able to be merged.
 
-To run locally, see [`test/e2e/README.md`](../../test/e2e/README.md).
+For more information on running and debugging end-to-end tests, see [`test/e2e/README.md`](../../test/e2e/README.md).
 
 ```mermaid
 graph TD
-A[WDIO VS Code Extension Service] --> C
+A[WDIO VS Code Extension Service] --> VSCode
 subgraph VSCode
 C["gitlab-vscode-extension"]
 end
@@ -141,24 +141,13 @@ C --> F
 F[GitLab.com]
 ```
 
-#### Debugging End-to-End tests
-
-The end-to-end tests automatically retry once on failure. It can be helpful to retry the job again, in case of a network or upstream intermittent failure.
-If failures persist, view the Allure report in the job artifacts `test/e2e/allure-report/` directory, which will contain videos of any test failures. A link to the report can be found at the end of the job log. Raw failure videos can be found in the `test/e2e/allure-results/` directory. Please note that failure videos are only captured when retrying a test.
-The WebdriverIO logs are saved as an artifact of the `test-e2e` job in `test/e2e/wdio-logs/` which can be useful in determining the reason for the failure.
-It may also help to view the latest [scheduled pipeline results](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/pipeline_schedules), to ensure failures are not also occurring in the `main` branch.
-
-#### Scheduled pipelines
-
-Using the `main` branch, the end-to-end tests are run daily against GitLab.com in a scheduled pipeline.
-
-The latest result can be viewed on the [Pipeline schedules page.](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/pipeline_schedules)
-
 ## What tests are we going to write
 
 The extension doesn't contain much business logic that would warrant extensive unit testing. It mainly integrates the editor with GitLab API. The codebase is also relatively small (~50 production files), which means that the test speed will not be an issue at any granularity.
 
 This document suggests making the vast majority of tests integration tests based on the [automated testing requirements](#requirements-for-the-automated-test-suite). Integration tests are going to provide the most confidence in the extension working [as expected](https://tyrrrz.me/blog/unit-testing-is-overrated). They will test more code with fewer tests, and they shouldn't change much as we refactor the extension because they don't test the inner units of the extension. The easier refactoring might come in handy if we [replace some libraries](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/merge_requests/54).
+
+For new major features of the extension, it's recommended to add an end-to-end test to ensure the end-to-end user experience doesn't contain a regression from extension changes or upstream changes. End-to-end tests may also be considered for features that cannot be tested with integration tests.
 
 ### Drawbacks of using integration tests
 
