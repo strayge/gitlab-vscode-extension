@@ -242,7 +242,7 @@
         },
         {
           "command": "gl.runSecurityScan",
-          "when": "config.gitlab.securityScans.enabled && (activeEditor =~ /textFileEditor$/ || activeEditor =~ /textDiffEditor$/)"
+          "when": "config.gitlab.real-timeSecurityScan.enabled && (activeEditor =~ /textFileEditor$/ || activeEditor =~ /textDiffEditor$/)"
         }
       ],
       "comments/commentThread/context": [

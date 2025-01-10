@@ -1,1 +1,1 @@
-export const SECURITY_SCANNER_NAMESPACE = 'gitlab.securityScans';
+export const SECURITY_SCANNER_NAMESPACE = 'gitlab.real-timeSecurityScan';

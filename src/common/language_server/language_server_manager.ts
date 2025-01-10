@@ -40,6 +40,8 @@ import {
 } from '../security_scans/open_vulns_details';
 import { WebviewMessageRegistry } from '../webview';
 import { WebviewManager } from '../webview/webview_manager';
+import { getSecurityScannerConfiguration } from '../utils/extension_configuration';
+import { onDidSaveActiveTextDocument } from '../utils/vscode_event';
 import { LanguageClientFactory } from './client_factory';
 import { getClientContext } from './get_client_context';
 import { LanguageClientMiddleware } from './language_client_middleware';
@@ -154,8 +156,8 @@ export class LanguageServerManager implements WebviewManager {
         COMMAND_SHOW_VULNS_DETAILS,
         openRemoteSecurityVulnsDetails(this.#client),
       ),
-      vscode.workspace.onDidSaveTextDocument(async () => {
-        if (this.#client) {
+      onDidSaveActiveTextDocument(async () => {
+        if (this.#client && getSecurityScannerConfiguration().scanFileOnSave) {
           await runSecurityScan(this.#client, gitLabPlatformManager, 'save')();
         }
       }),
