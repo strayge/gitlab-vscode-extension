@@ -819,6 +819,25 @@
         }
       },
       {
+        "id": "codeSecurity",
+        "order": 3,
+        "title": "Code Security",
+        "properties": {
+          "gitlab.real-timeSecurityScan.enabled": {
+            "type": "boolean",
+            "default": false,
+            "description": "Enable Real-time SAST scan",
+            "tags": ["experimental"]
+          },
+          "gitlab.real-timeSecurityScan.scanFileOnSave": {
+            "type": "boolean",
+            "default": true,
+            "description": "Enable scanning on file save",
+            "tags": ["experimental"]
+          }
+        }
+      },
+      {
         "id": "other",
         "properties": {
           "gitlab.branchProtection": {

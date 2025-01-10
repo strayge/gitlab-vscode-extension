@@ -57,10 +57,22 @@ describe('runSecurityScan command', () => {
     jest.resetAllMocks();
   });
 
-  const mockConfigEnabled = (v: boolean) => {
+  const mockConfigEnabled = ({
+    enabled,
+    scanFileOnSave,
+  }: {
+    enabled: boolean;
+    scanFileOnSave: boolean;
+  }) => {
     jest
       .mocked(getSecurityScannerConfiguration)
-      .mockReturnValue(createFakePartial<SecurityScannerConfiguration>({ enabled: v }));
+      .mockReturnValue(
+        createFakePartial<SecurityScannerConfiguration>({ enabled, scanFileOnSave }),
+      );
+  };
+
+  const simulateDocumentSave = async () => {
+    if (getSecurityScannerConfiguration().scanFileOnSave) await doRunSecurityScan('save');
   };
 
   describe('when disabled', () => {
@@ -68,7 +80,7 @@ describe('runSecurityScan command', () => {
       jest
         .mocked(getLocalFeatureFlagService)
         .mockReturnValue(createFakePartial<LocalFeatureFlagService>({ isEnabled: () => false }));
-      mockConfigEnabled(true);
+      mockConfigEnabled({ enabled: true, scanFileOnSave: true });
       await doRunSecurityScan('command');
       expect(showInformationMessage).not.toHaveBeenCalled();
       expect(client.sendNotification).not.toHaveBeenCalled();
@@ -78,7 +90,7 @@ describe('runSecurityScan command', () => {
       jest
         .mocked(getLocalFeatureFlagService)
         .mockReturnValue(createFakePartial<LocalFeatureFlagService>({ isEnabled: () => true }));
-      mockConfigEnabled(false);
+      mockConfigEnabled({ enabled: false, scanFileOnSave: true });
       await doRunSecurityScan('command');
       expect(showInformationMessage).not.toHaveBeenCalled();
       expect(client.sendNotification).not.toHaveBeenCalled();
@@ -90,7 +102,7 @@ describe('runSecurityScan command', () => {
       jest
         .mocked(getLocalFeatureFlagService)
         .mockReturnValue(createFakePartial<LocalFeatureFlagService>({ isEnabled: () => true }));
-      mockConfigEnabled(true);
+      mockConfigEnabled({ enabled: true, scanFileOnSave: true });
     });
 
     it('when there is no active editor shows a message', async () => {
@@ -134,5 +146,43 @@ describe('runSecurityScan command', () => {
         expect(securityScanEventBus.initiateScan).toHaveBeenCalledWith(mockUri.toString());
       });
     });
+  });
+
+  describe('Scan File on Save', () => {
+    beforeEach(async () => {
+      jest
+        .mocked(getLocalFeatureFlagService)
+        .mockReturnValue(createFakePartial<LocalFeatureFlagService>({ isEnabled: () => true }));
+    });
+
+    const mockUri = vscode.Uri.file('file.txt');
+    vscode.window.activeTextEditor = createFakePartial<vscode.TextEditor>({
+      document: createFakePartial<vscode.TextDocument>({
+        uri: mockUri,
+        languageId: 'text',
+        version: 1,
+        getText: jest.fn().mockReturnValue('content'),
+      }),
+    });
+
+    it('is enabled', async () => {
+      mockConfigEnabled({ enabled: true, scanFileOnSave: true });
+      await simulateDocumentSave();
+      expect(client.sendNotification).toHaveBeenCalled();
+    });
+
+    it.each`
+      enabled  | scanFileOnSave
+      ${true}  | ${false}
+      ${false} | ${true}
+      ${false} | ${false}
+    `(
+      'is disabled with enabled=$enabled and scanFileOnSave=$scanFileOnSave',
+      async ({ enabled, scanFileOnSave }) => {
+        mockConfigEnabled({ enabled, scanFileOnSave });
+        await simulateDocumentSave();
+        expect(client.sendNotification).not.toHaveBeenCalled();
+      },
+    );
   });
 });
