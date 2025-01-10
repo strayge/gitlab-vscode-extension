@@ -16,7 +16,7 @@ export enum FeatureFlag {
 
 // Set the feature flag default value here
 export const FEATURE_FLAGS_DEFAULT_VALUES = {
-  [FeatureFlag.RemoteSecurityScans]: false,
+  [FeatureFlag.RemoteSecurityScans]: true,
   [FeatureFlag.SecurityScans]: true,
   [FeatureFlag.ForceCodeSuggestionsViaMonolith]: false,
   [FeatureFlag.TestFlag]: false,
