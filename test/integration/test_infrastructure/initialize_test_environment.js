@@ -53,6 +53,7 @@ const ensureProject = async () => {
 const initializeTestEnvironment = async testRoot => {
   const extensionContext = {
     globalState: new InMemoryMemento(),
+    secrets: new InMemoryMemento(),
     extensionPath: `${testRoot}/../..`,
     extensionUri: vscode.Uri.file(`${testRoot}/../..`),
     extensionMode: 3,

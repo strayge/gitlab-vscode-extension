@@ -17,11 +17,11 @@ import { createExpiresTimestamp, GitLabService } from './gitlab_service';
 */
 const SMALL_GRACE_DURATION_JUST_TO_BE_SURE = 40;
 
-const needsRefresh = (account: Account) => {
-  if (account.type === 'token') return false;
-  const unixTimestampNow = Math.floor(new Date().getTime() / 1000);
+const needsRefresh = (account: OAuthAccount) => {
+  const currentUnixTimestampInSeconds = Math.floor(new Date().getTime() / 1000);
   return (
-    account.expiresAtTimestampInSeconds - SMALL_GRACE_DURATION_JUST_TO_BE_SURE <= unixTimestampNow
+    account.expiresAtTimestampInSeconds - SMALL_GRACE_DURATION_JUST_TO_BE_SURE <=
+    currentUnixTimestampInSeconds
   );
 };
 
@@ -35,23 +35,18 @@ export class TokenExchangeService {
   }
 
   async refreshIfNeeded(accountId: string): Promise<Account> {
-    const latestAccount = this.#accountService.getAccount(accountId);
-    assert(latestAccount, `Account with id ${accountId} doesn't exist.`);
-    if (!needsRefresh(latestAccount)) {
-      log.debug(`Using non-expired account ${latestAccount.id}.`);
-      return latestAccount;
-    }
     // before we start refreshing token, let's check if some other VS Code instance already has refreshed it
     await this.#accountService.reloadCache();
-    const reloadedAccount = this.#accountService.getAccount(accountId);
-    assert(reloadedAccount, `Account with id ${accountId} doesn't exist.`);
-    if (!needsRefresh(reloadedAccount)) {
-      log.debug(`Using non-expired reloaded account ${serializeAccountSafe(latestAccount)}`);
-      return reloadedAccount;
+    const latestAccount = this.#accountService.getAccount(accountId);
+    // this would happen if another VS Code Window deleted the account
+    assert(latestAccount, `Account with id ${accountId} doesn't exist.`);
+    if (latestAccount.type === 'token') return latestAccount;
+    if (!needsRefresh(latestAccount)) {
+      log.debug(`Using non-expired OAuth account ${latestAccount.id}.`);
+      return latestAccount;
     }
     const refreshInProgress = this.#refreshesInProgress[accountId];
     if (refreshInProgress) return refreshInProgress;
-    assert(latestAccount.type === 'oauth');
     log.info(`Refreshing expired token for account ${latestAccount.id}.`);
     log.debug(`Refreshing expired token for account ${serializeAccountSafe(latestAccount)}.`);
     const refresh = this.#refreshToken(latestAccount).finally(() => {
