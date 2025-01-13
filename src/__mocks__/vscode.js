@@ -7,16 +7,20 @@ const { TabInputText } = require('../common/test_utils/tab_input_text');
 
 const returnsDisposable = () => jest.fn().mockReturnValue({ dispose: jest.fn() });
 
+class Disposable {
+  constructor(callback) {
+    this.dispose = typeof callback === 'function' ? callback : () => {};
+  }
+
+  static from(...items) {
+    return new Disposable(() => {
+      items.forEach(i => i.dispose());
+    });
+  }
+}
+
 module.exports = {
-  Disposable: {
-    from: function from(...items) {
-      return {
-        dispose: () => {
-          items.forEach(i => i.dispose());
-        },
-      };
-    },
-  },
+  Disposable,
   TreeItem: function TreeItem(labelOrUri, collapsibleState) {
     this.collapsibleState = collapsibleState;
     if (typeof labelOrUri === 'string') {
