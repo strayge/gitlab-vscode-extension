@@ -1,5 +1,5 @@
 import vscode from 'vscode';
-import { isEqual as lodashIsEqual } from 'lodash';
+import { isEqual as lodashIsEqual, cloneDeep } from 'lodash';
 
 /** This interface exactly copies the vscode.EventEmitter class */
 export interface EventEmitter<T> {
@@ -22,7 +22,7 @@ export const diffEmitter = <T>(
     event: emitter.event.bind(emitter),
     fire: (data: T) => {
       if (!isEqual(previousValue, data)) {
-        previousValue = data;
+        previousValue = cloneDeep(data);
         emitter.fire(data);
       }
     },
