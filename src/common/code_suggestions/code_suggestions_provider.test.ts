@@ -503,9 +503,8 @@ describe('CodeSuggestionsProvider', () => {
 
         await turnOnCircuitBreaker(glcp);
 
-        jest
-          .useFakeTimers({ advanceTimers: true })
-          .setSystemTime(new Date(Date.now() + CIRCUIT_BREAK_INTERVAL_MS));
+        jest.setSystemTime(new Date(Date.now() + CIRCUIT_BREAK_INTERVAL_MS));
+        await jest.runAllTimersAsync();
 
         glcp.fetchCompletions = jest.fn().mockResolvedValue(mockCompletions);
 

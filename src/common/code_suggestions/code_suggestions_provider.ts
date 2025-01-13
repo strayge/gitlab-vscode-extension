@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { FixedTimeCircuitBreaker } from '@gitlab-org/gitlab-lsp';
 import fetch from '../fetch_logged';
 import { log } from '../log';
 import { GITLAB_COM_URL, REQUEST_TIMEOUT_MILLISECONDS } from '../constants';
@@ -13,7 +14,6 @@ import { GitLabPlatformBase } from '../platform/gitlab_platform';
 import { getDuoCodeSuggestionsLanguages } from '../utils/extension_configuration';
 import { TimeoutError } from '../errors/fetch_error';
 import { CodeSuggestionsTokenManager, CompletionToken } from './code_suggestions_token_manager';
-import { CircuitBreaker } from './circuit_breaker';
 import {
   Experiment,
   Model,
@@ -92,7 +92,10 @@ export class CodeSuggestionsProvider implements vscode.InlineCompletionItemProvi
 
   #legacyApiFallbackConfig: LegacyApiFallbackConfig;
 
-  #circuitBreaker = new CircuitBreaker(MAX_ERRORS_BEFORE_CIRCUIT_BREAK, CIRCUIT_BREAK_INTERVAL_MS);
+  #circuitBreaker = new FixedTimeCircuitBreaker(
+    MAX_ERRORS_BEFORE_CIRCUIT_BREAK,
+    CIRCUIT_BREAK_INTERVAL_MS,
+  );
 
   #documentChangesTracker = new DefaultCodeSuggestionsChangeTracker();
 
@@ -119,6 +122,8 @@ export class CodeSuggestionsProvider implements vscode.InlineCompletionItemProvi
     this.#manager = manager;
     this.#stateManager = stateManager;
     this.#subscribeToSettingsUpdate();
+    this.#circuitBreaker.onOpen(() => log.warn('Code Suggestions API circuit breaker opened'));
+    this.#circuitBreaker.onClose(() => log.info('Code Suggestions API circuit breaker closed'));
   }
 
   static #getServer(): string {
@@ -205,7 +210,7 @@ export class CodeSuggestionsProvider implements vscode.InlineCompletionItemProvi
     if (!this.#stateManager.isActive()) {
       return [];
     }
-    if (this.#circuitBreaker.isBreaking()) {
+    if (this.#circuitBreaker.isOpen()) {
       CodeSuggestionsTelemetryManager.rejectOpenedSuggestions();
       return [];
     }
