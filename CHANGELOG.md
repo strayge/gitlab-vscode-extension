@@ -1,3 +1,18 @@
+# [5.31.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.30.0...v5.31.0) (2025-01-13)
+
+
+### Bug Fixes
+
+* refresh OAuth token even if the extension doesn't make API requests ([84d8559](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/84d8559c6f527b3207394660b171ab786dc8d359))
+* Showing and hiding of QuickChat based on LS checks ([e29c606](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/e29c606c2cec89ae0aeec0990d2cf19517732847))
+
+
+### Features
+
+* add remote sast scan settings ([07242a8](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/07242a8c8cfdaa3f0c58304cfd978cf85b90381c))
+
+
+
 # [5.30.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.29.0...v5.30.0) (2025-01-09)
 
 
