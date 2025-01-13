@@ -2,7 +2,7 @@ import { EventEmitter, diffEmitter } from './diff_emitter';
 
 describe('diffEmitter', () => {
   let fakeEmitter: EventEmitter<string | number>;
-  let testDiffEmitter: EventEmitter<string | number>;
+  let testDiffEmitter: EventEmitter<string | number | object>;
   beforeEach(() => {
     fakeEmitter = {
       event: jest.fn(),
@@ -55,5 +55,18 @@ describe('diffEmitter', () => {
     testDiffEmitter.fire('1'); // we use double equal so '1' coalesces to 1
 
     expect(fakeEmitter.fire).not.toHaveBeenCalled();
+  });
+
+  it('should emit even when updated reference was not changed', () => {
+    const updatedObject = { a: 1, b: 2 };
+    testDiffEmitter.fire(updatedObject);
+
+    expect(fakeEmitter.fire).toHaveBeenCalledWith(updatedObject);
+    jest.mocked(fakeEmitter.fire).mockClear();
+
+    updatedObject.a = 3;
+    testDiffEmitter.fire(updatedObject);
+
+    expect(fakeEmitter.fire).toHaveBeenCalledWith(updatedObject);
   });
 });

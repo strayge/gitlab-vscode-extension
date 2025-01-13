@@ -13,7 +13,6 @@ import { ChatStateManager } from './chat_state_manager';
 
 const waitForPromises = () => new Promise(process.nextTick);
 describe('Chat State Manager', () => {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   let chatStataManager: ChatStateManager;
 
   let triggerOnChange: (params: FeatureState[]) => void;
@@ -54,7 +53,7 @@ describe('Chat State Manager', () => {
     });
 
     it('should run command to enable chat when Duo Chat license check is not engaged', async () => {
-      const chatDisabledParams = createFakePartial<FeatureState[]>([
+      const chatEnabledParams = createFakePartial<FeatureState[]>([
         {
           featureId: CODE_SUGGESTIONS,
           engagedChecks: [
@@ -69,7 +68,7 @@ describe('Chat State Manager', () => {
         },
       ]);
 
-      triggerOnChange(chatDisabledParams);
+      triggerOnChange(chatEnabledParams);
       await waitForPromises();
       expect(vscode.commands.executeCommand).toHaveBeenCalledWith(
         'setContext',
@@ -102,7 +101,7 @@ describe('Chat State Manager', () => {
     });
 
     it('should run command to enable chat when Duo enabled for project', async () => {
-      const chatDisabledParams = createFakePartial<FeatureState[]>([
+      const chatEnabledParams = createFakePartial<FeatureState[]>([
         {
           featureId: CODE_SUGGESTIONS,
           engagedChecks: [
@@ -117,7 +116,7 @@ describe('Chat State Manager', () => {
         },
       ]);
 
-      triggerOnChange(chatDisabledParams);
+      triggerOnChange(chatEnabledParams);
       await waitForPromises();
       expect(vscode.commands.executeCommand).toHaveBeenCalledWith(
         'setContext',
@@ -125,5 +124,18 @@ describe('Chat State Manager', () => {
         true,
       );
     });
+  });
+
+  it('should call "onChange" listener with the new state when state is updated', async () => {
+    const listener = jest.fn();
+
+    chatStataManager.onChange(listener);
+    const mockStates: FeatureState[] = [
+      { featureId: CHAT, engagedChecks: [] },
+      { featureId: CODE_SUGGESTIONS, engagedChecks: [] },
+    ];
+    triggerOnChange(mockStates);
+    await waitForPromises();
+    expect(listener).toHaveBeenCalledWith({ userHasChatLicense: true, duoEnabledForProject: true });
   });
 });

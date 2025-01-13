@@ -12,7 +12,7 @@ import { activateChat } from './gitlab_chat';
 import { GitLabChatController } from './gitlab_chat_controller';
 import { isDuoChatAvailable } from './utils/chat_availability_utils';
 import { AIContextManager } from './ai_context_manager';
-import { ChatStateManager } from './chat_state_manager';
+import { ChatStateManager, ChatState } from './chat_state_manager';
 
 jest.mock('vscode');
 jest.mock('./utils/chat_availability_utils');
@@ -25,6 +25,14 @@ describe('activateChat', () => {
   let gitlabPlatformManager: GitLabPlatformManager;
   const aiContextManager = createFakePartial<AIContextManager>({});
   const isLanguageServerEnabledMock = jest.fn().mockReturnValue(false);
+  const mockChatStateManagerOnChange = jest.fn();
+  let triggerChatStateManagerChange: (params: ChatState) => void;
+
+  jest.mocked(ChatStateManager).mockImplementation(() =>
+    createFakePartial<ChatStateManager>({
+      onChange: mockChatStateManagerOnChange,
+    }),
+  );
 
   beforeEach(() => {
     gitlabPlatformManager = createFakePartial<GitLabPlatformManager>({
@@ -52,6 +60,10 @@ describe('activateChat', () => {
       .mockReturnValue(
         createFakePartial<LocalFeatureFlagService>({ isEnabled: isLanguageServerEnabledMock }),
       );
+
+    mockChatStateManagerOnChange.mockImplementation(_callback => {
+      triggerChatStateManagerChange = _callback;
+    });
   });
 
   it('registers view provider', async () => {
@@ -128,6 +140,58 @@ describe('activateChat', () => {
       it('should create "ChatStateManager" to handle chat availability', () => {
         expect(ChatStateManager).toHaveBeenCalled();
       });
+
+      describe('Quick chat', () => {
+        it('creates quick chat when chat is available', async () => {
+          triggerChatStateManagerChange(
+            createFakePartial<ChatState>({
+              userHasChatLicense: true,
+            }),
+          );
+
+          await activateChat(context, gitlabPlatformManager, aiContextManager);
+
+          // Verify QuickChat was created
+          expect(QuickChat).toHaveBeenCalled();
+        });
+
+        it('disposes quick chat when chat becomes unavailable', async () => {
+          const mockQuickChat = createFakePartial<QuickChat>({
+            dispose: jest.fn(),
+          });
+          jest.mocked(QuickChat).mockReturnValue(mockQuickChat);
+          // First make chat available
+          triggerChatStateManagerChange(
+            createFakePartial<ChatState>({
+              userHasChatLicense: true,
+            }),
+          );
+
+          await activateChat(context, gitlabPlatformManager, aiContextManager);
+
+          // Then simulate chat state change
+          triggerChatStateManagerChange(
+            createFakePartial<ChatState>({
+              userHasChatLicense: false,
+            }),
+          );
+
+          // Verify
+          expect(mockQuickChat.dispose).toHaveBeenCalled();
+        });
+
+        it('does not create quick chat if chat is unavailable', async () => {
+          triggerChatStateManagerChange(
+            createFakePartial<ChatState>({
+              userHasChatLicense: false,
+            }),
+          );
+
+          await activateChat(context, gitlabPlatformManager, aiContextManager);
+
+          expect(QuickChat).not.toHaveBeenCalled();
+        });
+      });
     });
 
     describe('when Language Server is disabled', () => {
@@ -147,45 +211,45 @@ describe('activateChat', () => {
         expect(gitlabPlatformManager.onAccountChange).toHaveBeenCalled();
       });
     });
-  });
 
-  describe('quick chat', () => {
-    it('creates quick chat when chat is available', async () => {
-      jest.mocked(isDuoChatAvailable).mockResolvedValueOnce(true);
+    describe('Quick chat', () => {
+      it('creates quick chat when chat is available', async () => {
+        jest.mocked(isDuoChatAvailable).mockResolvedValueOnce(true);
 
-      await activateChat(context, gitlabPlatformManager, aiContextManager);
+        await activateChat(context, gitlabPlatformManager, aiContextManager);
 
-      // Verify QuickChat was created and subscribed
-      expect(context.subscriptions).toContainEqual(
-        expect.objectContaining({
-          dispose: expect.any(Function),
-        }),
-      );
-    });
-
-    it('disposes quick chat when chat becomes unavailable', async () => {
-      const mockQuickChat = createFakePartial<QuickChat>({
-        dispose: jest.fn(),
+        // Verify QuickChat was created and subscribed
+        expect(context.subscriptions).toContainEqual(
+          expect.objectContaining({
+            dispose: expect.any(Function),
+          }),
+        );
       });
-      jest.mocked(QuickChat).mockReturnValue(mockQuickChat);
-      // First make chat available
-      jest.mocked(isDuoChatAvailable).mockResolvedValueOnce(true);
-      await activateChat(context, gitlabPlatformManager, aiContextManager);
 
-      // Then simulate account change making chat unavailable
-      jest.mocked(isDuoChatAvailable).mockResolvedValueOnce(false);
-      await jest.mocked(gitlabPlatformManager.onAccountChange).mock.calls[0][0]();
+      it('disposes quick chat when chat becomes unavailable', async () => {
+        const mockQuickChat = createFakePartial<QuickChat>({
+          dispose: jest.fn(),
+        });
+        jest.mocked(QuickChat).mockReturnValue(mockQuickChat);
+        // First make chat available
+        jest.mocked(isDuoChatAvailable).mockResolvedValueOnce(true);
+        await activateChat(context, gitlabPlatformManager, aiContextManager);
 
-      // Verify
-      expect(mockQuickChat.dispose).toHaveBeenCalled();
-    });
+        // Then simulate account change making chat unavailable
+        jest.mocked(isDuoChatAvailable).mockResolvedValueOnce(false);
+        await jest.mocked(gitlabPlatformManager.onAccountChange).mock.calls[0][0]();
 
-    it('does not create quick chat if chat is unavailable', async () => {
-      jest.mocked(isDuoChatAvailable).mockResolvedValueOnce(false);
+        // Verify
+        expect(mockQuickChat.dispose).toHaveBeenCalled();
+      });
 
-      await activateChat(context, gitlabPlatformManager, aiContextManager);
+      it('does not create quick chat if chat is unavailable', async () => {
+        jest.mocked(isDuoChatAvailable).mockResolvedValueOnce(false);
 
-      expect(QuickChat).not.toHaveBeenCalled();
+        await activateChat(context, gitlabPlatformManager, aiContextManager);
+
+        expect(QuickChat).not.toHaveBeenCalled();
+      });
     });
   });
 

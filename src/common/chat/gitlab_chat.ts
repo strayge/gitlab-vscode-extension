@@ -33,6 +33,21 @@ import { ChatStateManager } from './chat_state_manager';
 let quickChat: QuickChat | undefined;
 let chatActive = false;
 
+const setQuickChatAvailable = (
+  context: vscode.ExtensionContext,
+  manager: GitLabPlatformManager,
+  aiContextManager: AIContextManager,
+  isChatAvailable: boolean,
+) => {
+  if (isChatAvailable) {
+    const platformManagerForChat = new GitLabPlatformManagerForChat(manager);
+    quickChat = new QuickChat(platformManagerForChat, context, aiContextManager);
+  } else {
+    quickChat?.dispose();
+    quickChat = undefined;
+  }
+};
+
 const setChatAvailable = async (
   context: vscode.ExtensionContext,
   manager: GitLabPlatformManager,
@@ -43,14 +58,7 @@ const setChatAvailable = async (
   chatActive = isActive;
 
   await vscode.commands.executeCommand('setContext', 'gitlab:chatAvailable', isActive);
-
-  if (isActive) {
-    const platformManagerForChat = new GitLabPlatformManagerForChat(manager);
-    quickChat = new QuickChat(platformManagerForChat, context, aiContextManager);
-  } else {
-    quickChat?.dispose();
-    quickChat = undefined;
-  }
+  setQuickChatAvailable(context, manager, aiContextManager, isActive);
 };
 
 export const activateChat = async (
@@ -60,7 +68,13 @@ export const activateChat = async (
   featureStateManager?: FeatureStateManager,
 ) => {
   if (getLocalFeatureFlagService().isEnabled(FeatureFlag.LanguageServer) && featureStateManager) {
-    context.subscriptions.push(new ChatStateManager(featureStateManager));
+    const chatStateManager = new ChatStateManager(featureStateManager);
+    context.subscriptions.push(
+      chatStateManager,
+      chatStateManager.onChange(chatState => {
+        setQuickChatAvailable(context, manager, aiContextManager, chatState.userHasChatLicense);
+      }),
+    );
   } else {
     await setChatAvailable(context, manager, aiContextManager);
 
