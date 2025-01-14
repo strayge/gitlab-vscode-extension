@@ -39,10 +39,15 @@ export class GitLabPlatformManagerForChat {
    */
   async getGitLabPlatform(): Promise<GitLabPlatformForAccount | undefined> {
     if (getLocalFeatureFlagService().isEnabled(FeatureFlag.SingleAccount)) {
-      return this.#platformManager.getForActiveAccount(false);
+      const activeAccountPlatform = await this.#platformManager.getForActiveAccount(false);
+      // FIXME: checking chat support here is a workaround because when we disable LS (in WebIDE)
+      // we don't have the feature state check available to tell us chat is disabled
+      // fix would be to implement the check differently in the gitlab_chat.ts where we are setting the context value for chat
+      const result = await getChatSupport(activeAccountPlatform);
+      return result.hasSupportForChat ? activeAccountPlatform : undefined;
     }
 
-    // TODO(single-account): remove this whole class and use the helper methods (getProjectGqlId and getGitLabEnvironment to classes that use it)
+    // TODO(single-account): remove
     const platforms = await this.#platformManager.getForAllAccounts();
 
     if (!platforms.length) {
