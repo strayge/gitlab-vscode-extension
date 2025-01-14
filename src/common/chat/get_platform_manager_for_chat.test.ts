@@ -64,16 +64,25 @@ describe('GitLabPlatformManagerForChat', () => {
   describe('with single account FF enabled', () => {
     beforeEach(() => {
       ffService.setFlags({ [FeatureFlag.SingleAccount]: true });
-    });
-
-    it('returns the same platform as the platform manager', async () => {
       jest
         .mocked(gitlabPlatformManager.getForActiveAccount)
         .mockResolvedValue(firstGitlabPlatformForAccount);
+    });
+
+    it('returns the same platform as the platform manager if chat is supported', async () => {
+      jest.mocked(getChatSupport).mockResolvedValue({ hasSupportForChat: true });
 
       const platform = await platformManagerForChat.getGitLabPlatform();
 
       expect(platform).toBe(firstGitlabPlatformForAccount);
+    });
+
+    it('returns undefined if the chat is not supported', async () => {
+      jest.mocked(getChatSupport).mockResolvedValue({ hasSupportForChat: false });
+
+      const platform = await platformManagerForChat.getGitLabPlatform();
+
+      expect(platform).toBe(undefined);
     });
   });
 
