@@ -1,7 +1,5 @@
 import vscode, { TabGroup } from 'vscode';
 import {
-  API_ERROR_NOTIFICATION,
-  API_RECOVERY_NOTIFICATION,
   DidChangeDocumentInActiveEditor,
   TRACKING_EVENTS,
   AiContextEditorRequests,
@@ -18,7 +16,6 @@ import { createFakePartial } from '../test_utils/create_fake_partial';
 import { GitLabPlatformManagerForCodeSuggestions } from '../code_suggestions/gitlab_platform_manager_for_code_suggestions';
 import { GitLabPlatformForAccount } from '../platform/gitlab_platform';
 import { gitlabPlatformForAccount, gitlabPlatformForProject } from '../test_utils/entities';
-import { CodeSuggestionsStateManager } from '../code_suggestions/code_suggestions_state_manager';
 import { setFakeWorkspaceConfiguration } from '../test_utils/vscode_fakes';
 import { asMutable } from '../test_utils/types';
 import { GitLabTelemetryEnvironment } from '../platform/gitlab_telemetry_environment';
@@ -55,8 +52,6 @@ describe('LanguageClientWrapper', () => {
     isTelemetryEnabled: jest.fn(),
   });
 
-  let stateManager: CodeSuggestionsStateManager;
-
   let lsGitProvider: LSGitProvider;
 
   let webviewMessageRegistry: WebviewMessageRegistry;
@@ -66,7 +61,6 @@ describe('LanguageClientWrapper', () => {
     options: Partial<{
       mockClient: BaseLanguageClient;
       mockSuggestionsManager: GitLabPlatformManagerForCodeSuggestions;
-      mockStateManager: CodeSuggestionsStateManager;
       mockTelemetryEnvironment: GitLabTelemetryEnvironment;
       mockLsGitProvider: LSGitProvider;
       mockWebviewMessageRegistry: WebviewMessageRegistry;
@@ -76,7 +70,6 @@ describe('LanguageClientWrapper', () => {
     const {
       mockClient = client,
       mockSuggestionsManager = fakeManager,
-      mockStateManager = stateManager,
       mockTelemetryEnvironment = gitLabTelemetryEnvironment,
       mockLsGitProvider = lsGitProvider,
       mockWebviewMessageRegistry = webviewMessageRegistry,
@@ -86,7 +79,6 @@ describe('LanguageClientWrapper', () => {
     return new LanguageClientWrapper(
       mockClient,
       mockSuggestionsManager,
-      mockStateManager,
       mockTelemetryEnvironment,
       mockLsGitProvider,
       mockWebviewMessageRegistry,
@@ -104,9 +96,6 @@ describe('LanguageClientWrapper', () => {
       onNotification: jest.fn(),
       sendNotification: jest.fn(),
       onRequest: jest.fn(),
-    });
-    stateManager = createFakePartial<CodeSuggestionsStateManager>({
-      setError: jest.fn(),
     });
     lsGitProvider = createFakePartial<LSGitProvider>({
       getDiffWithHead: jest.fn(),
@@ -362,9 +351,6 @@ describe('LanguageClientWrapper', () => {
           onRequest: jest.fn(),
           sendNotification: jest.fn(),
         });
-        stateManager = createFakePartial<CodeSuggestionsStateManager>({
-          setError: jest.fn(),
-        });
       });
 
       it('sends the project path', async () => {
@@ -470,36 +456,6 @@ describe('LanguageClientWrapper', () => {
         action: TRACKING_EVENTS.ACCEPTED,
         context: { trackingId, optionId },
       });
-    });
-  });
-
-  describe('reacts on API errors', () => {
-    let notificationHandlers: Record<string, GenericNotificationHandler>;
-
-    let wrapper: LanguageClientWrapper;
-
-    beforeEach(async () => {
-      notificationHandlers = {};
-      jest.mocked(client.onNotification).mockImplementation((type, handler) => {
-        notificationHandlers[type] = handler;
-        return {
-          dispose: () => {},
-        };
-      });
-      wrapper = createWrapper();
-      await wrapper.initAndStart();
-    });
-
-    it('sets error state when receiving api error notification', async () => {
-      notificationHandlers[API_ERROR_NOTIFICATION]();
-
-      expect(stateManager.setError).toHaveBeenLastCalledWith(true);
-    });
-
-    it('resets error state when receiving api recovery notification', async () => {
-      notificationHandlers[API_RECOVERY_NOTIFICATION]();
-
-      expect(stateManager.setError).toHaveBeenLastCalledWith(false);
     });
   });
 

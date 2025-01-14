@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { SUGGESTIONS_API_ERROR } from '@gitlab-org/gitlab-lsp';
 import { GitLabPlatformManager } from '../platform/gitlab_platform';
 import { log } from '../log';
 import { FeatureStateManager } from '../language_server/feature_state_manager';
@@ -47,6 +48,7 @@ export const VisibleCodeSuggestionsState = {
   ERROR: 'code-suggestions-error',
   LOADING: 'code-suggestions-loading',
   UNSUPPORTED_GITLAB_VERSION,
+  SUGGESTIONS_API_ERROR,
 } as const;
 
 export class CodeSuggestionsStateManager {
@@ -199,6 +201,8 @@ export class CodeSuggestionsStateManager {
     this.#changeVisibleStateEmitter.fire(this.getVisibleState());
   };
 
+  // FIXME: This is used by the legacy non-LS version of code suggestions (WebIDE)
+  // we should consider moving the non-LS logic into a separate file, mixing the two makes the logic confusing
   setError = (isError: boolean) => {
     this.#isInErrorState = isError;
     this.#fireChange();
