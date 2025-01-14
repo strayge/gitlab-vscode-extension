@@ -11,6 +11,8 @@ jest.useFakeTimers();
 jest.spyOn(global, 'setTimeout');
 jest.spyOn(global, 'clearTimeout');
 
+const nowInSeconds = () => Math.floor(Date.now() / 1000);
+
 describe('TokenRefreshService', () => {
   let accountService: AccountService;
   let tokenExchangeService: TokenExchangeService;
@@ -42,7 +44,7 @@ describe('TokenRefreshService', () => {
     // Create account that expires in 60 seconds
     const account = {
       ...createOAuthAccount(),
-      expiresAtTimestampInSeconds: Math.floor(now / 1000) + 60,
+      expiresAtTimestampInSeconds: nowInSeconds() + 60,
     };
     allAccounts = [account];
     accountsChangeListener();
@@ -103,7 +105,7 @@ describe('TokenRefreshService', () => {
 
     const account = {
       ...createOAuthAccount(),
-      expiresAtTimestampInSeconds: Math.floor(new Date().getTime() / 1000) - 60, // expired 60s ago
+      expiresAtTimestampInSeconds: nowInSeconds(),
     };
     allAccounts = [account];
     accountsChangeListener();
@@ -111,5 +113,34 @@ describe('TokenRefreshService', () => {
     await jest.runAllTimersAsync();
 
     expect(log.error).toHaveBeenCalledWith('Failed to refresh token:', error);
+  });
+
+  it('uses exponential backoff when refresh fails repeatedly', async () => {
+    const error = new Error('Refresh failed');
+    jest.mocked(tokenExchangeService.refreshIfNeeded).mockRejectedValue(error);
+
+    const account = {
+      ...createOAuthAccount(),
+      expiresAtTimestampInSeconds: nowInSeconds(),
+    };
+    allAccounts = [account];
+    accountsChangeListener();
+
+    // First attempt happens immediately
+    await jest.advanceTimersByTimeAsync(0);
+    expect(tokenExchangeService.refreshIfNeeded).toHaveBeenCalledTimes(1);
+
+    // Circuit breaker should prevent immediate retry
+    // Let's advance a small amount of time to process any pending promises
+    await jest.advanceTimersByTimeAsync(100);
+    expect(tokenExchangeService.refreshIfNeeded).toHaveBeenCalledTimes(1);
+
+    // After initial backoff (1000ms), it should try again
+    await jest.advanceTimersByTimeAsync(1000);
+    expect(tokenExchangeService.refreshIfNeeded).toHaveBeenCalledTimes(2);
+
+    // After doubled backoff (2000ms), it should try again
+    await jest.advanceTimersByTimeAsync(2000);
+    expect(tokenExchangeService.refreshIfNeeded).toHaveBeenCalledTimes(3);
   });
 });

@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { ExponentialBackoffCircuitBreaker } from '@gitlab-org/gitlab-lsp';
 import { OAuthAccount } from '../../common/platform/gitlab_account';
 import { log } from '../../common/log';
 import { TokenExchangeService } from '../gitlab/token_exchange_service';
@@ -11,7 +12,7 @@ export class TokenRefreshService implements vscode.Disposable {
 
   #subscriptions: vscode.Disposable[] = [];
 
-  #refreshDisposables = new Map<string, vscode.Disposable>();
+  #refreshTimeouts: vscode.Disposable[] = [];
 
   constructor(accountService: AccountService, tokenExchangeService: TokenExchangeService) {
     this.#accountService = accountService;
@@ -28,8 +29,8 @@ export class TokenRefreshService implements vscode.Disposable {
   }
 
   #clearAllRefreshes(): void {
-    Array.from(this.#refreshDisposables.values()).forEach(disposable => disposable.dispose());
-    this.#refreshDisposables.clear();
+    this.#refreshTimeouts.forEach(disposable => disposable.dispose());
+    this.#refreshTimeouts = [];
   }
 
   #handleAccountsChange() {
@@ -44,21 +45,39 @@ export class TokenRefreshService implements vscode.Disposable {
 
   #scheduleTokenRefresh(account: OAuthAccount) {
     const msUntilExpiry = Math.max(account.expiresAtTimestampInSeconds * 1000 - Date.now(), 0);
+    const circuitBreaker = new ExponentialBackoffCircuitBreaker();
 
     log.debug(
       `Scheduling token refresh for account ${account.id} in ${msUntilExpiry / 1000} seconds`,
     );
 
-    const timeout = setTimeout(() => this.#refreshToken(account), msUntilExpiry);
-    this.#refreshDisposables.set(account.id, new vscode.Disposable(() => clearTimeout(timeout)));
+    const timeout = setTimeout(() => this.#refreshToken(account, circuitBreaker), msUntilExpiry);
+    this.#refreshTimeouts.push(
+      new vscode.Disposable(() => {
+        clearTimeout(timeout);
+      }),
+    );
   }
 
-  async #refreshToken(account: OAuthAccount) {
+  async #refreshToken(account: OAuthAccount, circuitBreaker: ExponentialBackoffCircuitBreaker) {
+    if (circuitBreaker.isOpen()) {
+      log.debug(
+        `Token refresh circuit breaker is open for account ${account.id}. We'll attempt another refresh soon.`,
+      );
+      const disposable = circuitBreaker.onClose(async () => {
+        disposable.dispose();
+        await this.#refreshToken(account, circuitBreaker);
+      });
+      return;
+    }
+
     try {
       await this.#tokenExchangeService.refreshIfNeeded(account.id);
     } catch (error) {
-      // FIXME: implement exponential back off
+      circuitBreaker.error();
       log.error('Failed to refresh token:', error);
+      // The next call will check circuit breaker state and handle appropriately
+      await this.#refreshToken(account, circuitBreaker);
     }
   }
 }
