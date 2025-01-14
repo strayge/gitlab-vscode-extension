@@ -348,6 +348,10 @@
           "when": "gitlab.featureFlags.duo_workflow"
         },
         {
+          "command": "gl.duo-workflow.run",
+          "when": "gitlab.featureFlags.duo_workflow"
+        },
+        {
           "command": "gl.selectWorkspaceAccount",
           "when": "gitlab.featureFlags.singleAccount && !gitlab:noAccount"
         },
