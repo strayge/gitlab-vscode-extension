@@ -32,6 +32,14 @@ export const CODE_SUGGESTIONS_STATUSES: Record<VisibleCodeSuggestionsState, Stat
     iconName: 'gitlab-code-suggestions-disabled',
     tooltip: 'Code suggestions are disabled because there is no user account',
   },
+  [VisibleCodeSuggestionsState.SUGGESTIONS_API_ERROR]: {
+    iconName: 'gitlab-code-suggestions-error',
+    tooltip: 'Code Suggestion requests to API are failing',
+  },
+  [VisibleCodeSuggestionsState.ERROR]: {
+    iconName: 'gitlab-code-suggestions-error',
+    tooltip: 'Code Suggestion requests to API are failing',
+  },
   [VisibleCodeSuggestionsState.NO_LICENSE]: {
     iconName: 'gitlab-code-suggestions-disabled',
     tooltip:
@@ -54,11 +62,7 @@ export class CodeSuggestionsStatusBarItem {
 
   updateCodeSuggestionsItem(state: VisibleCodeSuggestionsState) {
     if (!this.codeSuggestionsStatusBarItem) return;
-    if (
-      state === VisibleCodeSuggestionsState.LOADING ||
-      state === VisibleCodeSuggestionsState.ERROR
-    )
-      return;
+    if (state === VisibleCodeSuggestionsState.LOADING) return;
 
     const newUiState = CODE_SUGGESTIONS_STATUSES[state];
 

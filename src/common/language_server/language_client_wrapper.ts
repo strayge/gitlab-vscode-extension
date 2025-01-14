@@ -1,7 +1,5 @@
 import vscode from 'vscode';
 import {
-  API_ERROR_NOTIFICATION,
-  API_RECOVERY_NOTIFICATION,
   CODE_SUGGESTIONS_CATEGORY,
   DidChangeDocumentInActiveEditor,
   ClientConfig,
@@ -22,7 +20,6 @@ import {
   DidOpenTextDocumentNotification,
 } from 'vscode-languageclient';
 import { GitLabPlatformManagerForCodeSuggestions } from '../code_suggestions/gitlab_platform_manager_for_code_suggestions';
-import { CodeSuggestionsStateManager } from '../code_suggestions/code_suggestions_state_manager';
 import {
   getDuoCodeSuggestionsConfiguration,
   getExtensionConfiguration,
@@ -55,8 +52,6 @@ export class LanguageClientWrapper {
 
   #suggestionsManager: GitLabPlatformManagerForCodeSuggestions;
 
-  #stateManager: CodeSuggestionsStateManager;
-
   #telemetryEnvironment: GitLabTelemetryEnvironment;
 
   #lsGitProvider: LSGitProvider;
@@ -70,7 +65,6 @@ export class LanguageClientWrapper {
   constructor(
     client: BaseLanguageClient,
     suggestionsManager: GitLabPlatformManagerForCodeSuggestions,
-    stateManager: CodeSuggestionsStateManager,
     telemetryEnvironment: GitLabTelemetryEnvironment,
     lsGitProvider: LSGitProvider,
     webviewMessageRegistry: WebviewMessageRegistry,
@@ -78,7 +72,6 @@ export class LanguageClientWrapper {
   ) {
     this.#client = client;
     this.#suggestionsManager = suggestionsManager;
-    this.#stateManager = stateManager;
     this.#telemetryEnvironment = telemetryEnvironment;
     this.#lsGitProvider = lsGitProvider;
     this.#webviewMessageRegistry = webviewMessageRegistry;
@@ -108,10 +101,6 @@ export class LanguageClientWrapper {
       }),
     );
 
-    this.#client.onNotification(API_ERROR_NOTIFICATION, () => this.#stateManager.setError(true));
-    this.#client.onNotification(API_RECOVERY_NOTIFICATION, () =>
-      this.#stateManager.setError(false),
-    );
     this.#client.onRequest(AiContextEditorRequests.GIT_DIFF, (params: GitDiffRequest) => {
       log.debug(`Received git diff request: ${JSON.stringify(params)}`);
       return this.#handleGitDiffRequest(params);

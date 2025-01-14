@@ -67,7 +67,7 @@ describe('code suggestions status bar item', () => {
     },
   );
 
-  it.each([VisibleCodeSuggestionsState.LOADING, VisibleCodeSuggestionsState.ERROR])(
+  it.each([VisibleCodeSuggestionsState.LOADING])(
     'should not render state %s',
     (state: VisibleCodeSuggestionsState) => {
       visibleState = state;

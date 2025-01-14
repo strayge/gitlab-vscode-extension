@@ -119,7 +119,6 @@ export class LanguageServerManager implements WebviewManager {
     this.#wrapper = new LanguageClientWrapper(
       this.#client,
       suggestionsManager,
-      stateManager,
       gitLabTelemetryEnvironment,
       this.#dependencyContainer.lsGitProvider,
       this.#webviewMessageRegistry,
