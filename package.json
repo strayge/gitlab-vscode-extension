@@ -680,7 +680,7 @@
     "prettier": "^3.4.2",
     "rimraf": "^5.0.10",
     "semantic-release": "^24.2.1",
-    "semantic-release-vsce": "^5.7.4",
+    "semantic-release-vsce": "^6.0.6",
     "simple-git": "^3.27.0",
     "sinon": "^19.0.2",
     "ts-jest": "^29.2.5",
