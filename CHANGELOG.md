@@ -1,3 +1,19 @@
+# [5.32.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.31.0...v5.32.0) (2025-01-15)
+
+
+### Bug Fixes
+
+* **code suggestions:** report API errors to the user ([a5a4665](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/a5a466526c94aed0181f35750c4938d591f734e3))
+* **single-account:** hide chat UI in WebIDE if Duo chat isn't available ([f9f5261](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/f9f5261a6fe3d7fce02dc1b63ffe0021630ac385))
+* **workflow:** show the "Run" command only when the "Show" is available ([4b3d4fc](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/4b3d4fcd5914443d1d9ff8da48cb793a0d5d5001))
+
+
+### Features
+
+* Implement exponential backoff for token refresh ([183890c](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/183890c7836e194251cb257a4c731b0d813389b1))
+
+
+
 # [5.31.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.30.0...v5.31.0) (2025-01-13)
 
 
