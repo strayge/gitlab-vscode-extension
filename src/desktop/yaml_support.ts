@@ -1,26 +1,34 @@
 import * as vscode from 'vscode';
+import { UserMessage } from '../common/user_message';
 import { DO_NOT_SHOW_YAML_SUGGESTION } from './constants';
 
 export const setupYamlSupport = (context: vscode.ExtensionContext) => {
   if (vscode.extensions.getExtension('redhat.vscode-yaml')) return;
-  if (context.globalState.get(DO_NOT_SHOW_YAML_SUGGESTION)) return;
+
+  const yamlMessage = new UserMessage(
+    context.globalState,
+    DO_NOT_SHOW_YAML_SUGGESTION,
+    "Would you like to install Red Hat's YAML extension to get real-time linting on the .gitlab-ci.yml file?",
+    [
+      {
+        title: 'Yes',
+        callback: async () => {
+          await vscode.commands.executeCommand(
+            'workbench.extensions.installExtension',
+            'redhat.vscode-yaml',
+          );
+        },
+      },
+      {
+        title: 'Not now',
+        callback: () => {}, // No-op
+      },
+    ],
+  );
+
   vscode.workspace.onDidOpenTextDocument(async document => {
-    if (context.globalState.get(DO_NOT_SHOW_YAML_SUGGESTION)) return;
-    if (document.fileName.endsWith(`.gitlab-ci.yml`)) {
-      const choice = await vscode.window.showInformationMessage(
-        "Would you like to install Red Hat's YAML extension to get real-time linting on the .gitlab-ci.yml file?",
-        'Yes',
-        'Not now',
-        "No. Don't ask again.",
-      );
-      if (choice === 'Yes') {
-        await vscode.commands.executeCommand(
-          'workbench.extensions.installExtension',
-          'redhat.vscode-yaml',
-        );
-      } else if (choice === "No. Don't ask again.") {
-        await context.globalState.update(DO_NOT_SHOW_YAML_SUGGESTION, true);
-      }
+    if (document.fileName.endsWith('.gitlab-ci.yml')) {
+      await yamlMessage.trigger();
     }
   });
 };
