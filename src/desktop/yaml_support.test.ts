@@ -8,7 +8,7 @@ const confirmationMessageArguments = [
   "Would you like to install Red Hat's YAML extension to get real-time linting on the .gitlab-ci.yml file?",
   'Yes',
   'Not now',
-  "No. Don't ask again.",
+  "Don't show again",
 ];
 
 describe('yaml support', () => {
@@ -55,7 +55,8 @@ describe('yaml support', () => {
   it('does nothing if suggestion has been dismissed', async () => {
     await context.globalState.update(DO_NOT_SHOW_YAML_SUGGESTION, true);
     await setup();
-    expect(vscode.workspace.onDidOpenTextDocument).not.toBeCalled();
+    await triggerOnDidOpenDocumentEvent();
+    expect(showInformationMessage).not.toBeCalled();
   });
 
   describe('when file opened', () => {
@@ -64,20 +65,17 @@ describe('yaml support', () => {
         fileName = '.gitlab-ci.yml';
       });
 
-      it('shows information message each time', async () => {
+      it('shows information message once per session', async () => {
         await setup();
         expect(showInformationMessage.mock.calls).toEqual([confirmationMessageArguments]);
 
         await triggerOnDidOpenDocumentEvent();
-        expect(showInformationMessage.mock.calls).toEqual([
-          confirmationMessageArguments,
-          confirmationMessageArguments,
-        ]);
+        expect(showInformationMessage.mock.calls).toEqual([confirmationMessageArguments]);
       });
 
       describe("when clicked 'Do not show again'", () => {
         beforeEach(async () => {
-          suggestionResponse = "No. Don't ask again.";
+          suggestionResponse = "Don't show again";
           await setup();
           await triggerOnDidOpenDocumentEvent();
         });

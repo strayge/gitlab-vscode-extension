@@ -9,6 +9,8 @@ function isImmediatelyEligibleForPromo() {
   return accountService.getAllAccounts().some(account => account.instanceUrl === GITLAB_COM_URL);
 }
 
+// FIXME: Custom messages like these are deprecated in favour of the
+// src/common/user_message.ts component
 async function showPromo() {
   const LEARN_MORE_ACTION = 'Learn more';
 

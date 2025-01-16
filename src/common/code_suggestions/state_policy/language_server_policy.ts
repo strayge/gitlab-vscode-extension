@@ -71,6 +71,8 @@ export class LanguageServerPolicy implements StatePolicy {
     }
   }
 
+  // FIXME: Custom messages like these are deprecated in favour of the
+  // src/common/user_message.ts component
   async #deprecatedVersionHandler(instanceUrl: string, version: string) {
     const DO_NOT_SHOW_AGAIN_TEXT = 'Do not show again';
     const warningMessage = new vscode.MarkdownString(`

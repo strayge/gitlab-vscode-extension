@@ -33,6 +33,8 @@ export const validateGitLabVersion = async (fetcher: {
   );
 };
 
+// FIXME: Custom messages like these are deprecated in favour of the
+// src/common/user_message.ts component
 const checkVersion = async (
   platform: GitLabPlatformForAccount,
   context: vscode.ExtensionContext,
