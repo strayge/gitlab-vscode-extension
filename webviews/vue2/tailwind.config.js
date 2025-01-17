@@ -5,6 +5,7 @@ module.exports = {
     './*/src/**/*.{vue,js}',
     './*/index.html',
     './node_modules/@gitlab/ui/dist/**/*.{vue,js}',
+    './node_modules/@gitlab/duo-ui/dist/**/*.{vue,js}',
   ],
   presets: [tailwindDefaults],
 };
