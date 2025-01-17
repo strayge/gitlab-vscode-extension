@@ -2,8 +2,11 @@ import * as vscode from 'vscode';
 import { truncate } from 'lodash';
 import { log } from '../../common/log';
 import { createStatusBarItem } from '../../common/utils/status_bar_item';
-import { getExtensionConfiguration } from '../../common/utils/extension_configuration';
 import { USER_COMMANDS } from '../command_names';
+import {
+  FeatureFlag,
+  LocalFeatureFlagService,
+} from '../../common/feature_flags/local_feature_flag_service';
 import {
   WorkspaceAccountManager,
   WorkspaceAccountState,
@@ -27,20 +30,17 @@ export class AccountStatusBarItem {
 
   #manager: WorkspaceAccountManager;
 
-  constructor(manager: WorkspaceAccountManager) {
+  constructor(manager: WorkspaceAccountManager, featureFlagService: LocalFeatureFlagService) {
     this.#manager = manager;
     this.#codeSuggestionsStatusBarItem = createCodeSuggestionStatusBarItem();
 
     // Initial state
-    this.#enabled = getExtensionConfiguration().featureFlags.singleAccount ?? false;
+    this.#enabled = featureFlagService.isEnabled(FeatureFlag.SingleAccount);
     this.#setEnabled(this.#enabled);
 
     // Listen for configuration changes
-    vscode.workspace.onDidChangeConfiguration(() => {
-      const newEnabled = getExtensionConfiguration().featureFlags.singleAccount ?? false;
-      if (newEnabled !== this.#enabled) {
-        this.#setEnabled(newEnabled);
-      }
+    featureFlagService.onChange(flags => {
+      this.#setEnabled(flags.singleAccount);
     });
   }
 

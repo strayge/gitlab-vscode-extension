@@ -1,12 +1,12 @@
 import * as vscode from 'vscode';
 import { createFakePartial } from '../../common/test_utils/create_fake_partial';
 import { USER_COMMANDS } from '../command_names';
-import {
-  ExtensionConfiguration,
-  getExtensionConfiguration,
-} from '../../common/utils/extension_configuration';
 import { Account } from '../../common/platform/gitlab_account';
 import { createTokenAccount } from '../test_utils/entities';
+import {
+  AllFeatureFlags,
+  LocalFeatureFlagService,
+} from '../../common/feature_flags/local_feature_flag_service';
 import {
   WorkspaceAccountManager,
   WorkspaceAccountState,
@@ -18,8 +18,6 @@ import {
 } from './workspace_account_manager';
 import { AccountStatusBarItem } from './account_status_bar_item';
 
-jest.mock('../../common/utils/extension_configuration');
-
 const createFakeStatusBarItem = (): vscode.StatusBarItem =>
   createFakePartial<vscode.StatusBarItem>({
     show: jest.fn(),
@@ -30,17 +28,19 @@ const createFakeStatusBarItem = (): vscode.StatusBarItem =>
 describe('AccountStatusBarItem', () => {
   let statusBarItem: vscode.StatusBarItem;
   let workspaceAccountManager: WorkspaceAccountManager;
+  let featureFlagService: LocalFeatureFlagService;
+  let featureEventEmitter: vscode.EventEmitter<AllFeatureFlags>;
   let accountStatusBarItem: AccountStatusBarItem;
   let state: WorkspaceAccountState;
   let account: Account;
   let notifyStateChange: () => void;
 
   beforeEach(() => {
-    jest.mocked(getExtensionConfiguration).mockReturnValue(
-      createFakePartial<ExtensionConfiguration>({
-        featureFlags: { singleAccount: true },
-      }),
-    );
+    featureEventEmitter = new vscode.EventEmitter();
+    featureFlagService = createFakePartial<LocalFeatureFlagService>({
+      isEnabled: jest.fn().mockReturnValue(true),
+      onChange: featureEventEmitter.event,
+    });
     jest.mocked(vscode.window.createStatusBarItem).mockImplementation(() => {
       statusBarItem = createFakeStatusBarItem();
       return statusBarItem;
@@ -62,7 +62,7 @@ describe('AccountStatusBarItem', () => {
     });
 
     state = { type: NO_ACCOUNTS };
-    accountStatusBarItem = new AccountStatusBarItem(workspaceAccountManager);
+    accountStatusBarItem = new AccountStatusBarItem(workspaceAccountManager, featureFlagService);
   });
 
   afterEach(() => {
@@ -147,31 +147,15 @@ describe('AccountStatusBarItem', () => {
 
   describe('feature flag behavior', () => {
     it('hides when feature flag is disabled', () => {
-      jest.mocked(getExtensionConfiguration).mockReturnValue(
-        createFakePartial<ExtensionConfiguration>({
-          featureFlags: { singleAccount: false },
-        }),
-      );
-
       // Simulate configuration change
-      jest
-        .mocked(vscode.workspace.onDidChangeConfiguration)
-        .mock.calls[0][0](createFakePartial<vscode.ConfigurationChangeEvent>({}));
+      featureEventEmitter.fire(createFakePartial<AllFeatureFlags>({ singleAccount: false }));
 
       expect(statusBarItem.hide).toHaveBeenCalled();
     });
 
     it('shows when feature flag is enabled', () => {
-      jest.mocked(getExtensionConfiguration).mockReturnValue(
-        createFakePartial<ExtensionConfiguration>({
-          featureFlags: { singleAccount: true },
-        }),
-      );
-
       // Simulate configuration change
-      jest
-        .mocked(vscode.workspace.onDidChangeConfiguration)
-        .mock.calls[0][0](createFakePartial<vscode.ConfigurationChangeEvent>({}));
+      featureEventEmitter.fire(createFakePartial<AllFeatureFlags>({ singleAccount: true }));
 
       expect(statusBarItem.show).toHaveBeenCalled();
     });
