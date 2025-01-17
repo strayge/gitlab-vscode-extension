@@ -11,7 +11,8 @@ We rely on `eslint` and `prettier` for code style. These guidelines contain a fe
 ## TypeScript
 
 - Prefer `interface` over `type` declaration when describing structures. For more information, read the discussion on the [merge request that introduced TypeScript](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/merge_requests/108#note_423512996).
-- Use `type` to define aliases for existing types, classes or interfaces, or to derive a type from another type. (e.g. `type PartialConfig = Partial<Config>`).
+- Use `type` to define aliases for existing types, classes or interfaces, or to derive a type from another type.
+  For example, `type PartialConfig = Partial<Config>`.
 
 ## Desktop/Common/Browser
 
