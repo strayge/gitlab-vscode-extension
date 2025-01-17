@@ -26,7 +26,7 @@ export const FEATURE_FLAGS_DEFAULT_VALUES = {
   [FeatureFlag.StreamCodeGenerations]: true,
   [FeatureFlag.CodeSuggestionsLicensePolicy]: true,
   [FeatureFlag.LanguageServerWebviews]: false,
-  [FeatureFlag.SingleAccount]: false,
+  [FeatureFlag.SingleAccount]: true,
 };
 
 // PLEASE NOTE: We can only query 20 flags at a time so this list shouldn't grow past that.

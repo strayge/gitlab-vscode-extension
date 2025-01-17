@@ -299,7 +299,9 @@ export const activate = async (context: vscode.ExtensionContext) => {
     getLocalFeatureFlagService(),
   );
   setGlobalProjectRepository(projectRepository);
-  context.subscriptions.push(new AccountStatusBarItem(getWorkspaceAccountManager()));
+  context.subscriptions.push(
+    new AccountStatusBarItem(getWorkspaceAccountManager(), getLocalFeatureFlagService()),
+  );
   context.subscriptions.push(
     new SingleAccountMessage(context, getWorkspaceAccountManager(), getLocalFeatureFlagService()),
   );
