@@ -1,3 +1,18 @@
+# [5.33.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.32.0...v5.33.0) (2025-01-17)
+
+
+### Bug Fixes
+
+* Emit `FeatureStateManager` state when listener is added ([1808fad](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/1808fad7d7f5da7eb9007e20b7c73e16659f9152))
+
+
+### Features
+
+* release single account per workspace simplification ([d59903c](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/d59903cc74dd5ca806d5227735d4d371e3298ab6))
+* **single-account:** shows a message about single account management ([ecd6f30](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/ecd6f308fb2b068b4d382f0accaeb0f2b5527adb))
+
+
+
 # [5.32.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.31.0...v5.32.0) (2025-01-15)
 
 
