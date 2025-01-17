@@ -65,7 +65,7 @@
     "commands": [
       {
         "command": "gl.showDuoQuickPickMenu",
-        "title": "Show Status",
+        "title": "STATUS",
         "category": "GitLab Duo Chat"
       },
       {
