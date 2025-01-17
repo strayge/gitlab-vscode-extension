@@ -7,7 +7,19 @@ export class FeatureStateManager {
 
   #states: FeatureState[] = [];
 
-  onChange = this.#eventEmitter.event;
+  onChange(
+    listener: (e: FeatureState[]) => void,
+    thisArgs?: unknown,
+    disposables?: vscode.Disposable[],
+  ): vscode.Disposable {
+    // Emit the current state immediately when this listener is added
+    listener(this.state);
+
+    // Subscribe the listener to future state changes
+    const disposable = this.#eventEmitter.event(listener, thisArgs, disposables);
+
+    return new vscode.Disposable(() => disposable.dispose());
+  }
 
   setStates = (states: FeatureState[]) => {
     this.#states = states;
