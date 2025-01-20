@@ -135,7 +135,7 @@ export const addCopyAndInsertButtonsToCodeBlocks: MarkdownProcessor = markdown =
 
 export const createKeybindingHintDecoration = () =>
   vscode.window.createTextEditorDecorationType({
-    before: {
+    after: {
       contentText: IS_OSX ? '⌥C Duo Quick Chat' : '(Alt+C) Duo Quick Chat',
       margin: '0 0 0 2ch', // Add left margin
       color: new vscode.ThemeColor('editorHint.foreground'),

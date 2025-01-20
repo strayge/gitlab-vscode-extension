@@ -357,7 +357,7 @@ describe('Quick Chat Utils', () => {
       createKeybindingHintDecoration();
 
       expect(mockCreateTextEditorDecorationType).toHaveBeenCalledWith({
-        before: {
+        after: {
           contentText: expectedContentText,
           margin: '0 0 0 2ch',
           color: new vscode.ThemeColor('editorHint.foreground'),
