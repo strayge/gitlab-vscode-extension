@@ -1,3 +1,13 @@
+## [5.33.2](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.33.1...v5.33.2) (2025-01-20)
+
+
+### Bug Fixes
+
+* **DuoChat:** Change text from Show Status to STATUS ([9b0ce91](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/9b0ce9111e5b29ce8772b4e3ec32f412245ae147))
+* move quick chat text hint to after cursor ([dc2f1e9](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/dc2f1e9d26bbcb75fea0f7310858423a996eb7ea))
+
+
+
 ## [5.33.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.33.0...v5.33.1) (2025-01-17)
 
 
