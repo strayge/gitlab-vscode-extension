@@ -1,3 +1,12 @@
+## [5.33.3](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.33.2...v5.33.3) (2025-01-21)
+
+
+### Bug Fixes
+
+* authenticate through walkthrough signin ([cb9db20](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/cb9db20b7257e4efbe08613b5804d6cf9482a088))
+
+
+
 ## [5.33.2](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.33.1...v5.33.2) (2025-01-20)
 
 
