@@ -259,3 +259,18 @@ Our [CI/CD jobs](https://gitlab.com/gitlab-org/gitlab-vscode-extension/blob/e80e
    - Extend the expiration date of an existing token. **This solution is the best one when you receive token expiration email.**
    - Generate a new token. Assign it the least privileges possible - it probably only
      needs **Marketplace - publish**.
+
+### Release automation with Semantic Release
+
+We use [semantic-release](https://github.com/semantic-release/semantic-release) plugin to automate the release process.
+
+Semantic release offers a number of plugins that allow us to automate various steps of the release process.
+
+| Plugin                                                                                                     | Description                                                                                                                                        |
+| ---------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`@semantic-release/commit-analyzer`](https://github.com/semantic-release/commit-analyzer)                 | analyses commits since the last release to identify which version bump to apply (patch, minor or major)                                            |
+| [`@semantic-release/release-notes-generator`](https://github.com/semantic-release/release-notes-generator) | generates release notes based on the commit messages                                                                                               |
+| [`@semantic-release/npm`](https://github.com/semantic-release/npm)                                         | writes the npm version. Can also be used to publish the package to an npm registry                                                                 |
+| [`@semantic-release/git`](https://github.com/semantic-release/git)                                         | commits file changes made during the release and pushes them to the repository                                                                     |
+| [`@semantic-release/gitlab`](https://github.com/semantic-release/gitlab)                                   | creates a GitLab release and uploades related release artifacts, such as the extension file                                                        |
+| [`@semantic-release/exec`](https://github.com/semantic-release/exec)                                       | allowes to run integrate custom scripts into semantic-release lifecycle. We use it to package an extension and later publish it to various sources |

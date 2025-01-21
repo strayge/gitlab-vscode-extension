@@ -17,6 +17,25 @@
         "message": "chore(release): ${nextRelease.version} [skip ci]\n\n${nextRelease.notes}"
       }
     ],
-    "@semantic-release/gitlab"
+    [
+      "@semantic-release/gitlab",
+      {
+        "assets": [
+          {
+            "path": "dist-desktop/*.vsix",
+            "label": "gitlab-workflow-${nextRelease.version}.vsix",
+            "target": "generic_package",
+            "type": "package"
+          }
+        ]
+      }
+    ],
+    [
+      "@semantic-release/exec",
+      {
+        "prepareCmd": "./scripts/semantic-release-prepare.sh",
+        "publishCmd": "./scripts/semantic-release-publish.sh"
+      }
+    ]
   ]
 }
