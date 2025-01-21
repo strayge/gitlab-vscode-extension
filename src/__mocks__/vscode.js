@@ -107,6 +107,7 @@ module.exports = {
     },
     onDidChangeTelemetryEnabled: jest.fn(),
     openExternal: jest.fn(),
+    appName: 'test-app-name',
   },
   CommentMode: { Editing: 0, Preview: 1 },
   StatusBarAlignment: { Left: 0 },

@@ -19,6 +19,13 @@ import { setupWebviews, WebviewMessageRegistry } from '../common/webview';
 import { runExtensionConfigurationMigrations } from '../common/utils/extension_configuration_migrations/migrations';
 import { DefaultAIContextManager } from '../common/chat/ai_context_manager';
 import { FeatureStateManager } from '../common/language_server/feature_state_manager';
+import { DefaultDiagnosticsService } from '../common/diagnostics/diagnostics_service';
+import { DefaultExtensionStateService } from '../common/state/extension_state_service';
+import {
+  VersionDetailsStateKey,
+  VersionDiagnosticsRenderer,
+} from '../common/diagnostics/version_diagnostics/version_diagnostics_renderer';
+import { VersionStateProvider } from '../common/state/version_state_provider';
 import { runDuoWorkflowCommand } from './workflow/commands';
 import * as openers from './commands/openers';
 import * as tokenInput from './accounts/remove_account';
@@ -284,11 +291,18 @@ export const activate = async (context: vscode.ExtensionContext) => {
     GitLabRemoteFileSystem.OPTIONS,
   );
   const dependencyContainer = createDependencyContainer();
+  const extensionStateService = new DefaultExtensionStateService();
+  const diagnosticsService = new DefaultDiagnosticsService(extensionStateService);
   issuableController.init(context);
   await accountService.init(context).catch(e => {
     handleError(e);
     throw e;
   });
+  extensionStateService.addStateProvider(
+    VersionDetailsStateKey,
+    new VersionStateProvider(context.extension.packageJSON.version),
+  );
+  diagnosticsService.addRenderer(new VersionDiagnosticsRenderer());
   initWorkspaceAccountManager(context, accountService);
   context.subscriptions.push(new TokenRefreshService(accountService, tokenExchangeService));
   const projectRepository = new GitLabProjectRepositoryImpl(
@@ -397,6 +411,7 @@ export const activate = async (context: vscode.ExtensionContext) => {
         dependencyContainer,
         outputChannel,
         aiContextManager,
+        diagnosticsService,
         featureStateManager,
       ),
     ]).catch(e => handleError(e)),

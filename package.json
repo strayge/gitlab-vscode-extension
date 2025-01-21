@@ -104,6 +104,11 @@
         "category": "GitLab"
       },
       {
+        "command": "gl.showDiagnostics",
+        "title": "Diagnostics",
+        "category": "GitLab"
+      },
+      {
         "command": "gl.openChat",
         "title": "Open chat",
         "category": "GitLab Duo Chat"

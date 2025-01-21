@@ -12,6 +12,13 @@ import { WEB_IDE_EXTENSION_ID, WebIDEExtension } from '../common/platform/web_id
 import { runExtensionConfigurationMigrations } from '../common/utils/extension_configuration_migrations/migrations';
 import { AIContextManagerWebIde } from '../common/chat/ai_context_manager_web_ide';
 import { FeatureStateManager } from '../common/language_server/feature_state_manager';
+import { DefaultDiagnosticsService } from '../common/diagnostics/diagnostics_service';
+import { DefaultExtensionStateService } from '../common/state/extension_state_service';
+import { VersionStateProvider } from '../common/state/version_state_provider';
+import {
+  VersionDetailsStateKey,
+  VersionDiagnosticsRenderer,
+} from '../common/diagnostics/version_diagnostics/version_diagnostics_renderer';
 import { browserLanguageClientFactory } from './language_server/browser_language_client_factory';
 import { createDependencyContainer } from './dependency_container_browser';
 
@@ -36,6 +43,23 @@ export const activate = async (context: vscode.ExtensionContext) => {
   // TODO: integrate language server into web IDE duo chat
   const aiContextManager = new AIContextManagerWebIde();
   let featureStateManager: FeatureStateManager | undefined;
+  const extensionStateService = new DefaultExtensionStateService();
+  const diagnosticsService = new DefaultDiagnosticsService(extensionStateService);
+
+  extensionStateService.addStateProvider(
+    VersionDetailsStateKey,
+    new VersionStateProvider(context.extension.packageJSON.version),
+  );
+  diagnosticsService.addRenderer(new VersionDiagnosticsRenderer());
+
+  await activateCommon(
+    context,
+    dependencyContainer,
+    outputChannel,
+    aiContextManager,
+    diagnosticsService,
+    featureStateManager,
+  );
 
   if (getLocalFeatureFlagService().isEnabled(FeatureFlag.LanguageServerWebIDE)) {
     const webviewMessageRegistry = new WebviewMessageRegistry();
@@ -60,6 +84,7 @@ export const activate = async (context: vscode.ExtensionContext) => {
     dependencyContainer,
     outputChannel,
     aiContextManager,
+    diagnosticsService,
     featureStateManager,
   );
 };

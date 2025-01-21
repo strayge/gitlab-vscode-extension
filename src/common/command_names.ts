@@ -10,6 +10,7 @@ export const VS_COMMANDS = {
 export const USER_COMMANDS = {
   AUTHENTICATE: 'gl.authenticate',
   SHOW_LOGS: 'gl.showOutput',
+  SHOW_DIAGNOSTICS: 'gl.showDiagnostics',
   // Duo Chat WebView commands
   EXPLAIN_SELECTED_CODE: 'gl.webview.explainSelectedCode',
   GENERATE_TESTS: 'gl.webview.generateTests',
