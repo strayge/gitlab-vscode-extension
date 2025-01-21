@@ -650,7 +650,7 @@
     "@semantic-release/release-notes-generator": "^14.0.2",
     "@types/jest": "^29.5.14",
     "@types/lodash": "^4.17.14",
-    "@types/node": "^13.13.52",
+    "@types/node": "^20.14.8",
     "@types/request-promise": "^4.1.51",
     "@types/semver": "^7.5.8",
     "@types/sinon": "^17.0.3",

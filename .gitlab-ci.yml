@@ -40,7 +40,7 @@ default:
       paths:
         - .npm
 
-image: node:18.19.1 # we cannot use slim package as we need git installed for semantic-release
+image: node:20.18.1 # we cannot use slim package as we need git installed for semantic-release
 
 stages:
   - test
@@ -264,8 +264,6 @@ publish-marketplace:
     - tags
 
 publish-open-vsx:
-  # `ovsx` requires Node>20. See https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/merge_requests/2062
-  image: node:20-slim
   stage: publish
   script:
     - npx ovsx publish dist-desktop/*.vsix -p $OPENVSX_ACCESS_TOKEN
@@ -317,7 +315,7 @@ make-release:
   stage: publish
   script:
     - npm ci
-    - npx -y -p node@v20.8.1 -c "npm run semantic-release" # semantic-release only supports node >= v20.8.1, so we run semantic-release command using this version. Everything else runs with node 18
+    - npm run semantic-release
     - npm run package -- --pre-release
     - PACKAGE_NAME=$(basename "$(ls "dist-desktop"/*.vsix)")
     - echo "PACKAGE_NAME=${PACKAGE_NAME}" >> package.env
@@ -341,10 +339,10 @@ publish-release::manual:
   stage: publish
   script:
     - npm ci
-    - npx -y -p node@v20.8.1 -c "npm run semantic-release"
+    - npm run semantic-release
     - npm run package
     - npx vsce publish --packagePath dist-desktop/*.vsix -p $AZURE_ACCESS_TOKEN
-    - npx -y -p node@v20.8.1 -c "npm run publish-ovsx -- dist-desktop/*.vsix -p $OPENVSX_ACCESS_TOKEN"
+    - npm run publish-ovsx -- dist-desktop/*.vsix -p $OPENVSX_ACCESS_TOKEN
   environment:
     name: release
   artifacts:

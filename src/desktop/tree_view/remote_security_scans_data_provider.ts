@@ -38,7 +38,7 @@ export class RemoteSecurityScansDataProvider
 
   #statusItem: FileScanStatusItem;
 
-  #refreshIntervalId: NodeJS.Timer;
+  #refreshIntervalId: NodeJS.Timeout;
 
   constructor() {
     this.#statusItem = new FileScanStatusItem(this.#scanState);
