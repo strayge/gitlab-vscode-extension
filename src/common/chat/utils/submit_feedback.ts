@@ -1,7 +1,9 @@
 import { Snowplow } from '../../snowplow/snowplow';
-import { GitLabEnvironment } from '../get_platform_manager_for_chat';
-
-const GITLAB_STANDARD_SCHEMA_URL = 'iglu:com.gitlab/gitlab_standard/jsonschema/1-0-9';
+import {
+  EXTENSION_EVENT_SOURCE,
+  GITLAB_STANDARD_SCHEMA_URL,
+} from '../../snowplow/snowplow_options';
+import { GitLabEnvironment } from '../../snowplow/get_environment';
 
 function buildStandardContext(
   improveWhat: string | null,
@@ -11,7 +13,7 @@ function buildStandardContext(
   return {
     schema: GITLAB_STANDARD_SCHEMA_URL,
     data: {
-      source: 'gitlab-vscode',
+      source: EXTENSION_EVENT_SOURCE,
       extra: {
         improveWhat,
         didWhat,

@@ -10,15 +10,10 @@ import { GitLabProject } from '../platform/gitlab_project';
 import { getLocalFeatureFlagService } from '../feature_flags/local_feature_flag_service';
 import { FeatureFlag } from '../feature_flags/constants';
 import { TestLocalFeatureFlagService } from '../feature_flags/test_utils/test_local_feature_flag_service';
+import { GitLabEnvironment } from '../snowplow/get_environment';
+import { GITLAB_COM_URL } from '../constants';
 import { getChatSupport, ChatSupportResponseInterface } from './api/get_chat_support';
-import {
-  GitLabEnvironment,
-  GitLabPlatformManagerForChat,
-  GITLAB_COM_URL,
-  GITLAB_ORG_URL,
-  GITLAB_DEVELOPMENT_URL,
-  GITLAB_STAGING_URL,
-} from './get_platform_manager_for_chat';
+import { GitLabPlatformManagerForChat } from './get_platform_manager_for_chat';
 
 jest.mock('../feature_flags/local_feature_flag_service');
 jest.mock('../utils/extension_configuration');
@@ -161,62 +156,18 @@ describe('GitLabPlatformManagerForChat', () => {
   });
 
   describe('when getGitLabEnvironment should return the correct instance', () => {
-    let customGitlabPlatformForAccount: GitLabPlatformForAccount;
-    beforeEach(() => {
-      customGitlabPlatformForAccount = firstGitlabPlatformForAccount;
+    it('should returns GITLAB_COM for GITLAB_COM_URL instance', async () => {
+      const customGitlabPlatformForAccount = firstGitlabPlatformForAccount;
 
       jest
         .mocked(gitlabPlatformManager.getForAllAccounts)
         .mockResolvedValueOnce([firstGitlabPlatformForAccount]);
-    });
-
-    it('should returns GITLAB_COM for GITLAB_COM_URL instance', async () => {
       customGitlabPlatformForAccount.account.instanceUrl = GITLAB_COM_URL;
       jest
         .mocked(getChatSupport)
         .mockResolvedValue({ hasSupportForChat: true, platform: customGitlabPlatformForAccount });
       expect(await platformManagerForChat.getGitLabEnvironment()).toBe(
         GitLabEnvironment.GITLAB_COM,
-      );
-    });
-
-    it('should returns GITLAB_ORG for GITLAB_COM_URL instance', async () => {
-      customGitlabPlatformForAccount.account.instanceUrl = GITLAB_ORG_URL;
-      jest
-        .mocked(getChatSupport)
-        .mockResolvedValue({ hasSupportForChat: true, platform: customGitlabPlatformForAccount });
-      expect(await platformManagerForChat.getGitLabEnvironment()).toBe(
-        GitLabEnvironment.GITLAB_ORG,
-      );
-    });
-
-    it('should returns GITLAB_DEVELOPMENT for GITLAB_DEVELOPMENT_URL instance', async () => {
-      customGitlabPlatformForAccount.account.instanceUrl = GITLAB_DEVELOPMENT_URL;
-      jest
-        .mocked(getChatSupport)
-        .mockResolvedValue({ hasSupportForChat: true, platform: customGitlabPlatformForAccount });
-      expect(await platformManagerForChat.getGitLabEnvironment()).toBe(
-        GitLabEnvironment.GITLAB_DEVELOPMENT,
-      );
-    });
-
-    it('should returns GITLAB_STAGING for GITLAB_STAGING_URL instance', async () => {
-      customGitlabPlatformForAccount.account.instanceUrl = GITLAB_STAGING_URL;
-      jest
-        .mocked(getChatSupport)
-        .mockResolvedValue({ hasSupportForChat: true, platform: customGitlabPlatformForAccount });
-      expect(await platformManagerForChat.getGitLabEnvironment()).toBe(
-        GitLabEnvironment.GITLAB_STAGING,
-      );
-    });
-
-    it('should returns GITLAB_STAGING_URL for any other instanceUrl', async () => {
-      customGitlabPlatformForAccount.account.instanceUrl = '';
-      jest
-        .mocked(getChatSupport)
-        .mockResolvedValue({ hasSupportForChat: true, platform: customGitlabPlatformForAccount });
-      expect(await platformManagerForChat.getGitLabEnvironment()).toBe(
-        GitLabEnvironment.GITLAB_SELF_MANAGED,
       );
     });
   });
