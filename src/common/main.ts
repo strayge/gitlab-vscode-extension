@@ -16,12 +16,16 @@ import { setupVersionCheck } from './gitlab/check_version';
 import { AIContextManager } from './chat/ai_context_manager';
 import { USER_COMMANDS } from './command_names';
 import { FeatureStateManager } from './language_server/feature_state_manager';
+import { diagnosticsCommand } from './diagnostics/diagnostics_command';
+import { DiagnosticsService } from './diagnostics/diagnostics_service';
+import { DiagnosticsDocumentProvider } from './diagnostics/diagnostics_document_provider';
 
 export const activateCommon = async (
   context: vscode.ExtensionContext,
   container: DependencyContainer,
   outputChannel: vscode.OutputChannel,
   aiContextManager: AIContextManager,
+  diagnosticsService: DiagnosticsService,
   featureStateManager?: FeatureStateManager,
 ) => {
   setupTelemetry(context, container.gitLabTelemetryEnvironment);
@@ -33,9 +37,14 @@ export const activateCommon = async (
     setupVersionCheck(container.gitLabPlatformManager, context),
     featureFlagService,
   );
+  vscode.workspace.registerTextDocumentContentProvider(
+    'gitlab-diagnostics',
+    new DiagnosticsDocumentProvider(diagnosticsService),
+  );
 
   const commands = {
     [USER_COMMANDS.SHOW_LOGS]: createShowOutputCommand(outputChannel),
+    [USER_COMMANDS.SHOW_DIAGNOSTICS]: diagnosticsCommand,
     [COMMAND_CODE_SUGGESTION_ACCEPTED]: codeSuggestionAccepted,
     [COMMAND_TOGGLE_CODE_SUGGESTIONS_FOR_LANGUAGE]: toggleCodeSuggestionsForLanguage,
   };

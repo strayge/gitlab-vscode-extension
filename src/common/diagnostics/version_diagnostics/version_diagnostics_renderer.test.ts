@@ -1,0 +1,26 @@
+import { VersionDetails } from '../../state/version_state_provider';
+import { VersionDiagnosticsRenderer } from './version_diagnostics_renderer';
+
+describe('VersionDiagnosticsRenderer', () => {
+  let mockVersionDiagnosticsRenderer: VersionDiagnosticsRenderer;
+  let mockVersionDetails: VersionDetails;
+  let mockVersionTitle: string;
+
+  beforeEach(() => {
+    mockVersionDiagnosticsRenderer = new VersionDiagnosticsRenderer();
+    mockVersionDetails = {
+      vscodeAppName: 'Test App',
+      vscodeVersion: '1.2.3',
+      extensionVersion: '1.2.3',
+    };
+    mockVersionTitle = 'Versions';
+  });
+
+  it('formats versions section information correctly', () => {
+    const result = mockVersionDiagnosticsRenderer.render([mockVersionDetails]);
+    const expectedContent = `- IDE: ${mockVersionDetails.vscodeAppName} (${mockVersionDetails.vscodeVersion})\n- Extension: GitLab Workflow (${mockVersionDetails.extensionVersion})`;
+
+    expect(result[0].title).toBe(mockVersionTitle);
+    expect(result[0].content).toBe(expectedContent);
+  });
+});
