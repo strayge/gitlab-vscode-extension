@@ -316,10 +316,6 @@ make-release:
   script:
     - npm ci
     - npm run semantic-release
-    - npm run package -- --pre-release
-    - PACKAGE_NAME=$(basename "$(ls "dist-desktop"/*.vsix)")
-    - echo "PACKAGE_NAME=${PACKAGE_NAME}" >> package.env
-    - npx vsce publish --pre-release --packagePath dist-desktop/*.vsix -p $AZURE_ACCESS_TOKEN
   environment:
     name: pre-release
   artifacts:
@@ -340,9 +336,6 @@ publish-release::manual:
   script:
     - npm ci
     - npm run semantic-release
-    - npm run package
-    - npx vsce publish --packagePath dist-desktop/*.vsix -p $AZURE_ACCESS_TOKEN
-    - npm run publish-ovsx -- dist-desktop/*.vsix -p $OPENVSX_ACCESS_TOKEN
   environment:
     name: release
   artifacts:
