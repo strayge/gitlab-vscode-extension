@@ -255,6 +255,7 @@ export default {
     :enable-code-insertion="true"
     :canceled-request-ids="canceledPromptRequestIds"
     :chat-prompt-placeholder="$options.i18n.chatPromptPlaceholder"
+    :should-render-resizable="false"
     @chat-cancel="onChatCancel"
     @send-chat-prompt="onSendChatPrompt"
     @track-feedback="onTrackFeedback"

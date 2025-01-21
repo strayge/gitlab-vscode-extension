@@ -1,6 +1,6 @@
 import hljs from 'highlight.js';
 import 'highlight.js/styles/atom-one-dark.css';
-import { InsertCodeSnippetElement } from '@gitlab/ui/dist/components/experimental/duo/chat/components/duo_chat_message/insert_code_snippet_element';
+import { InsertCodeSnippetElement } from '@gitlab/duo-ui/dist/components/chat/components/duo_chat_message/insert_code_snippet_element';
 
 hljs.configure({
   // we highlight only elements with `js-syntax-highlight` class and
