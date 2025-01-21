@@ -1,4 +1,5 @@
-import { GitLabEnvironment } from '../get_platform_manager_for_chat';
+import { EXTENSION_EVENT_SOURCE } from '../../snowplow/snowplow_options';
+import { GitLabEnvironment } from '../../snowplow/get_environment';
 import { SubmitFeedbackParams, submitFeedback } from './submit_feedback';
 
 jest.mock('../../snowplow/snowplow', () => ({
@@ -40,7 +41,7 @@ describe('submitFeedback', () => {
       const standardContext = {
         schema: 'iglu:com.gitlab/gitlab_standard/jsonschema/1-0-9',
         data: {
-          source: 'gitlab-vscode',
+          source: EXTENSION_EVENT_SOURCE,
           extra: {
             didWhat: expected.didWhat,
             improveWhat: expected.improveWhat,
@@ -73,7 +74,7 @@ describe('submitFeedback', () => {
       const standardContext = {
         schema: 'iglu:com.gitlab/gitlab_standard/jsonschema/1-0-9',
         data: {
-          source: 'gitlab-vscode',
+          source: EXTENSION_EVENT_SOURCE,
           extra: {
             didWhat: expected.didWhat,
             improveWhat: expected.improveWhat,
@@ -105,7 +106,7 @@ describe('submitFeedback', () => {
       const standardContext = {
         schema: 'iglu:com.gitlab/gitlab_standard/jsonschema/1-0-9',
         data: {
-          source: 'gitlab-vscode',
+          source: EXTENSION_EVENT_SOURCE,
           extra: {
             didWhat: expected.didWhat,
             improveWhat: expected.improveWhat,

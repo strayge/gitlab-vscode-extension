@@ -3,20 +3,8 @@ import {
   getLocalFeatureFlagService,
 } from '../feature_flags/local_feature_flag_service';
 import { GitLabPlatformManager, GitLabPlatformForAccount } from '../platform/gitlab_platform';
+import { getEnvironment, GitLabEnvironment } from '../snowplow/get_environment';
 import { getChatSupport } from './api/get_chat_support';
-
-export const GITLAB_COM_URL: string = 'https://gitlab.com';
-export const GITLAB_STAGING_URL: string = 'https://staging.gitlab.com';
-export const GITLAB_ORG_URL: string = 'https://dev.gitlab.org';
-export const GITLAB_DEVELOPMENT_URL: string = 'http://localhost';
-
-export enum GitLabEnvironment {
-  GITLAB_COM = 'production',
-  GITLAB_STAGING = 'staging',
-  GITLAB_ORG = 'org',
-  GITLAB_DEVELOPMENT = 'development',
-  GITLAB_SELF_MANAGED = 'self-managed',
-}
 
 export class GitLabPlatformManagerForChat {
   readonly #platformManager: GitLabPlatformManager;
@@ -70,19 +58,8 @@ export class GitLabPlatformManagerForChat {
 
   async getGitLabEnvironment(): Promise<GitLabEnvironment> {
     const platform = await this.getGitLabPlatform();
+    if (!platform) return GitLabEnvironment.GITLAB_SELF_MANAGED;
     const instanceUrl = platform?.account.instanceUrl;
-
-    switch (instanceUrl) {
-      case GITLAB_COM_URL:
-        return GitLabEnvironment.GITLAB_COM;
-      case GITLAB_DEVELOPMENT_URL:
-        return GitLabEnvironment.GITLAB_DEVELOPMENT;
-      case GITLAB_STAGING_URL:
-        return GitLabEnvironment.GITLAB_STAGING;
-      case GITLAB_ORG_URL:
-        return GitLabEnvironment.GITLAB_ORG;
-      default:
-        return GitLabEnvironment.GITLAB_SELF_MANAGED;
-    }
+    return getEnvironment(instanceUrl);
   }
 }

@@ -3,6 +3,10 @@ export type EnabledCallback = () => boolean;
 export const IDE_EXTENSION_VERSION_SCHEMA_URL =
   'iglu:com.gitlab/ide_extension_version/jsonschema/1-0-0';
 
+export const GITLAB_STANDARD_SCHEMA_URL = 'iglu:com.gitlab/gitlab_standard/jsonschema/1-0-9';
+
+export const EXTENSION_EVENT_SOURCE = 'gitlab-vscode';
+
 export type IdeExtensionContext = {
   schema: string;
   data: {

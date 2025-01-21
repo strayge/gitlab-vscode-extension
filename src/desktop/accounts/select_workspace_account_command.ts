@@ -1,5 +1,11 @@
 import vscode from 'vscode';
 import { Account } from '../../common/platform/gitlab_account';
+import { Snowplow } from '../../common/snowplow/snowplow';
+import {
+  EXTENSION_EVENT_SOURCE,
+  GITLAB_STANDARD_SCHEMA_URL,
+} from '../../common/snowplow/snowplow_options';
+import { getEnvironment } from '../../common/snowplow/get_environment';
 import { WorkspaceAccountManager, NO_ACCOUNTS, SINGLE_ACCOUNT } from './workspace_account_manager';
 
 export interface AccountQuickPickItem extends vscode.QuickPickItem {
@@ -10,6 +16,23 @@ const getAvailableAccounts = (accountManager: WorkspaceAccountManager): Account[
   if (accountManager.state.type === NO_ACCOUNTS) return [];
   if (accountManager.state.type === SINGLE_ACCOUNT) return [accountManager.state.account];
   return accountManager.state.availableAccounts;
+};
+
+const trackCommand = async (instanceUrl: string) => {
+  const standardContext = {
+    schema: GITLAB_STANDARD_SCHEMA_URL,
+    data: {
+      environment: getEnvironment(instanceUrl),
+      source: EXTENSION_EVENT_SOURCE,
+    },
+  };
+  await Snowplow.getInstance().trackStructEvent(
+    {
+      category: 'account_management',
+      action: 'select_workspace_account_command',
+    },
+    [standardContext, 'ide-extension-context'],
+  );
 };
 
 export const createSelectWorkspaceAccountCommand =
@@ -29,6 +52,8 @@ export const createSelectWorkspaceAccountCommand =
     });
 
     if (!selected) return;
+
+    await trackCommand(selected.account.instanceUrl);
 
     await accountManager.selectAccount(selected.account);
   };
