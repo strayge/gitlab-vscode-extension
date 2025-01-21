@@ -1,3 +1,12 @@
+# [5.34.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.33.3...v5.34.0) (2025-01-21)
+
+
+### Features
+
+* Add diagnostics page and version diagnostics ([8faa05a](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/8faa05a58c2c517a0144bccaa63073617473c485))
+
+
+
 ## [5.33.3](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.33.2...v5.33.3) (2025-01-21)
 
 
