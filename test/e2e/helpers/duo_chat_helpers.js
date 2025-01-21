@@ -54,7 +54,7 @@ const askDuoChat = async input => {
  * @returns {Promise<void>}
  */
 const verifyDuoChatEmpty = async () => {
-  const DUO_CHAT_EMPTY_LOCATOR = '.duo-chat-history [data-testid="gl-empty-state-content"]';
+  const DUO_CHAT_EMPTY_LOCATOR = '[data-testid="gl-duo-chat-empty-state"]';
 
   await browser.waitUntil(
     async () => {
