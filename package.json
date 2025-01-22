@@ -244,10 +244,6 @@
         {
           "command": "gl.toggleCodeSuggestionsForLanguage",
           "when": "config.gitlab.duoCodeSuggestions.enabled && activeEditor =~ /textFileEditor$/"
-        },
-        {
-          "command": "gl.runSecurityScan",
-          "when": "config.gitlab.real-timeSecurityScan.enabled && (activeEditor =~ /textFileEditor$/ || activeEditor =~ /textDiffEditor$/)"
         }
       ],
       "comments/commentThread/context": [

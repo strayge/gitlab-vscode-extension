@@ -558,6 +558,10 @@
         {
           "command": "gl.publishToGitLab",
           "when": "!gitlab:noAccount && workbenchState != empty"
+        },
+        {
+          "command": "gl.runSecurityScan",
+          "when": "config.gitlab.securityScans.enabled && (activeEditor =~ /textFileEditor$/ || activeEditor =~ /textDiffEditor$/)"
         }
       ],
       "view/title": [
