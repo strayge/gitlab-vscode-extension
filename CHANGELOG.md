@@ -1,3 +1,17 @@
+# [5.35.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.34.0...v5.35.0) (2025-01-22)
+
+
+### Bug Fixes
+
+* remove sast scan command from common package json ([5b83f2b](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/5b83f2b2b8753c3e7a49932fe9cc9aa889ec71eb))
+
+
+### Features
+
+* update duo-ui and gitlab-ui + breaking changes, update empty state ([e13c37f](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/e13c37fd6d11c06bba8fc1f0c7ca1cc12011e101))
+
+
+
 # [5.34.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.33.3...v5.34.0) (2025-01-21)
 
 
