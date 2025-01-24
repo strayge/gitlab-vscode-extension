@@ -1,3 +1,12 @@
+## [5.35.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.35.0...v5.35.1) (2025-01-24)
+
+
+### Bug Fixes
+
+* Add top level error catch with webview error display ([a4b22b1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/a4b22b1b8dadaefc1566d8e5e76a99caaa9412e6))
+
+
+
 # [5.35.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.34.0...v5.35.0) (2025-01-22)
 
 
