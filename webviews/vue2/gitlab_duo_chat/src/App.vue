@@ -43,9 +43,12 @@ export default {
     };
   },
   created() {
+    console.log('Duo Chat Vue app component has been created');
     window.vsCodeApi = vscode;
     window.addEventListener('message', this.handleExtensionMessageEvent);
+    console.log('Duo Chat Vue app component is reporting as ready');
     window.vsCodeApi.postMessage({ command: 'appReady' });
+    console.log('Duo Chat Vue app component reported as ready');
   },
   onBeforeDestroy() {
     window.removeEventListener('message', this.handleExtensionMessageEvent);
