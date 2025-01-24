@@ -660,7 +660,7 @@
     "@types/temp": "^0.9.4",
     "@types/uuid": "^10.0.0",
     "@types/vscode": "^1.82.0",
-    "@types/ws": "^8.5.13",
+    "@types/ws": "^8.5.14",
     "@typescript-eslint/eslint-plugin": "^7.18.0",
     "@typescript-eslint/parser": "^7.18.0",
     "@vscode/test-web": "^0.0.65",
