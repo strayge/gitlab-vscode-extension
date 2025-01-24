@@ -82,6 +82,8 @@ describe('GitLabChatController', () => {
       timestamp: '2023-01-01 01:01:01',
       extras: { sources: ['foo'] },
     }));
+
+    viewMock.setErrorScreenContent = jest.fn();
   });
 
   afterEach(() => {
@@ -121,6 +123,17 @@ describe('GitLabChatController', () => {
 
       expect(viewMock.addRecord).toHaveBeenNthCalledWith(1, controller.chatHistory[0]);
       expect(viewMock.addRecord).toHaveBeenNthCalledWith(2, controller.chatHistory[1]);
+    });
+
+    it('shows error screen on error', async () => {
+      const error = new Error('Test Error');
+      viewMock.resolveWebviewView = jest.fn().mockImplementation(() => {
+        throw new Error(error.message);
+      });
+
+      await controller.resolveWebviewView({} as vscode.WebviewView);
+
+      expect(viewMock.setErrorScreenContent).toHaveBeenCalledWith(error);
     });
   });
 
@@ -587,8 +600,6 @@ describe('GitLabChatController', () => {
           eventType: 'cancelPrompt',
           canceledPromptRequestId: canceledPromptRequestIds[0],
         });
-
-        jest.mocked(viewMock.cancelPrompt).mockClear();
 
         await controller.resolveWebviewView(viewMock as unknown as vscode.WebviewView);
 

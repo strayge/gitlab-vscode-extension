@@ -4,7 +4,7 @@ import { createFakePartial } from '../../../common/test_utils/create_fake_partia
 import { GitLabService } from '../gitlab_service';
 import { createFakeRepository, FakeGitExtension } from '../../test_utils/fake_git_extension';
 import { handleError } from '../../../common/errors/handle_error';
-import { UserFriendlyError } from '../../errors/user_friendly_error';
+import { UserFriendlyError } from '../../../common/errors/user_friendly_error';
 import { API } from '../../api/git';
 import { convertUrlToWikiUrl, GitLabRemoteSource } from './gitlab_remote_source';
 import { NamespacePickerItem, pickNamespace } from './pick_namespace';
