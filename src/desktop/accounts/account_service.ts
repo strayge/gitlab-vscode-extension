@@ -1,7 +1,6 @@
 import assert from 'assert';
 import { isDeepStrictEqual } from 'util';
 import { EventEmitter, ExtensionContext, Event } from 'vscode';
-import { UserFriendlyError } from '../errors/user_friendly_error';
 import { log } from '../../common/log';
 import { hasPresentKey } from '../utils/has_present_key';
 import { notNullOrUndefined } from '../../common/utils/not_null_or_undefined';
@@ -14,6 +13,7 @@ import {
   TokenAccount,
 } from '../../common/platform/gitlab_account';
 import { readSingleLineFromFile, setEnvVariableFromFile } from '../utils/env_var_helpers';
+import { UserFriendlyError } from '../../common/errors/user_friendly_error';
 import { Credentials } from './credentials';
 
 interface TokenSecret {

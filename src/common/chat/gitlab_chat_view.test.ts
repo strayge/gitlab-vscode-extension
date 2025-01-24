@@ -5,6 +5,7 @@ import { prepareWebviewSource } from '../utils/webviews/prepare_webview_source';
 import { GitLabChatView } from './gitlab_chat_view';
 import { GitLabChatRecord } from './gitlab_chat_record';
 import { defaultSlashCommands } from './gitlab_chat_slash_commands';
+import { getErrorScreenHtml } from './error_screen';
 
 jest.mock('../utils/webviews/wait_for_webview');
 jest.mock('../utils/webviews/prepare_webview_source', () => ({
@@ -91,6 +92,25 @@ describe('GitLabChatView', () => {
       expect(webview.webview.postMessage).toHaveBeenCalledWith({
         eventType: 'focusChat',
       });
+    });
+  });
+
+  describe('set error screen content', () => {
+    it('throws error when chat view is not initialized', () => {
+      expect(() => view.setErrorScreenContent('error message')).toThrow(
+        'Chat view not initialized.',
+      );
+    });
+
+    it('sets error screen content successfully when chat view is initialized', async () => {
+      const errorMessage = 'test error message';
+      const errorScreenHtml = getErrorScreenHtml(errorMessage);
+
+      await view.resolveWebviewView(webview);
+
+      view.setErrorScreenContent(errorMessage);
+
+      expect(webview.webview.html).toBe(errorScreenHtml);
     });
   });
 

@@ -6,8 +6,8 @@ import {
   FeatureFlag,
   getLocalFeatureFlagService,
 } from '../common/feature_flags/local_feature_flag_service';
+import { UserFriendlyError } from '../common/errors/user_friendly_error';
 import { getExtensionStateSingleton } from './extension_state';
-import { UserFriendlyError } from './errors/user_friendly_error';
 import { getActiveProject } from './commands/run_with_valid_project';
 import { ProjectInRepository } from './gitlab/new_project';
 import { getGitLabService } from './gitlab/get_gitlab_service';

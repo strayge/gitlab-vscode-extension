@@ -22,7 +22,7 @@ import { VS_COMMANDS } from '../../../common/command_names';
 import { FetchError } from '../../../common/errors/fetch_error';
 import { ModalError } from '../../errors/modal_error';
 import { handleError } from '../../../common/errors/handle_error';
-import { UserFriendlyError } from '../../errors/user_friendly_error';
+import { UserFriendlyError } from '../../../common/errors/user_friendly_error';
 import { newRemoteName } from '../../git/new_remote_name';
 import { NamespacePickerItem, pickNamespace } from './pick_namespace';
 import {

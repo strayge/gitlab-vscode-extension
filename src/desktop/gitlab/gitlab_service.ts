@@ -6,7 +6,7 @@ import { CustomQueryType } from '../../common/gitlab/custom_query_type';
 import { CustomQuery } from '../../common/gitlab/custom_query';
 import { GitLabProject } from '../../common/platform/gitlab_project';
 import { getRestIdFromGraphQLId } from '../../common/gitlab/api/get_rest_id_from_graphql_id';
-import { UserFriendlyError } from '../errors/user_friendly_error';
+import { UserFriendlyError } from '../../common/errors/user_friendly_error';
 import { securityReportFinding } from '../test_utils/entities';
 import { removeLeadingSlash } from '../utils/remove_leading_slash';
 import { log } from '../../common/log';

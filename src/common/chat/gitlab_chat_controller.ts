@@ -5,6 +5,7 @@ import { log } from '../log';
 import { AiCompletionResponseMessageType } from '../api/graphql/ai_completion_response_channel';
 import { versionRequest } from '../gitlab/check_version';
 import { handleError } from '../errors/handle_error';
+import { UserFriendlyError } from '../errors/user_friendly_error';
 import { GitLabChatRecord, detectType } from './gitlab_chat_record';
 import { GitLabChatView, ViewEmittedMessage } from './gitlab_chat_view';
 import { GitLabChatApi } from './gitlab_chat_api';
@@ -42,8 +43,14 @@ export class GitLabChatController implements vscode.WebviewViewProvider {
   }
 
   async resolveWebviewView(webviewView: vscode.WebviewView) {
-    await this.#view.resolveWebviewView(webviewView);
-    await this.#restoreHistory();
+    try {
+      await this.#view.resolveWebviewView(webviewView);
+      await this.#restoreHistory();
+    } catch (error) {
+      this.#view.setErrorScreenContent(error);
+      const userMessage = `Failed to initialize chat webview: ${error.message}`;
+      handleError(new UserFriendlyError(userMessage, error));
+    }
   }
 
   async viewMessageHandler(message: ViewEmittedMessage) {

@@ -3,7 +3,7 @@ import * as vscode from 'vscode';
 import { PROGRAMMATIC_COMMANDS } from '../../command_names';
 import { GqlDiscussion, GqlTextDiffDiscussion } from '../../gitlab/graphql/get_discussions';
 import { handleError } from '../../../common/errors/handle_error';
-import { UserFriendlyError } from '../../errors/user_friendly_error';
+import { UserFriendlyError } from '../../../common/errors/user_friendly_error';
 import { GitLabCommentThread } from '../../review/gitlab_comment_thread';
 import { CommentingRangeProvider } from '../../review/commenting_range_provider';
 import { commentControllerProvider } from '../../review/comment_controller_provider';

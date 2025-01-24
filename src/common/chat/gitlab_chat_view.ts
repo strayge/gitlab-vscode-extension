@@ -6,6 +6,7 @@ import { prepareWebviewSource } from '../utils/webviews/prepare_webview_source';
 import { GitLabChatRecord } from './gitlab_chat_record';
 import { defaultSlashCommands } from './gitlab_chat_slash_commands';
 import type { GitlabChatSlashCommand } from './gitlab_chat_slash_commands';
+import { getErrorScreenHtml } from './error_screen';
 
 export const CHAT_SIDEBAR_VIEW_ID = 'gl.chatView';
 
@@ -177,6 +178,15 @@ export class GitLabChatView {
     this.#chatView.onDidDispose(() => {
       this.#chatView = undefined;
     }, this);
+  }
+
+  setErrorScreenContent(errorContent: string) {
+    if (!this.#chatView) {
+      throw new Error('Chat view not initialized.');
+    }
+
+    const htmlErrorCont = getErrorScreenHtml(errorContent);
+    this.#chatView.webview.html = htmlErrorCont;
   }
 
   async show() {
