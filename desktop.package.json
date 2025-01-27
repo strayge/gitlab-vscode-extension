@@ -1136,7 +1136,7 @@
           {
             "id": "authenticate-with-gitlab",
             "title": "Authenticate with GitLab",
-            "description": "[Sign in](command:gl.authenticate) with your GitLab account to get started.\n\nIf you're on a self-managed installation, [generate a personal access token](https://docs.gitlab.com/ee/user/profile/personal_access_tokens.html#create-a-personal-access-token) with the ``api`` scope, and [authenticate to GitLab](command:gl.authenticate).\n\nReview the [setup instructions](https://gitlab.com/gitlab-org/gitlab-vscode-extension#setup) if you're having installation issues. If you're unable to access paid features, contact your administrator.",
+            "description": "For GitLab.com and GitLab Dedicated, [sign in](command:gl.authenticate) with your GitLab account.\n\nFor GitLab Self-Managed, [generate a personal access token, then sign in](command:gl.authenticate) with it.\n\nHaving installation issues? Review the [setup instructions](https://gitlab.com/gitlab-org/gitlab-vscode-extension#setup). If you can't access paid features, contact your administrator.",
             "media": {
               "markdown": "walkthroughs/welcome/authenticate_with_gitlab.md"
             }
