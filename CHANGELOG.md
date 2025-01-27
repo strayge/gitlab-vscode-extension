@@ -1,3 +1,12 @@
+## [5.35.2](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.35.1...v5.35.2) (2025-01-27)
+
+
+### Bug Fixes
+
+* add logging to understand Chat initialization ([c605281](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/c6052819b0307c949cfda13f3f4d65ffdd303bc1))
+
+
+
 ## [5.35.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.35.0...v5.35.1) (2025-01-24)
 
 
