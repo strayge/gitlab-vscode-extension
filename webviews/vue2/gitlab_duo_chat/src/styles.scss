@@ -548,6 +548,10 @@ a,
         color: var(--glDuoChat-textPreformat-foreground);
       }
     }
+    [role='tooltip'] {
+      background-color: var(--gl-background-color-overlap);
+      color: var(--glDuoChat-popover-foreground);
+    }
   }
 }
 .slash-commands {
