@@ -1,3 +1,12 @@
+## [5.35.3](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.35.2...v5.35.3) (2025-01-28)
+
+
+### Bug Fixes
+
+* WS URL creation for different instance URLs ([2f16a74](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/2f16a74d2cd8f77021099fc48a525bdc05341359))
+
+
+
 ## [5.35.2](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.35.1...v5.35.2) (2025-01-27)
 
 
