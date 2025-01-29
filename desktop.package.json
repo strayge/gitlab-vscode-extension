@@ -1166,6 +1166,16 @@
             }
           },
           {
+            "id": "duo-tutorial",
+            "title": "Learn with the Duo Tutorial",
+            "description": "Boost your productivity with interactive exercises that teach advanced Duo techniques.\n Run the [GitLab: Duo Tutorial](command:gl.duoTutorial) command to start.",
+            "media": {
+              "image": "walkthroughs/welcome/duo-tutorial.png",
+              "altText": "Duo Tutorial"
+            },
+            "completionEvents": ["onCommand:gl.duoTutorial"]
+          },
+          {
             "id": "review-assigned-issues",
             "title": "Review your assigned issues",
             "description": "GitLab Workflow is separate from Duo Chat in the activity bar. Open it and expand [**Issues and Merge Requests**](command:issuesAndMrs.focus) to view your assigned issues, and leave comments without leaving VS Code.",

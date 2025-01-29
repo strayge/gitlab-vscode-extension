@@ -64,6 +64,11 @@
     },
     "commands": [
       {
+        "command": "gl.duoTutorial",
+        "title": "Duo Tutorial",
+        "category": "GitLab"
+      },
+      {
         "command": "gl.showDuoQuickPickMenu",
         "title": "STATUS",
         "category": "GitLab Duo Chat"
@@ -189,6 +194,10 @@
         }
       ],
       "commandPalette": [
+        {
+          "command": "gl.duoTutorial",
+          "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable && gitlab:chatAvailableForProject"
+        },
         {
           "command": "gl.openQuickChat",
           "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable && gitlab:chatAvailableForProject"

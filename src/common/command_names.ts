@@ -17,4 +17,5 @@ export const USER_COMMANDS = {
   REFACTOR_CODE: 'gl.webview.refactorCode',
   FIX_CODE: 'gl.webview.fixCode',
   NEW_CHAT_CONVERSATION: 'gl.webview.newChatConversation',
+  DUO_TUTORIAL: 'gl.duoTutorial',
 };
