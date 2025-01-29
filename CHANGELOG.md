@@ -1,3 +1,12 @@
+# [5.36.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.35.3...v5.36.0) (2025-01-29)
+
+
+### Features
+
+* GitLab Duo Tutorial ([772ccbd](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/772ccbd28c5b46fdf11b4e03cb29aea631bfa39f))
+
+
+
 ## [5.35.3](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.35.2...v5.35.3) (2025-01-28)
 
 
