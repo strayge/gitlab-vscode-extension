@@ -19,6 +19,7 @@ import { FeatureStateManager } from './language_server/feature_state_manager';
 import { diagnosticsCommand } from './diagnostics/diagnostics_command';
 import { DiagnosticsService } from './diagnostics/diagnostics_service';
 import { DiagnosticsDocumentProvider } from './diagnostics/diagnostics_document_provider';
+import { duoTutorial } from './code_suggestions/commands/duo_tutorial';
 
 export const activateCommon = async (
   context: vscode.ExtensionContext,
@@ -47,6 +48,7 @@ export const activateCommon = async (
     [USER_COMMANDS.SHOW_DIAGNOSTICS]: diagnosticsCommand,
     [COMMAND_CODE_SUGGESTION_ACCEPTED]: codeSuggestionAccepted,
     [COMMAND_TOGGLE_CODE_SUGGESTIONS_FOR_LANGUAGE]: toggleCodeSuggestionsForLanguage,
+    [USER_COMMANDS.DUO_TUTORIAL]: duoTutorial,
   };
   Object.entries(commands).forEach(([cmdName, cmd]) => {
     context.subscriptions.push(vscode.commands.registerCommand(cmdName, cmd));
