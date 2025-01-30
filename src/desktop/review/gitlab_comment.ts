@@ -20,7 +20,7 @@ const renderSuggestions = (body: string, noteUrl: string): string =>
   );
 
 export class GitLabComment implements vscode.Comment {
-  readonly gqlNote: GqlTextDiffNote;
+  gqlNote: GqlTextDiffNote;
 
   readonly thread: GitLabCommentThread;
 
@@ -59,13 +59,13 @@ export class GitLabComment implements vscode.Comment {
   }
 
   renderBody(): GitLabComment {
-    return this.#copyWith({
+    return this.#editInPlaceAndReturn({
       body: new vscode.MarkdownString(renderSuggestions(this.gqlNote.body, this.gqlNote.url)),
     });
   }
 
   setOriginalBody(): GitLabComment {
-    return this.#copyWith({ body: this.gqlNote.body });
+    return this.#editInPlaceAndReturn({ body: this.gqlNote.body });
   }
 
   getBodyAsText(): string {
@@ -74,7 +74,7 @@ export class GitLabComment implements vscode.Comment {
   }
 
   markBodyAsSubmitted(): GitLabComment {
-    return this.#copyWith({
+    return this.#editInPlaceAndReturn({
       note: {
         ...this.gqlNote,
         body: this.getBodyAsText(), // this synchronizes the API response with the latest body
@@ -83,16 +83,14 @@ export class GitLabComment implements vscode.Comment {
   }
 
   withMode(mode: vscode.CommentMode): GitLabComment {
-    return this.#copyWith({ mode });
+    return this.#editInPlaceAndReturn({ mode });
   }
 
-  #copyWith({ mode, body, note }: CommentOptions) {
-    return new GitLabComment(
-      note ?? this.gqlNote,
-      mode ?? this.mode,
-      this.thread,
-      body ?? this.body,
-    );
+  #editInPlaceAndReturn({ mode, body, note }: CommentOptions) {
+    this.gqlNote = note ?? this.gqlNote;
+    this.mode = mode ?? this.mode;
+    this.body = body ?? this.body;
+    return this;
   }
 
   static fromGqlNote(gqlNote: GqlTextDiffNote, thread: GitLabCommentThread): GitLabComment {
