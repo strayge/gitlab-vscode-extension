@@ -10,7 +10,7 @@
     "url": "https://gitlab.com/gitlab-org/gitlab-vscode-extension"
   },
   "engines": {
-    "vscode": "^1.82.0"
+    "vscode": "^1.88.1"
   },
   "categories": [
     "Other"
@@ -687,7 +687,7 @@
     "@types/source-map-support": "^0.5.10",
     "@types/temp": "^0.9.4",
     "@types/uuid": "^10.0.0",
-    "@types/vscode": "^1.82.0",
+    "@types/vscode": "^1.88.1",
     "@types/ws": "^8.5.14",
     "@typescript-eslint/eslint-plugin": "^7.18.0",
     "@typescript-eslint/parser": "^7.18.0",
