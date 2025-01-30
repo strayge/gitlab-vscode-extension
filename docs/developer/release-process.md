@@ -90,74 +90,33 @@ Example:
 
 ## Perform release
 
-### One-click way
+### Note community contributors
 
-Perform the following steps to release a new version of the extension.
+> <span style="color: black; background-color: orange"> ⚠️ **WARNING!** ⚠️</span> This step is not automated yet, we need to add missing community contributors highligts manually. Ideally we should do it as a part of the original community contributor MR.
+
+1. Get emails of all contributors between the tag you just created and one before:
+
+   ```shell
+   git log --format='%ae' $(git describe --abbrev=0 --tags HEAD^)..HEAD | sort -u
+   ```
+
+1. In the result, look for emails that don't end with `@gitlab.com`.
+1. Manually add attribution to the `CHANGELOG.md`, for each contribution from community contributor to the latest release entry. For example:
+
+   ```plaintext
+   (Implemented|Fixed) by [@flood4life](https://gitlab.com/flood4life) with [MR !90](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/merge_requests/90) 👍
+   ```
+
+1. If that's their first contribution, add the contributor to `CONTRIBUTORS.md`.
+1. Commit the changes `git add CHANGELOG.md CONTRIBUTORS.md && git commit -m "chore: add contributors to CHANGELOG"`.
+1. Wait until the new pipeline passes
+
+### Run the release job
 
 1. Make sure there's no main pre-release happening right now. Check in `#f_vscode_extension` Slack channel for details.
 1. Anounce the release is about to be published in `#f_vscode_extension`
 1. Open a main branch pipeline on a commit you want to publish as a release. This commit has to be after any previous release commits.
 1. Locate `publish-release::manual` job and start it. The version update, tagging, and creating the GitLab release will happen automatically.
-1. Once it's done, anounce the publishing was succesful in `#f_vscode_extension`
-
-### Traditional way
-
-This process is recorded in a YouTube video: [GitLab Workflow VS Code Extension - Release and Rollback](https://www.youtube.com/watch?v=anW0R9AtH5k).
-
-Perform the following steps to release a new version of the extension.
-
-1. Make sure there's no main pre-release happening right now. Check in `#f_vscode_extension` Slack channel for details.
-1. Anounce the release is about to be published in `#f_vscode_extension`
-1. Fetch all the remote tags before making a new release. Run the command `git fetch --tags`.
-1. Create a new branch `git checkout -b 2023-11-06-release`
-1. Find out if you release `major`, `minor` or `patch` version:
-
-   - Check all commit titles since the last release:
-
-     ```shell
-     git log --format='%B' $(git describe --abbrev=0 --tags HEAD)..HEAD | grep -v 'Merge branch'
-     ```
-
-     - If the commit messages contain `feat:`, use `minor`
-     - If the commit body contains `BREAKING CHANGE:` _OR_ the commit title has a `!` suffix (e.g. `feat!:`), use `major`.
-       Also, check if the breaking change has:
-       - Additional integration branches, such as updates to the WebIDE project
-       - Additional instructions, rollout plan, or public communications
-     - If none of these apply, use `patch`
-
-1. Update the package version in `npm version <type>`. This automatically generates a changelog entry. Specify the `type` as `major`, `minor` or `patch`.
-1. _Optional: If you need to change the automatically generated changelog_. For the `patch` releases, where there are no changelog entries, please specify the reasoning for the release following the procedure below.
-   1. Remove the tag that's just been created `git tag -d v3.65.0`
-   1. Change the changelog
-   1. Amend the release commit `git add CHANGELOG.md && git commit --amend`
-   1. Add the tag again `git tag v3.65.0`
-1. _Optional: Highlight community contributions in the changelog, if any_
-
-   1. Get emails of all contributors between the tag you just created and one before:
-
-      ```shell
-      git log --format='%ae' $(git describe --abbrev=0 --tags HEAD^)..HEAD | sort -u
-      ```
-
-   1. In the result, look for emails that don't end with `@gitlab.com`.
-   1. Manually add attribution to the `CHANGELOG.md`, for each contribution from community contributor to the latest release entry. For example:
-
-      ```plaintext
-      (Implemented|Fixed) by [@flood4life](https://gitlab.com/flood4life) with [MR !90](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/merge_requests/90) 👍
-      ```
-
-   1. If that's their first contribution, add the contributor to `CONTRIBUTORS.md`.
-   1. Commit the changes `git add CHANGELOG.md CONTRIBUTORS.md && git commit -m "chore: add contributors to CHANGELOG"`.
-
-1. Run the command `git push origin 2023-11-06-release` and `git push origin v3.65.0` (assuming you created version `3.65.0`).
-   1. Create a merge request from the `2023-11-06-release` branch:
-      - Use the version number in the merge request name, like this: `Release Extension version 3.65.0`.
-      - Add the appropriate triage bot labels using the quick command `/label ~"maintenance::release" ~"type::maintenance"`.
-      - Make sure the merge request **is NOT** set to squash, because squashing changes the release commit SHA.
-      - Make sure the merge request train completes successfully.
-1. No review is needed, as no code has changed.
-1. Trigger the **Publish** steps (`publish_marketplace` and `publish_open_vsx`) on the **tag** pipeline that you created by pushing the new tag. There will be two pipelines for the same commit, a `main` branch pipeline and a [tag pipeline](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/pipelines?scope=tags&page=1). Use the tag pipeline.
-1. When the extension updates in your VS Code, check that the extension works. Repeat smoke test from Step 2.
 1. Add a message to our `#f_vscode_extension` Slack channel (replace `3.0.0` with the released version):
 
    ```plaintext
@@ -171,47 +130,18 @@ Perform the following steps to release a new version of the extension.
 
 ## Rollback
 
-This process is recorded in a YouTube video: [GitLab Workflow VS Code Extension - Release and Rollback - YouTube](https://www.youtube.com/watch?v=anW0R9AtH5k&t=956s).
-
 You released a critical issue and you need to return to a working version. Don't panic.
 
-1. Rollback
+Since all published extensions are stored on external marketplaces/services we need to roll forward in order to rollback. That means, we revert the problematic commit in the main branch and run new `publish-release::manual` job
 
-   1. Make sure there's no main pre-release happening right now. Check in `#f_vscode_extension` Slack channel for details.
-   1. Anounce the release rollback is about to be published in `#f_vscode_extension`
-   1. Assuming that the faulty version is `3.65.0` and the one before that worked well is `3.64.0`
-   1. Checkout the tag of the latest working version `git checkout v3.64.0`
-   1. Create a new version by incrementing `patch` version on the **faulty** version and push the tag: `npm version 3.65.1`
-      - You are releasing `3.65.1` because that will be the latest available version (replacing `3.65.0`). `3.65.1` will be virtually identical to `3.64.0`.
-   1. Push the new tag `git push origin v3.65.1`
-   1. Trigger the **Publish** steps (`publish_marketplace` and `publish_open_vsx`) on the tag pipeline that you created by pushing the new tag.
-   1. **Relax.** The marketplaces will release the change in a few minutes.
-   1. Verify the rollback version works.
+1. Revert problematic commit and get it to main branch (usually via a normal process with MR and reviews). Make sure the commit message contains a _release-triggering_ commit message (starting with `fix`, `feat`, etc.)
+1. Make sure there's no main release happening right now. Check in `#f_vscode_extension` Slack channel for details.
+1. Anounce the pre-release rollback is about to be published in `#f_vscode_extension`
+1. Open a main branch pipeline on the commit you'be just merged
+1. Locate `publish-release::manual` job and start it.
+1. Once it's done, anounce the publishing was succesful in `#f_vscode_extension`
 
-1. Update `CHANGELOG.md` (you'll create an entry like [this one](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/blob/main/CHANGELOG.md#3682-2023-07-13))
-
-   1. Make sure you still have the rollback tag checked out `git checkout v3.65.1`
-   1. Copy the empty version header from the `CHANGELOG.md`
-
-      ```markdown
-      ## [3.65.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v3.64.0...v3.65.1) (2023-07-13)
-      ```
-
-   1. Checkout `main`: `git checkout main`
-   1. Add the empty header to the `CHANGELOG.md` and add a line about this being a rollback release. Your result should look similar to:
-
-      ```markdown
-      ## [3.65.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v3.64.0...v3.65.1) (2023-07-13)
-
-      This is a rollback release because `3.65.0` broke > **add the reason here** <. This version is identical to `3.64.0`.
-      ```
-
-   1. Commit `git add . && git ci -m "chore: update changelog with rollback release"`
-   1. Push `git push`
-
-1. You are done.
-
-This new tag and commit are detached from `main` branch and are not to be merged to `main`. The side effect is that when you make the next release from `main`, you need to **manually specify the version** (`npm version 3.65.2`), otherwise `npm version patch` results in the already-released `3.65.1`.
+## Publish pre-release manually
 
 ### Perform pre-release
 
