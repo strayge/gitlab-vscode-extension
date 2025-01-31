@@ -101,6 +101,10 @@ export class LanguageClientWrapper {
       }),
     );
 
+    this.#client.onNotification('$/gitlab/openFile', ({ filePath }) =>
+      vscode.commands.executeCommand('vscode.open', vscode.Uri.file(filePath)),
+    );
+
     this.#client.onRequest(AiContextEditorRequests.GIT_DIFF, (params: GitDiffRequest) => {
       log.debug(`Received git diff request: ${JSON.stringify(params)}`);
       return this.#handleGitDiffRequest(params);
