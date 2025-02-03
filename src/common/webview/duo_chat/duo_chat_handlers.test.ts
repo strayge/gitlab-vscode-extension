@@ -2,12 +2,7 @@ import * as vscode from 'vscode';
 import { DUO_CHAT_WEBVIEW_ID } from '../../constants';
 import { WebviewMessageRegistry } from '../message_handlers/webview_message_registry';
 import { createFakePartial } from '../../test_utils/create_fake_partial';
-import {
-  registerDuoChatHandlers,
-  showUserMessage,
-  MessageType,
-  insertCodeSnippet,
-} from './duo_chat_handlers';
+import { registerDuoChatHandlers, showUserMessage, MessageType } from './duo_chat_handlers';
 
 jest.mock('../setup_webviews');
 
@@ -53,6 +48,14 @@ describe('registerDuoChatHandlers', () => {
     );
   });
 
+  it('should register a handler for `copyCodeSnippet` notification', () => {
+    expect(mockRegistry.onNotification).toHaveBeenCalledWith(
+      DUO_CHAT_WEBVIEW_ID,
+      'copyCodeSnippet',
+      expect.any(Function),
+    );
+  });
+
   it('should register a handler for `showMessage` notification', () => {
     expect(mockRegistry.onNotification).toHaveBeenCalledWith(
       DUO_CHAT_WEBVIEW_ID,
@@ -86,42 +89,5 @@ describe('registerDuoChatHandlers', () => {
         expect(spy).toHaveBeenCalledWith(message);
       },
     );
-  });
-});
-
-describe('insertCodeSnippet', () => {
-  const mockEditor = createFakePartial<vscode.TextEditor>({
-    insertSnippet: jest.fn(),
-  });
-
-  it('should show a warning message when there is no active editor', async () => {
-    vscode.window.activeTextEditor = undefined;
-
-    const snippet = 'console.log($1);';
-    await insertCodeSnippet({ snippet });
-
-    expect(vscode.window.showWarningMessage).toHaveBeenCalledWith(
-      "There's no active editor to insert the snippet into.",
-    );
-    expect(mockEditor.insertSnippet).not.toHaveBeenCalled();
-  });
-
-  it('should insert the snippet into the active editor', async () => {
-    vscode.window.activeTextEditor = mockEditor;
-
-    const snippet = 'console.log($1);';
-    await insertCodeSnippet({ snippet });
-
-    expect(vscode.window.showWarningMessage).not.toHaveBeenCalled();
-    expect(mockEditor.insertSnippet).toHaveBeenCalledWith(new vscode.SnippetString(snippet));
-  });
-
-  it('should not insert the snippet if no snippet is provided', async () => {
-    vscode.window.activeTextEditor = mockEditor;
-
-    await insertCodeSnippet({});
-
-    expect(vscode.window.showWarningMessage).not.toHaveBeenCalled();
-    expect(mockEditor.insertSnippet).not.toHaveBeenCalled();
   });
 });
