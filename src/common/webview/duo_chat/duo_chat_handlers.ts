@@ -4,18 +4,25 @@ import { DUO_CHAT_WEBVIEW_ID } from '../../constants';
 import { getActiveFileContext } from '../../chat/gitlab_chat_file_context';
 import { WebviewMessageRegistry } from '../message_handlers/webview_message_registry';
 import { insertCodeSnippet as insertCodeSnippetFn } from '../../chat/insert_code_snippet';
+import { copyCodeSnippet as copyCodeSnippetFn } from '../../chat/copy_code_snippet';
 
-interface InsertSnippetParams {
+interface SnippetActionParams {
   snippet: string;
 }
 
-export const insertCodeSnippet = async (params: InsertSnippetParams | unknown) => {
-  const { snippet } = params as InsertSnippetParams;
+export const insertCodeSnippet = async (params: SnippetActionParams | unknown) => {
+  const { snippet } = params as SnippetActionParams;
   if (snippet) {
     await insertCodeSnippetFn(snippet);
   }
 };
 
+export const copyCodeSnippet = async (params: SnippetActionParams | unknown) => {
+  const { snippet } = params as SnippetActionParams;
+  if (snippet) {
+    await copyCodeSnippetFn(snippet);
+  }
+};
 export type MessageType = 'error' | 'warning' | 'info';
 
 interface UserMessageParams {
@@ -45,5 +52,6 @@ export const registerDuoChatHandlers = (registry: WebviewMessageRegistry) => {
   registry.onRequest(DUO_CHAT_WEBVIEW_ID, 'getCurrentFileContext', getActiveFileContext);
 
   registry.onNotification(DUO_CHAT_WEBVIEW_ID, 'insertCodeSnippet', insertCodeSnippet);
+  registry.onNotification(DUO_CHAT_WEBVIEW_ID, 'copyCodeSnippet', copyCodeSnippet);
   registry.onNotification(DUO_CHAT_WEBVIEW_ID, 'showMessage', showUserMessage);
 };
