@@ -1,3 +1,17 @@
+# [5.37.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.36.0...v5.37.0) (2025-02-03)
+
+
+### Bug Fixes
+
+* editing MR comments doesn't duplicate them ([ae3631f](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/ae3631fd5a1028a80cb28b3e84f4e674e807da38))
+
+
+### Features
+
+* Handle opening of files for LSP events ([b247534](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/b247534aedeebef9b7998561494d88073ceb0956))
+
+
+
 # [5.36.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.35.3...v5.36.0) (2025-01-29)
 
 
