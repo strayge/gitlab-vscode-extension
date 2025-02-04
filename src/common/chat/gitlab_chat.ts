@@ -29,6 +29,8 @@ import { COMMAND_REFACTOR_CODE, refactorCode } from './commands/refactor_code';
 import { isDuoChatAvailable } from './utils/chat_availability_utils';
 import { AIContextManager } from './ai_context_manager';
 import { ChatStateManager } from './chat_state_manager';
+import { closeGitLabChat, COMMAND_CLOSE_GITLAB_CHAT } from './commands/close_gitlab_chat';
+import { COMMAND_FOCUS_GITLAB_CHAT, focusGitLabChat } from './commands/focus_gitlab_chat';
 
 let quickChat: QuickChat | undefined;
 let chatActive = false;
@@ -122,5 +124,11 @@ export const activateChat = async (
       COMMAND_INSERT_CODE_SNIPPET_FROM_QUICK_CHAT,
       insertQuickChatSnippetCommand,
     ),
+    vscode.commands.registerCommand(COMMAND_CLOSE_GITLAB_CHAT, async () => {
+      await closeGitLabChat(controller);
+    }),
+    vscode.commands.registerCommand(COMMAND_FOCUS_GITLAB_CHAT, async () => {
+      await focusGitLabChat(controller);
+    }),
   );
 };

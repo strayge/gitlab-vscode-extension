@@ -53,7 +53,9 @@ describe('activateChat', () => {
       .mockReturnValueOnce('command5')
       .mockReturnValueOnce('command6')
       .mockReturnValueOnce('command7')
-      .mockReturnValueOnce('command8');
+      .mockReturnValueOnce('command8')
+      .mockReturnValueOnce('command9')
+      .mockReturnValueOnce('command10');
 
     jest
       .mocked(getLocalFeatureFlagService)
@@ -83,7 +85,6 @@ describe('activateChat', () => {
       'gl.openChat',
       expect.any(Function),
     );
-
     expect(vscode.commands.registerCommand).toHaveBeenNthCalledWith(
       2,
       'gl.explainSelectedCode',
@@ -119,6 +120,17 @@ describe('activateChat', () => {
       'gl.insertCodeSnippetFromQuickChat',
       insertQuickChatSnippetCommand,
     );
+    expect(vscode.commands.registerCommand).toHaveBeenNthCalledWith(
+      9,
+      'gl.closeChat',
+      expect.any(Function),
+    );
+
+    expect(vscode.commands.registerCommand).toHaveBeenNthCalledWith(
+      10,
+      'gl.focusChat',
+      expect.any(Function),
+    );
     expect(context.subscriptions[2]).toEqual('command1');
     expect(context.subscriptions[3]).toEqual('command2');
     expect(context.subscriptions[4]).toEqual('command3');
@@ -127,6 +139,8 @@ describe('activateChat', () => {
     expect(context.subscriptions[7]).toEqual('command6');
     expect(context.subscriptions[8]).toEqual('command7');
     expect(context.subscriptions[9]).toEqual('command8');
+    expect(context.subscriptions[10]).toEqual('command9');
+    expect(context.subscriptions[11]).toEqual('command10');
   });
 
   describe('Chat state', () => {

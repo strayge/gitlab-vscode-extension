@@ -76,6 +76,10 @@ export class GitLabChatController implements vscode.WebviewViewProvider {
         await this.#view.cancelPrompt(this.#canceledPromptRequestIds);
         break;
       }
+      case 'isChatFocused': {
+        await this.#view.setChatFocused(message.isChatFocused);
+        break;
+      }
       case 'trackFeedback': {
         if (message.data) {
           const gitlabEnvironment = await this.#manager.getGitLabEnvironment();
@@ -120,8 +124,16 @@ export class GitLabChatController implements vscode.WebviewViewProvider {
     }
   }
 
-  async showChat() {
+  async openChat() {
     await this.#view.show();
+  }
+
+  async closeChat() {
+    await this.#view.hide();
+  }
+
+  async focusChat() {
+    await this.#view.focusChat();
   }
 
   async processNewUserRecord(record: GitLabChatRecord) {

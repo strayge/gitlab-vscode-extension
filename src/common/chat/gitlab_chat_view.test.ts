@@ -95,6 +95,46 @@ describe('GitLabChatView', () => {
     });
   });
 
+  describe('hide', () => {
+    it('hides the chatview', async () => {
+      webview = {
+        ...webview,
+        visible: true,
+      };
+      await view.resolveWebviewView(webview);
+
+      await view.hide();
+
+      expect(vscode.commands.executeCommand).toHaveBeenCalledWith('workbench.action.closeSidebar');
+    });
+  });
+
+  describe('focusChat', () => {
+    it('focuses the prompt', async () => {
+      await view.resolveWebviewView(webview);
+
+      await view.focusChat();
+
+      expect(webview.webview.postMessage).toHaveBeenCalledWith({
+        eventType: 'focusChat',
+      });
+    });
+  });
+
+  describe('setChatFocused', () => {
+    it('set context "gitlab:chatFocused', async () => {
+      await view.resolveWebviewView(webview);
+      const isChatFocused = true;
+      await view.setChatFocused(isChatFocused);
+
+      expect(vscode.commands.executeCommand).toHaveBeenCalledWith(
+        'setContext',
+        'gitlab:chatFocused',
+        isChatFocused,
+      );
+    });
+  });
+
   describe('set error screen content', () => {
     it('throws error when chat view is not initialized', () => {
       expect(() => view.setErrorScreenContent('error message')).toThrow(

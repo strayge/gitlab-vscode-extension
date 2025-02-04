@@ -68,9 +68,13 @@ export default {
     // "View: Toggle GitLab Duo Chat", and "View: Focus into Secondary Sidebar" (or whichever sidebar is configured to contain Duo chat)
     // our custom "focusChat" event is not fired. So we also need to manually listen to the panel window itself gaining focus.
     window.addEventListener('focus', this.focusChat);
+    this.$refs.duoChat?.$refs?.prompt?.$el?.addEventListener('focus', this.checkPromptFocus);
+    this.$refs.duoChat?.$refs?.prompt?.$el?.addEventListener('blur', this.checkPromptFocus);
   },
   beforeDestroy() {
     window.removeEventListener('focus', this.focusChat);
+    this.$refs.duoChat?.$refs?.prompt?.$el?.removeEventListener('focus', this.checkPromptFocus);
+    this.$refs.duoChat?.$refs?.prompt?.$el?.removeEventListener('blur', this.checkPromptFocus);
   },
   watch: {
     promptDraft(newVal) {
@@ -241,6 +245,13 @@ export default {
         eventType: 'contextItemGetContent',
         item: contextItem,
         messageId,
+      });
+    },
+    checkPromptFocus() {
+      const isFocused = this.$refs.duoChat?.$refs?.prompt?.$el === document.activeElement;
+      window.vsCodeApi.postMessage({
+        eventType: 'isChatFocused',
+        isChatFocused: isFocused,
       });
     },
   },

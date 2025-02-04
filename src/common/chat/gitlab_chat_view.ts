@@ -118,6 +118,11 @@ interface ContextItemGetContent {
   messageId?: string;
 }
 
+interface IsChatFocusedMessage {
+  eventType: 'isChatFocused';
+  isChatFocused: boolean;
+}
+
 interface WebViewInitialStateInterface {
   slashCommands: GitlabChatSlashCommand[];
 }
@@ -131,7 +136,8 @@ export type ViewEmittedMessage =
   | ContextItemSearchQueryMessage
   | ContextItemAddedMessage
   | ContextItemRemovedMessage
-  | ContextItemGetContent;
+  | ContextItemGetContent
+  | IsChatFocusedMessage;
 
 export class GitLabChatView {
   #context: vscode.ExtensionContext;
@@ -196,11 +202,22 @@ export class GitLabChatView {
     }
 
     if (this.#chatView.visible) {
-      await this.#sendChatViewCommand({ eventType: 'focusChat' });
+      await this.focusChat();
     } else {
       this.#chatView.show();
       await waitForWebview(this.#chatView.webview);
     }
+  }
+
+  async hide() {
+    if (this.#chatView?.visible) {
+      await vscode.commands.executeCommand('workbench.action.closeSidebar');
+    }
+  }
+
+  // send message to webview to focus on the chat prompt
+  async focusChat() {
+    await this.#sendChatViewCommand({ eventType: 'focusChat' });
   }
 
   async clearChat() {
@@ -263,5 +280,10 @@ export class GitLabChatView {
     }
 
     await this.#chatView.webview.postMessage(message);
+  }
+
+  // set vscode context whether the chat is focused or not
+  async setChatFocused(isFocused: boolean) {
+    await vscode.commands.executeCommand('setContext', 'gitlab:chatFocused', isFocused);
   }
 }
