@@ -293,16 +293,13 @@ export const activate = async (context: vscode.ExtensionContext) => {
   const dependencyContainer = createDependencyContainer();
   const extensionStateService = new DefaultExtensionStateService();
   const diagnosticsService = new DefaultDiagnosticsService(extensionStateService);
+
   issuableController.init(context);
   await accountService.init(context).catch(e => {
     handleError(e);
     throw e;
   });
-  extensionStateService.addStateProvider(
-    VersionDetailsStateKey,
-    new VersionStateProvider(context.extension.packageJSON.version),
-  );
-  diagnosticsService.addRenderer(new VersionDiagnosticsRenderer());
+
   initWorkspaceAccountManager(context, accountService);
   context.subscriptions.push(new TokenRefreshService(accountService, tokenExchangeService));
   const projectRepository = new GitLabProjectRepositoryImpl(
@@ -391,6 +388,12 @@ export const activate = async (context: vscode.ExtensionContext) => {
     await codeSuggestions.init();
     context.subscriptions.push(codeSuggestions);
   }
+
+  extensionStateService.addStateProvider(
+    VersionDetailsStateKey,
+    new VersionStateProvider(context.extension.packageJSON.version, languageServerManager),
+  );
+  diagnosticsService.addRenderer(new VersionDiagnosticsRenderer());
 
   registerCommands(context, languageServerManager, getWorkspaceAccountManager());
 

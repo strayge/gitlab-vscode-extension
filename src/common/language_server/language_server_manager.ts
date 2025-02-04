@@ -42,13 +42,14 @@ import { WebviewMessageRegistry } from '../webview';
 import { WebviewManager } from '../webview/webview_manager';
 import { getSecurityScannerConfiguration } from '../utils/extension_configuration';
 import { onDidSaveActiveTextDocument } from '../utils/vscode_event';
+import { VersionProvider } from '../state/version_state_provider';
 import { LanguageClientFactory } from './client_factory';
 import { getClientContext } from './get_client_context';
 import { LanguageClientMiddleware } from './language_client_middleware';
 import { LanguageClientWrapper } from './language_client_wrapper';
 import { FeatureStateManager } from './feature_state_manager';
 
-export class LanguageServerManager implements WebviewManager {
+export class LanguageServerManager implements WebviewManager, VersionProvider {
   #client: BaseLanguageClient | undefined;
 
   #wrapper: LanguageClientWrapper | undefined;
@@ -65,6 +66,8 @@ export class LanguageServerManager implements WebviewManager {
 
   #subscriptions: vscode.Disposable[] = [];
 
+  #versionChangeEmitter = new vscode.EventEmitter<{ version: string | undefined }>();
+
   constructor(
     context: vscode.ExtensionContext,
     clientFactory: LanguageClientFactory,
@@ -78,6 +81,8 @@ export class LanguageServerManager implements WebviewManager {
     this.#webviewMessageRegistry = webviewMessageRegistry;
     this.#featureStateManager = featureStateManager;
   }
+
+  onChange = this.#versionChangeEmitter.event;
 
   async startLanguageServer() {
     if (this.#client) {
@@ -191,6 +196,9 @@ export class LanguageServerManager implements WebviewManager {
     ];
     this.#context.subscriptions.push(...subscriptions);
     this.#subscriptions = subscriptions;
+    this.#versionChangeEmitter.fire({
+      version: this.version,
+    });
   }
 
   getWebviewInfos(): Promise<WebviewInfo[]> {
@@ -257,5 +265,9 @@ export class LanguageServerManager implements WebviewManager {
     }
     await this.#client.sendNotification(method, param);
     return true;
+  }
+
+  get version(): string {
+    return this.#client?.initializeResult?.serverInfo?.version ?? 'Not Available';
   }
 }

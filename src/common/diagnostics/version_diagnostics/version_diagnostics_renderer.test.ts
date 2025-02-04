@@ -12,13 +12,14 @@ describe('VersionDiagnosticsRenderer', () => {
       vscodeAppName: 'Test App',
       vscodeVersion: '1.2.3',
       extensionVersion: '1.2.3',
+      languageServerVersion: '1.2.3',
     };
     mockVersionTitle = 'Versions';
   });
 
   it('formats versions section information correctly', () => {
     const result = mockVersionDiagnosticsRenderer.render([mockVersionDetails]);
-    const expectedContent = `- IDE: ${mockVersionDetails.vscodeAppName} (${mockVersionDetails.vscodeVersion})\n- Extension: GitLab Workflow (${mockVersionDetails.extensionVersion})`;
+    const expectedContent = `- IDE: ${mockVersionDetails.vscodeAppName} (${mockVersionDetails.vscodeVersion})\n- Extension: GitLab Workflow version (${mockVersionDetails.extensionVersion})\n- Language Server version: ${mockVersionDetails.languageServerVersion}`;
 
     expect(result[0].title).toBe(mockVersionTitle);
     expect(result[0].content).toBe(expectedContent);

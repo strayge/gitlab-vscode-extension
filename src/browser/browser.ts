@@ -46,12 +46,6 @@ export const activate = async (context: vscode.ExtensionContext) => {
   const extensionStateService = new DefaultExtensionStateService();
   const diagnosticsService = new DefaultDiagnosticsService(extensionStateService);
 
-  extensionStateService.addStateProvider(
-    VersionDetailsStateKey,
-    new VersionStateProvider(context.extension.packageJSON.version),
-  );
-  diagnosticsService.addRenderer(new VersionDiagnosticsRenderer());
-
   await activateCommon(
     context,
     dependencyContainer,
@@ -61,23 +55,31 @@ export const activate = async (context: vscode.ExtensionContext) => {
     featureStateManager,
   );
 
+  let languageServerManager: LanguageServerManager | undefined;
+
   if (getLocalFeatureFlagService().isEnabled(FeatureFlag.LanguageServerWebIDE)) {
     const webviewMessageRegistry = new WebviewMessageRegistry();
     featureStateManager = new FeatureStateManager();
-    const manager = new LanguageServerManager(
+    languageServerManager = new LanguageServerManager(
       context,
       browserLanguageClientFactory,
       dependencyContainer,
       webviewMessageRegistry,
       featureStateManager,
     );
-    await manager.startLanguageServer();
-    context.subscriptions.push(await setupWebviews(manager, webviewMessageRegistry));
+    await languageServerManager.startLanguageServer();
+    context.subscriptions.push(await setupWebviews(languageServerManager, webviewMessageRegistry));
   } else {
     const codeSuggestions = new CodeSuggestions(context, dependencyContainer.gitLabPlatformManager);
     await codeSuggestions.init();
     context.subscriptions.push(codeSuggestions);
   }
+
+  extensionStateService.addStateProvider(
+    VersionDetailsStateKey,
+    new VersionStateProvider(context.extension.packageJSON.version, languageServerManager),
+  );
+  diagnosticsService.addRenderer(new VersionDiagnosticsRenderer());
 
   await activateCommon(
     context,
