@@ -6,13 +6,13 @@ describe('openGitLabChat', () => {
 
   beforeEach(() => {
     controller = {
-      showChat: jest.fn(),
+      openChat: jest.fn(),
     } as unknown as Partial<GitLabChatController> as GitLabChatController;
   });
 
   it('shows the view when command is executed', async () => {
     await openGitLabChat(controller);
 
-    expect(controller.showChat).toHaveBeenCalled();
+    expect(controller.openChat).toHaveBeenCalled();
   });
 });

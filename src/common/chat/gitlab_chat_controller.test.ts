@@ -43,6 +43,7 @@ const viewMock = createFakePartial<GitLabChatView>({
   setContextItemCategories: jest.fn(),
   setCurrentContextItems: jest.fn(),
   setContextItemSearchResults: jest.fn(),
+  setChatFocused: jest.fn(),
 });
 
 jest.mock('./gitlab_chat_view', () => ({
@@ -770,6 +771,17 @@ describe('GitLabChatController', () => {
             }),
           );
         });
+      });
+    });
+    describe('isChatFocused', () => {
+      it('should call setChatFocused', async () => {
+        const isChatFocused = true;
+        await controller.viewMessageHandler({
+          eventType: 'isChatFocused',
+          isChatFocused,
+        });
+
+        expect(viewMock.setChatFocused).toHaveBeenCalledWith(isChatFocused);
       });
     });
   });
