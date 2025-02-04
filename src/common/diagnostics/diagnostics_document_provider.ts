@@ -16,6 +16,8 @@ export class DiagnosticsDocumentProvider implements vscode.TextDocumentContentPr
     this.#service.onChange(() => this.#eventEmitter.fire(DIAGNOSTICS_URI));
   }
 
+  // Note: The reason this is checked is to ensure that the file tab is correctly labeled
+  // and that a .md file is used to render markdown properly.
   #validateURI(uri: vscode.Uri): void {
     if (uri.toString() !== DIAGNOSTICS_URI.toString()) {
       // Note: Diagnostics can still return without a URI match, but the text

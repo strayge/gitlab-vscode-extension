@@ -50,6 +50,7 @@ describe('LanguageServerManager', () => {
   let webviewMessageRegistry: WebviewMessageRegistry;
   const triggerActiveTextEditorChange = createActiveTextEditorChangeTrigger();
   let featureStateManager: FeatureStateManager;
+  let uninitializedLanguageServerManager: LanguageServerManager;
 
   beforeEach(async () => {
     triggerConfigChange = createConfigurationChangeTrigger();
@@ -76,6 +77,11 @@ describe('LanguageServerManager', () => {
       sendRequest: jest.fn(),
       onRequest: jest.fn(),
       onNotification: jest.fn(),
+      initializeResult: {
+        serverInfo: {
+          version: '1.2.3',
+        },
+      },
     });
 
     languageClientFactory = createFakePartial<LanguageClientFactory>({
@@ -105,6 +111,7 @@ describe('LanguageServerManager', () => {
     jest.mocked(CodeSuggestionsStateManager).mockReturnValue(stateManager);
 
     featureStateManager = createFakePartial<FeatureStateManager>({});
+
     webviewMessageRegistry = createFakePartial<WebviewMessageRegistry>({});
     languageServerManager = new LanguageServerManager(
       context,
@@ -280,9 +287,7 @@ describe('LanguageServerManager', () => {
   });
 
   describe('sendRequest and sendNotification with uninitialized client', () => {
-    let uninitializedLanguageServerManager: LanguageServerManager;
-
-    beforeEach(() => {
+    beforeEach(async () => {
       uninitializedLanguageServerManager = new LanguageServerManager(
         context,
         languageClientFactory,
@@ -332,6 +337,24 @@ describe('LanguageServerManager', () => {
 
       expect(client.sendNotification).toHaveBeenCalledWith('testNotification', { param: 'value' });
       expect(result).toBe(true);
+    });
+  });
+
+  describe('version handling', () => {
+    it('returns "Not Available" when client is not initialized', () => {
+      expect(uninitializedLanguageServerManager.version).toBe('Not Available');
+    });
+
+    it('returns correct version when client is initialized', async () => {
+      const versionChangeHandler = jest.fn();
+      languageServerManager.onChange(versionChangeHandler);
+
+      await languageServerManager.restartLanguageServer();
+
+      expect(versionChangeHandler).toHaveBeenCalledWith({
+        version: '1.2.3',
+      });
+      expect(languageServerManager.version).toBe('1.2.3');
     });
   });
 });

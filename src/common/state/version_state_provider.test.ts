@@ -1,11 +1,17 @@
+import { LanguageServerManager } from '../language_server/language_server_manager';
+import { createFakePartial } from '../test_utils/create_fake_partial';
 import { VersionStateProvider, VersionDetails } from './version_state_provider';
 
 describe('VersionStateProvider', () => {
   const workflowVersion = '3.4.5';
   let versionStateProvider: VersionStateProvider;
+  const lsVersionProvider = createFakePartial<LanguageServerManager>({
+    onChange: jest.fn(),
+    version: '3.3.3',
+  });
 
   beforeEach(() => {
-    versionStateProvider = new VersionStateProvider(workflowVersion);
+    versionStateProvider = new VersionStateProvider(workflowVersion, lsVersionProvider);
   });
 
   it('should construct the correct versionStateProvider', () => {
@@ -13,6 +19,7 @@ describe('VersionStateProvider', () => {
       vscodeAppName: 'test-app-name',
       vscodeVersion: 'vscode-test-version-0.0',
       extensionVersion: workflowVersion,
+      languageServerVersion: lsVersionProvider.version,
     };
 
     expect(versionStateProvider.state).toEqual(expectedState);
