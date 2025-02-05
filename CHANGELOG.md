@@ -1,3 +1,13 @@
+# [5.38.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.37.0...v5.38.0) (2025-02-05)
+
+
+### Features
+
+* close duo chat with hotkey ([2244e26](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/2244e264222990e15b126f1826a0e20d5890cf81))
+* **DuoChat:** Add Language Server version to Diagnostics ([8d7126f](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/8d7126f3e6775d4f698f94e4fb6b3f85c42be6ba))
+
+
+
 # [5.37.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.36.0...v5.37.0) (2025-02-03)
 
 
