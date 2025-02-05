@@ -341,8 +341,8 @@ describe('LanguageServerManager', () => {
   });
 
   describe('version handling', () => {
-    it('returns "Not Available" when client is not initialized', () => {
-      expect(uninitializedLanguageServerManager.version).toBe('Not Available');
+    it('returns undefined when client is not initialized', () => {
+      expect(uninitializedLanguageServerManager.version).toBe(undefined);
     });
 
     it('returns correct version when client is initialized', async () => {

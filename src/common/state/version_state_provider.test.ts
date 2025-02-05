@@ -24,4 +24,15 @@ describe('VersionStateProvider', () => {
 
     expect(versionStateProvider.state).toEqual(expectedState);
   });
+
+  it('constructs the VersionStateProvider when languageServerVersion is undefined', () => {
+    versionStateProvider = new VersionStateProvider(workflowVersion, undefined);
+    const expectedState: VersionDetails = {
+      vscodeAppName: 'test-app-name',
+      vscodeVersion: 'vscode-test-version-0.0',
+      extensionVersion: workflowVersion,
+      languageServerVersion: undefined,
+    };
+    expect(versionStateProvider.state).toEqual(expectedState);
+  });
 });

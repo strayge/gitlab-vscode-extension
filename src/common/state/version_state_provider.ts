@@ -2,7 +2,7 @@ import * as vscode from 'vscode';
 import { ExtensionStateProvider, StateKey } from './extension_state_service';
 
 export interface VersionProvider {
-  version: string;
+  version: string | undefined;
   onChange: vscode.Event<{ version: string | undefined }>;
 }
 export interface VersionDetails {
@@ -26,7 +26,7 @@ export class VersionStateProvider implements ExtensionStateProvider<VersionDetai
       vscodeAppName: vscode.env.appName,
       vscodeVersion: vscode.version,
       extensionVersion: workflowVersion,
-      languageServerVersion: lsVersionProvider?.version ?? 'Not Available',
+      languageServerVersion: lsVersionProvider?.version,
     };
 
     lsVersionProvider?.onChange(({ version }) => {
