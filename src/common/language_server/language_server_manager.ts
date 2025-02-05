@@ -267,7 +267,7 @@ export class LanguageServerManager implements WebviewManager, VersionProvider {
     return true;
   }
 
-  get version(): string {
-    return this.#client?.initializeResult?.serverInfo?.version ?? 'Not Available';
+  get version(): string | undefined {
+    return this.#client?.initializeResult?.serverInfo?.version;
   }
 }
