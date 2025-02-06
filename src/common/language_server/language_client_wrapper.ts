@@ -1,3 +1,4 @@
+import path from 'path';
 import vscode from 'vscode';
 import {
   CODE_SUGGESTIONS_CATEGORY,
@@ -101,9 +102,11 @@ export class LanguageClientWrapper {
       }),
     );
 
-    this.#client.onNotification('$/gitlab/openFile', ({ filePath }) =>
-      vscode.commands.executeCommand('vscode.open', vscode.Uri.file(filePath)),
-    );
+    this.#client.onNotification('$/gitlab/openFile', ({ filePath }) => {
+      const joinedPath = path.join(vscode.workspace.rootPath || '', filePath);
+
+      return vscode.commands.executeCommand('vscode.open', vscode.Uri.file(joinedPath));
+    });
 
     this.#client.onRequest(AiContextEditorRequests.GIT_DIFF, (params: GitDiffRequest) => {
       log.debug(`Received git diff request: ${JSON.stringify(params)}`);
