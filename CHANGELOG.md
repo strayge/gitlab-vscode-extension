@@ -1,3 +1,13 @@
+# [5.39.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.38.0...v5.39.0) (2025-02-07)
+
+
+### Features
+
+* Add workspace rootUrl as the base of opening file ([d277229](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/d277229bf3b0240c46ac4ef756b4a12aa8856cbe))
+* show all accounts in VS Code accounts view ([6591716](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/65917164272f3fd09e4da76a6167d7d6d9488183))
+
+
+
 # [5.38.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.37.0...v5.38.0) (2025-02-05)
 
 
