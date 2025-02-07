@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import { log } from '../../log';
-import { isBoolean, isString, isArrayOfString, isRecordOfStringBoolean } from '../type_predicates';
+import { isBoolean, isArrayOfString, isRecordOfStringBoolean } from '../type_predicates';
 
 const OLD_CONFIG_NAMESPACE = 'gitlab.aiAssistedCodeSuggestions';
 const NEW_CONFIG_NAMESPACE = 'gitlab.duoCodeSuggestions';
@@ -8,7 +8,6 @@ const NEW_CONFIG_NAMESPACE = 'gitlab.duoCodeSuggestions';
 const configMigrationMap = {
   openTabsContext: isBoolean,
   enabled: isBoolean,
-  preferredAccount: isString,
   enabledSupportedLanguages: isRecordOfStringBoolean,
   additionalLanguages: isArrayOfString,
 };

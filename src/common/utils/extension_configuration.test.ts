@@ -56,13 +56,12 @@ describe('utils/extension_configuration', () => {
     });
 
     it.each`
-      config                                          | mockInspect                  | expectedUpdate
-      ${{ enabled: true }}                            | ${undefined}                 | ${[['enabled', true, vscode.ConfigurationTarget.Global]]}
-      ${{ enabled: false }}                           | ${{ workspaceValue: false }} | ${[['enabled', false, vscode.ConfigurationTarget.Workspace]]}
-      ${{ enabled: true, preferredAccount: 'lorem' }} | ${{ workspaceValue: false }} | ${[['enabled', true, vscode.ConfigurationTarget.Workspace], ['preferredAccount', 'lorem', vscode.ConfigurationTarget.Workspace]]}
-      ${{ additionalLanguages: ['foo'] }}             | ${undefined}                 | ${[['additionalLanguages', ['foo'], vscode.ConfigurationTarget.Global]]}
-      ${{ enabledSupportedLanguages: { c: false } }}  | ${undefined}                 | ${[['enabledSupportedLanguages', { c: false }, vscode.ConfigurationTarget.Global]]}
-      ${{ enabledSupportedLanguages: undefined }}     | ${undefined}                 | ${[['enabledSupportedLanguages', undefined, vscode.ConfigurationTarget.Global]]}
+      config                                         | mockInspect                  | expectedUpdate
+      ${{ enabled: true }}                           | ${undefined}                 | ${[['enabled', true, vscode.ConfigurationTarget.Global]]}
+      ${{ enabled: false }}                          | ${{ workspaceValue: false }} | ${[['enabled', false, vscode.ConfigurationTarget.Workspace]]}
+      ${{ additionalLanguages: ['foo'] }}            | ${undefined}                 | ${[['additionalLanguages', ['foo'], vscode.ConfigurationTarget.Global]]}
+      ${{ enabledSupportedLanguages: { c: false } }} | ${undefined}                 | ${[['enabledSupportedLanguages', { c: false }, vscode.ConfigurationTarget.Global]]}
+      ${{ enabledSupportedLanguages: undefined }}    | ${undefined}                 | ${[['enabledSupportedLanguages', undefined, vscode.ConfigurationTarget.Global]]}
     `(
       'with config=$config and inspect=$mockInspect, should update',
       async ({ config, mockInspect, expectedUpdate }) => {
@@ -82,7 +81,6 @@ describe('utils/extension_configuration', () => {
         jest.mocked(vscode.workspace.getConfiguration).mockReturnValueOnce(
           createFakeWorkspaceConfiguration({
             enabled: true,
-            preferredAccount: 'a_user',
             suggestionsCache: undefined,
             additionalLanguages: ['foo'],
             enabledSupportedLanguages: { c: true, python: false },
@@ -94,7 +92,6 @@ describe('utils/extension_configuration', () => {
       it('return the values', () => {
         expect(getDuoCodeSuggestionsConfiguration()).toEqual({
           enabled: true,
-          preferredAccount: 'a_user',
           suggestionsCache: undefined,
           additionalLanguages: ['foo'],
           enabledSupportedLanguages: { c: true, python: false },
@@ -108,7 +105,6 @@ describe('utils/extension_configuration', () => {
         jest.mocked(vscode.workspace.getConfiguration).mockReturnValueOnce(
           createFakeWorkspaceConfiguration({
             enabled: 'true',
-            preferredAccount: 42,
             suggestionsCache: undefined,
             additionalLanguages: 'foo,bar',
             enabledSupportedLanguages: { c: 'true', python: null },
@@ -120,7 +116,6 @@ describe('utils/extension_configuration', () => {
       it('returns sensible default values', () => {
         expect(getDuoCodeSuggestionsConfiguration()).toEqual({
           enabled: true,
-          preferredAccount: undefined,
           suggestionsCache: undefined,
           additionalLanguages: [],
           enabledSupportedLanguages: {},

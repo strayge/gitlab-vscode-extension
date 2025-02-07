@@ -4,10 +4,6 @@ import { USER_COMMANDS } from '../command_names';
 import { Account } from '../../common/platform/gitlab_account';
 import { createTokenAccount } from '../test_utils/entities';
 import {
-  AllFeatureFlags,
-  LocalFeatureFlagService,
-} from '../../common/feature_flags/local_feature_flag_service';
-import {
   WorkspaceAccountManager,
   WorkspaceAccountState,
   NO_ACCOUNTS,
@@ -28,19 +24,12 @@ const createFakeStatusBarItem = (): vscode.StatusBarItem =>
 describe('AccountStatusBarItem', () => {
   let statusBarItem: vscode.StatusBarItem;
   let workspaceAccountManager: WorkspaceAccountManager;
-  let featureFlagService: LocalFeatureFlagService;
-  let featureEventEmitter: vscode.EventEmitter<AllFeatureFlags>;
   let accountStatusBarItem: AccountStatusBarItem;
   let state: WorkspaceAccountState;
   let account: Account;
   let notifyStateChange: () => void;
 
   beforeEach(() => {
-    featureEventEmitter = new vscode.EventEmitter();
-    featureFlagService = createFakePartial<LocalFeatureFlagService>({
-      isEnabled: jest.fn().mockReturnValue(true),
-      onChange: featureEventEmitter.event,
-    });
     jest.mocked(vscode.window.createStatusBarItem).mockImplementation(() => {
       statusBarItem = createFakeStatusBarItem();
       return statusBarItem;
@@ -62,7 +51,7 @@ describe('AccountStatusBarItem', () => {
     });
 
     state = { type: NO_ACCOUNTS };
-    accountStatusBarItem = new AccountStatusBarItem(workspaceAccountManager, featureFlagService);
+    accountStatusBarItem = new AccountStatusBarItem(workspaceAccountManager);
   });
 
   afterEach(() => {
@@ -142,22 +131,6 @@ describe('AccountStatusBarItem', () => {
 
       expect(statusBarItem.text).toBe('$(gitlab-logo) test-u');
       expect(statusBarItem.tooltip).toBe('Active account: test-u (gitlab.test.com)');
-    });
-  });
-
-  describe('feature flag behavior', () => {
-    it('hides when feature flag is disabled', () => {
-      // Simulate configuration change
-      featureEventEmitter.fire(createFakePartial<AllFeatureFlags>({ singleAccount: false }));
-
-      expect(statusBarItem.hide).toHaveBeenCalled();
-    });
-
-    it('shows when feature flag is enabled', () => {
-      // Simulate configuration change
-      featureEventEmitter.fire(createFakePartial<AllFeatureFlags>({ singleAccount: true }));
-
-      expect(statusBarItem.show).toHaveBeenCalled();
     });
   });
 
