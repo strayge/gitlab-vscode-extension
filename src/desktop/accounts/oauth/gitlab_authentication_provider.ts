@@ -1,21 +1,23 @@
 import vscode from 'vscode';
+import { differenceBy } from 'lodash';
 import { accountService, AccountService } from '../account_service';
-import { OAuthAccount } from '../../../common/platform/gitlab_account';
-import { sort } from '../../utils/sort';
+import { Account } from '../../../common/platform/gitlab_account';
 
-const scopesString = (scopes: readonly string[]) => sort(scopes).join();
-
-const convertAccountToAuthenticationSession = (
-  account: OAuthAccount,
-): vscode.AuthenticationSession => ({
+const convertAccountToSession = (account: Account): vscode.AuthenticationSession => ({
   accessToken: account.token,
   id: account.id,
-  scopes: account.scopes,
+  scopes: ['api'],
   account: {
     id: account.id,
-    label: `${account.instanceUrl} (${account.username})`,
+    label: `${account.username} - ${account.instanceUrl}`,
   },
 });
+
+const makeDiff = (prev: Account[], next: Account[]) => {
+  const added = differenceBy(next, prev, a => a.id).map(convertAccountToSession);
+  const removed = differenceBy(prev, next, a => a.id).map(convertAccountToSession);
+  return { added, removed, changed: undefined };
+};
 
 export class GitLabAuthenticationProvider implements vscode.AuthenticationProvider {
   #eventEmitter =
@@ -23,24 +25,28 @@ export class GitLabAuthenticationProvider implements vscode.AuthenticationProvid
 
   #accountService: AccountService;
 
+  #prevAccounts: Account[];
+
   constructor(as = accountService) {
     this.#accountService = as;
+    this.#accountService.onDidChange(() => {
+      this.#eventEmitter.fire(makeDiff(this.#prevAccounts, this.#accountService.getAllAccounts()));
+      this.#prevAccounts = this.#accountService.getAllAccounts();
+    });
+    this.#prevAccounts = this.#accountService.getAllAccounts();
   }
 
   onDidChangeSessions = this.#eventEmitter.event;
 
   async getSessions(scopes?: readonly string[]): Promise<readonly vscode.AuthenticationSession[]> {
-    return this.#accountService
-      .getAllAccounts()
-      .filter((a): a is OAuthAccount => a.type === 'oauth')
-      .filter(a => !scopes || scopesString(a.scopes) === scopesString(scopes))
-      .map(convertAccountToAuthenticationSession);
+    if (scopes && !scopes.includes('api')) return [];
+    return this.#accountService.getAllAccounts().map(convertAccountToSession);
   }
 
   async createSession(/* scopes: readonly string[] */): Promise<vscode.AuthenticationSession> {
     // This would show to 3rd party extensions depending on our Auth provider.
     throw new Error(
-      'Creating `gitlab.com` sessions is no longer supported. It will be implemented again and better in https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/issues/1381',
+      'Creating `gitlab.com` sessions from other extensions is not supported. Please create an issue if you are a 3rd party extension author and you would like to reuse GitLab account from the GitLab extension.',
     );
   }
 
@@ -48,5 +54,3 @@ export class GitLabAuthenticationProvider implements vscode.AuthenticationProvid
     await this.#accountService.removeAccount(sessionId);
   }
 }
-
-export const gitlabAuthenticationProvider = new GitLabAuthenticationProvider();

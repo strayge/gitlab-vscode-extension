@@ -338,7 +338,7 @@ export const activate = async (context: vscode.ExtensionContext) => {
   vscode.window.registerFileDecorationProvider(changeTypeDecorationProvider);
   vscode.authentication.registerAuthenticationProvider(
     'gitlab',
-    'GitLab.com Authentication',
+    'GitLab',
     new GitLabAuthenticationProvider(),
   );
 
