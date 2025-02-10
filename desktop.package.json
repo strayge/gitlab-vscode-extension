@@ -324,6 +324,11 @@
         "category": "GitLab"
       },
       {
+        "command": "gl.duo-workflow.runSearch",
+        "title": "Run Duo Workflow - Search and Replace",
+        "category": "GitLab"
+      },
+      {
         "command": "gl.runSecurityScan",
         "title": "Run Remote Scan (SAST)",
         "category": "GitLab",
@@ -350,6 +355,10 @@
         {
           "command": "gl.duo-workflow.run",
           "when": "gitlab.featureFlags.duo_workflow"
+        },
+        {
+          "command": "gl.duo-workflow.runSearch",
+          "when": "gitlab.featureFlags.duo_workflow && gitlab.featureFlags.duoWorkflowSearch"
         },
         {
           "command": "gl.selectWorkspaceAccount",

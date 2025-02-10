@@ -26,7 +26,7 @@ import {
   VersionDiagnosticsRenderer,
 } from '../common/diagnostics/version_diagnostics/version_diagnostics_renderer';
 import { VersionStateProvider } from '../common/state/version_state_provider';
-import { runDuoWorkflowCommand } from './workflow/commands';
+import { runDuoWorkflowCommand, runDuoWorkflowSearchCommand } from './workflow/commands';
 import * as openers from './commands/openers';
 import * as tokenInput from './accounts/remove_account';
 import { accountService } from './accounts/account_service';
@@ -142,6 +142,7 @@ const registerCommands = (
   const authenticateCommand = new AuthenticateCommand(gitExtensionWrapper, accountService);
   const commands = {
     [USER_COMMANDS.RUN_DUO_WORKFLOW]: runDuoWorkflowCommand,
+    [USER_COMMANDS.RUN_DUO_WORKFLOW_SEARCH]: runDuoWorkflowSearchCommand,
     [USER_COMMANDS.SHOW_ISSUES_ASSIGNED_TO_ME]: runWithValidProject(openers.showIssues),
     [USER_COMMANDS.SHOW_MERGE_REQUESTS_ASSIGNED_TO_ME]: runWithValidProject(
       openers.showMergeRequests,
