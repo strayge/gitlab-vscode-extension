@@ -1,3 +1,12 @@
+# [5.40.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.39.0...v5.40.0) (2025-02-11)
+
+
+### Features
+
+* Add duo workflow search command ([4a366ec](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/4a366eccd04421990569dd4a1f7939240cf131c3))
+
+
+
 # [5.39.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.38.0...v5.39.0) (2025-02-07)
 
 
