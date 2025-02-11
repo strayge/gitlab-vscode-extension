@@ -41,7 +41,6 @@ import {
   handleWebviewRequest,
   WebviewMessageRegistry,
 } from '../webview';
-import { ifVersionGte } from '../utils/if_version_gte';
 import { FeatureStateManager } from './feature_state_manager';
 
 const createNotifyFn =
@@ -147,12 +146,6 @@ export class LanguageClientWrapper {
     const httpAgentConfiguration = getHttpAgentConfiguration();
     const codeSuggestionsConfiguration = getDuoCodeSuggestionsConfiguration();
     const securityScannerConfiguration = getSecurityScannerConfiguration();
-    const vsCodeVersionWorksWithStreaming = ifVersionGte(
-      vscode.version,
-      '1.97.0',
-      () => false,
-      () => true,
-    );
     const isEnabled = (flag: FeatureFlag) => getLocalFeatureFlagService().isEnabled(flag);
     const settings: ClientConfig = {
       baseUrl: platform.account.instanceUrl,
@@ -166,8 +159,7 @@ export class LanguageClientWrapper {
         [FeatureFlag.CodeSuggestionsClientDirectToGateway]: isEnabled(
           FeatureFlag.CodeSuggestionsClientDirectToGateway,
         ),
-        [FeatureFlag.StreamCodeGenerations]:
-          isEnabled(FeatureFlag.StreamCodeGenerations) && vsCodeVersionWorksWithStreaming,
+        [FeatureFlag.StreamCodeGenerations]: isEnabled(FeatureFlag.StreamCodeGenerations),
         [FeatureFlag.RemoteSecurityScans]: isEnabled(FeatureFlag.RemoteSecurityScans),
       },
       openTabsContext: codeSuggestionsConfiguration.openTabsContext,
