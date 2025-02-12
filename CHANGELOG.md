@@ -1,3 +1,12 @@
+## [5.40.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.40.0...v5.40.1) (2025-02-12)
+
+
+### Bug Fixes
+
+* streaming Duo Code Suggestion in VS Code 1.97.0 ([654cf7d](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/654cf7d18b747d6715a25646cd8381e054c53dbd))
+
+
+
 # [5.40.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.39.0...v5.40.0) (2025-02-11)
 
 
