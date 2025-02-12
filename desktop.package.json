@@ -319,6 +319,11 @@
         "category": "GitLab"
       },
       {
+        "command": "gl.webview.duo-workflow-panel.show",
+        "title": "GitLab Duo Workflow: Focus on View",
+        "category": "GitLab"
+      },
+      {
         "command": "gl.duo-workflow.run",
         "title": "Run Duo Workflow",
         "category": "GitLab"
@@ -350,11 +355,15 @@
       "commandPalette": [
         {
           "command": "gl.webview.duo-workflow.show",
-          "when": "gitlab.featureFlags.duo_workflow"
+          "when": "gitlab.featureFlags.duo_workflow && !gitlab.featureFlags.duoWorkflowPanel"
+        },
+        {
+          "command": "gl.webview.duo-workflow-panel.show",
+          "when": "gitlab.featureFlags.duoWorkflowPanel"
         },
         {
           "command": "gl.duo-workflow.run",
-          "when": "gitlab.featureFlags.duo_workflow"
+          "when": "gitlab.featureFlags.duo_workflow && !gitlab.featureFlags.duoWorkflowPanel"
         },
         {
           "command": "gl.duo-workflow.runSearch",

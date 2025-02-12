@@ -13,6 +13,7 @@ export enum FeatureFlag {
   LanguageServerWebviews = 'languageServerWebviews',
   SingleAccount = 'singleAccount',
   DuoWorkflowSearch = 'duoWorkflowSearch',
+  DuoWorkflowPanel = 'duoWorkflowPanel',
 }
 
 // Set the feature flag default value here
@@ -29,6 +30,7 @@ export const FEATURE_FLAGS_DEFAULT_VALUES = {
   [FeatureFlag.LanguageServerWebviews]: false,
   [FeatureFlag.SingleAccount]: true,
   [FeatureFlag.DuoWorkflowSearch]: false,
+  [FeatureFlag.DuoWorkflowPanel]: false,
 };
 
 // PLEASE NOTE: We can only query 20 flags at a time so this list shouldn't grow past that.
