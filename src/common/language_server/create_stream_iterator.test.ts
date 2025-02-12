@@ -1,6 +1,8 @@
 import { BaseLanguageClient } from 'vscode-languageclient';
 import { CancellationToken } from 'vscode';
+import { StreamingCompletionResponse } from '@gitlab-org/gitlab-lsp';
 import { createFakePartial } from '../test_utils/create_fake_partial';
+import { doNotAwait } from '../utils/do_not_await';
 import { createStreamIterator, STREAM_QUEUE_TIMEOUT_MS } from './create_stream_iterator';
 
 const mockCleanupFn = jest.fn();
@@ -9,6 +11,8 @@ const mockSendNotification = jest.fn();
 jest.useFakeTimers();
 
 const streamId = 'stream-1';
+
+let sendNotification: (_args: StreamingCompletionResponse) => undefined;
 
 const createIterator = () =>
   createStreamIterator(
@@ -26,6 +30,16 @@ const createIterator = () =>
   );
 
 describe('Create Stream Iterator', () => {
+  beforeEach(() => {
+    sendNotification = () => {
+      throw new Error('uninitialized');
+    };
+    mockOnNotification.mockImplementation((_, _callback) => {
+      sendNotification = _callback;
+      return { dispose: () => {} };
+    });
+  });
+
   afterEach(() => {
     jest.clearAllTimers();
   });
@@ -35,16 +49,33 @@ describe('Create Stream Iterator', () => {
     expect(iterator.next).toBeDefined();
   });
 
+  it('ignores empty notifications', async () => {
+    const iterator = createIterator();
+
+    let val: string | undefined;
+    // we can't await the promise because we want to test that it won't resolve after the first notification
+    doNotAwait(
+      iterator.next().then(({ value }) => {
+        val = value.completion;
+        return value;
+      }),
+    );
+
+    // test that we ignore empty notification
+    sendNotification({ id: streamId, done: false, completion: '' });
+    await jest.runAllTimersAsync();
+
+    expect(val).toBeUndefined();
+
+    // test that we resolve with the first non-empty notification
+    sendNotification({ id: streamId, done: false, completion: 'hello' });
+    await jest.runAllTimersAsync();
+
+    expect(val).toBe('hello');
+  });
+
   describe('stream cleanup', () => {
     const notificationData = { id: streamId, completion: 'hello', done: false };
-    let sendNotification: (_args: typeof notificationData) => undefined;
-
-    beforeEach(() => {
-      mockOnNotification.mockImplementation((_, _callback) => {
-        sendNotification = _callback;
-        return { dispose: () => {} };
-      });
-    });
 
     it('does not run cleanup when Part is requested before data is added to the queue', async () => {
       const iterator = createIterator();
@@ -110,15 +141,6 @@ describe('Create Stream Iterator', () => {
       id,
       completion,
       done,
-    });
-
-    let sendNotification: (_args: { id: string; completion: string; done: boolean }) => undefined;
-
-    beforeEach(() => {
-      mockOnNotification.mockImplementation((_, _callback) => {
-        sendNotification = _callback;
-        return { dispose: () => {} };
-      });
     });
 
     it('returns the last completion when queue has multiple items', async () => {

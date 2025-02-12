@@ -111,6 +111,8 @@ export const createStreamIterator = (
           return;
         }
 
+        if (!done && !completion) return;
+
         let completionValue = completion || '';
 
         if (!completionValue && done) {
