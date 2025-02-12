@@ -1,5 +1,4 @@
 import * as vscode from 'vscode';
-import { getExtensionConfiguration } from '../common/utils/extension_configuration';
 import { gitExtensionWrapper } from './git/git_extension_wrapper';
 import {
   WorkspaceAccountManager,
@@ -50,10 +49,7 @@ export class ExtensionState {
   }
 
   #shouldSelectAccount(): boolean {
-    return (
-      Boolean(getExtensionConfiguration().featureFlags.singleAccount) &&
-      this.#workspaceAccountManager.state.type === MULTIPLE_AVAILABLE_ACCOUNTS
-    );
+    return this.#workspaceAccountManager.state.type === MULTIPLE_AVAILABLE_ACCOUNTS;
   }
 
   async #updateExtensionStatus(): Promise<void> {

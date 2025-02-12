@@ -1,10 +1,6 @@
 import * as vscode from 'vscode';
 import { account } from '../common/test_utils/entities';
 import { createFakePartial } from '../common/test_utils/create_fake_partial';
-import {
-  ExtensionConfiguration,
-  getExtensionConfiguration,
-} from '../common/utils/extension_configuration';
 import { ExtensionState } from './extension_state';
 import { gitExtensionWrapper } from './git/git_extension_wrapper';
 import { GitRepository } from './git/new_git';
@@ -40,11 +36,6 @@ describe('extension_state', () => {
   let mockedAccountManager: WorkspaceAccountManager;
 
   beforeEach(() => {
-    jest
-      .mocked(getExtensionConfiguration)
-      .mockReturnValue(
-        createFakePartial<ExtensionConfiguration>({ featureFlags: { singleAccount: false } }),
-      );
     mockedRepositories = [];
     mockedState = noAccountsState;
     jest
@@ -89,25 +80,10 @@ describe('extension_state', () => {
       mockedState = multipleAccountsState;
       mockedRepositories = [{ rootFsPath: 'repository' } as GitRepository];
     });
-    it('is invalid if single account FF is on', async () => {
-      jest
-        .mocked(getExtensionConfiguration)
-        .mockReturnValue(
-          createFakePartial<ExtensionConfiguration>({ featureFlags: { singleAccount: true } }),
-        );
+    it('is invalid', async () => {
       await extensionState.init();
 
       expect(extensionState.isValid()).toBe(false);
-    });
-    it('is valid if single account FF is off', async () => {
-      jest
-        .mocked(getExtensionConfiguration)
-        .mockReturnValue(
-          createFakePartial<ExtensionConfiguration>({ featureFlags: { singleAccount: false } }),
-        );
-      await extensionState.init();
-
-      expect(extensionState.isValid()).toBe(true);
     });
   });
 

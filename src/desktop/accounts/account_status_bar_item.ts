@@ -4,10 +4,6 @@ import { log } from '../../common/log';
 import { createStatusBarItem } from '../../common/utils/status_bar_item';
 import { USER_COMMANDS } from '../command_names';
 import {
-  FeatureFlag,
-  LocalFeatureFlagService,
-} from '../../common/feature_flags/local_feature_flag_service';
-import {
   WorkspaceAccountManager,
   WorkspaceAccountState,
   NO_ACCOUNTS,
@@ -30,18 +26,13 @@ export class AccountStatusBarItem {
 
   #manager: WorkspaceAccountManager;
 
-  constructor(manager: WorkspaceAccountManager, featureFlagService: LocalFeatureFlagService) {
+  constructor(manager: WorkspaceAccountManager) {
     this.#manager = manager;
     this.#codeSuggestionsStatusBarItem = createCodeSuggestionStatusBarItem();
 
     // Initial state
-    this.#enabled = featureFlagService.isEnabled(FeatureFlag.SingleAccount);
+    this.#enabled = true;
     this.#setEnabled(this.#enabled);
-
-    // Listen for configuration changes
-    featureFlagService.onChange(flags => {
-      this.#setEnabled(flags.singleAccount);
-    });
   }
 
   #setEnabled(enabled: boolean) {

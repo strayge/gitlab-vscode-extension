@@ -7,15 +7,9 @@ import { account, gitlabPlatformForAccount } from '../test_utils/entities';
 import { Account } from '../platform/gitlab_account';
 import { createFakePartial } from '../test_utils/create_fake_partial';
 import { GitLabProject } from '../platform/gitlab_project';
-import { getLocalFeatureFlagService } from '../feature_flags/local_feature_flag_service';
-import { FeatureFlag } from '../feature_flags/constants';
-import { TestLocalFeatureFlagService } from '../feature_flags/test_utils/test_local_feature_flag_service';
-import { GitLabEnvironment } from '../snowplow/get_environment';
-import { GITLAB_COM_URL } from '../constants';
-import { getChatSupport, ChatSupportResponseInterface } from './api/get_chat_support';
+import { getChatSupport } from './api/get_chat_support';
 import { GitLabPlatformManagerForChat } from './get_platform_manager_for_chat';
 
-jest.mock('../feature_flags/local_feature_flag_service');
 jest.mock('../utils/extension_configuration');
 jest.mock('./api/get_chat_support', () => ({
   getChatSupport: jest.fn(),
@@ -24,7 +18,6 @@ jest.mock('./api/get_chat_support', () => ({
 describe('GitLabPlatformManagerForChat', () => {
   let platformManagerForChat: GitLabPlatformManagerForChat;
   let gitlabPlatformManager: GitLabPlatformManager;
-  let ffService: TestLocalFeatureFlagService;
 
   const buildGitLabPlatformForAccount = (useAccount: Account): GitLabPlatformForAccount => ({
     ...gitlabPlatformForAccount,
@@ -35,14 +28,8 @@ describe('GitLabPlatformManagerForChat', () => {
     ...account,
     username: 'first-account',
   });
-  const secondGitLabPlatformForAccount: GitLabPlatformForAccount = buildGitLabPlatformForAccount({
-    ...account,
-    username: 'second-account',
-  });
 
   beforeEach(() => {
-    ffService = new TestLocalFeatureFlagService({ [FeatureFlag.SingleAccount]: false });
-    jest.mocked(getLocalFeatureFlagService).mockReturnValue(ffService);
     gitlabPlatformManager = createFakePartial<GitLabPlatformManager>({
       getForActiveProject: jest.fn(),
       getForActiveAccount: jest.fn(),
@@ -56,120 +43,26 @@ describe('GitLabPlatformManagerForChat', () => {
     jest.clearAllMocks();
   });
 
-  describe('with single account FF enabled', () => {
-    beforeEach(() => {
-      ffService.setFlags({ [FeatureFlag.SingleAccount]: true });
-      jest
-        .mocked(gitlabPlatformManager.getForActiveAccount)
-        .mockResolvedValue(firstGitlabPlatformForAccount);
-    });
-
-    it('returns the same platform as the platform manager if chat is supported', async () => {
-      jest.mocked(getChatSupport).mockResolvedValue({ hasSupportForChat: true });
-
-      const platform = await platformManagerForChat.getGitLabPlatform();
-
-      expect(platform).toBe(firstGitlabPlatformForAccount);
-    });
-
-    it('returns undefined if the chat is not supported', async () => {
-      jest.mocked(getChatSupport).mockResolvedValue({ hasSupportForChat: false });
-
-      const platform = await platformManagerForChat.getGitLabPlatform();
-
-      expect(platform).toBe(undefined);
-    });
+  beforeEach(() => {
+    jest
+      .mocked(gitlabPlatformManager.getForActiveAccount)
+      .mockResolvedValue(firstGitlabPlatformForAccount);
   });
 
-  describe('when no gitlab account is available', () => {
-    beforeEach(() => {
-      jest.mocked(gitlabPlatformManager.getForAllAccounts).mockResolvedValueOnce([]);
-    });
+  it('returns the same platform as the platform manager if chat is supported', async () => {
+    jest.mocked(getChatSupport).mockResolvedValue({ hasSupportForChat: true });
 
-    it('returns undefined', async () => {
-      expect(await platformManagerForChat.getGitLabPlatform()).toBe(undefined);
-    });
+    const platform = await platformManagerForChat.getGitLabPlatform();
+
+    expect(platform).toBe(firstGitlabPlatformForAccount);
   });
 
-  describe('when a single gitlab account is available', () => {
-    let customGitlabPlatformForAccount: GitLabPlatformForAccount;
+  it('returns undefined if the chat is not supported', async () => {
+    jest.mocked(getChatSupport).mockResolvedValue({ hasSupportForChat: false });
 
-    beforeEach(() => {
-      customGitlabPlatformForAccount = firstGitlabPlatformForAccount;
+    const platform = await platformManagerForChat.getGitLabPlatform();
 
-      jest
-        .mocked(gitlabPlatformManager.getForAllAccounts)
-        .mockResolvedValueOnce([customGitlabPlatformForAccount]);
-    });
-
-    it('returns undefined if the platform for the account does not have chat enabled', async () => {
-      jest.mocked(getChatSupport).mockResolvedValue({ hasSupportForChat: false });
-      expect(await platformManagerForChat.getGitLabPlatform()).toBeUndefined();
-    });
-
-    it('returns gitlab platform for that account if chat is available for the platform', async () => {
-      jest
-        .mocked(getChatSupport)
-        .mockResolvedValue({ hasSupportForChat: true, platform: customGitlabPlatformForAccount });
-      expect(await platformManagerForChat.getGitLabPlatform()).toBe(customGitlabPlatformForAccount);
-    });
-  });
-
-  describe('when multiple gitlab accounts are available', () => {
-    const firstPlatformWithChatEnabled: ChatSupportResponseInterface = {
-      hasSupportForChat: true,
-      platform: firstGitlabPlatformForAccount,
-    };
-    const secondPlatformWithChatEnabled: ChatSupportResponseInterface = {
-      hasSupportForChat: true,
-      platform: secondGitLabPlatformForAccount,
-    };
-    const platformWithoutChatEnabled: ChatSupportResponseInterface = { hasSupportForChat: false };
-
-    beforeEach(() => {
-      jest
-        .mocked(gitlabPlatformManager.getForAllAccounts)
-        .mockResolvedValueOnce([firstGitlabPlatformForAccount, secondGitLabPlatformForAccount]);
-    });
-
-    it.each`
-      desc                | firstResolve                    | secondResolve                    | expectedPlatform
-      ${'the first has'}  | ${firstPlatformWithChatEnabled} | ${platformWithoutChatEnabled}    | ${firstGitlabPlatformForAccount}
-      ${'the second has'} | ${platformWithoutChatEnabled}   | ${secondPlatformWithChatEnabled} | ${secondGitLabPlatformForAccount}
-      ${'several have'}   | ${firstPlatformWithChatEnabled} | ${secondPlatformWithChatEnabled} | ${firstGitlabPlatformForAccount}
-    `(
-      'returns the correct gitlab platform when $desc the chat enabled',
-      async ({ firstResolve, secondResolve, expectedPlatform }) => {
-        jest
-          .mocked(getChatSupport)
-          .mockResolvedValue(platformWithoutChatEnabled)
-          .mockResolvedValueOnce(firstResolve)
-          .mockResolvedValueOnce(secondResolve);
-        expect(await platformManagerForChat.getGitLabPlatform()).toBe(expectedPlatform);
-      },
-    );
-
-    it('correctly returns undefined if none of the platforms have chat enabled', async () => {
-      jest.mocked(getChatSupport).mockResolvedValue(platformWithoutChatEnabled);
-      expect(await platformManagerForChat.getGitLabPlatform()).toBe(undefined);
-    });
-  });
-
-  describe('when getGitLabEnvironment should return the correct instance', () => {
-    it('should returns GITLAB_COM for GITLAB_COM_URL instance', async () => {
-      const customGitlabPlatformForAccount = firstGitlabPlatformForAccount;
-
-      jest
-        .mocked(gitlabPlatformManager.getForAllAccounts)
-        .mockResolvedValueOnce([firstGitlabPlatformForAccount]);
-      customGitlabPlatformForAccount.account.instanceUrl = GITLAB_COM_URL;
-      jest
-        .mocked(getChatSupport)
-        .mockResolvedValue({ hasSupportForChat: true, platform: customGitlabPlatformForAccount });
-      expect(await platformManagerForChat.getGitLabEnvironment()).toBe(
-        GitLabEnvironment.GITLAB_COM,
-      );
-    });
+    expect(platform).toBe(undefined);
   });
 
   describe('getGqlProjectId', () => {

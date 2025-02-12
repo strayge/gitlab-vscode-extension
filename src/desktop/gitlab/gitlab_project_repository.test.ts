@@ -5,9 +5,7 @@ import { AccountService } from '../accounts/account_service';
 import { createOAuthAccount, createTokenAccount } from '../test_utils/entities';
 import { createFakeRepository } from '../test_utils/fake_git_extension';
 import { GitLabProject } from '../../common/platform/gitlab_project';
-import { FeatureFlag } from '../../common/feature_flags/local_feature_flag_service';
 import { WorkspaceAccountManager } from '../accounts/workspace_account_manager';
-import { TestLocalFeatureFlagService } from '../../common/feature_flags/test_utils/test_local_feature_flag_service';
 import { createFakePartial } from '../../common/test_utils/create_fake_partial';
 import { Account } from '../../common/platform/gitlab_account';
 import { GitLabProjectRepositoryImpl, initializeAllProjects } from './gitlab_project_repository';
@@ -20,7 +18,6 @@ jest.mock('./try_to_get_project_from_instance');
 
 describe('gitlab_project_repository', () => {
   let projects: Record<string, string[]> = {};
-  let ffService: TestLocalFeatureFlagService;
   let workspaceAccountManager: WorkspaceAccountManager;
   let activeAccount: Account;
 
@@ -43,7 +40,6 @@ describe('gitlab_project_repository', () => {
   beforeEach(() => {
     projects = {};
     activeAccount = createOAuthAccount();
-    ffService = new TestLocalFeatureFlagService({ [FeatureFlag.SingleAccount]: false });
     workspaceAccountManager = createFakePartial<WorkspaceAccountManager>({
       get activeAccount() {
         return activeAccount;
@@ -327,17 +323,10 @@ describe('gitlab_project_repository', () => {
         fakeGitWrapper,
         fakeSettingStore,
         workspaceAccountManager,
-        ffService,
       );
     });
 
-    it('initializes projects', async () => {
-      await repository.init();
-      expect(repository.getDefaultAndSelectedProjects()).toHaveLength(1);
-    });
-
-    it('initializes single account with single account FF enabled', async () => {
-      ffService.setFlags({ [FeatureFlag.SingleAccount]: true });
+    it('initializes single account with single account', async () => {
       await repository.init();
       const [project] = repository.getDefaultAndSelectedProjects();
       expect(project.account).toBe(activeAccount);

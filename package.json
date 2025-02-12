@@ -397,12 +397,6 @@
             "order": 1,
             "default": true
           },
-          "gitlab.duoCodeSuggestions.preferredAccount": {
-            "description": "GitLab account to use for code completion",
-            "type": "string",
-            "order": 6,
-            "default": null
-          },
           "gitlab.duo.enabledWithoutGitlabProject": {
             "description": "If the extension can't get GitLab project details, should the GitLab Duo features be enabled? This can happen when you open a project but don't have a GitLab account set up in the extension, or when you open files that are not versioned in a GitLab project. Disable this setting if you want to enforce the `duoFeaturesEnabled` setting for your project or group.",
             "type": "boolean",

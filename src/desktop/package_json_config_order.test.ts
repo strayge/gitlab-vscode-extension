@@ -29,7 +29,6 @@ describe('config properties', () => {
       'gitlab.duoCodeSuggestions.enabledSupportedLanguages',
       'gitlab.duoCodeSuggestions.additionalLanguages',
       'gitlab.duo.enabledWithoutGitlabProject',
-      'gitlab.duoCodeSuggestions.preferredAccount',
       'gitlab.keybindingHints.enabled',
       'gitlab.duoCodeSuggestions.openTabsContext',
     ];

@@ -7,7 +7,7 @@ import {
 import { SECURITY_SCANNER_NAMESPACE } from '../security_scans/constants';
 import { CustomQuery } from '../gitlab/custom_query';
 import { FeatureFlag } from '../feature_flags/constants';
-import { isArrayOfString, isBoolean, isRecordOfStringBoolean, isString } from './type_predicates';
+import { isArrayOfString, isBoolean, isRecordOfStringBoolean } from './type_predicates';
 import { getConfigurationTargetForKey } from './get_configuration_target_for_key';
 
 // These constants represent `settings.json` keys. Other constants belong to `constants.ts`.
@@ -39,7 +39,6 @@ export interface ExtensionConfiguration {
 
 export interface DuoCodeSuggestionsConfiguration {
   enabled: boolean;
-  preferredAccount?: string; // Optional as default value is null
   suggestionsCache?: object; // Optional as does not define contributes.configuration
   additionalLanguages: string[];
   enabledSupportedLanguages: Record<string, boolean>;
@@ -100,11 +99,8 @@ export function getDuoCodeSuggestionsConfiguration(): DuoCodeSuggestionsConfigur
     DUO_CODE_SUGGESTIONS_CONFIG_NAMESPACE,
   );
 
-  const { preferredAccount } = duoCodeSuggestionsConfig;
-
   return {
     enabled: booleanOrDefault(duoCodeSuggestionsConfig.enabled, true),
-    preferredAccount: isString(preferredAccount) ? preferredAccount : undefined,
     suggestionsCache: duoCodeSuggestionsConfig.suggestionsCache,
     additionalLanguages: getAdditionalLanguages(duoCodeSuggestionsConfig),
     enabledSupportedLanguages: getEnabledSupportedLanguages(duoCodeSuggestionsConfig),

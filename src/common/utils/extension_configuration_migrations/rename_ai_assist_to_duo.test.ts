@@ -51,7 +51,6 @@ describe('renameAiAssistToDuo', () => {
           mockWorkspaceConfiguration(
             {
               'gitlab.aiAssistedCodeSuggestions.enabled': true,
-              'gitlab.aiAssistedCodeSuggestions.preferredAccount': 'oldAccount',
               'gitlab.aiAssistedCodeSuggestions.openTabsContext': false,
               'gitlab.aiAssistedCodeSuggestions.enabledSupportedLanguages': {
                 java: true,
@@ -72,8 +71,8 @@ describe('renameAiAssistToDuo', () => {
             expect.anything(),
             expect.anything(),
           );
-          // 5 add + 5 remove for valid items, no 11th call for unknown item
-          expect(mockConfig.update).toHaveBeenCalledTimes(10);
+          // 4 add + 4 remove for valid items, no 11th call for unknown item
+          expect(mockConfig.update).toHaveBeenCalledTimes(8);
         });
 
         it('migrates "enabled" configuration', async () => {
@@ -86,21 +85,6 @@ describe('renameAiAssistToDuo', () => {
           );
           expect(mockConfig.update).toHaveBeenCalledWith(
             'gitlab.aiAssistedCodeSuggestions.enabled',
-            undefined,
-            configurationTarget,
-          );
-        });
-
-        it('migrates "preferredAccount" configuration', async () => {
-          await renameAiAssistToDuo();
-
-          expect(mockConfig.update).toHaveBeenCalledWith(
-            'gitlab.duoCodeSuggestions.preferredAccount',
-            'oldAccount',
-            configurationTarget,
-          );
-          expect(mockConfig.update).toHaveBeenCalledWith(
-            'gitlab.aiAssistedCodeSuggestions.preferredAccount',
             undefined,
             configurationTarget,
           );
@@ -188,24 +172,6 @@ describe('renameAiAssistToDuo', () => {
           expect(mockConfig.update).toHaveBeenCalledTimes(1);
         });
 
-        it('does not migrate invalid string value', async () => {
-          mockWorkspaceConfiguration(
-            {
-              'gitlab.aiAssistedCodeSuggestions.preferredAccount': 42,
-            },
-            inspectionProperty,
-          );
-
-          await renameAiAssistToDuo();
-
-          expect(mockConfig.update).not.toHaveBeenCalledWith(
-            'gitlab.duoCodeSuggestions.preferredAccount',
-            42,
-            configurationTarget,
-          );
-          expect(mockConfig.update).toHaveBeenCalledTimes(1);
-        });
-
         it('does not migrate invalid array value', async () => {
           mockWorkspaceConfiguration(
             {
@@ -249,7 +215,6 @@ describe('renameAiAssistToDuo', () => {
         mockWorkspaceConfiguration(
           {
             'gitlab.aiAssistedCodeSuggestions.enabled': false,
-            'gitlab.aiAssistedCodeSuggestions.preferredAccount': 'oldAccount',
             'gitlab.duoCodeSuggestions.enabled': true,
             'gitlab.duoCodeSuggestions.openTabsContext': false,
           },
@@ -276,22 +241,7 @@ describe('renameAiAssistToDuo', () => {
           configurationTarget,
         );
 
-        expect(mockConfig.update).toHaveBeenCalledTimes(3);
-      });
-
-      it('migrates old values if they do not exist in the new namespace', async () => {
-        await renameAiAssistToDuo();
-
-        expect(mockConfig.update).toHaveBeenCalledWith(
-          'gitlab.duoCodeSuggestions.preferredAccount',
-          'oldAccount',
-          configurationTarget,
-        );
-        expect(mockConfig.update).toHaveBeenCalledWith(
-          'gitlab.aiAssistedCodeSuggestions.preferredAccount',
-          undefined,
-          configurationTarget,
-        );
+        expect(mockConfig.update).toHaveBeenCalledTimes(1);
       });
 
       it('does not modify other config values in the new namespace', async () => {
@@ -302,7 +252,7 @@ describe('renameAiAssistToDuo', () => {
           expect.anything(),
           expect.anything(),
         );
-        expect(mockConfig.update).toHaveBeenCalledTimes(3);
+        expect(mockConfig.update).toHaveBeenCalledTimes(1);
       });
     });
   });
