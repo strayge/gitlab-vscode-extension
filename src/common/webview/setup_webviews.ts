@@ -17,10 +17,10 @@ import { WebviewMessageRegistry } from './message_handlers';
 import { registerDuoChatCommands } from './duo_chat/duo_chat_commands';
 
 // webviews that show in the VS Code panels, sidebar or other custom views (like activity bar)
-const PANEL_WEBVIEW_IDS = [DUO_CHAT_WEBVIEW_ID];
+const PANEL_WEBVIEW_IDS = [DUO_CHAT_WEBVIEW_ID, DUO_WORKFLOW_WEBVIEW_ID];
 
 // webviews in the editor area (i.e. tabs)
-const EDITOR_WEBVIEW_IDS = [DUO_WORKFLOW_WEBVIEW_ID, SECURITY_VULNS_WEBVIEW_ID];
+const EDITOR_WEBVIEW_IDS = [SECURITY_VULNS_WEBVIEW_ID, DUO_WORKFLOW_WEBVIEW_ID];
 
 // custom settings for webviews in the editor area
 const EDITOR_WEBVIEW_SETTINGS: { [webviewId: string]: { viewColumn: vscode.ViewColumn } } = {
@@ -90,11 +90,13 @@ const setupPanelWebview = async (
   themePublisher: WebviewThemePublisher,
 ): Promise<vscode.Disposable> => {
   const viewId = `gl.webview.${webviewInfo.id}`;
+  // Temporary mapping while Duo Workflow supports two set of commands for the same webview
+  const panelId = webviewInfo.id === DUO_WORKFLOW_WEBVIEW_ID ? `${viewId}-panel` : viewId;
 
   const middlewares = [createThemeHandlerMiddleware(themePublisher)];
 
   const controller = new LsWebviewController({
-    viewId,
+    viewId: panelId,
     url: new URL(webviewInfo.uris[0]), // FIXME this is not the right way to pick the uri, this should be platform dependent
     title: webviewInfo.title,
     middlewares,
@@ -110,7 +112,7 @@ const setupPanelWebview = async (
   );
 
   disposables.push(
-    vscode.commands.registerCommand(`${viewId}.show`, async () => {
+    vscode.commands.registerCommand(`${panelId}.show`, async () => {
       await controller.show();
     }),
   );

@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import {
   DUO_CHAT_WEBVIEW_ID,
+  DUO_WORKFLOW_PANEL_WEBVIEW_ID,
   DUO_WORKFLOW_WEBVIEW_ID,
   SECURITY_VULNS_WEBVIEW_ID,
 } from '../constants';
@@ -107,9 +108,9 @@ describe('setupWebviews', () => {
 
   describe('for the editor webviews', () => {
     const editorWebviewInfo = {
-      id: DUO_WORKFLOW_WEBVIEW_ID,
-      title: 'Duo Workflow',
-      uris: ['https://example.com/duo-workflow'],
+      id: SECURITY_VULNS_WEBVIEW_ID,
+      title: 'Security Vulnerabilities',
+      uris: ['https://example.com/security-vulns'],
     };
     let showCommandHandler: (initialState?: Record<string, unknown>) => Promise<void>;
 
@@ -128,7 +129,7 @@ describe('setupWebviews', () => {
       const disposable = await setupWebviews(webviewManager, webviewMessageRegistry);
 
       expect(vscode.commands.registerCommand).toHaveBeenCalledWith(
-        `gl.webview.${DUO_WORKFLOW_WEBVIEW_ID}.show`,
+        `gl.webview.${editorWebviewInfo.id}.show`,
         expect.any(Function),
       );
       expect(disposable).toBeDefined();
@@ -137,10 +138,10 @@ describe('setupWebviews', () => {
     it('should create webview panel with correct parameters when show command is executed', async () => {
       await showCommandHandler();
       expect(vscode.window.createWebviewPanel).toHaveBeenCalledWith(
-        DUO_WORKFLOW_WEBVIEW_ID,
-        'Duo Workflow',
+        editorWebviewInfo.id,
+        editorWebviewInfo.title,
         {
-          viewColumn: vscode.ViewColumn.One,
+          viewColumn: -2,
           preserveFocus: true,
         },
         {
@@ -156,8 +157,8 @@ describe('setupWebviews', () => {
       await showCommandHandler();
 
       expect(getWebviewContent).toHaveBeenCalledWith(
-        new URL('https://example.com/duo-workflow'),
-        'Duo Workflow',
+        new URL(editorWebviewInfo.uris[0]),
+        editorWebviewInfo.title,
       );
       expect(webview.html).toBe('<html>Mock Content</html>');
     });
@@ -242,6 +243,11 @@ describe('setupWebviews', () => {
         uris: ['https://example.com/duo-chat'],
       },
       {
+        id: SECURITY_VULNS_WEBVIEW_ID,
+        title: 'Security Vulnerabilities',
+        uris: ['https://example.com/security-vulns'],
+      },
+      {
         id: DUO_WORKFLOW_WEBVIEW_ID,
         title: 'Duo Workflow',
         uris: ['https://example.com/duo-workflow'],
@@ -250,12 +256,14 @@ describe('setupWebviews', () => {
 
     const disposable = await setupWebviews(webviewManager, webviewMessageRegistry);
 
-    expect(vscode.commands.registerCommand).toHaveBeenCalledTimes(2);
+    expect(vscode.commands.registerCommand).toHaveBeenCalledTimes(4);
     expect(jest.mocked(vscode.commands.registerCommand).mock.calls).toEqual([
       [`gl.webview.${DUO_CHAT_WEBVIEW_ID}.show`, expect.any(Function)],
+      [`gl.webview.${DUO_WORKFLOW_PANEL_WEBVIEW_ID}.show`, expect.any(Function)],
+      [`gl.webview.${SECURITY_VULNS_WEBVIEW_ID}.show`, expect.any(Function)],
       [`gl.webview.${DUO_WORKFLOW_WEBVIEW_ID}.show`, expect.any(Function)],
     ]);
-    expect(vscode.window.registerWebviewViewProvider).toHaveBeenCalledTimes(1);
+    expect(vscode.window.registerWebviewViewProvider).toHaveBeenCalledTimes(2);
     expect(vscode.window.registerWebviewViewProvider).toHaveBeenCalledWith(
       `gl.webview.${DUO_CHAT_WEBVIEW_ID}`,
       expect.anything(),
@@ -263,8 +271,15 @@ describe('setupWebviews', () => {
         webviewOptions: { retainContextWhenHidden: true },
       },
     );
+    expect(vscode.window.registerWebviewViewProvider).toHaveBeenCalledWith(
+      `gl.webview.${DUO_WORKFLOW_WEBVIEW_ID}`,
+      expect.anything(),
+      {
+        webviewOptions: { retainContextWhenHidden: true },
+      },
+    );
 
-    expect(LsWebviewController).toHaveBeenCalledTimes(1);
+    expect(LsWebviewController).toHaveBeenCalledTimes(2);
     expect(LsWebviewController).toHaveBeenCalledWith(
       expect.objectContaining({ viewId: `gl.webview.${DUO_CHAT_WEBVIEW_ID}` }),
     );
@@ -314,9 +329,9 @@ describe('setupWebviews', () => {
 
     webviewManager.getWebviewInfos = jest.fn().mockResolvedValue([
       {
-        id: DUO_WORKFLOW_WEBVIEW_ID,
-        title: 'Duo Workflow',
-        uris: ['https://example.com/duo-workflow'],
+        id: SECURITY_VULNS_WEBVIEW_ID,
+        title: 'Security Vulnerabilities',
+        uris: ['https://example.com/security-vulns'],
       },
     ]);
 
@@ -326,10 +341,10 @@ describe('setupWebviews', () => {
     await showCommandHandler();
 
     expect(vscode.window.createWebviewPanel).toHaveBeenCalledWith(
-      DUO_WORKFLOW_WEBVIEW_ID,
-      'Duo Workflow',
+      SECURITY_VULNS_WEBVIEW_ID,
+      'Security Vulnerabilities',
       {
-        viewColumn: vscode.ViewColumn.One,
+        viewColumn: vscode.ViewColumn.Beside,
         preserveFocus: true,
       },
       { enableScripts: true, retainContextWhenHidden: true },
