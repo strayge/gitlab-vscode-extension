@@ -105,7 +105,11 @@ export class QuickChat {
           vscode.workspace.getConfiguration(CONFIG_NAMESPACE)?.keybindingHints?.enabled;
       }),
 
-      vscode.window.onDidChangeTextEditorVisibleRanges(() => this.#toggleGutterIcon()),
+      vscode.window.onDidChangeTextEditorVisibleRanges(event => {
+        if (event.textEditor.document.uri === this.#thread?.uri) {
+          this.#toggleGutterIcon();
+        }
+      }),
 
       vscode.workspace.onDidChangeTextDocument(event => {
         if (!this.#thread || event.document.uri !== this.#thread.uri) return;

@@ -547,7 +547,6 @@ describe('QuickChat', () => {
           ),
         );
 
-      expect(mockDecorationType.dispose).toHaveBeenCalled();
       expect(differentEditor.setDecorations).not.toHaveBeenCalledWith(
         mockDecorationType,
         expect.any(Array),
