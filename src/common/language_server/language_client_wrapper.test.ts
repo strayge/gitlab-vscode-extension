@@ -134,6 +134,7 @@ describe('LanguageClientWrapper', () => {
             },
             featureFlags: {
               codeSuggestionsClientDirectToGateway: true,
+              duoWorkflowBinary: true,
               remoteSecurityScans: true,
               streamCodeGenerations: true,
             },
@@ -484,6 +485,7 @@ describe('LanguageClientWrapper', () => {
           settings: expect.objectContaining({
             featureFlags: {
               codeSuggestionsClientDirectToGateway: false,
+              duoWorkflowBinary: false,
               remoteSecurityScans: false,
               streamCodeGenerations: false,
             },

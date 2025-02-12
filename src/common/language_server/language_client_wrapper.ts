@@ -169,6 +169,7 @@ export class LanguageClientWrapper {
         [FeatureFlag.StreamCodeGenerations]:
           isEnabled(FeatureFlag.StreamCodeGenerations) && vsCodeVersionWorksWithStreaming,
         [FeatureFlag.RemoteSecurityScans]: isEnabled(FeatureFlag.RemoteSecurityScans),
+        [FeatureFlag.DuoWorkflowBinary]: isEnabled(FeatureFlag.DuoWorkflowBinary),
       },
       openTabsContext: codeSuggestionsConfiguration.openTabsContext,
       suggestionsCache: codeSuggestionsConfiguration.suggestionsCache,
