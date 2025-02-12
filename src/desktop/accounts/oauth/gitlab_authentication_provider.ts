@@ -38,7 +38,7 @@ export class GitLabAuthenticationProvider implements vscode.AuthenticationProvid
 
   onDidChangeSessions = this.#eventEmitter.event;
 
-  async getSessions(scopes?: readonly string[]): Promise<readonly vscode.AuthenticationSession[]> {
+  async getSessions(scopes?: readonly string[]): Promise<vscode.AuthenticationSession[]> {
     if (scopes && !scopes.includes('api')) return [];
     return this.#accountService.getAllAccounts().map(convertAccountToSession);
   }
