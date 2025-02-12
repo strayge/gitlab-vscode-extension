@@ -12,6 +12,7 @@ export enum FeatureFlag {
   CodeSuggestionsLicensePolicy = 'codeSuggestionsLicensePolicy',
   LanguageServerWebviews = 'languageServerWebviews',
   SingleAccount = 'singleAccount',
+  DuoWorkflowBinary = 'duoWorkflowBinary',
   DuoWorkflowSearch = 'duoWorkflowSearch',
   DuoWorkflowPanel = 'duoWorkflowPanel',
 }
@@ -29,6 +30,7 @@ export const FEATURE_FLAGS_DEFAULT_VALUES = {
   [FeatureFlag.CodeSuggestionsLicensePolicy]: true,
   [FeatureFlag.LanguageServerWebviews]: false,
   [FeatureFlag.SingleAccount]: true,
+  [FeatureFlag.DuoWorkflowBinary]: false,
   [FeatureFlag.DuoWorkflowSearch]: false,
   [FeatureFlag.DuoWorkflowPanel]: false,
 };
