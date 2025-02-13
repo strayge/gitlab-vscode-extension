@@ -11,7 +11,6 @@ describe('code_suggestions/GitLabPlatformForCodeSuggestions', () => {
     gitlabPlatformManager = createFakePartial<GitLabPlatformManager>({
       getForActiveProject: jest.fn(),
       getForActiveAccount: jest.fn(),
-      getForAllAccounts: jest.fn(),
       onAccountChange: jest.fn().mockReturnValue({ dispose: () => {} }),
     });
 

@@ -4,7 +4,6 @@ import {
   GitLabPlatformForAccount,
   GitLabPlatformManager,
 } from '../../common/platform/gitlab_platform';
-import { accountService } from '../accounts/account_service';
 import { Account } from '../../common/platform/gitlab_account';
 import { getWorkspaceAccountManager } from '../accounts/workspace_account_manager';
 import { getGitLabService, getGitLabServiceForAccount } from './get_gitlab_service';
@@ -66,9 +65,4 @@ export const gitlabPlatformManagerDesktop: GitLabPlatformManager = {
   // See sequence diagrams: https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/merge_requests/1174#note_1658575653
   onAccountChange: listener =>
     vscode.Disposable.from(getProjectRepository().onProjectChange(() => listener())),
-
-  // TODO(single-account): I think it will have to go away, it's some Duo logic to select different accounts
-  // this won't be needed when we support only single account
-  getForAllAccounts: async () =>
-    accountService.getAllAccounts().map(createGitLabPlatformForAccount),
 };

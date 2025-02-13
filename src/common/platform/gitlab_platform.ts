@@ -60,6 +60,4 @@ export interface GitLabPlatformManager {
    * This can mean account was removed, added or the account token has been changed.
    */
   onAccountChange: vscode.Event<void>;
-
-  getForAllAccounts(): Promise<GitLabPlatformForAccount[]>;
 }

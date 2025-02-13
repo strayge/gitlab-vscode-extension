@@ -22,7 +22,7 @@ describe('Check GitLab instance version', () => {
         dispose: () => {},
       };
     }),
-    getForAllAccounts: jest.fn().mockReturnValue([gitlabPlatformForProject]),
+    getForActiveAccount: jest.fn().mockReturnValue(gitlabPlatformForProject),
   });
 
   beforeEach(async () => {

@@ -74,6 +74,5 @@ export const createGitLabPlatformManagerBrowser = async ({
       }),
     getForActiveAccount: async () => accountPlatform,
     onAccountChange: authentication.onChange,
-    getForAllAccounts: async () => [accountPlatform],
   };
 };

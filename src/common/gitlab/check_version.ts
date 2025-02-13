@@ -69,26 +69,17 @@ const checkVersion = async (
   }
 };
 
-export const checkEveryVersion = async (
-  platformManager: GitLabPlatformManager,
-  context: vscode.ExtensionContext,
-) => {
-  const platforms = await platformManager.getForAllAccounts();
-
-  await Promise.all(
-    platforms.map(async platform => {
-      await checkVersion(platform, context);
-    }),
-  );
-};
-
 export const setupVersionCheck = (
   platformManager: GitLabPlatformManager,
   context: vscode.ExtensionContext,
 ) => {
   const subscriptions: vscode.Disposable[] = [];
   subscriptions.push(
-    platformManager.onAccountChange(() => checkEveryVersion(platformManager, context)),
+    platformManager.onAccountChange(async () => {
+      const platform = await platformManager.getForActiveAccount(false);
+      if (!platform) return;
+      await checkVersion(platform, context);
+    }),
   );
 
   return {
