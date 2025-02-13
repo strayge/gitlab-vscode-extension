@@ -150,25 +150,24 @@ describe('parseProject', () => {
 });
 
 describe('parseProjects', () => {
-  it('parses multiple remotes and instances', () => {
+  it('parses multiple remotes', () => {
     const remoteUrls = [
       'git@gitlab.com:gitlab-org/gitlab-vscode-extension.git',
       'git@example.com:group/project.git',
     ];
-    const instanceUrls = ['https://gitlab.com', 'https://example.com'];
+    const instanceUrl = 'https://gitlab.com';
 
-    const results = parseProjects(remoteUrls, instanceUrls);
+    const results = parseProjects(remoteUrls, instanceUrl);
 
-    expect(results).toHaveLength(2);
+    expect(results).toHaveLength(1);
     expect(results[0]?.namespaceWithPath).toBe('gitlab-org/gitlab-vscode-extension');
-    expect(results[1]?.namespaceWithPath).toBe('group/project');
   });
 
   it('filters out non-matching combinations', () => {
     const remoteUrls = ['git@gitlab.com:gitlab-org/gitlab-vscode-extension.git'];
-    const instanceUrls = ['https://example.com'];
+    const instanceUrl = 'https://example.com';
 
-    const results = parseProjects(remoteUrls, instanceUrls);
+    const results = parseProjects(remoteUrls, instanceUrl);
 
     expect(results).toHaveLength(0);
   });

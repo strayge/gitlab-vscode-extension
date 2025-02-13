@@ -32,16 +32,12 @@ export interface GitLabProjectRepository {
 
 const detectProjects = async (
   remoteUrls: string[],
-  accounts: Account[],
+  account: Account,
   getProject: typeof tryToGetProjectFromInstance,
 ): Promise<ExistingProject[]> => {
   const uniqRemoteUrls = uniq(remoteUrls);
-  const accountsForInstance = groupBy(accounts, a => a.instanceUrl);
-  const instanceUrls = Object.keys(accountsForInstance);
-  const parsedProjects = parseProjects(uniqRemoteUrls, instanceUrls);
-  const projectsWithCredentials = parsedProjects.flatMap(pp =>
-    accountsForInstance[pp.instanceUrl].map(account => ({ ...pp, account })),
-  );
+  const parsedProjects = parseProjects(uniqRemoteUrls, account.instanceUrl);
+  const projectsWithCredentials = parsedProjects.map(pp => ({ ...pp, account }));
   const loadedProjects = await Promise.all(
     projectsWithCredentials.map(async p => {
       const project = await getProject(p.account, p.namespaceWithPath);
@@ -67,7 +63,7 @@ const assignProjectsToRepositories = async (
 const loadProjectFromSettings = async (
   settings: SelectedProjectSetting,
   pointers: GitRemoteUrlPointer[],
-  accounts: Account[],
+  account: Account,
   getProject: typeof tryToGetProjectFromInstance,
 ): Promise<ProjectInRepository | undefined> => {
   const [pointer] = pointers.filter(
@@ -82,8 +78,7 @@ const loadProjectFromSettings = async (
     );
     return undefined;
   }
-  const [account] = accounts.filter(a => a.id === settings.accountId);
-  if (!account) {
+  if (account.id !== settings.accountId) {
     log.warn(
       `Unable to find credentials for account ${settings.accountId}. Ignoring selected project ${settings.namespaceWithPath}.`,
     );
@@ -122,7 +117,7 @@ const mergeSelectedAndDetected = (
 
 const loadSelectedProjects = async (
   selectedProjectSettings: SelectedProjectSetting[],
-  accounts: Account[],
+  account: Account,
   pointers: GitRemoteUrlPointer[],
   getProject: typeof tryToGetProjectFromInstance,
 ): Promise<ProjectInRepository[]> => {
@@ -131,20 +126,20 @@ const loadSelectedProjects = async (
   const relevantSettings = allRepositoryPaths.flatMap(path => settingsByRepository[path] ?? []);
   return (
     await Promise.all(
-      relevantSettings.map(async s => loadProjectFromSettings(s, pointers, accounts, getProject)),
+      relevantSettings.map(async s => loadProjectFromSettings(s, pointers, account, getProject)),
     )
   ).filter(notNullOrUndefined);
 };
 
 export const initializeAllProjects = async (
-  accounts: Account[],
+  account: Account,
   pointers: GitRemoteUrlPointer[],
   selectedProjectSettings: SelectedProjectSetting[],
   getProject = tryToGetProjectFromInstance,
 ): Promise<ProjectInRepository[]> => {
   const detectedProjects = await detectProjects(
     uniq(pointers.map(p => p.urlEntry.url)),
-    accounts,
+    account,
     getProject,
   );
   const detectedProjectsInRepositories = await assignProjectsToRepositories(
@@ -153,7 +148,7 @@ export const initializeAllProjects = async (
   );
   const selectedProjectsInRepositories = await loadSelectedProjects(
     selectedProjectSettings,
-    accounts,
+    account,
     pointers,
     getProject,
   );
@@ -240,17 +235,19 @@ export class GitLabProjectRepositoryImpl implements GitLabProjectRepository {
         "The project repository has not been correctly initialized with init() function, this error is not recoverable. It's an application bug.",
       );
     }
-    const accounts = this.#accountManager.activeAccount ? [this.#accountManager.activeAccount] : [];
 
     const pointers = this.#gitExtensionWrapper.gitRepositories.flatMap(createRemoteUrlPointers);
     log.info(`Extracted urls: ${prettyJson(pointers.map(p => p.urlEntry.url))}`);
     const projects = await this.#ensureLatestPromise.discardIfNotLatest(
-      () =>
-        initializeAllProjects(
-          accounts,
+      async () => {
+        const account = this.#accountManager.activeAccount;
+        if (!account) return [];
+        return initializeAllProjects(
+          account,
           pointers,
           this.#selectedProjectsStore.selectedProjectSettings,
-        ),
+        );
+      },
       `More recent project update in progress, discarding findings for urls: ${prettyJson(
         pointers.map(p => p.urlEntry.url),
       )}`,

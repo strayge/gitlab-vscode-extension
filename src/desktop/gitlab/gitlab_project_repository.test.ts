@@ -60,7 +60,7 @@ describe('gitlab_project_repository', () => {
         const pointers = createPointers([['origin', extensionRemoteUrl]]);
 
         const initializedProjects = await initializeAllProjects(
-          [defaultAccount],
+          defaultAccount,
           pointers,
           [],
           fakeGetProject,
@@ -84,7 +84,7 @@ describe('gitlab_project_repository', () => {
         ]);
 
         const initializedProjects = await initializeAllProjects(
-          [defaultAccount],
+          defaultAccount,
           pointers,
           [],
           fakeGetProject,
@@ -104,7 +104,7 @@ describe('gitlab_project_repository', () => {
         };
 
         const initializedProjects = await initializeAllProjects(
-          [defaultAccount],
+          defaultAccount,
           pointers,
           [selectedProjectSetting],
           fakeGetProject,
@@ -132,7 +132,7 @@ describe('gitlab_project_repository', () => {
 
       it('initializes two detected projects in one repo', async () => {
         const initializedProjects = await initializeAllProjects(
-          [defaultAccount],
+          defaultAccount,
           pointers,
           [],
           fakeGetProject,
@@ -156,7 +156,7 @@ describe('gitlab_project_repository', () => {
         };
 
         const initializedProjects = await initializeAllProjects(
-          [defaultAccount],
+          defaultAccount,
           pointers,
           [selectedProjectSetting],
           fakeGetProject,
@@ -179,7 +179,7 @@ describe('gitlab_project_repository', () => {
         };
 
         const initializedProjects = await initializeAllProjects(
-          [defaultAccount, secondAccount],
+          secondAccount,
           pointers,
           [selectedProjectSetting],
           fakeGetProject,
@@ -189,51 +189,6 @@ describe('gitlab_project_repository', () => {
         expect(origin.initializationType).toBe('selected');
         expect(origin.account).toEqual(secondAccount);
       });
-    });
-
-    it('initializes multiple projects on multiple instances', async () => {
-      const exampleRemoteUrl = 'git@example.com/example/gitlab-vscode-extension';
-      const exampleAccount = createTokenAccount('https://example.com');
-      const pointers = createPointers([
-        ['origin', extensionRemoteUrl],
-        ['example', exampleRemoteUrl],
-      ]);
-      projects = {
-        'https://gitlab.com-abc': ['gitlab-org/gitlab-vscode-extension'],
-        'https://example.com-abc': ['example/gitlab-vscode-extension'],
-      };
-
-      const initializedProjects = await initializeAllProjects(
-        [defaultAccount, exampleAccount],
-        pointers,
-        [],
-        fakeGetProject,
-      );
-
-      expect(initializedProjects).toHaveLength(2);
-      const [origin, example] = initializedProjects;
-      expect(origin.project.namespaceWithPath).toBe('gitlab-org/gitlab-vscode-extension');
-      expect(example.project.namespaceWithPath).toBe('example/gitlab-vscode-extension');
-    });
-
-    it('initializes multiple projects for multiple credentials', async () => {
-      const firstAccount = createTokenAccount('https://gitlab.com', 1, 'abc');
-      const secondAccount = createTokenAccount('https://gitlab.com', 2, 'def');
-
-      projects = {
-        'https://gitlab.com-abc': ['gitlab-org/gitlab-vscode-extension'],
-        'https://gitlab.com-def': ['gitlab-org/gitlab-vscode-extension'],
-      };
-      const pointers = createPointers([['origin', extensionRemoteUrl]]);
-
-      const initializedProjects = await initializeAllProjects(
-        [firstAccount, secondAccount],
-        pointers,
-        [],
-        fakeGetProject,
-      );
-
-      expect(initializedProjects).toHaveLength(2);
     });
 
     describe('when the setting cannot be loaded into a project', () => {
@@ -248,7 +203,7 @@ describe('gitlab_project_repository', () => {
 
       const initializeProjectsWithSetting = async (setting: Partial<SelectedProjectSetting>) =>
         initializeAllProjects(
-          [defaultAccount],
+          defaultAccount,
           pointers,
           [{ ...correctSetting, ...setting }],
           fakeGetProject,
