@@ -215,3 +215,7 @@ If you're introducing a breaking change:
 ### Working with feature flags
 
 Please see [Feature Flags guide](docs/developer/feature-flags.md) for details.
+
+### Working with older versions of GitLab
+
+Please see [Working with older GitLab versions](docs/developer/working-with-older-gitlab-versions.md) for details.
