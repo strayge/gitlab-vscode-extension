@@ -256,6 +256,8 @@ package-test:
     - npm run semantic-release
   environment:
     name: pre-release
+  variables:
+    IS_PRERELEASE: true
   artifacts:
     paths:
       - 'dist-desktop/*.vsix'
