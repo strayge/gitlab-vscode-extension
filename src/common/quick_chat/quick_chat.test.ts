@@ -11,6 +11,7 @@ import {
 } from '../test_utils/vscode_fakes';
 import { QuickChat } from './quick_chat';
 import {
+  COMMAND_CLOSE_QUICK_CHAT,
   COMMAND_OPEN_QUICK_CHAT,
   COMMAND_OPEN_QUICK_CHAT_WITH_SHORTCUT,
   COMMAND_QUICK_CHAT_MESSAGE_TELEMETRY,
@@ -142,6 +143,10 @@ describe('QuickChat', () => {
       COMMAND_OPEN_QUICK_CHAT_WITH_SHORTCUT,
       expect.any(Function),
     );
+    expect(vscode.commands.registerCommand).toHaveBeenCalledWith(
+      COMMAND_CLOSE_QUICK_CHAT,
+      expect.any(Function),
+    );
   });
 
   it('disposes commands', () => {
@@ -149,7 +154,7 @@ describe('QuickChat', () => {
     jest.mocked(vscode.commands.registerCommand).mockReturnValue({ dispose: disposeHandler });
     quickChat = new QuickChat(mockManager, mockExtensionContext, mockAiContextManager);
     quickChat.dispose();
-    expect(disposeHandler).toHaveBeenCalledTimes(4);
+    expect(disposeHandler).toHaveBeenCalledTimes(5);
   });
 
   describe('show', () => {
@@ -585,6 +590,105 @@ describe('QuickChat', () => {
       );
 
       expect(mockThread.range.end.line).toBe(6);
+    });
+  });
+
+  describe('update context key: `gitlab:quickChatOpen`', () => {
+    let mockEditor: vscode.TextEditor;
+    let mockUri: vscode.Uri;
+    beforeEach(async () => {
+      mockUri = vscode.Uri.file('/test.ts');
+      mockEditor = createFakePartial<vscode.TextEditor>({
+        document: { uri: mockUri },
+        selection: new vscode.Selection(0, 0, 0, 0),
+        setDecorations: jest.fn(),
+      });
+      (vscode.window.activeTextEditor as unknown) = mockEditor;
+
+      jest.spyOn(vscode.window, 'showInputBox').mockResolvedValue('testing');
+
+      mockThread = createFakePartial<vscode.CommentThread>({
+        uri: mockUri,
+        range: new vscode.Range(0, 0, 1, 0),
+        collapsibleState: vscode.CommentThreadCollapsibleState.Expanded,
+      });
+    });
+
+    it.each`
+      message         | isExpanded | quickChatOpen
+      ${'showing'}    | ${true}    | ${true}
+      ${'collapsing'} | ${false}   | ${false}
+    `(
+      '$message quickChat updates the key to $quickChatOpen',
+      async ({ isExpanded, quickChatOpen }) => {
+        (mockCommentController.createCommentThread as jest.Mock).mockReturnValue(mockThread);
+
+        await quickChat.show();
+        if (!isExpanded) {
+          mockThread.collapsibleState = vscode.CommentThreadCollapsibleState.Collapsed;
+        }
+
+        jest
+          .mocked(vscode.window.onDidChangeTextEditorVisibleRanges)
+          .mock.calls.forEach(([listener]) =>
+            listener(
+              createFakePartial<vscode.TextEditorVisibleRangesChangeEvent>({
+                textEditor: mockEditor,
+              }),
+            ),
+          );
+
+        expect(vscode.commands.executeCommand).toHaveBeenCalledWith(
+          'setContext',
+          'gitlab:quickChatOpen',
+          quickChatOpen,
+        );
+      },
+    );
+
+    it('update key to false if activeEditor document uri is not quickChat thread uri', async () => {
+      (mockCommentController.createCommentThread as jest.Mock).mockReturnValue(mockThread);
+      await quickChat.show();
+
+      jest.mocked(vscode.window.onDidChangeActiveTextEditor).mock.calls.forEach(([listener]) =>
+        listener(
+          createFakePartial<vscode.TextEditor>({
+            document: { uri: vscode.Uri.file('/diffFile/path') },
+          }),
+        ),
+      );
+
+      expect(vscode.commands.executeCommand).toHaveBeenCalledWith(
+        'setContext',
+        'gitlab:quickChatOpen',
+        false,
+      );
+    });
+
+    it('update key to true if activeEditor document uri is quickChat thread uri', async () => {
+      const diffUri = vscode.Uri.file('/diffFile/path');
+      mockThread = createFakePartial<vscode.CommentThread>({
+        uri: diffUri,
+        range: new vscode.Range(0, 0, 1, 0),
+        collapsibleState: vscode.CommentThreadCollapsibleState.Expanded,
+      });
+      (mockCommentController.createCommentThread as jest.Mock).mockReturnValue(mockThread);
+
+      await quickChat.show();
+
+      jest.mocked(vscode.window.onDidChangeActiveTextEditor).mock.calls.forEach(([listener]) =>
+        listener(
+          createFakePartial<vscode.TextEditor>({
+            document: { uri: diffUri },
+          }),
+        ),
+      );
+
+      expect(vscode.commands.executeCommand).toHaveBeenCalledWith(
+        'setContext',
+        'gitlab:quickChatOpen',
+        true,
+      );
     });
   });
 });
