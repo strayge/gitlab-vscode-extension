@@ -40,6 +40,7 @@ import {
   COMMAND_SEND_QUICK_CHAT,
   COMMAND_SEND_QUICK_CHAT_DUPLICATE,
   COMMAND_OPEN_QUICK_CHAT_WITH_SHORTCUT,
+  COMMAND_CLOSE_QUICK_CHAT,
 } from './constants';
 
 interface QuickChatMessageSentOptions {
@@ -105,10 +106,16 @@ export class QuickChat {
           vscode.workspace.getConfiguration(CONFIG_NAMESPACE)?.keybindingHints?.enabled;
       }),
 
-      vscode.window.onDidChangeTextEditorVisibleRanges(event => {
+      vscode.window.onDidChangeTextEditorVisibleRanges(async event => {
         if (event.textEditor.document.uri === this.#thread?.uri) {
           this.#toggleGutterIcon();
+          // listening for changes in visible text ranges to sync open/close context state via mouse clicks
+          await this.#setExpandedContext(event.textEditor.document.uri);
         }
+      }),
+
+      vscode.window.onDidChangeActiveTextEditor(async event => {
+        await this.#setExpandedContext(event?.document.uri);
       }),
 
       vscode.workspace.onDidChangeTextDocument(event => {
@@ -132,6 +139,11 @@ export class QuickChat {
       vscode.commands.registerCommand(COMMAND_OPEN_QUICK_CHAT_WITH_SHORTCUT, () =>
         this.show({ trigger: QUICK_CHAT_OPEN_TRIGGER.SHORTCUT }),
       ),
+      vscode.commands.registerCommand(COMMAND_CLOSE_QUICK_CHAT, async () => {
+        if (this.#thread?.collapsibleState === vscode.CommentThreadCollapsibleState.Expanded) {
+          await this.hide();
+        }
+      }),
     );
   }
 
@@ -157,6 +169,13 @@ export class QuickChat {
     this.#toggleGutterIcon();
 
     await this.send({ text: userInput, thread: this.#thread });
+  }
+
+  // used with custom keybinding to collapse quickChat
+  async hide() {
+    if (this.#thread?.collapsibleState === vscode.CommentThreadCollapsibleState.Expanded) {
+      this.#thread.collapsibleState = vscode.CommentThreadCollapsibleState.Collapsed;
+    }
   }
 
   async send(reply: vscode.CommentReply) {
@@ -360,6 +379,18 @@ export class QuickChat {
       vscode.commands.executeCommand(COMMAND_QUICK_CHAT_MESSAGE_TELEMETRY, {
         message: context.message,
       }),
+    );
+  }
+
+  async #setExpandedContext(documentUri?: vscode.Uri) {
+    const isCommentThreadActive = documentUri === this.#thread?.uri;
+
+    const isExpanded =
+      this.#thread?.collapsibleState === vscode.CommentThreadCollapsibleState.Expanded;
+    await vscode.commands.executeCommand(
+      'setContext',
+      'gitlab:quickChatOpen',
+      isCommentThreadActive && isExpanded,
     );
   }
 

@@ -97,6 +97,12 @@
         "category": "GitLab Duo Chat"
       },
       {
+        "command": "gl.closeQuickChat",
+        "title": "Close Quick Chat",
+        "category": "GitLab Duo Chat",
+        "enablement": "gitlab:quickChatOpen"
+      },
+      {
         "command": "gl.sendQuickChat",
         "title": "Send ⌘⏎",
         "enablement": "!commentIsEmpty && !duoCommentLoading"
@@ -383,6 +389,11 @@
         "command": "gl.newChatConversation",
         "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable && gitlab:chatAvailableForProject",
         "key": "alt+n"
+      },
+      {
+        "command": "gl.closeQuickChat",
+        "when": "gitlab:quickChatOpen && editorTextFocus",
+        "key": "escape"
       }
     ],
     "configuration": [

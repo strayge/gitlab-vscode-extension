@@ -10,6 +10,7 @@ export const COMMAND_COPY_CODE_SNIPPET_FROM_QUICK_CHAT = 'gl.copyCodeSnippetFrom
 export const COMMAND_QUICK_CHAT_OPEN_TELEMETRY = 'gl.quickChatOpenTelemetry';
 export const COMMAND_QUICK_CHAT_MESSAGE_TELEMETRY = 'gl.quickChatMessageSentTelemetry';
 export const COMMAND_INSERT_CODE_SNIPPET_FROM_QUICK_CHAT = 'gl.insertCodeSnippetFromQuickChat';
+export const COMMAND_CLOSE_QUICK_CHAT = 'gl.closeQuickChat';
 
 // TODO: when LS is enabled in IDE, we can replace this with LS import
 export enum QUICK_CHAT_OPEN_TRIGGER {
