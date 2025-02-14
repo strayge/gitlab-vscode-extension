@@ -1,5 +1,4 @@
 import { tryParseUrl } from '../utils/try_parse_url';
-import { cartesianProduct } from '../utils/cartesian_product';
 import { notNullOrUndefined } from '../../common/utils/not_null_or_undefined';
 
 /**
@@ -106,7 +105,5 @@ export const parseProject = (remoteUrl: string, instanceUrl: string): ParsedProj
   return remote && { remoteUrl, instanceUrl, ...remote };
 };
 
-export const parseProjects = (remoteUrls: string[], instanceUrls: string[]): ParsedProject[] =>
-  cartesianProduct(remoteUrls, instanceUrls) // all possible combinations of remoteUrl and instanceUrl
-    .map(([remoteUrl, instanceUrl]) => parseProject(remoteUrl, instanceUrl))
-    .filter(notNullOrUndefined);
+export const parseProjects = (remoteUrls: string[], instanceUrl: string): ParsedProject[] =>
+  remoteUrls.map(remoteUrl => parseProject(remoteUrl, instanceUrl)).filter(notNullOrUndefined);

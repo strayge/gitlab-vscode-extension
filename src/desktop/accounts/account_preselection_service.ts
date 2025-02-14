@@ -70,7 +70,7 @@ export class AccountPreselectionService implements vscode.Disposable {
     account: Account,
     remoteUrls: string[],
   ): Promise<ExistingProject[]> {
-    const parsedProjects = parseProjects(remoteUrls, [account.instanceUrl]);
+    const parsedProjects = parseProjects(remoteUrls, account.instanceUrl);
     const projectsWithCredentials = parsedProjects.map(pp => ({ ...pp, account }));
 
     const loadedProjects = await Promise.all(

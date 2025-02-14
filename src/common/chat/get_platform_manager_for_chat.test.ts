@@ -33,7 +33,6 @@ describe('GitLabPlatformManagerForChat', () => {
     gitlabPlatformManager = createFakePartial<GitLabPlatformManager>({
       getForActiveProject: jest.fn(),
       getForActiveAccount: jest.fn(),
-      getForAllAccounts: jest.fn(),
     });
 
     platformManagerForChat = new GitLabPlatformManagerForChat(gitlabPlatformManager);
