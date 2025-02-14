@@ -1,3 +1,23 @@
+# [6.0.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.40.1...v6.0.0) (2025-02-14)
+
+
+### Bug Fixes
+
+* add uri check to stop unnecessary toggleGutterIcon ([7baf32f](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/7baf32f2a8dec99f62163c94ad1dee002d8d6483))
+
+
+### Features
+
+* **duo-workflow:** duoWorkflowBinary feature flag ([3eb588e](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/3eb588e65c06b1a527282a6f56152f51dd6ec66f))
+* increase minimum supported VS Code to version 1.88.1 ([e32e84f](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/e32e84f9c7f1552542de7f7bc87adf9b3b591769))
+
+
+### BREAKING CHANGES
+
+* users must use VS Code versions 1.88.1 or above
+
+
+
 ## [5.40.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.40.0...v5.40.1) (2025-02-12)
 
 
