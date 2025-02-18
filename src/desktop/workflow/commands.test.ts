@@ -21,13 +21,13 @@ describe('runDuoWorkflowCommand', () => {
     });
   });
 
-  it('should execute duo-workflow command with goal when input is provided', async () => {
+  it('should execute duoWorkflow command with goal when input is provided', async () => {
     const mockGoal = 'Test workflow';
     (vscode.window.showInputBox as jest.Mock).mockResolvedValue(mockGoal);
 
     await runDuoWorkflowCommand();
 
-    expect(vscode.commands.executeCommand).toHaveBeenCalledWith('gl.webview.duo-workflow.show', {
+    expect(vscode.commands.executeCommand).toHaveBeenCalledWith('gl.webview.duoWorkflow.show', {
       goal: mockGoal,
     });
     expect(vscode.window.showInformationMessage).toHaveBeenCalledWith(
@@ -35,7 +35,7 @@ describe('runDuoWorkflowCommand', () => {
     );
   });
 
-  it('should not execute duo-workflow command when input is cancelled', async () => {
+  it('should not execute duoWorkflow command when input is cancelled', async () => {
     (vscode.window.showInputBox as jest.Mock).mockResolvedValue(undefined);
 
     await runDuoWorkflowCommand();
@@ -63,7 +63,7 @@ describe('runDuoWorkflowSearchCommand', () => {
     });
   });
 
-  it('should not execute duo-workflow command when input is cancelled', async () => {
+  it('should not execute duoWorkflow command when input is cancelled', async () => {
     (vscode.window.showInputBox as jest.Mock).mockResolvedValue(undefined);
 
     await runDuoWorkflowSearchCommand();
@@ -81,13 +81,13 @@ describe('runDuoWorkflowSearchCommand', () => {
     expect(vscode.window.showInformationMessage).not.toHaveBeenCalled();
   });
 
-  it('should execute duo-workflow command with goal when input is provided', async () => {
+  it('should execute duoWorkflow command with goal when input is provided', async () => {
     const mockPath = 'src/app/code';
     (vscode.window.showInputBox as jest.Mock).mockResolvedValue(mockPath);
 
     await runDuoWorkflowSearchCommand();
 
-    expect(vscode.commands.executeCommand).toHaveBeenCalledWith('gl.webview.duo-workflow.show', {
+    expect(vscode.commands.executeCommand).toHaveBeenCalledWith('gl.webview.duoWorkflow.show', {
       goal: mockPath,
       type: 'search_and_replace',
     });

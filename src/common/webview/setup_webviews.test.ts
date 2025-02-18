@@ -1,7 +1,6 @@
 import * as vscode from 'vscode';
 import {
   DUO_CHAT_WEBVIEW_ID,
-  DUO_WORKFLOW_PANEL_WEBVIEW_ID,
   DUO_WORKFLOW_WEBVIEW_ID,
   SECURITY_VULNS_WEBVIEW_ID,
 } from '../constants';
@@ -100,7 +99,7 @@ describe('setupWebviews', () => {
       await setupWebviews(webviewManager, webviewMessageRegistry);
 
       expect(vscode.commands.registerCommand).toHaveBeenCalledWith(
-        'gl.webview.duo-chat-v2.show',
+        'gl.webview.duoChatV2.show',
         expect.any(Function),
       );
     });
@@ -129,7 +128,7 @@ describe('setupWebviews', () => {
       const disposable = await setupWebviews(webviewManager, webviewMessageRegistry);
 
       expect(vscode.commands.registerCommand).toHaveBeenCalledWith(
-        `gl.webview.${editorWebviewInfo.id}.show`,
+        `gl.webview.securityVulnDetails.show`,
         expect.any(Function),
       );
       expect(disposable).toBeDefined();
@@ -258,10 +257,10 @@ describe('setupWebviews', () => {
 
     expect(vscode.commands.registerCommand).toHaveBeenCalledTimes(4);
     expect(jest.mocked(vscode.commands.registerCommand).mock.calls).toEqual([
-      [`gl.webview.${DUO_CHAT_WEBVIEW_ID}.show`, expect.any(Function)],
-      [`gl.webview.${DUO_WORKFLOW_PANEL_WEBVIEW_ID}.show`, expect.any(Function)],
-      [`gl.webview.${SECURITY_VULNS_WEBVIEW_ID}.show`, expect.any(Function)],
-      [`gl.webview.${DUO_WORKFLOW_WEBVIEW_ID}.show`, expect.any(Function)],
+      [`gl.webview.duoChatV2.show`, expect.any(Function)],
+      [`gl.webview.duoWorkflowPanel.show`, expect.any(Function)],
+      [`gl.webview.securityVulnDetails.show`, expect.any(Function)],
+      [`gl.webview.duoWorkflow.show`, expect.any(Function)],
     ]);
     expect(vscode.window.registerWebviewViewProvider).toHaveBeenCalledTimes(2);
     expect(vscode.window.registerWebviewViewProvider).toHaveBeenCalledWith(

@@ -314,22 +314,22 @@
         "category": "GitLab"
       },
       {
-        "command": "gl.webview.duo-workflow.show",
+        "command": "gl.webview.duoWorkflow.show",
         "title": "Show Duo Workflow",
         "category": "GitLab"
       },
       {
-        "command": "gl.webview.duo-workflow-panel.show",
+        "command": "gl.webview.duoWorkflowPanel.show",
         "title": "GitLab Duo Workflow: Focus on View",
         "category": "GitLab"
       },
       {
-        "command": "gl.duo-workflow.run",
+        "command": "gl.duoWorkflow.run",
         "title": "Run Duo Workflow",
         "category": "GitLab"
       },
       {
-        "command": "gl.duo-workflow.runSearch",
+        "command": "gl.duoWorkflow.runSearch",
         "title": "Run Duo Workflow - Search and Replace",
         "category": "GitLab"
       },
@@ -354,19 +354,19 @@
     "menus": {
       "commandPalette": [
         {
-          "command": "gl.webview.duo-workflow.show",
+          "command": "gl.webview.duoWorkflow.show",
           "when": "gitlab.featureFlags.duo_workflow && !gitlab.featureFlags.duoWorkflowPanel"
         },
         {
-          "command": "gl.webview.duo-workflow-panel.show",
+          "command": "gl.webview.duoWorkflowPanel.show",
           "when": "gitlab.featureFlags.duoWorkflowPanel"
         },
         {
-          "command": "gl.duo-workflow.run",
+          "command": "gl.duoWorkflow.run",
           "when": "gitlab.featureFlags.duo_workflow && !gitlab.featureFlags.duoWorkflowPanel"
         },
         {
-          "command": "gl.duo-workflow.runSearch",
+          "command": "gl.duoWorkflow.runSearch",
           "when": "gitlab.featureFlags.duo_workflow && gitlab.featureFlags.duoWorkflowSearch"
         },
         {
