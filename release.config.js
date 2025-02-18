@@ -50,5 +50,24 @@ module.exports = {
         ],
       },
     ],
+    [
+      'semantic-release-slack-bot',
+      {
+        notifyOnSuccess: false,
+        notifyOnFail: false,
+        markdownReleaseNotes: true,
+        slackWebhookEnVar: 'SLACK_WEBHOOK',
+        branchesConfig: [
+          {
+            pattern: 'main',
+            notifyOnSuccess: true,
+            notifyOnFail: true,
+          },
+        ],
+        onSuccessTemplate: {
+          text: '🚀🚀🚀 *GitLab Workflow* extension has been released 🚀🚀🚀 \n\n$release_notes',
+        },
+      },
+    ],
   ],
 };
