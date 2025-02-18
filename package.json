@@ -55,7 +55,7 @@
       "gitlab-duo-workflow": [
         {
           "type": "webview",
-          "id": "gl.webview.duo-workflow",
+          "id": "gl.webview.duoWorkflow",
           "name": "",
           "when": "gitlab.featureFlags.duoWorkflowPanel"
         }

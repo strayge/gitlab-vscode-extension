@@ -29,18 +29,22 @@ const EDITOR_WEBVIEW_SETTINGS: { [webviewId: string]: { viewColumn: vscode.ViewC
   },
 };
 
+// converts webview kebab-case strings to camelCase for commands
+const kebabToCamelCase = (str: string) =>
+  str.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase());
+
 const setupEditorWebview = async (
   webviewInfo: WebviewInfo,
   themePublisher: WebviewThemePublisher,
 ): Promise<vscode.Disposable> => {
-  const viewId = `gl.webview.${webviewInfo.id}`;
+  const commandId = `gl.webview.${kebabToCamelCase(webviewInfo.id)}.show`;
 
   let panel: vscode.WebviewPanel | undefined;
   const disposables: vscode.Disposable[] = [];
 
   disposables.push(
     vscode.commands.registerCommand(
-      `${viewId}.show`,
+      `${commandId}`,
       async (initialState?: Record<string, unknown>) => {
         const viewColumn =
           EDITOR_WEBVIEW_SETTINGS?.[webviewInfo.id]?.viewColumn ?? vscode.ViewColumn.One;
@@ -92,6 +96,7 @@ const setupPanelWebview = async (
   const viewId = `gl.webview.${webviewInfo.id}`;
   // Temporary mapping while Duo Workflow supports two set of commands for the same webview
   const panelId = webviewInfo.id === DUO_WORKFLOW_WEBVIEW_ID ? `${viewId}-panel` : viewId;
+  const commandId = `${kebabToCamelCase(panelId)}.show`;
 
   const middlewares = [createThemeHandlerMiddleware(themePublisher)];
 
@@ -112,7 +117,7 @@ const setupPanelWebview = async (
   );
 
   disposables.push(
-    vscode.commands.registerCommand(`${panelId}.show`, async () => {
+    vscode.commands.registerCommand(`${commandId}`, async () => {
       await controller.show();
     }),
   );
