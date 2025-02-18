@@ -140,6 +140,10 @@ export class LanguageClientWrapper {
     const platform = await this.#suggestionsManager.getGitLabPlatform();
     if (!platform) {
       log.warn('There is no GitLab account available with access to suggestions');
+      // we let the LS know not to use the previous account
+      await this.#client.sendNotification(DidChangeConfigurationNotification.type, {
+        settings: { token: '' },
+      });
       return;
     }
     const extensionConfiguration = getExtensionConfiguration();

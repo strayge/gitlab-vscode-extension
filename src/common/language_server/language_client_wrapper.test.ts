@@ -165,6 +165,20 @@ describe('LanguageClientWrapper', () => {
       );
     });
 
+    it('sends empty token when there is no account', async () => {
+      getGitLabPlatformMock.mockResolvedValue(undefined);
+      const wrapper = createWrapper();
+
+      await wrapper.initAndStart();
+
+      expect(client.sendNotification).toHaveBeenCalledWith(
+        DidChangeConfigurationNotification.type,
+        {
+          settings: { token: '' },
+        },
+      );
+    });
+
     it('stops client when disposed', async () => {
       const wrapper = createWrapper();
 
