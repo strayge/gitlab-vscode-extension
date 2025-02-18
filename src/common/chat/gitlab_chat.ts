@@ -74,7 +74,7 @@ export const activateChat = async (
     context.subscriptions.push(
       chatStateManager,
       chatStateManager.onChange(chatState => {
-        setQuickChatAvailable(context, manager, aiContextManager, chatState.userHasChatLicense);
+        setQuickChatAvailable(context, manager, aiContextManager, chatState.chatAvailable);
       }),
     );
   } else {

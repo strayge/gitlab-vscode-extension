@@ -159,7 +159,7 @@ describe('activateChat', () => {
         it('creates quick chat when chat is available', async () => {
           triggerChatStateManagerChange(
             createFakePartial<ChatState>({
-              userHasChatLicense: true,
+              chatAvailable: true,
             }),
           );
 
@@ -177,7 +177,7 @@ describe('activateChat', () => {
           // First make chat available
           triggerChatStateManagerChange(
             createFakePartial<ChatState>({
-              userHasChatLicense: true,
+              chatAvailable: true,
             }),
           );
 
@@ -186,7 +186,7 @@ describe('activateChat', () => {
           // Then simulate chat state change
           triggerChatStateManagerChange(
             createFakePartial<ChatState>({
-              userHasChatLicense: false,
+              chatAvailable: false,
             }),
           );
 
@@ -197,7 +197,7 @@ describe('activateChat', () => {
         it('does not create quick chat if chat is unavailable', async () => {
           triggerChatStateManagerChange(
             createFakePartial<ChatState>({
-              userHasChatLicense: false,
+              chatAvailable: false,
             }),
           );
 
