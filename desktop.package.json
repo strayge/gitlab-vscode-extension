@@ -371,11 +371,11 @@
         },
         {
           "command": "gl.selectWorkspaceAccount",
-          "when": "gitlab.featureFlags.singleAccount && !gitlab:noAccount"
+          "when": "!gitlab:noAccount"
         },
         {
           "command": "gl.deselectWorkspaceAccount",
-          "when": "gitlab.featureFlags.singleAccount && !gitlab:noAccount && !gitlab:shouldSelectAccount"
+          "when": "!gitlab:noAccount && !gitlab:shouldSelectAccount"
         },
         {
           "command": "gl.selectProjectForRepository",
