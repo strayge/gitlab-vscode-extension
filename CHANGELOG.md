@@ -1,3 +1,15 @@
+# **pre-release**  [6.1.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.0.0...v6.1.0) (2025-02-19)
+
+### Bug Fixes
+
+* hide duo chat if there is no account ([19c07d7](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/19c07d71f8f8b30b17fdb2e94485693f960acd5a))
+* show select commands in command palette ([ecaba13](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/ecaba13bb11ced8f3606a74f736f7a80efaabf61))
+
+
+### Features
+
+* close duo quick chat with esc key ([d5449d0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/d5449d0c5ca2ee687a2439ae8c46c3fb718e7306))
+
 # [6.0.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v5.40.1...v6.0.0) (2025-02-14)
 
 
