@@ -88,7 +88,7 @@ export const config = {
   capabilities: [
     {
       browserName: 'vscode',
-      browserVersion: 'stable', // also possible: "insiders" or a specific version e.g. "1.80.0"
+      browserVersion: process.env.E2E_VSCODE_VERSION || 'stable', // also possible: "insiders" or a specific version e.g. "1.80.0"
       'wdio:vscodeOptions': {
         // points to directory where extension package.json is located
         extensionPath: path.join(dirname, '../../dist-desktop'),
