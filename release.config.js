@@ -27,7 +27,6 @@ module.exports = {
       '@semantic-release/exec',
       {
         prepareCmd: './scripts/semantic-release-prepare.sh',
-        publishCmd: './scripts/semantic-release-publish.sh',
       },
     ],
     [
