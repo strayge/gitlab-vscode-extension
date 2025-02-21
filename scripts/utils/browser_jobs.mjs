@@ -54,6 +54,8 @@ async function buildExtension(args = [], signal) {
       // For the fs fix, see:
       // https://github.com/tree-sitter/tree-sitter/tree/660481dbf71413eba5a928b0b0ab8da50c1109e0/lib/binding_web#cant-resolve-fs-in-node_modulesweb-tree-sitter
       'fs',
+      // `graceful-fs` is a dependency of `enhanced-resolve`, used in the LS. The dependency is not needed, as the LS supplies our own fsClient, so we prevent it from being included in the bundle
+      'graceful-fs',
     ],
     format: 'cjs',
     sourcemap: true,
