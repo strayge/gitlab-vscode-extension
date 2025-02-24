@@ -1,3 +1,9 @@
+## **release**  [6.1.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.1.0...v6.1.1) (2025-02-24)
+
+### Bug Fixes
+
+* create a commit that will allow us to release ([1b0d75e](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/1b0d75e9383908febca937abdc3d2d948a84d8cf))
+
 This release is only promoting the previous `6.1.0` pre-release as the main release.
 
 # **pre-release**  [6.1.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.0.0...v6.1.0) (2025-02-19)
