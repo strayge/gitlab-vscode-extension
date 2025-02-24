@@ -1,3 +1,5 @@
+This release is only promoting the previous `6.1.0` pre-release as the main release.
+
 # **pre-release**  [6.1.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.0.0...v6.1.0) (2025-02-19)
 
 ### Bug Fixes
