@@ -162,6 +162,15 @@ export class QuickChat {
 
     const range = new vscode.Range(editor.selection.start, editor.selection.end);
     this.#commentController.options = { prompt };
+
+    // VS Code v1.98.0 and above requires commenting ranges to be provided to enable mouseDown event within the commentsController.
+    // https://github.com/microsoft/vscode/commit/a9a797c322bcfdef9f0a9f929feb3b4008c7732b
+    this.#commentController.commentingRangeProvider = {
+      provideCommentingRanges: () => {
+        return [new vscode.Range(range.start, range.end)];
+      },
+    };
+
     this.#thread = this.#commentController.createCommentThread(editor.document.uri, range, []);
     await setLoadingContext(false);
     this.#thread.collapsibleState = vscode.CommentThreadCollapsibleState.Expanded;
