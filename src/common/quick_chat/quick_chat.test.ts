@@ -201,6 +201,11 @@ describe('QuickChat', () => {
         { trigger: QUICK_CHAT_OPEN_TRIGGER.CLICK },
       );
     });
+
+    it('provides commenting ranges', async () => {
+      await showChatWithEditor();
+      expect(mockCommentController.commentingRangeProvider).not.toBeUndefined();
+    });
   });
 
   describe('send', () => {
