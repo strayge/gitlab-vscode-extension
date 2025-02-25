@@ -3,12 +3,14 @@
 Utilises the WebdriverIO [VS Code Extension Testing service](https://webdriver.io/docs/extension-testing/vscode-extensions/) to test the GitLab Workflow extension using a real
 instance of VSCode and `gitlab.com`. These tests will launch the latest `stable` version of VSCode with the GitLab Workflow extension installed from source.
 
-- [Instructions for running End-to-End tests locally](#instructions-for-running-end-to-end-tests-locally)
-- [Testing AI-assisted features](#testing-ai-assisted-features)
-  - [Rate limiting of AI features](#rate-limiting-of-ai-features)
-- [Debugging End-to-End tests](#debugging-end-to-end-tests)
-- [Working with the VSCode DOM in End-to-End tests](#working-with-the-vscode-dom-in-end-to-end-tests)
-- [Scheduled pipelines](#scheduled-pipelines)
+- [End-to-End tests](#end-to-end-tests)
+  - [Instructions for running End-to-End tests locally](#instructions-for-running-end-to-end-tests-locally)
+  - [Testing AI-assisted features](#testing-ai-assisted-features)
+    - [Rate limiting of AI features](#rate-limiting-of-ai-features)
+  - [Debugging End-to-End tests](#debugging-end-to-end-tests)
+  - [Working with the VSCode DOM in End-to-End tests](#working-with-the-vscode-dom-in-end-to-end-tests)
+  - [Testing against different VSCode versions](#testing-against-different-vscode-versions)
+  - [Scheduled pipelines](#scheduled-pipelines)
 
 ### Instructions for running End-to-End tests locally
 
@@ -58,8 +60,20 @@ Since some of the elements required to excercise the GitLab VSCode extension are
 
 For a detailed overview of WebdriverIO selector usage, see the [WebdriverIO Selectors documentation.](https://webdriver.io/docs/selectors/)
 
+### Testing against different VSCode versions
+
+By default the end-to-end tests are run against the current [stable](https://code.visualstudio.com/updates) version of VSCode. To run the tests against a specific version, or the current [insiders](https://code.visualstudio.com/insiders/) version of VSCode, use the `E2E_VSCODE_VERSION` environment variable.
+
+```shell
+E2E_VSCODE_VERSION=1.97.1 TEST_GITLAB_TOKEN=<PAT> npm run test:e2e # specific version
+
+E2E_VSCODE_VERSION=insiders TEST_GITLAB_TOKEN=<PAT> npm run test:e2e # latest insiders
+```
+
 ### Scheduled pipelines
 
 Using the `main` branch, the end-to-end tests are run daily against GitLab.com in a scheduled pipeline. This is to monitor if upstream changes have caused failures in the extension.
+
+There is also a scheduled pipeline using the `insiders` version of VSCode.
 
 The latest result can be viewed on the [Pipeline schedules page.](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/pipeline_schedules)

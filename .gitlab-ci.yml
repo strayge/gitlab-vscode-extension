@@ -199,11 +199,14 @@ test-e2e:
     - npm run package
     - cd test/e2e
     - npm install
-    - sudo -u node TEST_GITLAB_TOKEN=$TEST_GITLAB_TOKEN xvfb-run -a npm run test:e2e
+    - sudo -u node TEST_GITLAB_TOKEN=$TEST_GITLAB_TOKEN E2E_VSCODE_VERSION=$E2E_VSCODE_VERSION xvfb-run -a npm run test:e2e
   after_script:
-    - cd test/e2e
-    - npm install
-    - npm run test:e2e:metrics
+    - |
+      if [ "$E2E_VSCODE_VERSION" != "insiders" ]; then
+        cd test/e2e
+        npm install
+        npm run test:e2e:metrics
+      fi
     - |
       echo "Allure test report:"
       echo "https://gitlab-org.gitlab.io/-/gitlab-vscode-extension/-/jobs/${CI_JOB_ID}/artifacts/test/e2e/allure-report/index.html"
