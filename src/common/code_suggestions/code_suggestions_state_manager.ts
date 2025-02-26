@@ -120,6 +120,8 @@ export class CodeSuggestionsStateManager {
           new LanguageServerPolicy(this.#featureStateManager, this.#extensionContext),
         );
       } else {
+        // There are still some users who don't have the language server enabled in legacy versions.
+        // These policies are used to ensure that code suggestions works for those users.
         const minimumGitLabVersionPolicy = new MinimumGitLabVersionPolicy(
           this.#manager,
           this.#extensionContext,
