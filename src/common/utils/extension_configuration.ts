@@ -16,6 +16,7 @@ export const DUO_CODE_SUGGESTIONS_MODE = 'gitlab.duoCodeSuggestions.enabled';
 export const DUO_CODE_SUGGESTIONS_SUPPORTED_LANGUAGES =
   'gitlab.duoCodeSuggestions.enabledSupportedLanguages';
 export const DUO_CODE_SUGGESTIONS_USER_LANGUAGES = 'gitlab.duoCodeSuggestions.additionalLanguages';
+export const CONFIG_DW_USE_DOCKER = 'duoWorkflow.useDocker';
 export const CONFIG_DW_DOCKER_SOCKET = 'duoWorkflow.dockerSocket';
 export const CONFIG_DW_SERVER_URL = 'duoWorkflow.server';
 export const DUO_ENABLE_WITHOUT_GITLAB_PROJECT = 'gitlab.duo.enabledWithoutGitlabProject';
@@ -34,6 +35,7 @@ export interface ExtensionConfiguration {
   featureFlags: Partial<Record<FeatureFlag, boolean>>;
   customQueries: CustomQuery[];
   dockerSocket?: string;
+  useDocker: boolean;
   duo: DuoConfiguration;
 }
 
@@ -77,6 +79,7 @@ export function getExtensionConfiguration(): ExtensionConfiguration {
     customQueries: workspaceConfig?.customQueries || [],
     trackingUrl: turnNullToUndefined(workspaceConfig?.trackingUrl),
     dockerSocket: workspaceConfig?.get(CONFIG_DW_DOCKER_SOCKET) || defaultDockerSocket,
+    useDocker: workspaceConfig?.get(CONFIG_DW_USE_DOCKER) || false,
   };
 }
 
