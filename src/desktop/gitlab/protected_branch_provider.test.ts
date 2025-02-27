@@ -2,7 +2,7 @@ import * as vscode from 'vscode';
 import { Uri } from '../../__mocks__/vscode';
 import { createFakePartial } from '../../common/test_utils/create_fake_partial';
 import { createFakeWorkspaceConfiguration } from '../../common/test_utils/vscode_fakes';
-import { projectInRepository } from '../test_utils/entities';
+import { projectInRepository, user } from '../test_utils/entities';
 import { promiseFromEvent } from '../utils/promise_from_event';
 import { getGitLabService } from './get_gitlab_service';
 import { GitLabService } from './gitlab_service';
@@ -96,12 +96,9 @@ describe('ProtectedBranchProvider', () => {
     ];
 
     jest.mocked(gitlabService.fetchFromApi).mockImplementation(async request => {
-      switch (request.type) {
-        case 'graphql':
-          return maxAccessResult;
-        default:
-          return protectionResult;
-      }
+      if (request.type === 'graphql') return maxAccessResult;
+      if (request.type === 'rest' && request.path === '/user') return { ...user, id: 1 };
+      return protectionResult;
     });
   });
   afterEach(() => {

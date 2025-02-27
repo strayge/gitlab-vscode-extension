@@ -2,8 +2,8 @@ import * as vscode from 'vscode';
 import { isEmpty } from 'lodash';
 import { BranchProtection, BranchProtectionProvider } from '../api/git';
 import { doNotAwait } from '../../common/utils/do_not_await';
-import { extractUserId } from '../../common/platform/gitlab_account';
 import { GITLAB_BRANCH_PROTECTION } from '../../common/utils/extension_configuration';
+import { currentUserRequest } from '../../common/gitlab/api/get_current_user';
 import { log } from '../../common/log';
 import { REQUIRED_VERSIONS } from '../constants';
 import { ProjectInRepository } from './new_project';
@@ -21,6 +21,8 @@ export class ProtectedBranchProvider implements BranchProtectionProvider, vscode
   #rules?: RestProtectedBranch[];
 
   #configListener: vscode.Disposable;
+
+  #userId: number | undefined;
 
   constructor(uri: vscode.Uri, project: ProjectInRepository) {
     this.#uri = uri;
@@ -44,6 +46,7 @@ export class ProtectedBranchProvider implements BranchProtectionProvider, vscode
       getProjectAccessLevel(this.#project.project.namespaceWithPath),
     );
     this.#accessLevel = accessLevel.project.maxAccessLevel.integerValue;
+    this.#userId = (await service.fetchFromApi(currentUserRequest)).id;
 
     this.#rules = await service.fetchFromApi(getProtectedBranches(this.#project.project));
 
@@ -69,7 +72,6 @@ export class ProtectedBranchProvider implements BranchProtectionProvider, vscode
     }
 
     const level = this.#accessLevel;
-    const userId = extractUserId(this.#project.account.id);
 
     const include: string[] = [];
     const exclude: string[] = [];
@@ -79,9 +81,7 @@ export class ProtectedBranchProvider implements BranchProtectionProvider, vscode
       const baseLevel = rule.push_access_levels?.find(
         item => !item.deploy_key_id && !item.user_id,
       )?.access_level;
-      const personalRule = rule.push_access_levels?.find(
-        item => item.user_id?.toString() === userId,
-      );
+      const personalRule = rule.push_access_levels?.find(item => item.user_id === this.#userId);
 
       const allowed = personalRule || (baseLevel && baseLevel <= level);
 
