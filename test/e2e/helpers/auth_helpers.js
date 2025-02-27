@@ -1,4 +1,5 @@
 import { browser } from '@wdio/globals';
+import { config } from '../wdio.conf.js';
 import { waitForPromptTitleToContain } from './command_palette_helpers.js';
 import { dismissAllNotifications, waitForNotification } from './notification_helpers.js';
 import { withLoggerAtError } from './general_helpers.js';
@@ -35,10 +36,17 @@ export const selectPatAuthenticationAndOpenTokenInput = async () => {
 
   const prompt = await invokeAuthPrompt();
   await prompt.setText('');
-  await prompt.selectQuickPick('https://gitlab.com');
 
-  await waitForPromptTitleToContain(prompt, 'Select authentication method');
-  await prompt.selectQuickPick('Personal Access Token');
+  // https://gitlab.com can be selected by default, other instances must be typed in
+  if (config.gitlabHost === 'https://gitlab.com') {
+    await prompt.selectQuickPick(config.gitlabHost);
+    await waitForPromptTitleToContain(prompt, 'Select authentication method');
+    await prompt.selectQuickPick('Personal Access Token');
+  } else {
+    await prompt.selectQuickPick('Manually enter instance URL');
+    await prompt.setText(config.gitlabHost);
+    await prompt.confirm();
+  }
 
   await waitForPromptTitleToContain(prompt, 'Do you want to create a new token?');
   await prompt.selectQuickPick('Enter an existing token');

@@ -10,6 +10,7 @@ instance of VSCode and `gitlab.com`. These tests will launch the latest `stable`
   - [Debugging End-to-End tests](#debugging-end-to-end-tests)
   - [Working with the VSCode DOM in End-to-End tests](#working-with-the-vscode-dom-in-end-to-end-tests)
   - [Testing against different VSCode versions](#testing-against-different-vscode-versions)
+  - [Testing against different GitLab instances](#testing-against-different-gitlab-instances)
   - [Scheduled pipelines](#scheduled-pipelines)
 
 ### Instructions for running End-to-End tests locally
@@ -68,6 +69,14 @@ By default the end-to-end tests are run against the current [stable](https://cod
 E2E_VSCODE_VERSION=1.97.1 TEST_GITLAB_TOKEN=<PAT> npm run test:e2e # specific version
 
 E2E_VSCODE_VERSION=insiders TEST_GITLAB_TOKEN=<PAT> npm run test:e2e # latest insiders
+```
+
+### Testing against different GitLab instances
+
+By default the end-to-end tests are run against `https://gitlab.com`. To run the tests against a different GitLab instance, use the `E2E_GITLAB_HOST` environment variable.
+
+```shell
+E2E_GITLAB_HOST=https://staging.gitlab.com TEST_GITLAB_TOKEN=<PAT> npm run test:e2e # test against https://staging.gitlab.com
 ```
 
 ### Scheduled pipelines
