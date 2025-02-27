@@ -1,3 +1,15 @@
+# **release**  [6.2.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.1.1...v6.2.0) (2025-02-27)
+
+### Bug Fixes
+
+* Fix Duo Chat for env variable-based accounts ([77cb2b2](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/77cb2b205f1bf4a3a1773a0b696be3e42d8fd8e1))
+* provide commenting range to enable Quick chat open/close ([d0960c5](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/d0960c5618abc9e1649196bf6ce44565d0dcd4b1))
+
+
+### Features
+
+* add useDocker configuration for workflow ([71cf909](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/71cf909df17c5370f60ec202d5c445537c3e8bc5))
+
 ## **release**  [6.1.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.1.0...v6.1.1) (2025-02-24)
 
 ### Bug Fixes
