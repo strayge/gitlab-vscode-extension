@@ -167,7 +167,7 @@ export class QuickChat {
     // https://github.com/microsoft/vscode/commit/a9a797c322bcfdef9f0a9f929feb3b4008c7732b
     this.#commentController.commentingRangeProvider = {
       provideCommentingRanges: () => {
-        return [new vscode.Range(range.start, range.end)];
+        return [new vscode.Range(range.end, range.end)];
       },
     };
 
