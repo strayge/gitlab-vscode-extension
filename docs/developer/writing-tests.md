@@ -115,7 +115,8 @@ A temporary workspace for integration tests is created once before running the t
 
 ## Two environments for integration tests
 
-**NOTE:** This section can be confusing. Read it carefully.
+> [!note]
+> This section can be confusing. Read it carefully.
 
 We use `esbuild` to bundle all production code into one file `out/extension.js`. This file **is** the extension. That works great for production, but it's a _nightmare_ for integration testing.
 
@@ -179,4 +180,7 @@ We use [`wdio-vscode-service`](https://www.npmjs.com/package/wdio-vscode-service
 
 Place e2e tests in `test/e2e/specs`. The name of the test file has `.e2e.js` suffix.
 
-To run and debug e2e tests locally, see [`test/e2e/README.md`](../../test/e2e/README.md). Note you will have to repackage the extension if changes are made.
+To run and debug e2e tests locally, see [`test/e2e/README.md`](../../test/e2e/README.md).
+
+> [!note]
+> If changes were made, you must repackage the extension.

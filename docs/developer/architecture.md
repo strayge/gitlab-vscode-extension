@@ -91,9 +91,11 @@ In most cases, the `GitLabService` is wrapped in `RefreshingGitLabService`, whic
 
 When you want to obtain an instance of the `GitLabService`, use the `getGitLabService: (p: ProjectInRepository)` method.
 
-**PLEASE NOTE:** The `gitlab_service.ts` is a large God-class and being phased out. Please only use this class's `fetchFromApi` method. The preferred class
-is the `DefaultApiClient` that is shared across `browser/` and `desktop/` in `common/`. We will eventually replace references to `GitLabService.fetchFromApi`
-with direct references to `DefaultApiClient`.
+> [!warning]
+> The `gitlab_service.ts` is a large God-class and being phased out. Use this class's `fetchFromApi`
+> method only. The preferred class is the `DefaultApiClient` that is shared across `browser/` and
+> `desktop/` in `common/`. We will eventually replace references to `GitLabService.fetchFromApi`
+> with direct references to `DefaultApiClient`.
 
 ## Deprecated patterns
 

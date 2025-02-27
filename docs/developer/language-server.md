@@ -54,7 +54,11 @@ Alternatively and faster you can run the Language Server project in [the watch m
 ## Run both projects
 
 1. After every change to the Language Server project, run `npm run bundle` to
-   bundle the latest Language Server version and `yalc push` to update the LS dependency in the extension. Note that this step is unnecessary if you're already running the Language Server in watch mode.
+   bundle the latest Language Server version and `yalc push` to update the LS dependency in the extension.
+
+   > [!note]
+   > This step is unnecessary if you're already running the Language Server in watch mode.
+
 1. [Start the extension](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/blob/8a6f12ba3ec92ac059856f7e663eb6dc37b6d668/CONTRIBUTING.md#step-4-running-the-extension-in-desktop-vs-code)
    in debug mode.
 1. [Connect debugger to the running Language server](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/blob/main/README.md#debugging-the-server)
