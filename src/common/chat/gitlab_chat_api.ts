@@ -6,10 +6,10 @@ import {
   AiCompletionResponseChannel,
   AiCompletionResponseMessageType,
 } from '../api/graphql/ai_completion_response_channel';
-import { extractUserId } from '../platform/gitlab_account';
 import { log } from '../log';
 import { versionRequest } from '../gitlab/check_version';
 import { ifVersionGte } from '../utils/if_version_gte';
+import { currentUserRequest } from '../gitlab/api/get_current_user';
 import { GitLabPlatformManagerForChat } from './get_platform_manager_for_chat';
 import { GitLabChatFileContext } from './gitlab_chat_file_context';
 import { pullHandler } from './api/pulling';
@@ -298,6 +298,7 @@ export class GitLabChatApi {
       this.#currentPlatform(),
       this.#aiContextManager.isAdditionalContextEnabled(),
     ]);
+    const currentUser = await platform.fetchFromApi(currentUserRequest);
 
     log.debug(
       `GitLabChatApi: subscribeToUpdates, additionalContextEnabled: ${additionalContextEnabled}`,
@@ -306,7 +307,7 @@ export class GitLabChatApi {
     const channel = new AiCompletionResponseChannel(
       {
         htmlResponse: false,
-        userId: `gid://gitlab/User/${extractUserId(platform.account.id)}`,
+        userId: `gid://gitlab/User/${currentUser.id}`,
         aiAction: 'CHAT',
         clientSubscriptionId: subscriptionId,
       },
