@@ -3,7 +3,6 @@ import vscode from 'vscode';
 import {
   CODE_SUGGESTIONS_CATEGORY,
   DidChangeDocumentInActiveEditor,
-  ClientConfig,
   QUICK_CHAT_CATEGORY,
   QUICK_CHAT_EVENT,
   QUICK_CHAT_OPEN_TRIGGER as LS_QUICK_CHAT_OPEN_TRIGGER,
@@ -151,7 +150,8 @@ export class LanguageClientWrapper {
     const codeSuggestionsConfiguration = getDuoCodeSuggestionsConfiguration();
     const securityScannerConfiguration = getSecurityScannerConfiguration();
     const isEnabled = (flag: FeatureFlag) => getLocalFeatureFlagService().isEnabled(flag);
-    const settings: ClientConfig = {
+    // TODO: address in follow-up MR updating LSP
+    const settings = {
       baseUrl: platform.account.instanceUrl,
       token: platform.account.token,
       telemetry: {
@@ -186,6 +186,7 @@ export class LanguageClientWrapper {
       },
       duoWorkflowSettings: {
         dockerSocket: extensionConfiguration.dockerSocket,
+        useDocker: extensionConfiguration.useDocker,
       },
       duo: {
         enabledWithoutGitlabProject: extensionConfiguration.duo.enabledWithoutGitLabProject,
