@@ -4,7 +4,10 @@ import { AIContextItemMetadata } from '@gitlab-org/gitlab-lsp';
 import { createFakeCable, gitlabPlatformForAccount } from '../test_utils/entities';
 import { createFakePartial } from '../test_utils/create_fake_partial';
 import { GitLabVersionResponse } from '../gitlab/check_version';
+import { AiCompletionResponseChannel } from '../api/graphql/ai_completion_response_channel';
+import { currentUserRequest } from '../gitlab/api/get_current_user';
 import { GitLabPlatformManagerForChat } from './get_platform_manager_for_chat';
+
 import {
   GitLabChatApi,
   AI_MESSAGES_QUERY,
@@ -47,6 +50,20 @@ const mockPrompt = 'What is a fork?';
 const mockGetProjectGqlId = jest.fn(
   async (): Promise<string | undefined> => 'gid://gitlab/Project/123',
 );
+
+jest.mock('../api/graphql/ai_completion_response_channel', () => {
+  const {
+    AiCompletionResponseChannel: AiCompletionResponseChannelOriginal,
+    AiCompletionResponseMessageType,
+  } = jest.requireActual('../api/graphql/ai_completion_response_channel');
+
+  return {
+    AiCompletionResponseMessageType,
+    AiCompletionResponseChannel: jest
+      .fn()
+      .mockImplementation((...args) => new AiCompletionResponseChannelOriginal(...args)),
+  };
+});
 
 describe('GitLabChatApi', () => {
   let makeApiRequest: jest.Mock;
@@ -141,16 +158,36 @@ describe('GitLabChatApi', () => {
     const createFullMessage = () => ({
       result: { data: { aiCompletionResponse: { role: 'assistant' } } }, // no chunkId means a full message
     });
+    const userId = '123';
+    let callback: jest.Mock;
+
+    beforeEach(async () => {
+      makeApiRequest.mockImplementationOnce(() => ({ id: userId }));
+      callback = jest.fn();
+      await gitlabChatApi.subscribeToUpdates(callback, 'xyz');
+    });
 
     it('stops processing messages once fullMessage is received', async () => {
-      const callback = jest.fn();
-      await gitlabChatApi.subscribeToUpdates(callback, 'xyz');
       const channel = jest.mocked(cable.subscribe).mock.calls[0][0];
       channel.receive(createChunkMessage('1'));
       channel.receive(createFullMessage());
       channel.receive(createChunkMessage('2')); // this one gets ignored
 
       expect(callback).toHaveBeenCalledTimes(2);
+    });
+
+    it('provides current user id to the ai completion channel', () => {
+      expect(makeApiRequest).toHaveBeenCalledTimes(1);
+      expect(makeApiRequest).toHaveBeenCalledWith(currentUserRequest);
+      expect(AiCompletionResponseChannel).toHaveBeenCalledWith(
+        {
+          aiAction: 'CHAT',
+          clientSubscriptionId: 'xyz',
+          htmlResponse: false,
+          userId: `gid://gitlab/User/${userId}`,
+        },
+        false,
+      );
     });
   });
 
