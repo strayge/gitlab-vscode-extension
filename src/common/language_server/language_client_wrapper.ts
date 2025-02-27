@@ -13,6 +13,7 @@ import {
   AiContextEditorRequests,
   GitDiffRequest,
   FeatureStateChangeNotificationType,
+  ClientConfig,
 } from '@gitlab-org/gitlab-lsp';
 import {
   BaseLanguageClient,
@@ -150,8 +151,7 @@ export class LanguageClientWrapper {
     const codeSuggestionsConfiguration = getDuoCodeSuggestionsConfiguration();
     const securityScannerConfiguration = getSecurityScannerConfiguration();
     const isEnabled = (flag: FeatureFlag) => getLocalFeatureFlagService().isEnabled(flag);
-    // TODO: address in follow-up MR updating LSP
-    const settings = {
+    const settings: ClientConfig = {
       baseUrl: platform.account.instanceUrl,
       token: platform.account.token,
       telemetry: {

@@ -3,13 +3,13 @@ import {
   AIContextEndpoints,
   AIContextEndpointTypes,
   AIContextItem,
-  AIContextSearchQuery,
+  AIContextSearchRequest,
 } from '@gitlab-org/gitlab-lsp/';
 import type { LanguageServerManager } from '../language_server/language_server_manager';
 import { log } from '../log';
 
 export interface AIContextManager {
-  query: (query: AIContextSearchQuery) => Promise<AIContextItem[]>;
+  query: (query: AIContextSearchRequest) => Promise<AIContextItem[]>;
   add: (item: AIContextItem) => Promise<boolean>;
   remove: (item: AIContextItem) => Promise<boolean>;
   retrieveSelectedContextItemsWithContent: () => Promise<AIContextItem[]>;
@@ -39,7 +39,7 @@ export class DefaultAIContextManager implements AIContextManager {
     >;
   }
 
-  async query(query: AIContextSearchQuery) {
+  async query(query: AIContextSearchRequest) {
     return this.#sendRequest(AIContextEndpoints.QUERY, query);
   }
 
