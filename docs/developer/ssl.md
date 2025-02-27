@@ -6,7 +6,10 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 # Testing SSL issues
 
-Here are the steps that could help to set up the environment. Note the instructions were tested on MacOS only and might be similar or not for other OSs.
+Here are the steps that could help to set up the environment.
+
+> [!note]
+> The instructions were tested on MacOS only, and might not be similar for other OSs.
 
 1. Generate the self-signed certificate using
 

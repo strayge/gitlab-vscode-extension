@@ -63,7 +63,9 @@ When making further changes in GitLab UI:
    ```
 
 1. Restart your extension development host
-   1. Note: the extension `watch:desktop` script does not detect changes to `node_modules`, so you should restart the watcher.
+
+   > [!warning]
+   > The extension `watch:desktop` script does not detect changes to `node_modules`, so you should restart the watcher.
 
 When your testing is complete:
 
