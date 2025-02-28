@@ -36,6 +36,7 @@ function generateAllureReport() {
 }
 
 export const config = {
+  gitlabHost: process.env.E2E_GITLAB_HOST || 'https://gitlab.com',
   //
   // ====================
   // Runner Configuration
