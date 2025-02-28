@@ -592,7 +592,7 @@
           "gitlab.duoWorkflow.useDocker": {
             "description": "Use a docker container execution engine for running Duo Workflow",
             "type": "boolean",
-            "default": "false"
+            "default": false
           }
         }
       },
