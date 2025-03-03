@@ -1,8 +1,10 @@
+import vscode from 'vscode';
 import {
   getSelectedText,
-  getActiveFileName,
+  getFileName,
   getTextAfterSelected,
   getTextBeforeSelected,
+  getActiveSelectionRange,
 } from './utils/editor_text_utils';
 
 export type GitLabChatFileContext = {
@@ -12,9 +14,9 @@ export type GitLabChatFileContext = {
   contentBelowCursor: string | null;
 };
 
-export const getActiveFileContext = (): GitLabChatFileContext | undefined => {
-  const selectedText = getSelectedText();
-  const fileName = getActiveFileName();
+export const getFileContext = (document: vscode.TextDocument, selectionRange: vscode.Range) => {
+  const selectedText = getSelectedText(document, selectionRange);
+  const fileName = getFileName(document);
 
   if (!selectedText || !fileName) {
     return undefined;
@@ -23,7 +25,19 @@ export const getActiveFileContext = (): GitLabChatFileContext | undefined => {
   return {
     selectedText,
     fileName,
-    contentAboveCursor: getTextBeforeSelected(),
-    contentBelowCursor: getTextAfterSelected(),
+    contentAboveCursor: getTextBeforeSelected(document, selectionRange),
+    contentBelowCursor: getTextAfterSelected(document, selectionRange),
   };
+};
+
+export const getActiveFileContext = (): GitLabChatFileContext | undefined => {
+  const editor = vscode.window.activeTextEditor;
+  const document = editor?.document;
+  const selectionRange = getActiveSelectionRange();
+
+  if (!editor || !document || !selectionRange) {
+    return undefined;
+  }
+
+  return getFileContext(document, selectionRange);
 };
