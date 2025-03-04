@@ -23,7 +23,7 @@ The rules for determining release dates are:
    - Occurs two business days before the first _candidate_ commit for each monthly self-managed release.
      - This ensures there is sufficient time to update the extension in the Web IDE, if necessary.
      - The candidate commit is created [one week before the self-managed release date](https://handbook.gitlab.com/handbook/engineering/releases/#self-managed-releases-process) dates.
-     - Self-managed release dates are defined here: [https://about.gitlab.com/releases/](https://about.gitlab.com/releases/).
+     - GitLab Self-Managed release dates are defined here: [https://about.gitlab.com/releases/](https://about.gitlab.com/releases/).
    - This always falls on a Tuesday around the middle of the month.
 1. **Mid-milestone release:**
    - Occurs halfway between end-of-milestone releases.
