@@ -12,10 +12,12 @@ export const USER_COMMANDS = {
   SHOW_LOGS: 'gl.showOutput',
   SHOW_DIAGNOSTICS: 'gl.showDiagnostics',
   // Duo Chat WebView commands
+  CLOSE_CHAT: 'gl.webview.closeChat',
   EXPLAIN_SELECTED_CODE: 'gl.webview.explainSelectedCode',
   GENERATE_TESTS: 'gl.webview.generateTests',
   REFACTOR_CODE: 'gl.webview.refactorCode',
   FIX_CODE: 'gl.webview.fixCode',
   NEW_CHAT_CONVERSATION: 'gl.webview.newChatConversation',
+  FOCUS_CHAT: 'gl.webview.focusChat',
   DUO_TUTORIAL: 'gl.duoTutorial',
 };

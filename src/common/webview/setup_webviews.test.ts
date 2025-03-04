@@ -15,6 +15,7 @@ import { WebviewManager } from './webview_manager';
 import { WebviewMessageRegistry } from './message_handlers/webview_message_registry';
 import { registerDuoChatHandlers } from './duo_chat/duo_chat_handlers';
 import { registerDuoChatCommands } from './duo_chat/duo_chat_commands';
+import { LSDuoChatWebviewController } from './duo_chat/duo_chat_controller';
 
 jest.mock('./middleware');
 jest.mock('./get_ls_webview_content');
@@ -351,18 +352,32 @@ describe('setupWebviews', () => {
     expect(webview.html).toBe(htmlContent);
   });
 
-  describe('should setup webview message handlers', () => {
+  describe('Duo Chat message handlers and commands', () => {
+    beforeEach(() => {
+      jest.mocked(webviewManager.getWebviewInfos).mockResolvedValue([
+        {
+          id: DUO_CHAT_WEBVIEW_ID,
+          title: 'Duo Chat',
+          uris: ['https://example.com/duo-chat'],
+        },
+      ]);
+    });
+
     it('should register Duo chat messages in the registry', async () => {
       await setupWebviews(webviewManager, webviewMessageRegistry);
-      expect(registerDuoChatHandlers).toHaveBeenCalledWith(webviewMessageRegistry);
+      expect(registerDuoChatHandlers).toHaveBeenCalledWith(
+        webviewMessageRegistry,
+        expect.any(LSDuoChatWebviewController),
+      );
     });
-  });
 
-  describe('registerDuoChatCommands', () => {
     it('should register Duo chat commands', async () => {
       await setupWebviews(webviewManager, webviewMessageRegistry);
 
-      expect(registerDuoChatCommands).toHaveBeenCalledWith(webviewMessageRegistry);
+      expect(registerDuoChatCommands).toHaveBeenCalledWith(
+        webviewMessageRegistry,
+        expect.any(LSDuoChatWebviewController),
+      );
     });
   });
 });

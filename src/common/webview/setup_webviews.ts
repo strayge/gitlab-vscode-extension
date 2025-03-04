@@ -15,6 +15,7 @@ import { registerDuoChatHandlers } from './duo_chat/duo_chat_handlers';
 import { WebviewManager } from './webview_manager';
 import { WebviewMessageRegistry } from './message_handlers';
 import { registerDuoChatCommands } from './duo_chat/duo_chat_commands';
+import { LSDuoChatWebviewController } from './duo_chat/duo_chat_controller';
 
 // webviews that show in the VS Code panels, sidebar or other custom views (like activity bar)
 const PANEL_WEBVIEW_IDS = [DUO_CHAT_WEBVIEW_ID, DUO_WORKFLOW_WEBVIEW_ID];
@@ -92,6 +93,7 @@ const setupEditorWebview = async (
 const setupPanelWebview = async (
   webviewInfo: WebviewInfo,
   themePublisher: WebviewThemePublisher,
+  webviewMessageRegistry: WebviewMessageRegistry,
 ): Promise<vscode.Disposable> => {
   const viewId = `gl.webview.${webviewInfo.id}`;
   // Temporary mapping while Duo Workflow supports two set of commands for the same webview
@@ -100,12 +102,17 @@ const setupPanelWebview = async (
 
   const middlewares = [createThemeHandlerMiddleware(themePublisher)];
 
-  const controller = new LsWebviewController({
+  const controllerParams = {
     viewId: panelId,
     url: new URL(webviewInfo.uris[0]), // FIXME this is not the right way to pick the uri, this should be platform dependent
     title: webviewInfo.title,
     middlewares,
-  });
+  };
+
+  const controller =
+    webviewInfo.id === DUO_CHAT_WEBVIEW_ID
+      ? new LSDuoChatWebviewController(controllerParams)
+      : new LsWebviewController(controllerParams);
 
   const disposables: vscode.Disposable[] = [];
 
@@ -122,6 +129,17 @@ const setupPanelWebview = async (
     }),
   );
 
+  if (webviewInfo.id === DUO_CHAT_WEBVIEW_ID) {
+    registerDuoChatHandlers(webviewMessageRegistry, controller as LSDuoChatWebviewController);
+
+    disposables.push(
+      await registerDuoChatCommands(
+        webviewMessageRegistry,
+        controller as LSDuoChatWebviewController,
+      ),
+    );
+  }
+
   return new vscode.Disposable(() => disposables.forEach(x => x.dispose()));
 };
 
@@ -133,12 +151,11 @@ export const setupWebviews = async (
   const panelWebviewInfos = allInfos.filter(i => PANEL_WEBVIEW_IDS.includes(i.id));
   const editorWebviewInfos = allInfos.filter(i => EDITOR_WEBVIEW_IDS.includes(i.id));
   const disposables = await Promise.all([
-    ...panelWebviewInfos.map(webviewInfo => setupPanelWebview(webviewInfo, webviewManager)),
+    ...panelWebviewInfos.map(webviewInfo =>
+      setupPanelWebview(webviewInfo, webviewManager, webviewMessageRegistry),
+    ),
     ...editorWebviewInfos.map(webviewInfo => setupEditorWebview(webviewInfo, webviewManager)),
   ]);
-
-  registerDuoChatHandlers(webviewMessageRegistry);
-  disposables.push(await registerDuoChatCommands(webviewMessageRegistry));
 
   return new vscode.Disposable(() => disposables.forEach(x => x.dispose()));
 };
