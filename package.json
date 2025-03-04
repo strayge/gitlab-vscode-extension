@@ -168,6 +168,16 @@
         "category": "GitLab Duo Chat"
       },
       {
+        "command": "gl.webview.duoChatV2.show",
+        "title": "Open chat",
+        "category": "GitLab Duo Chat"
+      },
+      {
+        "command": "gl.webview.closeChat",
+        "title": "Close chat",
+        "category": "GitLab Duo Chat"
+      },
+      {
         "command": "gl.webview.explainSelectedCode",
         "title": "Explain selected snippet",
         "category": "GitLab Duo Chat"
@@ -232,11 +242,11 @@
         },
         {
           "command": "gl.openChat",
-          "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable && gitlab:chatAvailableForProject && activeViewlet !== workbench.view.extension.gitlab-duo"
+          "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable && gitlab:chatAvailableForProject && !gitlab.featureFlags.languageServerWebviews && activeViewlet !== workbench.view.extension.gitlab-duo"
         },
         {
           "command": "gl.closeChat",
-          "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable && gitlab:chatAvailableForProject && activeViewlet === workbench.view.extension.gitlab-duo"
+          "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable && gitlab:chatAvailableForProject && !gitlab.featureFlags.languageServerWebviews && activeViewlet === workbench.view.extension.gitlab-duo"
         },
         {
           "command": "gl.explainSelectedCode",
@@ -257,6 +267,14 @@
         {
           "command": "gl.newChatConversation",
           "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable && gitlab:chatAvailableForProject && !gitlab.featureFlags.languageServerWebviews"
+        },
+        {
+          "command": "gl.webview.duoChatV2.show",
+          "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable && gitlab:chatAvailableForProject && gitlab.featureFlags.languageServerWebviews && activeViewlet !== workbench.view.extension.gitlab-duo"
+        },
+        {
+          "command": "gl.webview.closeChat",
+          "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable && gitlab:chatAvailableForProject && gitlab.featureFlags.languageServerWebviews && activeViewlet === workbench.view.extension.gitlab-duo"
         },
         {
           "command": "gl.webview.explainSelectedCode",
@@ -352,17 +370,17 @@
     "keybindings": [
       {
         "command": "gl.openChat",
-        "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable && gitlab:chatAvailableForProject && activeViewlet !== workbench.view.extension.gitlab-duo",
+        "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable && gitlab:chatAvailableForProject && !gitlab.featureFlags.languageServerWebviews && activeViewlet !== workbench.view.extension.gitlab-duo",
         "key": "alt+d"
       },
       {
         "command": "gl.closeChat",
-        "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable && gitlab:chatAvailableForProject && activeViewlet === workbench.view.extension.gitlab-duo && gitlab:chatFocused",
+        "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable && gitlab:chatAvailableForProject && !gitlab.featureFlags.languageServerWebviews && activeViewlet === workbench.view.extension.gitlab-duo && gitlab:chatFocused",
         "key": "alt+d"
       },
       {
         "command": "gl.focusChat",
-        "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable && gitlab:chatAvailableForProject && activeViewlet === workbench.view.extension.gitlab-duo && !gitlab:chatFocused",
+        "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable && gitlab:chatAvailableForProject && !gitlab.featureFlags.languageServerWebviews && activeViewlet === workbench.view.extension.gitlab-duo && !gitlab:chatFocused",
         "key": "alt+d"
       },
       {
@@ -372,28 +390,63 @@
       },
       {
         "command": "gl.explainSelectedCode",
-        "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable && gitlab:chatAvailableForProject && editorHasSelection",
+        "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable && gitlab:chatAvailableForProject && editorHasSelection && !gitlab.featureFlags.languageServerWebviews",
         "key": "alt+e"
       },
       {
         "command": "gl.generateTests",
-        "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable && gitlab:chatAvailableForProject && editorHasSelection",
+        "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable && gitlab:chatAvailableForProject && editorHasSelection && !gitlab.featureFlags.languageServerWebviews",
         "key": "alt+t"
       },
       {
         "command": "gl.refactorCode",
-        "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable && gitlab:chatAvailableForProject && editorHasSelection",
+        "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable && gitlab:chatAvailableForProject && editorHasSelection && !gitlab.featureFlags.languageServerWebviews",
         "key": "alt+r"
       },
       {
         "command": "gl.newChatConversation",
-        "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable && gitlab:chatAvailableForProject",
+        "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable && gitlab:chatAvailableForProject && !gitlab.featureFlags.languageServerWebviews",
         "key": "alt+n"
       },
       {
         "command": "gl.closeQuickChat",
         "when": "gitlab:quickChatOpen && editorTextFocus",
         "key": "escape"
+      },
+      {
+        "command": "gl.webview.duoChatV2.show",
+        "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable && gitlab:chatAvailableForProject && gitlab.featureFlags.languageServerWebviews && activeViewlet !== workbench.view.extension.gitlab-duo",
+        "key": "alt+d"
+      },
+      {
+        "command": "gl.webview.closeChat",
+        "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable && gitlab:chatAvailableForProject && gitlab.featureFlags.languageServerWebviews && activeViewlet === workbench.view.extension.gitlab-duo && gitlab:chatFocused",
+        "key": "alt+d"
+      },
+      {
+        "command": "gl.webview.focusChat",
+        "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable && gitlab:chatAvailableForProject && gitlab.featureFlags.languageServerWebviews && activeViewlet === workbench.view.extension.gitlab-duo && !gitlab:chatFocused",
+        "key": "alt+d"
+      },
+      {
+        "command": "gl.webview.explainSelectedCode",
+        "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable && gitlab:chatAvailableForProject && editorHasSelection && gitlab.featureFlags.languageServerWebviews",
+        "key": "alt+e"
+      },
+      {
+        "command": "gl.webview.generateTests",
+        "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable && gitlab:chatAvailableForProject && editorHasSelection && gitlab.featureFlags.languageServerWebviews",
+        "key": "alt+t"
+      },
+      {
+        "command": "gl.webview.refactorCode",
+        "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable && gitlab:chatAvailableForProject && editorHasSelection && gitlab.featureFlags.languageServerWebviews",
+        "key": "alt+r"
+      },
+      {
+        "command": "gl.webview.newChatConversation",
+        "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable && gitlab:chatAvailableForProject && gitlab.featureFlags.languageServerWebviews",
+        "key": "alt+n"
       }
     ],
     "configuration": [

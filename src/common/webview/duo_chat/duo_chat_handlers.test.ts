@@ -3,25 +3,13 @@ import { DUO_CHAT_WEBVIEW_ID } from '../../constants';
 import { WebviewMessageRegistry } from '../message_handlers/webview_message_registry';
 import { createFakePartial } from '../../test_utils/create_fake_partial';
 import { registerDuoChatHandlers, showUserMessage, MessageType } from './duo_chat_handlers';
+import { LSDuoChatWebviewController } from './duo_chat_controller';
 
 jest.mock('../setup_webviews');
 
-jest.mock('vscode', () => ({
-  window: {
-    activeTextEditor: null,
-    showInformationMessage: jest.fn(),
-    showWarningMessage: jest.fn(),
-    showErrorMessage: jest.fn(),
-  },
-  SnippetString: jest.fn(),
-  ViewColumn: {
-    One: 1,
-    Beside: -2,
-  },
-}));
-
 describe('registerDuoChatHandlers', () => {
   let mockRegistry: WebviewMessageRegistry;
+  const chatController = createFakePartial<LSDuoChatWebviewController>({});
 
   beforeEach(() => {
     mockRegistry = createFakePartial<WebviewMessageRegistry>({
@@ -29,10 +17,18 @@ describe('registerDuoChatHandlers', () => {
       onNotification: jest.fn(),
     });
 
-    registerDuoChatHandlers(mockRegistry);
+    registerDuoChatHandlers(mockRegistry, chatController);
   });
 
-  it('should register a handler for `getCurrentFileContext` request', () => {
+  const notificationHandlers = [
+    'insertCodeSnippet',
+    'copyCodeSnippet',
+    'appReady',
+    'focusChange',
+    'showMessage',
+  ];
+
+  it('should register a request handler for `getCurrentFileContext` request', () => {
     expect(mockRegistry.onRequest).toHaveBeenCalledWith(
       DUO_CHAT_WEBVIEW_ID,
       'getCurrentFileContext',
@@ -40,30 +36,15 @@ describe('registerDuoChatHandlers', () => {
     );
   });
 
-  it('should register a handler for `insertCodeSnippet` notification', () => {
-    expect(mockRegistry.onNotification).toHaveBeenCalledWith(
-      DUO_CHAT_WEBVIEW_ID,
-      'insertCodeSnippet',
-      expect.any(Function),
-    );
+  notificationHandlers.forEach(handler => {
+    it(`should register a handler for \`${handler}\` notification`, () => {
+      expect(mockRegistry.onNotification).toHaveBeenCalledWith(
+        DUO_CHAT_WEBVIEW_ID,
+        handler,
+        expect.any(Function),
+      );
+    });
   });
-
-  it('should register a handler for `copyCodeSnippet` notification', () => {
-    expect(mockRegistry.onNotification).toHaveBeenCalledWith(
-      DUO_CHAT_WEBVIEW_ID,
-      'copyCodeSnippet',
-      expect.any(Function),
-    );
-  });
-
-  it('should register a handler for `showMessage` notification', () => {
-    expect(mockRegistry.onNotification).toHaveBeenCalledWith(
-      DUO_CHAT_WEBVIEW_ID,
-      'showMessage',
-      expect.any(Function),
-    );
-  });
-
   type ShowMessageMethod = 'showInformationMessage' | 'showWarningMessage' | 'showErrorMessage';
 
   describe('showUserMessage', () => {

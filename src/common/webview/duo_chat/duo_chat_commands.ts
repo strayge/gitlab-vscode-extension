@@ -3,11 +3,17 @@ import { WebviewMessageRegistry } from '../message_handlers';
 import { DUO_CHAT_WEBVIEW_ID } from '../../constants';
 import { getActiveFileContext } from '../../chat/gitlab_chat_file_context';
 import { USER_COMMANDS } from '../../command_names';
+import { LSDuoChatWebviewController } from './duo_chat_controller';
 
 type promptType = 'refactorCode' | 'newConversation' | 'generateTests' | 'fixCode' | 'explainCode';
 
-export const registerDuoChatCommands = async (webviewMessageRegistry: WebviewMessageRegistry) => {
-  const sendNotificationWithPromptType = async (promptType: promptType) => {
+export const registerDuoChatCommands = async (
+  webviewMessageRegistry: WebviewMessageRegistry,
+  chatController: LSDuoChatWebviewController,
+) => {
+  const sendNewPromptWithFileContext = async (promptType: promptType) => {
+    await chatController.show();
+
     await webviewMessageRegistry.sendNotification(DUO_CHAT_WEBVIEW_ID, 'newPrompt', {
       prompt: promptType,
       fileContext: getActiveFileContext(),
@@ -16,19 +22,27 @@ export const registerDuoChatCommands = async (webviewMessageRegistry: WebviewMes
 
   return vscode.Disposable.from(
     vscode.commands.registerCommand(USER_COMMANDS.EXPLAIN_SELECTED_CODE, () =>
-      sendNotificationWithPromptType('explainCode'),
+      sendNewPromptWithFileContext('explainCode'),
     ),
     vscode.commands.registerCommand(USER_COMMANDS.GENERATE_TESTS, () =>
-      sendNotificationWithPromptType('generateTests'),
+      sendNewPromptWithFileContext('generateTests'),
     ),
     vscode.commands.registerCommand(USER_COMMANDS.REFACTOR_CODE, () =>
-      sendNotificationWithPromptType('refactorCode'),
+      sendNewPromptWithFileContext('refactorCode'),
     ),
     vscode.commands.registerCommand(USER_COMMANDS.FIX_CODE, () =>
-      sendNotificationWithPromptType('fixCode'),
+      sendNewPromptWithFileContext('fixCode'),
     ),
     vscode.commands.registerCommand(USER_COMMANDS.NEW_CHAT_CONVERSATION, () =>
-      sendNotificationWithPromptType('newConversation'),
+      sendNewPromptWithFileContext('newConversation'),
     ),
+    vscode.commands.registerCommand(USER_COMMANDS.FOCUS_CHAT, () =>
+      webviewMessageRegistry.sendNotification(DUO_CHAT_WEBVIEW_ID, 'newPrompt', {
+        prompt: 'focusChat',
+      }),
+    ),
+    vscode.commands.registerCommand(USER_COMMANDS.CLOSE_CHAT, async () => {
+      await chatController.hide();
+    }),
   );
 };

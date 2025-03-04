@@ -5,6 +5,7 @@ import { getActiveFileContext } from '../../chat/gitlab_chat_file_context';
 import { WebviewMessageRegistry } from '../message_handlers/webview_message_registry';
 import { insertCodeSnippet as insertCodeSnippetFn } from '../../chat/insert_code_snippet';
 import { copyCodeSnippet as copyCodeSnippetFn } from '../../chat/copy_code_snippet';
+import { LSDuoChatWebviewController } from './duo_chat_controller';
 
 interface SnippetActionParams {
   snippet: string;
@@ -48,10 +49,24 @@ export const showUserMessage = async (params: UserMessageParams | unknown) => {
   }
 };
 
-export const registerDuoChatHandlers = (registry: WebviewMessageRegistry) => {
+interface FocusStateParams {
+  isFocused: boolean;
+}
+
+export const setChatFocusState = async (params: FocusStateParams | unknown) => {
+  const { isFocused } = params as FocusStateParams;
+  await vscode.commands.executeCommand('setContext', 'gitlab:chatFocused', isFocused);
+};
+
+export const registerDuoChatHandlers = (
+  registry: WebviewMessageRegistry,
+  controller: LSDuoChatWebviewController,
+) => {
   registry.onRequest(DUO_CHAT_WEBVIEW_ID, 'getCurrentFileContext', getActiveFileContext);
 
   registry.onNotification(DUO_CHAT_WEBVIEW_ID, 'insertCodeSnippet', insertCodeSnippet);
   registry.onNotification(DUO_CHAT_WEBVIEW_ID, 'copyCodeSnippet', copyCodeSnippet);
   registry.onNotification(DUO_CHAT_WEBVIEW_ID, 'showMessage', showUserMessage);
+  registry.onNotification(DUO_CHAT_WEBVIEW_ID, 'focusChange', setChatFocusState);
+  registry.onNotification(DUO_CHAT_WEBVIEW_ID, 'appReady', () => controller.setChatReady());
 };
