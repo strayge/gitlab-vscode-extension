@@ -8,6 +8,7 @@ import { QueryValue, createQueryString } from '../../utils/create_query_string';
 import { handleFetchError } from '../../errors/handle_fetch_error';
 import { REQUEST_TIMEOUT_MILLISECONDS } from '../../constants';
 import { TimeoutError } from '../../errors/fetch_error';
+import { log } from '../../log';
 import { connectToCable } from './action_cable';
 
 export interface ApiClient {
@@ -64,7 +65,7 @@ export class DefaultApiClient implements ApiClient {
     const fetchOptions = await this.#getFetchOptions();
 
     const websocketOptions = {
-      headers: { ...fetchOptions.headers, Origin: this.#instanceUrl },
+      headers: { ...fetchOptions.headers, Origin: this.#getOrigin() },
     };
 
     return connectToCable(this.#instanceUrl, websocketOptions);
@@ -187,5 +188,18 @@ export class DefaultApiClient implements ApiClient {
       },
       agent: this.#agent,
     };
+  }
+
+  #getOrigin(): string | undefined {
+    try {
+      return new URL(this.#instanceUrl).origin;
+    } catch (error) {
+      log.error(
+        `Failed to extract origin from baseURL: "${this.#instanceUrl}". Ensure it is a valid URL.`,
+        error,
+      );
+
+      return undefined;
+    }
   }
 }

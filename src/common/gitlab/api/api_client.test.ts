@@ -188,6 +188,34 @@ describe('DefaultApiClient', () => {
           },
         });
       });
+
+      it.each([
+        ['https://gitlab.com', 'https://gitlab.com'],
+        ['https://gitlab.com/api/v4', 'https://gitlab.com'],
+        ['http://gitlab.example.com:8080/foo/bar', 'http://gitlab.example.com:8080'],
+        ['https://sub.domain.gitlab.com/path?query=123', 'https://sub.domain.gitlab.com'],
+      ])(
+        'sets correct Origin header when instanceUrl is %s',
+        async (instanceUrl, expectedOrigin) => {
+          const client = new DefaultApiClient({
+            instanceUrl,
+            agent: TEST_AGENT,
+            headers: TEST_HEADERS,
+            authProvider: TEST_AUTH_PROVIDER,
+          });
+
+          await client.connectToCable();
+
+          expect(connectToCable).toHaveBeenCalledWith(
+            expect.any(String),
+            expect.objectContaining({
+              headers: expect.objectContaining({
+                Origin: expectedOrigin,
+              }),
+            }),
+          );
+        },
+      );
     });
   });
 
