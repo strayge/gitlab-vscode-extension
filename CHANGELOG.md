@@ -1,3 +1,10 @@
+## **release**  [6.2.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.2.0...v6.2.1) (2025-03-05)
+
+### Bug Fixes
+
+* **duo-workflow:** specify boolean for useDocker default ([5b73329](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/5b73329e9d8eb89a819e1882d4242214c74b0743))
+* **streaming:** use generation indicator - avoid VS Code breaking change ([d59edd3](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/d59edd3f020ae91b7ec033f0d491454bf8ec1914))
+
 # **release**  [6.2.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.1.1...v6.2.0) (2025-02-27)
 
 ### Bug Fixes
