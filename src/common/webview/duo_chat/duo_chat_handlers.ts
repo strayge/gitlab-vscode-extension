@@ -58,6 +58,27 @@ export const setChatFocusState = async (params: FocusStateParams | unknown) => {
   await vscode.commands.executeCommand('setContext', 'gitlab:chatFocused', isFocused);
 };
 
+interface OpenLinkParams {
+  href: string;
+}
+
+export const openLink = async (params: OpenLinkParams | unknown) => {
+  const { href } = params as OpenLinkParams;
+
+  try {
+    if (!href) return;
+
+    const uri = vscode.Uri.parse(href);
+    const result = await vscode.env.openExternal(uri);
+
+    if (!result) {
+      throw new Error(`Failed to open URL: ${href}`);
+    }
+  } catch (e) {
+    log.warn(e.message);
+  }
+};
+
 export const registerDuoChatHandlers = (
   registry: WebviewMessageRegistry,
   controller: LSDuoChatWebviewController,
@@ -69,4 +90,5 @@ export const registerDuoChatHandlers = (
   registry.onNotification(DUO_CHAT_WEBVIEW_ID, 'showMessage', showUserMessage);
   registry.onNotification(DUO_CHAT_WEBVIEW_ID, 'focusChange', setChatFocusState);
   registry.onNotification(DUO_CHAT_WEBVIEW_ID, 'appReady', () => controller.setChatReady());
+  registry.onNotification(DUO_CHAT_WEBVIEW_ID, 'openLink', openLink);
 };
