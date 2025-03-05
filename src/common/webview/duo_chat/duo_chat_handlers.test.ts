@@ -2,10 +2,17 @@ import * as vscode from 'vscode';
 import { DUO_CHAT_WEBVIEW_ID } from '../../constants';
 import { WebviewMessageRegistry } from '../message_handlers/webview_message_registry';
 import { createFakePartial } from '../../test_utils/create_fake_partial';
-import { registerDuoChatHandlers, showUserMessage, MessageType } from './duo_chat_handlers';
+import { log } from '../../log';
+import {
+  registerDuoChatHandlers,
+  showUserMessage,
+  MessageType,
+  openLink,
+} from './duo_chat_handlers';
 import { LSDuoChatWebviewController } from './duo_chat_controller';
 
 jest.mock('../setup_webviews');
+jest.mock('vscode');
 
 describe('registerDuoChatHandlers', () => {
   let mockRegistry: WebviewMessageRegistry;
@@ -26,6 +33,7 @@ describe('registerDuoChatHandlers', () => {
     'appReady',
     'focusChange',
     'showMessage',
+    'openLink',
   ];
 
   it('should register a request handler for `getCurrentFileContext` request', () => {
@@ -70,5 +78,30 @@ describe('registerDuoChatHandlers', () => {
         expect(spy).toHaveBeenCalledWith(message);
       },
     );
+  });
+
+  describe('openLink', () => {
+    let uriParseSpy: jest.SpyInstance;
+    let openExternalUrlSpy: jest.SpyInstance;
+
+    beforeEach(() => {
+      uriParseSpy = jest.spyOn(vscode.Uri, 'parse');
+      openExternalUrlSpy = jest.spyOn(vscode.env, 'openExternal');
+    });
+
+    it('should call vscode API to parse and open external link', async () => {
+      const href = 'https://google.com';
+      await openLink({ href });
+      expect(uriParseSpy).toHaveBeenCalledWith(href);
+      expect(openExternalUrlSpy).toHaveBeenCalledWith(expect.any(vscode.Uri));
+    });
+
+    it('should log a warning when opening link failed', async () => {
+      jest.mocked(openExternalUrlSpy).mockResolvedValueOnce(false);
+      jest.spyOn(log, 'warn');
+      const href = 'https://google.com';
+      await openLink({ href });
+      expect(log.warn).toHaveBeenCalledWith(`Failed to open URL: ${href}`);
+    });
   });
 });
