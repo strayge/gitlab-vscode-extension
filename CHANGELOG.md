@@ -1,3 +1,9 @@
+## **release**  [6.2.2](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.2.1...v6.2.2) (2025-03-05)
+
+### Bug Fixes
+
+* use correct origin when calling connectToCable ([6ff56e0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/6ff56e07083e39024f0834d88c57663e5bc20be8))
+
 ## **release**  [6.2.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.2.0...v6.2.1) (2025-03-05)
 
 ### Bug Fixes
