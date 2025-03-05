@@ -62,6 +62,8 @@ const vocabulary = {
 
   '--editor-list-activeSelection-background': ['--vscode-list-activeSelectionBackground'],
   '--editor-list-activeSelection-foreground': ['--vscode-list-activeSelectionForeground'],
+  '--editor-selection-background': ['--vscode-editor-selectionBackground'],
+  '--editor-selection-foreground': ['--vscode-editor-selectionForeground'],
 };
 
 export const adaptTheme = (theme: Record<string, string>) => {
