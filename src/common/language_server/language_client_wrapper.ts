@@ -184,12 +184,12 @@ export class LanguageClientWrapper {
       securityScannerOptions: {
         enabled: securityScannerConfiguration.enabled,
       },
-      duoWorkflowSettings: {
-        dockerSocket: extensionConfiguration.dockerSocket,
-        useDocker: extensionConfiguration.useDocker,
-      },
       duo: {
         enabledWithoutGitlabProject: extensionConfiguration.duo.enabledWithoutGitLabProject,
+        workflow: {
+          dockerSocket: extensionConfiguration.duo.workflow.dockerSocket,
+          useDocker: extensionConfiguration.duo.workflow.useDocker,
+        },
       },
     };
 

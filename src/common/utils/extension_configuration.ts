@@ -16,14 +16,19 @@ export const DUO_CODE_SUGGESTIONS_MODE = 'gitlab.duoCodeSuggestions.enabled';
 export const DUO_CODE_SUGGESTIONS_SUPPORTED_LANGUAGES =
   'gitlab.duoCodeSuggestions.enabledSupportedLanguages';
 export const DUO_CODE_SUGGESTIONS_USER_LANGUAGES = 'gitlab.duoCodeSuggestions.additionalLanguages';
-export const CONFIG_DW_USE_DOCKER = 'duoWorkflow.useDocker';
-export const CONFIG_DW_DOCKER_SOCKET = 'duoWorkflow.dockerSocket';
-export const CONFIG_DW_SERVER_URL = 'duoWorkflow.server';
+export const CONFIG_DW_USE_DOCKER = 'duo.workflow.useDocker';
+export const CONFIG_DW_DOCKER_SOCKET = 'duo.workflow.dockerSocket';
 export const DUO_ENABLE_WITHOUT_GITLAB_PROJECT = 'gitlab.duo.enabledWithoutGitlabProject';
 export const GITLAB_BRANCH_PROTECTION = 'gitlab.branchProtection';
 
+export interface DuoWorkflowConfiguration {
+  useDocker: boolean;
+  dockerSocket?: string;
+}
+
 export interface DuoConfiguration {
   enabledWithoutGitLabProject: boolean;
+  workflow: DuoWorkflowConfiguration;
 }
 
 export interface ExtensionConfiguration {
@@ -34,8 +39,6 @@ export interface ExtensionConfiguration {
   ignoreCertificateErrors: boolean;
   featureFlags: Partial<Record<FeatureFlag, boolean>>;
   customQueries: CustomQuery[];
-  dockerSocket?: string;
-  useDocker: boolean;
   duo: DuoConfiguration;
 }
 
@@ -71,6 +74,10 @@ export function getExtensionConfiguration(): ExtensionConfiguration {
   return {
     duo: {
       enabledWithoutGitLabProject: workspaceConfig?.duo?.enabledWithoutGitlabProject,
+      workflow: {
+        dockerSocket: workspaceConfig?.get(CONFIG_DW_DOCKER_SOCKET) || defaultDockerSocket,
+        useDocker: workspaceConfig?.get(CONFIG_DW_USE_DOCKER) || false,
+      },
     },
     pipelineGitRemoteName: turnNullToUndefined(workspaceConfig?.pipelineGitRemoteName),
     featureFlags: workspaceConfig?.featureFlags ?? {},
@@ -78,8 +85,6 @@ export function getExtensionConfiguration(): ExtensionConfiguration {
     ignoreCertificateErrors: workspaceConfig?.ignoreCertificateErrors || false,
     customQueries: workspaceConfig?.customQueries || [],
     trackingUrl: turnNullToUndefined(workspaceConfig?.trackingUrl),
-    dockerSocket: workspaceConfig?.get(CONFIG_DW_DOCKER_SOCKET) || defaultDockerSocket,
-    useDocker: workspaceConfig?.get(CONFIG_DW_USE_DOCKER) || false,
   };
 }
 

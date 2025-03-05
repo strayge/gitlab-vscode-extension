@@ -154,12 +154,12 @@ describe('LanguageClientWrapper', () => {
               cert: undefined,
               certKey: undefined,
             },
-            duoWorkflowSettings: {
-              dockerSocket: '/var/run/docker.sock',
-              useDocker: false,
-            },
             duo: {
               enabledWithoutGitLabProject: undefined,
+              workflow: {
+                dockerSocket: '/var/run/docker.sock',
+                useDocker: false,
+              },
             },
           },
         },
