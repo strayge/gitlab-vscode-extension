@@ -13,6 +13,7 @@ import { createPatFlow } from './auth_flows/pat_flow';
 import { OAuthFlow } from './auth_flows/oauth_flow';
 
 export const MANUAL_INSTANCE_URL_CHOICE = 'Manually enter instance URL';
+export const AUTH_URL_DENY_LIST = ['github.com', 'bitbucket.org', 'gitea.com'];
 
 export class AuthenticateCommand {
   #gitExtensionWrapper: GitExtensionWrapper;
@@ -33,7 +34,10 @@ export class AuthenticateCommand {
       ),
     );
     const hosts = remoteUrls.map(url => parseGitLabRemote(url)?.host).filter(notNullOrUndefined);
-    const instanceUrls = hosts.map(h => `https://${h}`);
+    const gitlabHosts = hosts.filter(
+      host => !AUTH_URL_DENY_LIST.some(denyHost => host.endsWith(denyHost)),
+    );
+    const instanceUrls = gitlabHosts.map(h => `https://${h}`);
     // always prepend gitlab.com
     return uniq([GITLAB_COM_URL, ...instanceUrls]);
   }

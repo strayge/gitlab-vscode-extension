@@ -73,6 +73,10 @@ describe('AuthenticateCommand', () => {
             'git@gitlab.com/gitlab-org/gitlab',
             'https://gnome.org/gnome/project',
           ]),
+          createFakeRepository([
+            'git@github.com/test/project',
+            'https://github.com/test/project.git',
+          ]),
         ];
 
         await command.run();
