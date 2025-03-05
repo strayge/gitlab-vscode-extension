@@ -21,13 +21,19 @@ describe('utils/extension_configuration', () => {
           duo: {
             enabledWithoutGitlabProject: true,
           },
-          get: () => {},
+          get: key => {
+            if (key === 'duo.workflow.useDocker') return true;
+            if (key === 'duo.workflow.dockerSocket') return '/custom/docker.sock';
+            return undefined;
+          },
         }),
       );
 
       const config = getExtensionConfiguration();
 
       expect(config.duo.enabledWithoutGitLabProject).toBe(true);
+      expect(config.duo.workflow.useDocker).toBe(true);
+      expect(config.duo.workflow.dockerSocket).toBe('/custom/docker.sock');
     });
   });
   describe('setDuoCodeSuggestionsConfiguration', () => {
