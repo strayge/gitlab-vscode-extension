@@ -1,6 +1,11 @@
 import { browser } from '@wdio/globals';
 import { completeAuth, verifyCodeSuggestion, createFile } from '../helpers/index.js';
 
+const KEY = {
+  SPACE: 'Space',
+  ENTER: 'Enter',
+};
+
 describe('GitLab Workflow Extension Code Suggestions', async () => {
   let tab;
 
@@ -20,7 +25,8 @@ describe('GitLab Workflow Extension Code Suggestions', async () => {
       public String getMake() {
           return`;
 
-    await tab.typeText(codePartial);
+    await tab.setText(codePartial);
+    await browser.keys(KEY.SPACE);
 
     await verifyCodeSuggestion(tab, codePartial);
   });
@@ -29,7 +35,7 @@ describe('GitLab Workflow Extension Code Suggestions', async () => {
     const prompt = '# generate a simple hello world web server\n';
 
     await tab.setText(prompt);
-    await browser.keys('Enter');
+    await browser.keys(KEY.ENTER);
 
     await verifyCodeSuggestion(tab, prompt);
   });
@@ -47,8 +53,10 @@ describe('GitLab Workflow Extension Code Suggestions', async () => {
     await tab.setText(codePartial);
 
     const newTab = await createFile();
-    const codePrompt = 'Foo::Constants::';
-    await newTab.typeText(codePrompt);
+    const codePrompt = 'Foo::Constants:';
+    await newTab.setText(codePrompt);
+    await browser.keys(':');
+
     await verifyCodeSuggestion(tab, codePrompt);
     const editorText = await newTab.getText();
 
