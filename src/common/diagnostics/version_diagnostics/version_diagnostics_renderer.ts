@@ -8,6 +8,7 @@ const createVersionDiagnosticsSection = (details: VersionDetails): DiagnosticsSe
       `- IDE: ${details.vscodeAppName} (${details.vscodeVersion})`,
       `- Extension: GitLab Workflow version (${details.extensionVersion})`,
       `- Language Server version: ${details.languageServerVersion ?? 'Not Available'}`,
+      `- GitLab instance version: ${details.gitlabInstanceVersion ?? 'Not Available'}`,
     ].join('\n'),
   };
 };

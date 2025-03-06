@@ -13,22 +13,24 @@ describe('VersionDiagnosticsRenderer', () => {
       vscodeVersion: '1.2.3',
       extensionVersion: '1.2.3',
       languageServerVersion: '1.2.3',
+      gitlabInstanceVersion: '1.2.3',
     };
     mockVersionTitle = 'Versions';
   });
 
   it('formats versions section information', () => {
     const result = mockVersionDiagnosticsRenderer.render([mockVersionDetails]);
-    const expectedContent = `- IDE: ${mockVersionDetails.vscodeAppName} (${mockVersionDetails.vscodeVersion})\n- Extension: GitLab Workflow version (${mockVersionDetails.extensionVersion})\n- Language Server version: ${mockVersionDetails.languageServerVersion}`;
+    const expectedContent = `- IDE: ${mockVersionDetails.vscodeAppName} (${mockVersionDetails.vscodeVersion})\n- Extension: GitLab Workflow version (${mockVersionDetails.extensionVersion})\n- Language Server version: ${mockVersionDetails.languageServerVersion}\n- GitLab instance version: ${mockVersionDetails.gitlabInstanceVersion}`;
 
     expect(result[0].title).toBe(mockVersionTitle);
     expect(result[0].content).toBe(expectedContent);
   });
 
-  it('formats versions section information when language server version is undefined', () => {
+  it('formats versions section information when optional version providers are undefined', () => {
     mockVersionDetails.languageServerVersion = undefined;
+    mockVersionDetails.gitlabInstanceVersion = undefined;
     const result = mockVersionDiagnosticsRenderer.render([mockVersionDetails]);
-    const expectedContent = `- IDE: ${mockVersionDetails.vscodeAppName} (${mockVersionDetails.vscodeVersion})\n- Extension: GitLab Workflow version (${mockVersionDetails.extensionVersion})\n- Language Server version: Not Available`;
+    const expectedContent = `- IDE: ${mockVersionDetails.vscodeAppName} (${mockVersionDetails.vscodeVersion})\n- Extension: GitLab Workflow version (${mockVersionDetails.extensionVersion})\n- Language Server version: Not Available\n- GitLab instance version: Not Available`;
 
     expect(result[0].title).toBe(mockVersionTitle);
     expect(result[0].content).toBe(expectedContent);

@@ -10,6 +10,7 @@ export interface VersionDetails {
   vscodeVersion: string;
   extensionVersion: string;
   languageServerVersion: string | undefined;
+  gitlabInstanceVersion: string | undefined;
 }
 
 export const VersionDetailsStateKey = 'VersionDetailsState' as StateKey<VersionDetails>;
@@ -21,16 +22,26 @@ export class VersionStateProvider implements ExtensionStateProvider<VersionDetai
 
   #state: VersionDetails;
 
-  constructor(workflowVersion: string, lsVersionProvider: VersionProvider | undefined) {
+  constructor(
+    workflowVersion: string,
+    lsVersionProvider: VersionProvider | undefined,
+    glVersionProvider: VersionProvider | undefined,
+  ) {
     this.#state = {
       vscodeAppName: vscode.env.appName,
       vscodeVersion: vscode.version,
       extensionVersion: workflowVersion,
       languageServerVersion: lsVersionProvider?.version,
+      gitlabInstanceVersion: glVersionProvider?.version,
     };
 
     lsVersionProvider?.onChange(({ version }) => {
       this.#state.languageServerVersion = version;
+      this.#eventEmitter.fire(this.#state);
+    });
+
+    glVersionProvider?.onChange(({ version }) => {
+      this.#state.gitlabInstanceVersion = version;
       this.#eventEmitter.fire(this.#state);
     });
   }
