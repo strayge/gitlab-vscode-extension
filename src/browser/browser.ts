@@ -19,6 +19,7 @@ import {
   VersionDetailsStateKey,
   VersionDiagnosticsRenderer,
 } from '../common/diagnostics/version_diagnostics/version_diagnostics_renderer';
+import { GitLabInstanceVersionProvider } from '../common/state/gitlab_instance_version_provider';
 import { browserLanguageClientFactory } from './language_server/browser_language_client_factory';
 import { createDependencyContainer } from './dependency_container_browser';
 
@@ -75,9 +76,17 @@ export const activate = async (context: vscode.ExtensionContext) => {
     context.subscriptions.push(codeSuggestions);
   }
 
+  const glStateProvider = new GitLabInstanceVersionProvider(
+    dependencyContainer.gitLabPlatformManager,
+  );
+
   extensionStateService.addStateProvider(
     VersionDetailsStateKey,
-    new VersionStateProvider(context.extension.packageJSON.version, languageServerManager),
+    new VersionStateProvider(
+      context.extension.packageJSON.version,
+      languageServerManager,
+      glStateProvider,
+    ),
   );
   diagnosticsService.addRenderer(new VersionDiagnosticsRenderer());
 

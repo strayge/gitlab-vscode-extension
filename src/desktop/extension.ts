@@ -26,6 +26,7 @@ import {
   VersionDiagnosticsRenderer,
 } from '../common/diagnostics/version_diagnostics/version_diagnostics_renderer';
 import { VersionStateProvider } from '../common/state/version_state_provider';
+import { GitLabInstanceVersionProvider } from '../common/state/gitlab_instance_version_provider';
 import { runDuoWorkflowCommand, runDuoWorkflowSearchCommand } from './workflow/commands';
 import * as openers from './commands/openers';
 import * as tokenInput from './accounts/remove_account';
@@ -383,9 +384,17 @@ export const activate = async (context: vscode.ExtensionContext) => {
     context.subscriptions.push(codeSuggestions);
   }
 
+  const glVersionProvider = new GitLabInstanceVersionProvider(
+    dependencyContainer.gitLabPlatformManager,
+  );
+
   extensionStateService.addStateProvider(
     VersionDetailsStateKey,
-    new VersionStateProvider(context.extension.packageJSON.version, languageServerManager),
+    new VersionStateProvider(
+      context.extension.packageJSON.version,
+      languageServerManager,
+      glVersionProvider,
+    ),
   );
   diagnosticsService.addRenderer(new VersionDiagnosticsRenderer());
 
