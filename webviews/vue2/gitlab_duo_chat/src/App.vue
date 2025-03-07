@@ -229,6 +229,7 @@ export default {
       });
     },
     onSelectContextItem(item) {
+      this.contextSearchResults = this.contextSearchResults.filter(result => result.id !== item.id);
       window.vsCodeApi.postMessage({
         eventType: 'contextItemAdded',
         item,
