@@ -7,35 +7,35 @@ export const getActiveEditorText = (): string | null => {
   return editor.document.getText();
 };
 
-export const getSelectedText = (): string | null => {
+export const getActiveSelectionRange = (): vscode.Range | null => {
   const editor = vscode.window.activeTextEditor;
   if (!editor || !editor.selection || editor.selection.isEmpty) return null;
-
   const { selection } = editor;
 
-  const selectionRange = new vscode.Range(
+  return new vscode.Range(
     selection.start.line,
     selection.start.character,
     selection.end.line,
     selection.end.character,
   );
-
-  return editor.document.getText(selectionRange);
 };
 
-export const getActiveFileName = (): string | null => {
-  const editor = vscode.window.activeTextEditor;
-  if (!editor) return null;
-
-  return vscode.workspace.asRelativePath(editor.document.uri);
+export const getSelectedText = (
+  document: vscode.TextDocument,
+  selectionRange: vscode.Range,
+): string => {
+  return document.getText(selectionRange);
 };
 
-export const getTextBeforeSelected = (): string | null => {
-  const editor = vscode.window.activeTextEditor;
-  if (!editor || !editor.selection || editor.selection.isEmpty) return null;
+export const getFileName = (document: vscode.TextDocument): string => {
+  return vscode.workspace.asRelativePath(document.uri);
+};
 
-  const { selection, document } = editor;
-  const { line: lineNum, character: charNum } = selection.start;
+export const getTextBeforeSelected = (
+  document: vscode.TextDocument,
+  selectionRange: vscode.Range,
+): string => {
+  const { line: lineNum, character: charNum } = selectionRange.start;
 
   const isFirstCharOnLineSelected = charNum === 0;
   const isFirstLine = lineNum === 0;
@@ -60,20 +60,20 @@ export const getTextBeforeSelected = (): string | null => {
     return charNum - 1;
   };
 
-  const selectionRange = new vscode.Range(0, 0, getEndLine(), getEndChar());
+  const beforeRange = new vscode.Range(0, 0, getEndLine(), getEndChar());
 
-  return editor.document.getText(selectionRange);
+  return document.getText(beforeRange);
 };
 
-export const getTextAfterSelected = (): string | null => {
-  const editor = vscode.window.activeTextEditor;
-  if (!editor || !editor.selection || editor.selection.isEmpty) return null;
+export const getTextAfterSelected = (
+  document: vscode.TextDocument,
+  selectionRange: vscode.Range,
+): string => {
+  const { line: lineNum, character: charNum } = selectionRange.end;
 
-  const { selection, document } = editor;
-  const { line: lineNum, character: charNum } = selection.end;
-
+  const lastLine = document.lineCount - 1;
   const isLastCharOnLineSelected = charNum === document.lineAt(lineNum).range.end.character;
-  const isLastLine = lineNum === document.lineCount;
+  const isLastLine = lineNum === lastLine;
 
   const getStartLine = () => {
     if (isLastCharOnLineSelected) {
@@ -95,12 +95,15 @@ export const getTextAfterSelected = (): string | null => {
     return charNum + 1;
   };
 
-  const selectionRange = new vscode.Range(
-    getStartLine(),
-    getStartChar(),
-    document.lineCount,
-    document.lineAt(document.lineCount - 1).range.end.character,
+  const startLine = getStartLine();
+  const startChar = getStartChar();
+
+  const afterRange = new vscode.Range(
+    startLine,
+    startChar,
+    lastLine,
+    document.lineAt(lastLine).range.end.character,
   );
 
-  return editor.document.getText(selectionRange);
+  return document.getText(afterRange);
 };

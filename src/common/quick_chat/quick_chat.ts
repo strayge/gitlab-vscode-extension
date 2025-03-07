@@ -5,7 +5,11 @@ import { AiCompletionResponseMessageType } from '../api/graphql/ai_completion_re
 import { CONFIG_NAMESPACE } from '../constants';
 import { GitLabPlatformManagerForChat } from '../chat/get_platform_manager_for_chat';
 import { AiActionResponseType, GitLabChatApi } from '../chat/gitlab_chat_api';
-import { getActiveFileContext } from '../chat/gitlab_chat_file_context';
+import {
+  getActiveFileContext,
+  getFileContext,
+  GitLabChatFileContext,
+} from '../chat/gitlab_chat_file_context';
 import { AIContextManager } from '../chat/ai_context_manager';
 import { SPECIAL_MESSAGES } from '../chat/constants';
 import { doNotAwait } from '../utils/do_not_await';
@@ -26,7 +30,6 @@ import {
   generateThreadLabel,
   getLastCommentContextValue,
   MarkdownProcessorPipeline,
-  openAndShowDocument,
   provideCompletionItems,
   setLoadingContext,
 } from './utils';
@@ -47,9 +50,23 @@ interface QuickChatMessageSentOptions {
   message: string;
 }
 
-interface QuickChatOpenOptions {
+export interface QuickChatOpenOptionsBase {
   trigger: QUICK_CHAT_OPEN_TRIGGER;
 }
+
+export interface QuickChatOpenOptionsWithSelection extends QuickChatOpenOptionsBase {
+  document: vscode.TextDocument;
+  range: vscode.Range | vscode.Selection;
+}
+
+export interface QuickChatOpenOptionsWithoutSelection extends QuickChatOpenOptionsBase {
+  document?: never;
+  range?: never;
+}
+
+export type QuickChatOpenOptions =
+  | QuickChatOpenOptionsWithSelection
+  | QuickChatOpenOptionsWithoutSelection;
 
 export class QuickChat {
   #api: GitLabChatApi;
@@ -154,13 +171,14 @@ export class QuickChat {
 
     const prompt = 'Ask a question or give an instruction...';
     const title = 'GitLab Duo Quick Chat';
-    const userInput = await vscode.window.showInputBox({ placeHolder: prompt, title });
-    if (!userInput?.trim()) return; // Exit if user cancels or input is empty
+
+    const message = await vscode.window.showInputBox({ placeHolder: prompt, title });
+    if (!message?.trim()) return; // Exit if user cancels or input is empty
 
     this.#thread?.dispose();
     this.#api.clearChat().catch(log.error);
 
-    const range = new vscode.Range(editor.selection.start, editor.selection.end);
+    const range = context?.range ?? new vscode.Range(editor.selection.start, editor.selection.end);
     this.#commentController.options = { prompt };
 
     // VS Code v1.98.0 and above requires commenting ranges to be provided to enable mouseDown event within the commentsController.
@@ -171,13 +189,15 @@ export class QuickChat {
       },
     };
 
-    this.#thread = this.#commentController.createCommentThread(editor.document.uri, range, []);
+    const document = context?.document ?? editor.document;
+
+    this.#thread = this.#commentController.createCommentThread(document.uri, range, []);
     await setLoadingContext(false);
     this.#thread.collapsibleState = vscode.CommentThreadCollapsibleState.Expanded;
     this.#thread.label = generateThreadLabel(range);
     this.#toggleGutterIcon();
 
-    await this.send({ text: userInput, thread: this.#thread });
+    await this.send({ text: message, thread: this.#thread }, context);
   }
 
   // used with custom keybinding to collapse quickChat
@@ -187,7 +207,7 @@ export class QuickChat {
     }
   }
 
-  async send(reply: vscode.CommentReply) {
+  async send(reply: vscode.CommentReply, openContext?: QuickChatOpenOptions) {
     this.#trackMessageSentTelemetry({ message: reply.text });
     const isHandled = await this.#tryHandleSpecialMessage(reply.text);
     if (isHandled) return;
@@ -201,15 +221,25 @@ export class QuickChat {
       createLoaderComment(), // shows 'GitLab Duo Chat is finding an answer' loading message
     ];
 
+    let fileContext: GitLabChatFileContext | undefined;
+    if (openContext?.document && openContext?.range) {
+      fileContext = getFileContext(openContext.document, openContext.range);
+    } else {
+      fileContext = getActiveFileContext();
+    }
+
     const subscriptionId = uuidv4();
     await setLoadingContext(true); // disables the 'Send' button
     await this.#api.subscribeToUpdates(this.#subscriptionUpdateHandler.bind(this), subscriptionId);
-    this.#submitQuestion(reply, subscriptionId).catch(log.error);
+    this.#submitQuestion(reply, subscriptionId, fileContext).catch(log.error);
   }
 
-  async #submitQuestion(reply: vscode.CommentReply, subId: string): Promise<AiActionResponseType> {
-    await openAndShowDocument(reply.thread.uri);
-    return this.#api.processNewUserPrompt(reply.text, subId, getActiveFileContext());
+  async #submitQuestion(
+    reply: vscode.CommentReply,
+    subId: string,
+    fileContext?: GitLabChatFileContext,
+  ): Promise<AiActionResponseType> {
+    return this.#api.processNewUserPrompt(reply.text, subId, fileContext);
   }
 
   async #subscriptionUpdateHandler(data: AiCompletionResponseMessageType) {
