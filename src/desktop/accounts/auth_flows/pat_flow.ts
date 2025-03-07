@@ -23,7 +23,10 @@ export const createPatFlow: () => Flow = () => ({
   async authenticate(instanceUrl): Promise<Account | undefined> {
     const tokenChoice = await vscode.window.showQuickPick(
       [CREATE_TOKEN_CHOICE, ENTER_TOKEN_CHOICE],
-      { title: 'Do you want to create a new token?' },
+      {
+        title: 'Do you want to create a new token?',
+        ignoreFocusOut: true,
+      },
     );
     if (!tokenChoice) return undefined;
     if (tokenChoice === CREATE_TOKEN_CHOICE) {
