@@ -44,6 +44,7 @@ import {
   COMMAND_SEND_QUICK_CHAT_DUPLICATE,
   COMMAND_OPEN_QUICK_CHAT_WITH_SHORTCUT,
   COMMAND_CLOSE_QUICK_CHAT,
+  COMMAND_SHOW_AND_SEND_QUICK_CHAT_WITH_CONTEXT,
 } from './constants';
 
 interface QuickChatMessageSentOptions {
@@ -52,6 +53,7 @@ interface QuickChatMessageSentOptions {
 
 export interface QuickChatOpenOptionsBase {
   trigger: QUICK_CHAT_OPEN_TRIGGER;
+  message?: string;
 }
 
 export interface QuickChatOpenOptionsWithSelection extends QuickChatOpenOptionsBase {
@@ -156,6 +158,10 @@ export class QuickChat {
       vscode.commands.registerCommand(COMMAND_OPEN_QUICK_CHAT_WITH_SHORTCUT, () =>
         this.show({ trigger: QUICK_CHAT_OPEN_TRIGGER.SHORTCUT }),
       ),
+      vscode.commands.registerCommand(
+        COMMAND_SHOW_AND_SEND_QUICK_CHAT_WITH_CONTEXT,
+        (openOptions: QuickChatOpenOptions) => this.show(openOptions),
+      ),
       vscode.commands.registerCommand(COMMAND_CLOSE_QUICK_CHAT, async () => {
         if (this.#thread?.collapsibleState === vscode.CommentThreadCollapsibleState.Expanded) {
           await this.hide();
@@ -172,7 +178,8 @@ export class QuickChat {
     const prompt = 'Ask a question or give an instruction...';
     const title = 'GitLab Duo Quick Chat';
 
-    const message = await vscode.window.showInputBox({ placeHolder: prompt, title });
+    const message =
+      context?.message ?? (await vscode.window.showInputBox({ placeHolder: prompt, title }));
     if (!message?.trim()) return; // Exit if user cancels or input is empty
 
     this.#thread?.dispose();

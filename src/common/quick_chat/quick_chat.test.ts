@@ -20,6 +20,7 @@ import {
   COMMAND_QUICK_CHAT_OPEN_TELEMETRY,
   COMMAND_SEND_QUICK_CHAT,
   COMMAND_SEND_QUICK_CHAT_DUPLICATE,
+  COMMAND_SHOW_AND_SEND_QUICK_CHAT_WITH_CONTEXT,
   QUICK_CHAT_OPEN_TRIGGER,
 } from './constants';
 import * as utils from './utils';
@@ -155,6 +156,11 @@ describe('QuickChat', () => {
       COMMAND_CLOSE_QUICK_CHAT,
       expect.any(Function),
     );
+    expect(vscode.commands.registerCommand).toHaveBeenCalledWith(
+      COMMAND_SHOW_AND_SEND_QUICK_CHAT_WITH_CONTEXT,
+      expect.any(Function),
+    );
+    expect(vscode.commands.registerCommand).toHaveBeenCalledTimes(6);
   });
 
   it('disposes commands', () => {
@@ -162,7 +168,7 @@ describe('QuickChat', () => {
     jest.mocked(vscode.commands.registerCommand).mockReturnValue({ dispose: disposeHandler });
     quickChat = new QuickChat(mockManager, mockExtensionContext, mockAiContextManager);
     quickChat.dispose();
-    expect(disposeHandler).toHaveBeenCalledTimes(5);
+    expect(disposeHandler).toHaveBeenCalledTimes(6);
   });
 
   describe('show', () => {
@@ -221,11 +227,13 @@ describe('QuickChat', () => {
     });
 
     describe('with open options', () => {
+      let customMessage: string;
       let customDocument: vscode.TextDocument;
       let customRange: vscode.Range;
       let openOptions: QuickChatOpenOptions;
 
       beforeEach(() => {
+        customMessage = 'How do I computer?';
         customDocument = createMockTextDocument({
           uri: vscode.Uri.file('/custom/path/file.ts'),
           content: 'custom document content\ncustom second line\ncustom third line',
@@ -234,6 +242,7 @@ describe('QuickChat', () => {
 
         openOptions = {
           trigger: QUICK_CHAT_OPEN_TRIGGER.CLICK,
+          message: customMessage,
           document: customDocument,
           range: customRange,
         };
@@ -249,8 +258,7 @@ describe('QuickChat', () => {
         asMutable(vscode.window).activeTextEditor = mockEditor;
       });
 
-      it('uses document from open options when provided', async () => {
-        jest.spyOn(vscode.window, 'showInputBox').mockResolvedValue('Test with custom document');
+      it('uses document and range from open options when provided', async () => {
         (mockCommentController.createCommentThread as jest.Mock).mockReturnValue(mockThread);
 
         await quickChat.show(openOptions);
@@ -262,28 +270,24 @@ describe('QuickChat', () => {
         );
       });
 
-      it('uses range from open options when provided', async () => {
-        jest.spyOn(vscode.window, 'showInputBox').mockResolvedValue('Test with custom range');
-        (mockCommentController.createCommentThread as jest.Mock).mockReturnValue(mockThread);
-
-        await quickChat.show(openOptions);
-
-        expect(mockCommentController.createCommentThread).toHaveBeenCalledWith(
-          expect.any(Object),
-          customRange,
-          [],
-        );
-      });
-
       it('passes open options to send method', async () => {
         jest.spyOn(quickChat, 'send');
-        jest.spyOn(vscode.window, 'showInputBox').mockResolvedValue('Test with custom context');
         (mockCommentController.createCommentThread as jest.Mock).mockReturnValue(mockThread);
 
         await quickChat.show(openOptions);
 
+        expect(quickChat.send).toHaveBeenCalledWith(expect.any(Object), openOptions);
+      });
+
+      it('uses provided message instead of prompting user', async () => {
+        jest.spyOn(quickChat, 'send');
+        (mockCommentController.createCommentThread as jest.Mock).mockReturnValue(mockThread);
+
+        await quickChat.show(openOptions);
+
+        expect(vscode.window.showInputBox).not.toHaveBeenCalled();
         expect(quickChat.send).toHaveBeenCalledWith(
-          { text: 'Test with custom context', thread: mockThread },
+          { text: customMessage, thread: mockThread },
           openOptions,
         );
       });
