@@ -1,5 +1,6 @@
 import vscode from 'vscode';
 import { v4 as uuidv4 } from 'uuid';
+import { debounce } from 'lodash';
 import { log } from '../log';
 import { AiCompletionResponseMessageType } from '../api/graphql/ai_completion_response_channel';
 import { CONFIG_NAMESPACE } from '../constants';
@@ -89,12 +90,14 @@ export class QuickChat {
 
   #disposables: vscode.Disposable[] = [];
 
-  #keybindingHintDecoration: vscode.TextEditorDecorationType | null = null;
+  #keybindingHintDecoration = createKeybindingHintDecoration();
 
   #isKeybindingHintEnabled: vscode.WorkspaceConfiguration =
     vscode.workspace.getConfiguration(CONFIG_NAMESPACE)?.keybindingHints?.enabled;
 
   #gutterIconDecoration: vscode.TextEditorDecorationType | null = null;
+
+  #isOpen: boolean = false;
 
   constructor(
     manager: GitLabPlatformManagerForChat,
@@ -104,6 +107,14 @@ export class QuickChat {
     this.#api = new GitLabChatApi(manager, [], aiContextManager);
     this.#commentController = createCommentController();
     this.#extensionContext = context;
+
+    const handleSelectionChangeDebounced = debounce(
+      (event: vscode.TextEditorSelectionChangeEvent) => {
+        this.#updateThreadLabel(event);
+        this.#updateKeybindingHint(event.textEditor);
+      },
+      100,
+    );
 
     this.#disposables.push(
       this.#commentController,
@@ -115,10 +126,7 @@ export class QuickChat {
         '/',
       ),
 
-      vscode.window.onDidChangeTextEditorSelection(event => {
-        this.#updateThreadLabel(event);
-        this.#updateKeybindingHint(event.textEditor);
-      }),
+      vscode.window.onDidChangeTextEditorSelection(handleSelectionChangeDebounced),
 
       vscode.workspace.onDidChangeConfiguration(() => {
         this.#isKeybindingHintEnabled =
@@ -129,12 +137,12 @@ export class QuickChat {
         if (event.textEditor.document.uri === this.#thread?.uri) {
           this.#toggleGutterIcon();
           // listening for changes in visible text ranges to sync open/close context state via mouse clicks
-          await this.#setExpandedContext(event.textEditor.document.uri);
+          await this.#setVisibilityState(event.textEditor.document.uri);
         }
       }),
 
       vscode.window.onDidChangeActiveTextEditor(async event => {
-        await this.#setExpandedContext(event?.document.uri);
+        await this.#setVisibilityState(event?.document.uri);
       }),
 
       vscode.workspace.onDidChangeTextDocument(event => {
@@ -167,6 +175,7 @@ export class QuickChat {
           await this.hide();
         }
       }),
+      this.#keybindingHintDecoration,
     );
   }
 
@@ -367,17 +376,21 @@ export class QuickChat {
   }
 
   #updateKeybindingHint(editor: vscode.TextEditor) {
-    this.#keybindingHintDecoration?.dispose();
+    editor.setDecorations(this.#keybindingHintDecoration, []);
 
-    const isKeybindingHintEnabled = this.#isKeybindingHintEnabled;
     const position = editor.selection.active;
     const currentLine = editor.document.lineAt(position.line);
     const isFile = editor.document.uri.scheme === 'file';
 
-    if (!isKeybindingHintEnabled || !currentLine?.isEmptyOrWhitespace || !isFile) return;
+    if (
+      !this.#isKeybindingHintEnabled ||
+      this.#isOpen ||
+      !currentLine?.isEmptyOrWhitespace ||
+      !isFile
+    )
+      return;
 
-    this.#keybindingHintDecoration = createKeybindingHintDecoration();
-    editor.setDecorations(this.#keybindingHintDecoration, [editor.selection]);
+    editor.setDecorations(this.#keybindingHintDecoration, [currentLine.range]);
   }
 
   #toggleGutterIcon() {
@@ -428,21 +441,22 @@ export class QuickChat {
     );
   }
 
-  async #setExpandedContext(documentUri?: vscode.Uri) {
+  async #setVisibilityState(documentUri?: vscode.Uri) {
     const isCommentThreadActive = documentUri === this.#thread?.uri;
-
     const isExpanded =
       this.#thread?.collapsibleState === vscode.CommentThreadCollapsibleState.Expanded;
-    await vscode.commands.executeCommand(
-      'setContext',
-      'gitlab:quickChatOpen',
-      isCommentThreadActive && isExpanded,
-    );
+    this.#isOpen = isCommentThreadActive && isExpanded;
+
+    await vscode.commands.executeCommand('setContext', 'gitlab:quickChatOpen', this.#isOpen);
+
+    const editor = vscode.window.activeTextEditor;
+    if (!editor) return;
+
+    this.#updateKeybindingHint(editor);
   }
 
   dispose() {
     this.#disposables.forEach(disposable => disposable?.dispose());
-    this.#keybindingHintDecoration?.dispose();
     this.#gutterIconDecoration?.dispose();
   }
 }
