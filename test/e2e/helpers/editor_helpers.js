@@ -1,5 +1,9 @@
+/* eslint-env jquery */
+
 import { browser } from '@wdio/globals';
 import { generateRandomString } from './general_helpers.js';
+import { logger } from './logger_helpers.js';
+import { dismissAllNotifications } from './notification_helpers.js';
 
 /**
  * Waits for the code suggestion gutter icon to switch from loading to enabled.
@@ -53,7 +57,7 @@ const verifyCodeSuggestion = async (tab, initialPrompt) => {
 };
 
 /**
- * Waits for the ditor of a given filename.
+ * Waits for the editor of a given filename.
  *
  * @async
  * @param {Object} editorView The text editor window
@@ -93,4 +97,35 @@ const createFile = async () => {
   return editorView.openEditor(filename);
 };
 
-export { verifyCodeSuggestion, waitForEditorTab, createFile };
+/**
+ * Check if a folder by a given name is opened in Explorer Section
+ *
+ * @param {String} folderName
+ * @returns {Promise<void>}
+ */
+const checkFolderOpen = async folderName => {
+  const ariaLabel = await $(`aria/Explorer Section: ${folderName}`);
+  await expect(ariaLabel).toHaveText(folderName, { ignoreCase: true });
+};
+
+/**
+ * Open a folder by a given folder's path.
+ *
+ * @async
+ * @param {String} path to folder
+ * @returns {Promise<void>}
+ */
+const openFolder = async path => {
+  await dismissAllNotifications();
+
+  logger.info(`Opening Folder "${path}"...`);
+  await browser.executeWorkbench((vscode, folderPath) => {
+    const uri = vscode.Uri.file(folderPath);
+    vscode.commands.executeCommand('vscode.openFolder', uri);
+  }, path);
+
+  const folderName = path.split('/').pop();
+  await checkFolderOpen(folderName);
+};
+
+export { verifyCodeSuggestion, waitForEditorTab, createFile, openFolder };

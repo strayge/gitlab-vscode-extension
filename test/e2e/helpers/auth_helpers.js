@@ -3,6 +3,7 @@ import { config } from '../wdio.conf.js';
 import { waitForPromptTitleToContain } from './command_palette_helpers.js';
 import { dismissAllNotifications, waitForNotification } from './notification_helpers.js';
 import { withLoggerAtError } from './general_helpers.js';
+import { logger } from './logger_helpers.js';
 
 /**
  * Executes the 'GitLab: Authenticate' command. Retries if extension is not loaded yet.
@@ -14,6 +15,7 @@ const invokeAuthPrompt = async () => {
   const workbench = await browser.getWorkbench();
   let prompt;
 
+  logger.info('Invoking command "Gitlab: Authenticate"...');
   await browser.waitUntil(
     async () => {
       prompt = await workbench.executeCommand('GitLab: Authenticate');
@@ -34,6 +36,7 @@ const invokeAuthPrompt = async () => {
 export const selectPatAuthenticationAndOpenTokenInput = async () => {
   await dismissAllNotifications();
 
+  logger.info('Selecting PAT as authentication method...');
   const prompt = await invokeAuthPrompt();
   await prompt.setText('');
 
