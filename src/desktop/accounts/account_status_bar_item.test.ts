@@ -63,18 +63,14 @@ describe('AccountStatusBarItem', () => {
       state = { type: NO_ACCOUNTS };
       accountStatusBarItem.updateCodeSuggestionsItem(state);
 
-      expect(statusBarItem.text).toBe('$(close) No GitLab Account');
-      expect(statusBarItem.tooltip).toBe('Click to authenticate');
-      expect(statusBarItem.command).toBe('gl.authenticate');
+      expect(statusBarItem.hide).toHaveBeenCalled();
     });
 
     it('shows single account state correctly', () => {
       state = { type: SINGLE_ACCOUNT, account };
       accountStatusBarItem.updateCodeSuggestionsItem(state);
 
-      expect(statusBarItem.text).toBe('$(gitlab-logo) test-u');
-      expect(statusBarItem.tooltip).toBe('Active account: test-u (gitlab.test.com)');
-      expect(statusBarItem.command).toBe(USER_COMMANDS.SELECT_WORKSPACE_ACCOUNT);
+      expect(statusBarItem.hide).toHaveBeenCalled();
     });
 
     it('shows selected account state correctly', () => {
@@ -123,22 +119,32 @@ describe('AccountStatusBarItem', () => {
   describe('state change reactions', () => {
     it('updates status bar when state changes', () => {
       // Initial state
-      expect(statusBarItem.text).toBe('$(close) No GitLab Account');
+      expect(statusBarItem.text).toBe('$(loading) initializing');
 
       // Change state
-      state = { type: SINGLE_ACCOUNT, account };
+      state = {
+        type: ACCOUNT_SELECTED,
+        account,
+        availableAccounts: [account, createTokenAccount()],
+      };
       notifyStateChange();
 
       expect(statusBarItem.text).toBe('$(gitlab-logo) test-u');
-      expect(statusBarItem.tooltip).toBe('Active account: test-u (gitlab.test.com)');
+      expect(statusBarItem.tooltip).toBe(
+        'Active account: test-u (gitlab.test.com). Click to change.',
+      );
     });
   });
 
   describe('username truncation', () => {
+    const secondAccount = createTokenAccount();
+
     it('truncates long usernames', () => {
+      const firstAccount = { ...account, username: 'very-long-username' };
       state = {
-        type: SINGLE_ACCOUNT,
-        account: { ...account, username: 'very-long-username' },
+        type: ACCOUNT_SELECTED,
+        account: firstAccount,
+        availableAccounts: [firstAccount, secondAccount],
       };
       accountStatusBarItem.updateCodeSuggestionsItem(state);
 
@@ -146,9 +152,11 @@ describe('AccountStatusBarItem', () => {
     });
 
     it('does not truncate short usernames', () => {
+      const firstAccount = { ...account, username: 'short' };
       state = {
-        type: SINGLE_ACCOUNT,
-        account: { ...account, username: 'short' },
+        type: ACCOUNT_SELECTED,
+        account: firstAccount,
+        availableAccounts: [firstAccount, secondAccount],
       };
       accountStatusBarItem.updateCodeSuggestionsItem(state);
 

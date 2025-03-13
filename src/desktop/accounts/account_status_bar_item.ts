@@ -18,11 +18,9 @@ const truncateUsername = (str: string) => truncate(str, { length: 7 });
 const hostOnly = (url: string) => vscode.Uri.parse(url)?.authority ?? '';
 
 export class AccountStatusBarItem {
-  #codeSuggestionsStatusBarItem?: vscode.StatusBarItem;
+  #codeSuggestionsStatusBarItem: vscode.StatusBarItem;
 
-  #codeSuggestionsStateSubscription?: vscode.Disposable;
-
-  #enabled = false;
+  #codeSuggestionsStateSubscription: vscode.Disposable;
 
   #manager: WorkspaceAccountManager;
 
@@ -30,44 +28,22 @@ export class AccountStatusBarItem {
     this.#manager = manager;
     this.#codeSuggestionsStatusBarItem = createCodeSuggestionStatusBarItem();
 
-    // Initial state
-    this.#enabled = true;
-    this.#setEnabled(this.#enabled);
-  }
-
-  #setEnabled(enabled: boolean) {
-    this.#enabled = enabled;
-    if (enabled) {
-      this.#codeSuggestionsStatusBarItem?.show();
-      // Reattach the subscription if needed
-      if (!this.#codeSuggestionsStateSubscription) {
-        this.#codeSuggestionsStateSubscription = this.#manager.onChange(e =>
-          this.updateCodeSuggestionsItem(e),
-        );
-      }
-      this.updateCodeSuggestionsItem(this.#manager.state);
-    } else {
-      this.#codeSuggestionsStatusBarItem?.hide();
-      this.#codeSuggestionsStateSubscription?.dispose();
-      this.#codeSuggestionsStateSubscription = undefined;
-    }
+    this.#codeSuggestionsStatusBarItem.show();
+    // Reattach the subscription if needed
+    this.#codeSuggestionsStateSubscription = this.#manager.onChange(e =>
+      this.updateCodeSuggestionsItem(e),
+    );
+    this.updateCodeSuggestionsItem(this.#manager.state);
   }
 
   updateCodeSuggestionsItem(state: WorkspaceAccountState) {
-    if (!this.#enabled || !this.#codeSuggestionsStatusBarItem) return;
-
     switch (state.type) {
       case NO_ACCOUNTS:
-        this.#codeSuggestionsStatusBarItem.text = `$(close) No GitLab Account`;
-        this.#codeSuggestionsStatusBarItem.tooltip = 'Click to authenticate';
-        this.#codeSuggestionsStatusBarItem.command = 'gl.authenticate';
+        this.#codeSuggestionsStatusBarItem.hide();
         break;
 
       case SINGLE_ACCOUNT:
-        this.#codeSuggestionsStatusBarItem.show();
-        this.#codeSuggestionsStatusBarItem.text = `$(gitlab-logo) ${truncateUsername(state.account.username)}`;
-        this.#codeSuggestionsStatusBarItem.tooltip = `Active account: ${state.account.username} (${hostOnly(state.account.instanceUrl)})`;
-        this.#codeSuggestionsStatusBarItem.command = USER_COMMANDS.SELECT_WORKSPACE_ACCOUNT;
+        this.#codeSuggestionsStatusBarItem.hide();
         break;
 
       case ACCOUNT_SELECTED:
@@ -104,7 +80,7 @@ export class AccountStatusBarItem {
 
 function createCodeSuggestionStatusBarItem() {
   return createStatusBarItem({
-    priority: Number.MAX_VALUE,
+    priority: Number.MAX_VALUE - 1,
     id: 'gl.status.account',
     name: 'Git',
     initialText: '$(loading) initializing',
