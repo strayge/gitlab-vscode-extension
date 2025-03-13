@@ -5,12 +5,19 @@ import {
   COMMAND_COPY_CODE_SNIPPET_FROM_QUICK_CHAT,
   COMMAND_INSERT_CODE_SNIPPET_FROM_QUICK_CHAT,
 } from '../quick_chat/constants';
-import { insertQuickChatSnippetCommand } from '../quick_chat/utils';
+import {
+  addCopyAndInsertButtonsToCodeBlocks,
+  insertQuickChatSnippetCommand,
+  MarkdownProcessorPipeline,
+} from '../quick_chat/utils';
 import {
   FeatureFlag,
   getLocalFeatureFlagService,
 } from '../feature_flags/local_feature_flag_service';
 import { FeatureStateManager } from '../language_server/feature_state_manager';
+import { QuickChatCommentThreadService } from '../quick_chat/comment_thread_service';
+import { QuickChatDecoration } from '../quick_chat/decoration';
+import { QuickChatResponseProcessor } from '../quick_chat/response_processor';
 import { GitLabChatController } from './gitlab_chat_controller';
 import { COMMAND_OPEN_GITLAB_CHAT, openGitLabChat } from './commands/open_gitlab_chat';
 import {
@@ -43,7 +50,18 @@ const setQuickChatAvailable = (
 ) => {
   if (isChatAvailable) {
     const platformManagerForChat = new GitLabPlatformManagerForChat(manager);
-    quickChat = new QuickChat(platformManagerForChat, context, aiContextManager);
+    const commentThreadService = new QuickChatCommentThreadService();
+    const decoration = new QuickChatDecoration(context);
+    const responseProcessor = new QuickChatResponseProcessor(
+      new MarkdownProcessorPipeline([addCopyAndInsertButtonsToCodeBlocks]),
+    );
+    quickChat = new QuickChat(
+      platformManagerForChat,
+      aiContextManager,
+      commentThreadService,
+      decoration,
+      responseProcessor,
+    );
   } else {
     quickChat?.dispose();
     quickChat = undefined;

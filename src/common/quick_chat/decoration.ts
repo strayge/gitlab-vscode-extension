@@ -3,9 +3,9 @@ import { CONFIG_NAMESPACE, IS_OSX } from '../constants';
 import { COMMENT_CONTROLLER_ID } from './utils';
 
 export class QuickChatDecoration {
-  #keybindingHintDecoration: vscode.TextEditorDecorationType | null = null;
+  #keybindingHintDecoration: vscode.TextEditorDecorationType;
 
-  #gutterIconDecoration: vscode.TextEditorDecorationType | null = null;
+  #gutterIconDecoration: vscode.TextEditorDecorationType;
 
   #isKeybindingHintEnabled: boolean;
 
@@ -13,21 +13,29 @@ export class QuickChatDecoration {
 
   constructor(context: vscode.ExtensionContext) {
     this.#extensionContext = context;
+    this.#keybindingHintDecoration = this.#createKeybindingHintDecoration();
+    this.#gutterIconDecoration = this.#createGutterIconDecoration(
+      this.#extensionContext.extensionUri,
+    );
     this.#isKeybindingHintEnabled =
       vscode.workspace.getConfiguration(CONFIG_NAMESPACE)?.keybindingHints?.enabled || false;
   }
 
-  updateKeybindingHint(editor: vscode.TextEditor) {
-    this.#keybindingHintDecoration?.dispose();
-
+  updateKeybindingHint(editor: vscode.TextEditor, shouldHide: boolean) {
+    this.resetKeybindingHint(editor);
     const position = editor.selection.active;
     const currentLine = editor.document.lineAt(position.line);
     const isFile = editor.document.uri.scheme === 'file';
 
-    if (!this.#isKeybindingHintEnabled || !currentLine?.isEmptyOrWhitespace || !isFile) return;
+    if (
+      !this.#isKeybindingHintEnabled ||
+      shouldHide ||
+      !currentLine?.isEmptyOrWhitespace ||
+      !isFile
+    )
+      return;
 
-    this.#keybindingHintDecoration = this.#createKeybindingHintDecoration();
-    editor.setDecorations(this.#keybindingHintDecoration, [editor.selection]);
+    editor.setDecorations(this.#keybindingHintDecoration, [currentLine.range]);
   }
 
   toggleGutterIcon(thread: vscode.CommentThread | null) {
@@ -51,11 +59,7 @@ export class QuickChatDecoration {
   }
 
   updateGutterIcon(editor: vscode.TextEditor, iconPosition: vscode.Position) {
-    this.resetGutterIcon();
-
-    this.#gutterIconDecoration = this.#createGutterIconDecoration(
-      this.#extensionContext.extensionUri,
-    );
+    this.resetGutterIcon(editor);
 
     editor.setDecorations(this.#gutterIconDecoration, [
       {
@@ -64,8 +68,15 @@ export class QuickChatDecoration {
     ]);
   }
 
-  resetGutterIcon() {
-    this.#gutterIconDecoration?.dispose();
+  resetGutterIcon(editor?: vscode.TextEditor) {
+    const targetEditor = editor ?? vscode.window.activeTextEditor;
+    targetEditor?.setDecorations(this.#gutterIconDecoration, []);
+  }
+
+  resetKeybindingHint(editor?: vscode.TextEditor) {
+    const targetEditor = editor ?? vscode.window.activeTextEditor;
+    if (this.#keybindingHintDecoration)
+      targetEditor?.setDecorations(this.#keybindingHintDecoration, []);
   }
 
   #createKeybindingHintDecoration = () =>
