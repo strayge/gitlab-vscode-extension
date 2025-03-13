@@ -1,3 +1,17 @@
+# **release**  [6.3.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.2.2...v6.3.0) (2025-03-13)
+
+### Bug Fixes
+
+* **auth:** do not show non-gitlab urls ([ea82c81](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/ea82c81f089d98887a15036cfc53e1a5a641bcd4))
+* ignore focus out when adding PAT ([7c62057](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/7c62057d196fa79e6eae3f2f6d7685765039fa06))
+* Improve Quick Chat hint behaviour ([7f94d13](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/7f94d13207b4fdf508a95cd82ad9783d5b4157e3))
+
+
+### Features
+
+* **diagnostics:** Add GitLab instance version to Diagnostics Page ([4e7ffa8](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/4e7ffa8011f8e3b15f01e8f6571e115eff73ee4a))
+* hide account indicator to save status bar space ([eaed916](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/eaed916cc8929d3fe53af64074725c614b573a5b))
+
 ## **release**  [6.2.2](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.2.1...v6.2.2) (2025-03-05)
 
 ### Bug Fixes
