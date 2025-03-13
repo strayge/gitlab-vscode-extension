@@ -1,12 +1,37 @@
 import vscode, { MarkdownString } from 'vscode';
 import { createFakePartial } from '../test_utils/create_fake_partial';
-import { QuickChatCommentThreadService } from './comment_thread_service';
+import {
+  QUICK_CHAT_EXPANDED_CONTEXT,
+  QuickChatCommentThreadService,
+} from './comment_thread_service';
+import { COMMENT_CONTROLLER_ID } from './utils';
+
+const mockFilePath = 'test/path/to/file.txt';
+const mockFileUri = vscode.Uri.file(mockFilePath);
+
+const mockDebug = jest.fn();
+
+jest.mock('../log', () => {
+  const originalModule = jest.requireActual('../log');
+  const mockModule = jest.createMockFromModule<typeof originalModule>('../log');
+
+  return {
+    ...mockModule,
+    log: {
+      debug: jest.fn().mockImplementation(msg => mockDebug(msg)),
+      log: jest.fn(),
+      error: jest.fn(),
+      warn: jest.fn(),
+    },
+  };
+});
 
 const createNewMockThread = (range: vscode.Range) => {
   const mockThread = createFakePartial<vscode.CommentThread>({
     dispose: jest.fn(),
     range,
     comments: [],
+    uri: mockFileUri,
   });
 
   return mockThread;
@@ -18,9 +43,6 @@ const mockCommentController = createFakePartial<vscode.CommentController>({
   options: jest.mocked({} as vscode.CommentOptions),
   dispose: jest.fn(),
 });
-
-const mockFilePath = 'test/path/to/file.txt';
-const mockFileUri = vscode.Uri.file(mockFilePath);
 
 const mockDocument = createFakePartial<vscode.TextDocument>({
   uri: mockFileUri,
@@ -80,6 +102,7 @@ describe('QuickChatCommentThreadService', () => {
       selection: range,
       setDecorations: jest.fn(),
     });
+
     it('updates thread label', () => {
       const thread = commentThreadService.getThread();
       expect(thread?.label).toEqual('Duo Quick Chat (include line 1)');
@@ -92,7 +115,38 @@ describe('QuickChatCommentThreadService', () => {
       // select new set of selection in editor
       mockEditor.selection = mockSelection;
       commentThreadService.updateThreadSelection(mockFileUri, mockEditor);
+      expect(mockDebug).toHaveBeenCalled();
       expect(thread?.label).toEqual('Duo Quick Chat (include lines 2-3)');
+    });
+
+    it('does not update thread label when selection is un-changed', () => {
+      const thread = commentThreadService.getThread();
+      expect(thread?.label).toEqual('Duo Quick Chat (include line 1)');
+      const mockSelection = createFakePartial<vscode.Selection>({
+        active: new vscode.Position(0, 0),
+        start: new vscode.Position(0, 0),
+        end: new vscode.Position(0, 0),
+      });
+      // select the same set of selection in editor
+      mockEditor.selection = mockSelection;
+      commentThreadService.updateThreadSelection(mockFileUri, mockEditor);
+      expect(mockDebug).not.toHaveBeenCalled();
+      expect(thread?.label).toEqual('Duo Quick Chat (include line 1)');
+    });
+
+    it('should not update the label when the thread comment is in focus', () => {
+      const editorWithThreadFocused = createFakePartial<vscode.TextEditor>({
+        document: {
+          lineAt: jest.fn(),
+          uri: {
+            scheme: 'comment',
+            authority: COMMENT_CONTROLLER_ID,
+          },
+        },
+        selection: range,
+      });
+      commentThreadService.updateThreadSelection(mockFileUri, editorWithThreadFocused);
+      expect(mockDebug).not.toHaveBeenCalled();
     });
   });
 
@@ -232,6 +286,42 @@ describe('QuickChatCommentThreadService', () => {
         author: { name: '' },
         contextValue: 'reset',
       });
+    });
+
+    describe('setLoadingContext', () => {
+      it('executes setContext command with correct parameters', async () => {
+        await commentThreadService.setLoadingContext(true);
+        expect(vscode.commands.executeCommand).toHaveBeenCalledWith(
+          'setContext',
+          'duoCommentLoading',
+          true,
+        );
+      });
+    });
+
+    describe('setOpenInDocContext', () => {
+      const diffDocumentUri = vscode.Uri.file('test/path/to/differentFile.txt');
+
+      it.each`
+        message  | documentUri         | isExpanded | quickChatOpen
+        ${''}    | ${mockDocument.uri} | ${true}    | ${true}
+        ${''}    | ${mockDocument.uri} | ${false}   | ${false}
+        ${'not'} | ${diffDocumentUri}  | ${true}    | ${false}
+        ${'not'} | ${diffDocumentUri}  | ${false}   | ${false}
+      `(
+        'when thread is $message in given document and its isExpanded is $isExpanded, gitlab:quickChatOpen should be set to $quickChatOpen',
+        async ({ documentUri, isExpanded, quickChatOpen }) => {
+          if (!isExpanded) {
+            await commentThreadService.hideThread();
+          }
+          await commentThreadService.setOpenInDocContext(documentUri);
+          expect(vscode.commands.executeCommand).toHaveBeenCalledWith(
+            'setContext',
+            QUICK_CHAT_EXPANDED_CONTEXT,
+            quickChatOpen,
+          );
+        },
+      );
     });
   });
 });

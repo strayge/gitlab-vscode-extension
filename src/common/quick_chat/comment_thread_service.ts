@@ -2,6 +2,9 @@ import vscode, { MarkdownString } from 'vscode';
 import { log } from '../log';
 import { COMMENT_CONTROLLER_ID, generateThreadLabel } from './utils';
 
+export const QUICK_CHAT_EXPANDED_CONTEXT = 'gitlab:quickChatOpen';
+const COMMENT_LOADING_CONTEXT = 'duoCommentLoading';
+
 export class QuickChatCommentThreadService {
   #thread: vscode.CommentThread | null = null;
 
@@ -181,16 +184,23 @@ export class QuickChatCommentThreadService {
     return new vscode.Range(this.#thread.range.start, newEnd);
   };
 
-  async setExpandedContext(documentUri?: vscode.Uri) {
+  async setOpenInDocContext(documentUri?: vscode.Uri) {
     const isCommentThreadActive = documentUri === this.#thread?.uri;
 
     const isExpanded =
       this.#thread?.collapsibleState === vscode.CommentThreadCollapsibleState.Expanded;
+
+    const isExpandedInCurrentDoc = isCommentThreadActive && isExpanded;
     await vscode.commands.executeCommand(
       'setContext',
       'gitlab:quickChatOpen',
-      isCommentThreadActive && isExpanded,
+      isExpandedInCurrentDoc,
     );
+    return isExpandedInCurrentDoc;
+  }
+
+  async setLoadingContext(isLoading: boolean) {
+    await vscode.commands.executeCommand('setContext', COMMENT_LOADING_CONTEXT, isLoading);
   }
 
   dispose() {

@@ -40,6 +40,7 @@ describe('activateChat', () => {
     });
     context = {
       subscriptions: [],
+      extensionUri: vscode.Uri.file('/foo/bar'),
     } as Partial<vscode.ExtensionContext> as vscode.ExtensionContext;
 
     vscode.window.registerWebviewViewProvider = jest.fn();

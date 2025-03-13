@@ -1,48 +1,14 @@
 import vscode from 'vscode';
-import { IS_OSX } from '../constants';
 import { insertCodeSnippet } from '../chat/insert_code_snippet';
 import {
   COMMAND_COPY_CODE_SNIPPET_FROM_QUICK_CHAT,
   COMMAND_INSERT_CODE_SNIPPET_FROM_QUICK_CHAT,
 } from './constants';
 
-const COMMENT_LOADING_CONTEXT = 'duoCommentLoading';
 export const COMMENT_CONTROLLER_ID = 'duo-quick-chat';
-
-export const createCommentController = () =>
-  vscode.comments.createCommentController(COMMENT_CONTROLLER_ID, 'Duo Quick Chat');
-
-export const createComment = (
-  body: vscode.MarkdownString | string,
-  contextValue = '',
-  authorName = '',
-): vscode.Comment => ({
-  body,
-  mode: vscode.CommentMode.Preview,
-  author: { name: authorName },
-  contextValue,
-});
-
-export const createLoaderComment = () => {
-  const loadingText = new vscode.MarkdownString('<b>GitLab Duo Chat</b> is finding an answer');
-  loadingText.supportHtml = true;
-  return createComment(loadingText, 'loader');
-};
-
-export const createChatResetComment = () => {
-  const newChatText = new vscode.MarkdownString('<hr /><em>New chat</em>');
-  newChatText.supportHtml = true;
-  return createComment(newChatText, 'reset');
-};
 
 export const openAndShowDocument = async (uri: vscode.Uri) =>
   vscode.window.showTextDocument(await vscode.workspace.openTextDocument(uri));
-
-export const setLoadingContext = (isLoading: boolean) =>
-  vscode.commands.executeCommand('setContext', COMMENT_LOADING_CONTEXT, isLoading);
-
-export const getLastCommentContextValue = (thread: vscode.CommentThread | null) =>
-  thread?.comments.at(-1)?.contextValue;
 
 export const generateThreadLabel = (range: vscode.Range) => {
   const startLine = range.start.line + 1;
@@ -131,46 +97,6 @@ export const addCopyAndInsertButtonsToCodeBlocks: MarkdownProcessor = markdown =
   );
 
   return updatedMarkdown;
-};
-
-export const createKeybindingHintDecoration = () =>
-  vscode.window.createTextEditorDecorationType({
-    after: {
-      contentText: IS_OSX ? '⌥C Duo Quick Chat' : '(Alt+C) Duo Quick Chat',
-      margin: '0 0 0 2ch', // Add left margin
-      color: new vscode.ThemeColor('editorHint.foreground'),
-      fontStyle: 'normal',
-      textDecoration: 'none; filter: opacity(0.34);',
-    },
-  });
-
-export const createGutterIconDecoration = (
-  extensionUri: vscode.Uri,
-): vscode.TextEditorDecorationType =>
-  vscode.window.createTextEditorDecorationType({
-    gutterIconPath: vscode.Uri.joinPath(extensionUri, 'assets/icons/gitlab-duo-quick-chat.svg'),
-  });
-
-/**
- * Calculates the new range for a comment thread when text changes in the document.
- * If text is added or removed before the thread's position, the thread's end position
- * is adjusted to maintain its relative position in the document.
- */
-export const calculateThreadRange = (
-  thread: vscode.CommentThread | null,
-  change: vscode.TextDocumentContentChangeEvent | null,
-): vscode.Range | null => {
-  if (!thread || !change) return null;
-
-  // Only care about changes before thread end
-  if (change.range.start.line > thread.range.end.line) return null;
-
-  const newLines = change.text.split('\n').length - 1;
-  const oldLines = change.range.end.line - change.range.start.line;
-  const delta = newLines - oldLines;
-  const newEnd = new vscode.Position(thread.range.end.line + delta, thread.range.end.character);
-
-  return new vscode.Range(thread.range.start, newEnd);
 };
 
 export const insertQuickChatSnippetCommand: ({ code }: { code: string }) => void = async ({

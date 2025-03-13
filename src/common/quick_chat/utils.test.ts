@@ -1,22 +1,12 @@
 import vscode from 'vscode';
 import { createFakePartial } from '../test_utils/create_fake_partial';
-import * as constants from '../constants';
 import * as InsertCodeSnippetModule from '../chat/insert_code_snippet';
 import {
-  createCommentController,
-  createComment,
-  createLoaderComment,
   openAndShowDocument,
-  setLoadingContext,
-  getLastCommentContextValue,
   generateThreadLabel,
   provideCompletionItems,
   addCopyAndInsertButtonsToCodeBlocks,
   MarkdownProcessorPipeline,
-  createChatResetComment,
-  createKeybindingHintDecoration,
-  createGutterIconDecoration,
-  calculateThreadRange,
   insertQuickChatSnippetCommand,
 } from './utils';
 import {
@@ -31,69 +21,6 @@ describe('Quick Chat Utils', () => {
     jest.clearAllMocks();
   });
 
-  describe('createCommentController', () => {
-    it('creates a comment controller with correct parameters', () => {
-      const mockCommentController = createFakePartial<vscode.CommentController>({});
-      (vscode.comments.createCommentController as jest.Mock).mockReturnValue(mockCommentController);
-
-      const result = createCommentController();
-
-      expect(vscode.comments.createCommentController).toHaveBeenCalledWith(
-        'duo-quick-chat',
-        'Duo Quick Chat',
-      );
-      expect(result).toBe(mockCommentController);
-    });
-  });
-
-  describe('createComment', () => {
-    it('creates a comment with default values', () => {
-      const body = 'Test comment';
-      const comment = createComment(body);
-      expect(comment).toEqual({
-        body,
-        mode: vscode.CommentMode.Preview,
-        author: { name: '' },
-        contextValue: '',
-      });
-    });
-
-    it('creates a comment with custom values', () => {
-      const body = new vscode.MarkdownString('Test comment');
-      const contextValue = 'custom';
-      const authorName = 'John Doe';
-      const comment = createComment(body, contextValue, authorName);
-      expect(comment).toEqual({
-        body,
-        mode: vscode.CommentMode.Preview,
-        author: { name: authorName },
-        contextValue,
-      });
-    });
-  });
-
-  describe('createLoaderComment', () => {
-    it('creates a loader comment with correct properties', () => {
-      const loaderComment = createLoaderComment();
-      expect(loaderComment.body).toMatchObject({
-        supportHtml: true,
-        value: '<b>GitLab Duo Chat</b> is finding an answer',
-      });
-      expect(loaderComment.contextValue).toBe('loader');
-    });
-  });
-
-  describe('createChatResetComment', () => {
-    it('creates a chat reset comment with correct properties', () => {
-      const resetComment = createChatResetComment();
-      expect(resetComment.body).toMatchObject({
-        supportHtml: true,
-        value: '<hr /><em>New chat</em>',
-      });
-      expect(resetComment.contextValue).toBe('reset');
-    });
-  });
-
   describe('openAndShowDocument', () => {
     it('opens and show sthe document', async () => {
       const uri = vscode.Uri.file('test/path/to/file.txt');
@@ -106,53 +33,6 @@ describe('Quick Chat Utils', () => {
 
       expect(vscode.workspace.openTextDocument).toHaveBeenCalledWith(uri);
       expect(vscode.window.showTextDocument).toHaveBeenCalledWith('mockDocument');
-    });
-  });
-
-  describe('setLoadingContext', () => {
-    it('executes setContext command with correct parameters', async () => {
-      await setLoadingContext(true);
-      expect(vscode.commands.executeCommand).toHaveBeenCalledWith(
-        'setContext',
-        'duoCommentLoading',
-        true,
-      );
-    });
-  });
-
-  describe('getLastCommentContextValue', () => {
-    it('returns undefined for null thread', () => {
-      expect(getLastCommentContextValue(null)).toBeUndefined();
-    });
-
-    it('returns context value of last comment in thread', () => {
-      const mockThread = createFakePartial<vscode.CommentThread>({
-        comments: [
-          createComment('first', 'first'),
-          createComment('second', 'second'),
-          createComment('last', 'last'),
-        ],
-        uri: vscode.Uri.file('test/uri'),
-        range: new vscode.Range(0, 0, 1, 1),
-        collapsibleState: vscode.CommentThreadCollapsibleState.Collapsed,
-        canReply: true,
-        dispose: jest.fn(),
-      });
-
-      expect(getLastCommentContextValue(mockThread)).toBe('last');
-    });
-
-    it('returns undefined for empty thread', () => {
-      const mockThread = createFakePartial<vscode.CommentThread>({
-        comments: [],
-        uri: vscode.Uri.file('test/uri'),
-        range: new vscode.Range(0, 0, 1, 1),
-        collapsibleState: vscode.CommentThreadCollapsibleState.Collapsed,
-        canReply: true,
-        dispose: jest.fn(),
-      });
-
-      expect(getLastCommentContextValue(mockThread)).toBeUndefined();
     });
   });
 
@@ -331,95 +211,6 @@ describe('Quick Chat Utils', () => {
 
       expect(processor).toHaveBeenCalledWith('test');
       expect(result).toBe('test processed 3');
-    });
-  });
-
-  describe('createKeybindingHintDecoration', () => {
-    let mockCreateTextEditorDecorationType: jest.Mock;
-
-    beforeEach(() => {
-      jest.resetAllMocks();
-      mockCreateTextEditorDecorationType = jest.fn().mockReturnValue({});
-      (vscode.window.createTextEditorDecorationType as jest.Mock).mockImplementation(
-        mockCreateTextEditorDecorationType,
-      );
-    });
-
-    afterEach(() => jest.restoreAllMocks());
-
-    it.each`
-      isOSX    | expectedContentText         | description
-      ${false} | ${'(Alt+C) Duo Quick Chat'} | ${'non-macOS'}
-      ${true}  | ${'⌥C Duo Quick Chat'}      | ${'macOS'}
-    `('should create correct decoration for $description', ({ isOSX, expectedContentText }) => {
-      jest.mocked(constants).IS_OSX = isOSX;
-
-      createKeybindingHintDecoration();
-
-      expect(mockCreateTextEditorDecorationType).toHaveBeenCalledWith({
-        after: {
-          contentText: expectedContentText,
-          margin: '0 0 0 2ch',
-          color: new vscode.ThemeColor('editorHint.foreground'),
-          fontStyle: 'normal',
-          textDecoration: 'none; filter: opacity(0.34);',
-        },
-      });
-    });
-  });
-
-  describe('createGutterIconDecoration', () => {
-    let mockCreateTextEditorDecorationType: jest.Mock;
-    let mockJoinPath: jest.Mock;
-
-    beforeEach(() => {
-      mockCreateTextEditorDecorationType = jest.fn().mockReturnValue({});
-      (vscode.window.createTextEditorDecorationType as jest.Mock).mockImplementation(
-        mockCreateTextEditorDecorationType,
-      );
-
-      mockJoinPath = jest.fn().mockReturnValue(createFakePartial<vscode.Uri>({}));
-      (vscode.Uri.joinPath as jest.Mock) = mockJoinPath;
-    });
-
-    it('creates decoration type with correct gutter icon properties', () => {
-      const mockExtensionUri = createFakePartial<vscode.Uri>({});
-
-      createGutterIconDecoration(mockExtensionUri);
-
-      expect(mockJoinPath).toHaveBeenCalledWith(
-        mockExtensionUri,
-        'assets/icons/gitlab-duo-quick-chat.svg',
-      );
-      expect(mockCreateTextEditorDecorationType).toHaveBeenCalledWith({
-        gutterIconPath: expect.any(Object),
-      });
-    });
-  });
-
-  describe('calculateThreadRange', () => {
-    const thread = createFakePartial<vscode.CommentThread>({
-      range: new vscode.Range(0, 0, 5, 10),
-    });
-
-    const createChange = (startLine: number, text: string) =>
-      createFakePartial<vscode.TextDocumentContentChangeEvent>({
-        range: new vscode.Range(startLine, 0, startLine, 0),
-        text,
-      });
-
-    it('returns null for invalid inputs or changes after thread', () => {
-      expect(calculateThreadRange(null, createChange(0, ''))).toBeNull();
-      expect(calculateThreadRange(thread, null)).toBeNull();
-      expect(calculateThreadRange(thread, createChange(6, '\n'))).toBeNull();
-    });
-
-    it('adjusts thread position when adding or removing lines', () => {
-      const addLine = calculateThreadRange(thread, createChange(2, 'new\n'));
-      expect(addLine?.end.line).toBe(6);
-
-      const removeLine = calculateThreadRange(thread, createChange(2, ''));
-      expect(removeLine?.end.line).toBe(5);
     });
   });
 
