@@ -14,6 +14,9 @@ import {
   CHAT_INPUT_TEMPLATE_17_2_AND_EARLIER,
   CHAT_INPUT_TEMPLATE_17_3_AND_LATER,
   CHAT_INPUT_TEMPLATE_17_5_AND_LATER,
+  CHAT_INPUT_TEMPLATE_17_10_AND_LATER,
+  ConversationType,
+  GitLabGID,
 } from './gitlab_chat_api';
 import { API_PULLING } from './api/pulling';
 import { SPECIAL_MESSAGES, PLATFORM_ORIGIN } from './constants';
@@ -85,7 +88,8 @@ describe('GitLabChatApi', () => {
       } else if (
         params?.query === CHAT_INPUT_TEMPLATE_17_2_AND_EARLIER.query ||
         params?.query === CHAT_INPUT_TEMPLATE_17_3_AND_LATER.query ||
-        params?.query === CHAT_INPUT_TEMPLATE_17_5_AND_LATER.query
+        params?.query === CHAT_INPUT_TEMPLATE_17_5_AND_LATER.query ||
+        params?.query === CHAT_INPUT_TEMPLATE_17_10_AND_LATER.query
       ) {
         response = mutationContent as T;
       } else {
@@ -255,6 +259,34 @@ describe('GitLabChatApi', () => {
       expect(aiActionMutation.variables.platformOrigin).toBe(PLATFORM_ORIGIN);
     });
 
+    it('uses 17.10 template and sends conversationType and threadId when GitLab version is 17.10+', async () => {
+      const threadId = 'gid://gitlab/FooThread/123';
+
+      versionResponse = () =>
+        Promise.resolve({
+          version: '17.10.0',
+          enterprise: true,
+        });
+
+      const response = await gitlabChatApi.processNewUserPrompt(
+        mockPrompt,
+        'subId',
+        undefined,
+        undefined,
+        ConversationType.DUO_QUICK_CHAT,
+        threadId,
+      );
+
+      expect(response.aiAction).toBe(mockedMutationResponse.aiAction);
+
+      const [, [aiActionMutation]] = makeApiRequest.mock.calls;
+
+      expect(aiActionMutation.query).toBe(CHAT_INPUT_TEMPLATE_17_10_AND_LATER.query);
+      expect(aiActionMutation.variables.conversationType).toBe(ConversationType.DUO_QUICK_CHAT);
+      expect(aiActionMutation.variables.threadId).toBe(threadId);
+      expect(aiActionMutation.variables.platformOrigin).toBe(PLATFORM_ORIGIN);
+    });
+
     it('sets resourceId to null when project is not available', async () => {
       mockGetProjectGqlId.mockResolvedValueOnce(undefined);
 
@@ -289,8 +321,14 @@ describe('GitLabChatApi', () => {
 
   describe('special messages', () => {
     describe.each([
-      { message: SPECIAL_MESSAGES.CLEAR, sendMessage: () => gitlabChatApi.clearChat() },
-      { message: SPECIAL_MESSAGES.RESET, sendMessage: () => gitlabChatApi.resetChat() },
+      {
+        message: SPECIAL_MESSAGES.CLEAR,
+        sendMessage: (threadId?: GitLabGID) => gitlabChatApi.clearChat(threadId),
+      },
+      {
+        message: SPECIAL_MESSAGES.RESET,
+        sendMessage: (threadId?: GitLabGID) => gitlabChatApi.resetChat(threadId),
+      },
     ])('$message', ({ message, sendMessage }) => {
       it('sends the correct variables to chat mutation', async () => {
         await sendMessage();
@@ -344,6 +382,26 @@ describe('GitLabChatApi', () => {
         await sendMessage();
 
         expect(makeApiRequest).toHaveBeenCalledTimes(3);
+      });
+
+      it('sends threadId for GitLab 17.10 and later', async () => {
+        const threadId = 'gid://gitlab/FooThread/123';
+
+        versionResponse = () =>
+          Promise.resolve({
+            version: '17.10.0',
+            enterprise: true,
+          });
+
+        await sendMessage(threadId);
+
+        expect(makeApiRequest).toHaveBeenCalledWith({
+          query: CHAT_INPUT_TEMPLATE_17_10_AND_LATER.query,
+          type: 'graphql',
+          variables: expect.objectContaining({
+            threadId,
+          }),
+        });
       });
 
       it('sends the platform origin when version check fails', async () => {

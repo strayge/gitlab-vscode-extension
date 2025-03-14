@@ -4,7 +4,12 @@ import { debounce } from 'lodash';
 import { log } from '../log';
 import { AiCompletionResponseMessageType } from '../api/graphql/ai_completion_response_channel';
 import { GitLabPlatformManagerForChat } from '../chat/get_platform_manager_for_chat';
-import { AiActionResponseType, GitLabChatApi } from '../chat/gitlab_chat_api';
+import {
+  AiActionResponseType,
+  ConversationType,
+  GitLabChatApi,
+  GitLabGID,
+} from '../chat/gitlab_chat_api';
 import {
   getActiveFileContext,
   getFileContext,
@@ -17,7 +22,7 @@ import {
   FeatureFlag,
   getLocalFeatureFlagService,
 } from '../feature_flags/local_feature_flag_service';
-import { provideCompletionItems } from './utils';
+import { openAndShowDocument, provideCompletionItems } from './utils';
 import {
   COMMAND_QUICK_CHAT_OPEN_TELEMETRY,
   COMMAND_QUICK_CHAT_MESSAGE_TELEMETRY,
@@ -69,6 +74,8 @@ export class QuickChat {
 
   // if Quick Chat is expanded in active document
   #isActive = false;
+
+  #threadId?: GitLabGID;
 
   constructor(
     manager: GitLabPlatformManagerForChat,
@@ -165,7 +172,7 @@ export class QuickChat {
       context?.message ?? (await vscode.window.showInputBox({ placeHolder: prompt, title }));
     if (!message?.trim()) return; // Exit if user cancels or input is empty
 
-    this.#api.clearChat().catch(log.error);
+    await this.#clearChat();
 
     const range = context?.range ?? new vscode.Range(editor.selection.start, editor.selection.end);
 
@@ -199,7 +206,10 @@ export class QuickChat {
     const subscriptionId = uuidv4();
     await this.#commentThreadService.setLoadingContext(true); // disables the 'Send' button
     await this.#api.subscribeToUpdates(this.#subscriptionUpdateHandler.bind(this), subscriptionId);
-    this.#submitQuestion(reply, subscriptionId, fileContext).catch(log.error);
+    const result = await this.#submitQuestion(reply, subscriptionId, fileContext).catch(log.error);
+    if (result?.aiAction?.threadId) {
+      this.#threadId = result?.aiAction?.threadId;
+    }
   }
 
   async #submitQuestion(
@@ -207,7 +217,15 @@ export class QuickChat {
     subId: string,
     fileContext?: GitLabChatFileContext,
   ): Promise<AiActionResponseType> {
-    return this.#api.processNewUserPrompt(reply.text, subId, fileContext);
+    await openAndShowDocument(reply.thread.uri);
+    return this.#api.processNewUserPrompt(
+      reply.text,
+      subId,
+      fileContext,
+      undefined,
+      ConversationType.DUO_QUICK_CHAT,
+      this.#threadId,
+    );
   }
 
   async #subscriptionUpdateHandler(data: AiCompletionResponseMessageType) {
@@ -235,14 +253,17 @@ export class QuickChat {
   async #clearChat() {
     await this.#commentThreadService.setLoadingContext(false);
     this.#commentThreadService.clearComments();
-    this.#api.clearChat().catch(log.error);
+    this.#api.clearChat(this.#threadId).catch(log.error);
+    this.#threadId = undefined;
     // FIXME: ensure input is focused once we have added this capability: https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/issues/1595
   }
 
   async #resetChat() {
     await this.#commentThreadService.setLoadingContext(false);
     this.#commentThreadService.addResetComment();
-    return this.#api.resetChat();
+    const response = await this.#api.resetChat(this.#threadId);
+    this.#threadId = undefined;
+    return response;
     // FIXME: ensure input is focused once we have added this capability: https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/issues/1595
   }
 

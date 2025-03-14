@@ -18,6 +18,21 @@ import { AIContextManager } from './ai_context_manager';
 
 export const MINIMUM_PLATFORM_ORIGIN_FIELD_VERSION = '17.3.0';
 export const MINIMUM_ADDITIONAL_CONTEXT_FIELD_VERSION = '17.5.0-pre';
+export const MINIMUM_CONVERSATION_TYPE_VERSION = '17.10.0-pre';
+
+// https://docs.gitlab.com/api/graphql/reference/#aiconversationsthreadsconversationtype
+// threadId is required to retrieve messages for DUO_QUICK_CHAT and DUO_CHAT conversation types
+export enum ConversationType {
+  DUO_CHAT_LEGACY = 'DUO_CHAT_LEGACY', // default
+  DUO_CHAT = 'DUO_CHAT',
+  DUO_QUICK_CHAT = 'DUO_QUICK_CHAT',
+}
+
+export type ConversationTypeType = keyof typeof ConversationType;
+
+// FIXME: Import from GitLab Language Server once type is added there
+// https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/issues/652
+export type GitLabGID = `gid://gitlab/${string}/${string | number}`;
 
 export const CHAT_INPUT_TEMPLATE_17_2_AND_EARLIER = {
   query: gql`
@@ -99,8 +114,45 @@ export const CHAT_INPUT_TEMPLATE_17_5_AND_LATER = {
   },
 };
 
+export const CHAT_INPUT_TEMPLATE_17_10_AND_LATER = {
+  query: gql`
+    mutation chat(
+      $question: String!
+      $resourceId: AiModelID
+      $currentFileContext: AiCurrentFileInput
+      $clientSubscriptionId: String
+      $platformOrigin: String!
+      $additionalContext: [AiAdditionalContextInput!]
+      $conversationType: AiConversationsThreadsConversationType
+      $threadId: AiConversationThreadID
+    ) {
+      aiAction(
+        input: {
+          chat: {
+            resourceId: $resourceId
+            content: $question
+            currentFile: $currentFileContext
+            additionalContext: $additionalContext
+          }
+          clientSubscriptionId: $clientSubscriptionId
+          platformOrigin: $platformOrigin
+          conversationType: $conversationType
+          threadId: $threadId
+        }
+      ) {
+        requestId
+        errors
+        threadId
+      }
+    }
+  `,
+  defaultVariables: {
+    platformOrigin: PLATFORM_ORIGIN,
+  },
+};
+
 export type AiActionResponseType = {
-  aiAction: { requestId: string; errors: string[] };
+  aiAction: { requestId: string; errors: string[]; threadId?: GitLabGID };
 };
 
 export const AI_MESSAGES_QUERY = gql`
@@ -236,6 +288,8 @@ export class GitLabChatApi {
     subscriptionId?: string,
     currentFileContext?: GitLabChatFileContext,
     aiContextItems?: AIContextItem[],
+    conversationType?: ConversationTypeType,
+    threadId?: GitLabGID,
   ): Promise<AiActionResponseType> {
     return this.#sendAiAction({
       question,
@@ -249,6 +303,8 @@ export class GitLabChatApi {
         metadata: item.metadata,
       })),
       clientSubscriptionId: subscriptionId,
+      threadId,
+      conversationType,
     });
   }
 
@@ -260,12 +316,12 @@ export class GitLabChatApi {
     return successResponse(response);
   }
 
-  async clearChat(): Promise<AiActionResponseType> {
-    return this.#sendAiAction({ question: SPECIAL_MESSAGES.CLEAR });
+  async clearChat(threadId?: GitLabGID): Promise<AiActionResponseType> {
+    return this.#sendAiAction({ question: SPECIAL_MESSAGES.CLEAR, threadId });
   }
 
-  async resetChat(): Promise<AiActionResponseType> {
-    return this.#sendAiAction({ question: SPECIAL_MESSAGES.RESET });
+  async resetChat(threadId?: GitLabGID): Promise<AiActionResponseType> {
+    return this.#sendAiAction({ question: SPECIAL_MESSAGES.RESET, threadId });
   }
 
   async #currentPlatform() {
@@ -357,6 +413,8 @@ export class GitLabChatApi {
     currentFileContext?: GitLabChatFileContext;
     additionalContext?: AiContextItemRequestType[];
     clientSubscriptionId?: string;
+    conversationType?: ConversationTypeType;
+    threadId?: GitLabGID;
   }): Promise<AiActionResponseType> {
     const platform = await this.#currentPlatform();
     const { query, defaultVariables } = await this.#actionMutation();
@@ -388,12 +446,18 @@ export class GitLabChatApi {
           isAdditionalContextEnabled,
           actionMutation: ifVersionGte<ChatInputTemplate>(
             version,
-            MINIMUM_PLATFORM_ORIGIN_FIELD_VERSION,
+            MINIMUM_CONVERSATION_TYPE_VERSION,
+            () => CHAT_INPUT_TEMPLATE_17_10_AND_LATER,
             () =>
-              isAdditionalContextEnabled
-                ? CHAT_INPUT_TEMPLATE_17_5_AND_LATER
-                : CHAT_INPUT_TEMPLATE_17_3_AND_LATER,
-            () => CHAT_INPUT_TEMPLATE_17_2_AND_EARLIER,
+              ifVersionGte<ChatInputTemplate>(
+                version,
+                MINIMUM_PLATFORM_ORIGIN_FIELD_VERSION,
+                () =>
+                  isAdditionalContextEnabled
+                    ? CHAT_INPUT_TEMPLATE_17_5_AND_LATER
+                    : CHAT_INPUT_TEMPLATE_17_3_AND_LATER,
+                () => CHAT_INPUT_TEMPLATE_17_2_AND_EARLIER,
+              ),
           ),
         };
         this.#cachedActionMutation = settings.actionMutation;
