@@ -5,7 +5,7 @@ import { SPECIAL_MESSAGES } from '../chat/constants';
 import { GitLabPlatformManagerForChat } from '../chat/get_platform_manager_for_chat';
 import { AIContextManager } from '../chat/ai_context_manager';
 import { createFakePartial } from '../test_utils/create_fake_partial';
-import { GitLabChatApi } from '../chat/gitlab_chat_api';
+import { ConversationType, GitLabChatApi } from '../chat/gitlab_chat_api';
 import { asMutable } from '../test_utils/types';
 import { createFakeWorkspaceConfiguration } from '../test_utils/vscode_fakes';
 import { QuickChat, QuickChatOpenOptions, QuickChatOpenOptionsWithSelection } from './quick_chat';
@@ -46,6 +46,7 @@ jest.mock('./utils', () => {
       process: jest.fn(md => md),
     })),
     generateThreadLabel: jest.fn(() => 'Duo Quick Chat'),
+    openAndShowDocument: jest.fn().mockResolvedValue(createFakePartial<vscode.TextEditor>({})),
   };
 });
 
@@ -347,6 +348,25 @@ describe('QuickChat', () => {
         return showChatWithEditor();
       });
 
+      it('passes the conversationType as DUO_QUICK_CHAT', async () => {
+        await quickChat.send(mockReply);
+
+        expect(mockApi.processNewUserPrompt).toHaveBeenCalledWith(
+          expect.any(String),
+          expect.any(String),
+          expect.any(Object),
+          undefined,
+          ConversationType.DUO_QUICK_CHAT,
+          undefined,
+        );
+      });
+
+      it('opens and shows the document before sending the question', async () => {
+        await quickChat.send(mockReply);
+
+        expect(utils.openAndShowDocument).toHaveBeenCalledWith(mockReply.thread.uri);
+      });
+
       it('build context from active editor document and selection', async () => {
         await quickChat.send(mockReply);
 
@@ -357,6 +377,9 @@ describe('QuickChat', () => {
             fileName: '/path/to/file.ts',
             selectedText: 'second line',
           }),
+          undefined,
+          ConversationType.DUO_QUICK_CHAT,
+          undefined,
         );
       });
 
@@ -388,6 +411,97 @@ describe('QuickChat', () => {
           COMMAND_QUICK_CHAT_MESSAGE_TELEMETRY,
           { message: userInput },
         );
+      });
+
+      describe('when response contains threadId', () => {
+        const mockThreadId = 'gid://gitlab/FooThread/123';
+
+        beforeEach(() => {
+          jest.mocked(mockApi.processNewUserPrompt).mockResolvedValue({
+            aiAction: { requestId: 'req-123', errors: [], threadId: mockThreadId },
+          });
+        });
+
+        it('stores the threadId when API response includes one for subsequent messages', async () => {
+          await quickChat.send(mockReply);
+          jest.mocked(mockApi.processNewUserPrompt).mockClear();
+
+          await quickChat.send(mockReply);
+
+          expect(mockApi.processNewUserPrompt).toHaveBeenCalledWith(
+            'Test question',
+            expect.any(String),
+            expect.objectContaining({
+              fileName: '/path/to/file.ts',
+              selectedText: 'second line',
+            }),
+            undefined,
+            ConversationType.DUO_QUICK_CHAT,
+            mockThreadId,
+          );
+        });
+
+        it('passes threadId to clearChat', async () => {
+          await quickChat.send(mockReply);
+
+          mockReply.text = SPECIAL_MESSAGES.CLEAR;
+          await quickChat.send(mockReply);
+
+          expect(mockApi.clearChat).toHaveBeenCalledWith(mockThreadId);
+        });
+
+        it('clears the threadId after clearing the chat', async () => {
+          await quickChat.send(mockReply);
+
+          mockReply.text = SPECIAL_MESSAGES.CLEAR;
+          await quickChat.send(mockReply);
+
+          jest.mocked(mockApi.processNewUserPrompt).mockClear();
+
+          mockReply.text = 'New question';
+          await quickChat.send(mockReply);
+
+          expect(mockApi.processNewUserPrompt).toHaveBeenCalledWith(
+            'New question',
+            expect.any(String),
+            expect.any(Object),
+            undefined,
+            ConversationType.DUO_QUICK_CHAT,
+            undefined, // previous threadId has been reset
+          );
+        });
+
+        it('passes threadId to resetChat', async () => {
+          await quickChat.send(mockReply);
+
+          jest.mocked(mockApi.resetChat).mockClear();
+
+          mockReply.text = SPECIAL_MESSAGES.RESET;
+          await quickChat.send(mockReply);
+
+          expect(mockApi.resetChat).toHaveBeenCalledWith(mockThreadId);
+        });
+
+        it('clears the threadId after resetting the chat', async () => {
+          await quickChat.send(mockReply);
+
+          mockReply.text = SPECIAL_MESSAGES.RESET;
+          await quickChat.send(mockReply);
+
+          jest.mocked(mockApi.processNewUserPrompt).mockClear();
+
+          mockReply.text = 'New question';
+          await quickChat.send(mockReply);
+
+          expect(mockApi.processNewUserPrompt).toHaveBeenCalledWith(
+            'New question',
+            expect.any(String),
+            expect.any(Object),
+            undefined,
+            ConversationType.DUO_QUICK_CHAT,
+            undefined, // previous threadId has been reset
+          );
+        });
       });
     });
 
@@ -431,6 +545,9 @@ describe('QuickChat', () => {
             fileName: '/custom/file.ts',
             selectedText: 'custom third',
           }),
+          undefined,
+          ConversationType.DUO_QUICK_CHAT,
+          undefined,
         );
       });
     });
@@ -447,6 +564,9 @@ describe('QuickChat', () => {
           'Test question',
           expect.any(String),
           expectedContext,
+          undefined,
+          ConversationType.DUO_QUICK_CHAT,
+          undefined,
         );
       });
     });
