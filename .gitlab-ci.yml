@@ -199,13 +199,15 @@ test-e2e:
     - npm run package
     - cd test/e2e
     - npm install
-    - sudo -u node TEST_GITLAB_TOKEN=$TEST_GITLAB_TOKEN E2E_VSCODE_VERSION=$E2E_VSCODE_VERSION xvfb-run -a npm run test:e2e
+    - sudo -u node E2E_GITLAB_HOST=$E2E_GITLAB_HOST TEST_GITLAB_TOKEN=$TEST_GITLAB_TOKEN E2E_VSCODE_VERSION=$E2E_VSCODE_VERSION xvfb-run -a npm run test:e2e
   after_script:
     - |
-      if [ "$E2E_VSCODE_VERSION" != "insiders" ]; then
+      if [ "$E2E_VSCODE_VERSION" != "insiders" ] && [ -z "$E2E_GITLAB_HOST" ]; then
         cd test/e2e
         npm install
         npm run test:e2e:metrics
+      else
+        echo "Skipped sending e2e test metrics since we are using insiders or we are using a host other than the default (gitlab.com)"
       fi
     - |
       echo "Allure test report:"
