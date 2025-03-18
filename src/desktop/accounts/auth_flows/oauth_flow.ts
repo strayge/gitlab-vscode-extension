@@ -117,7 +117,6 @@ export class OAuthFlow implements Flow {
   async authenticate(url: string) {
     if (url !== GITLAB_COM_URL) return undefined;
 
-    // TODO catch any errors
     return this.#createAccount(['api']);
   }
 
