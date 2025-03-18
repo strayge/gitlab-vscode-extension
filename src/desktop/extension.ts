@@ -100,7 +100,6 @@ import {
   showMergeRequestSearchInput,
   showAdvancedSearchInput,
 } from './search_input';
-import { migrateCredentials } from './accounts/credentials_migrator';
 import { gitlabUriHandler } from './gitlab_uri_handler';
 import { AuthenticateCommand } from './accounts/authenticate_command';
 import { GitLabAuthenticationProvider } from './accounts/oauth/gitlab_authentication_provider';
@@ -338,8 +337,6 @@ export const activate = async (context: vscode.ExtensionContext) => {
     'GitLab',
     new GitLabAuthenticationProvider(),
   );
-
-  await migrateCredentials(context, accountService).catch(e => handleError(e));
 
   const extensionState = new ExtensionState(getWorkspaceAccountManager());
   setExtensionStateSingleton(extensionState);
