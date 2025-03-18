@@ -6,14 +6,19 @@
 import { EventEmitter, Event, Disposable } from 'vscode';
 
 export interface PromiseAdapter<T, U> {
-  // FIXME: specify correct type
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  (value: T, resolve: (value: U | PromiseLike<U>) => void, reject: (reason: any) => void): any;
+  (
+    value: T,
+    resolve: (value: U | PromiseLike<U>) => void,
+    reject: (reason: unknown) => void,
+  ): unknown;
 }
 
-// FIXME: specify correct type
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const passthrough = (value: any, resolve: (value?: any) => void) => resolve(value);
+/**
+ * Default passthrough adapter that resolves the promise with the emitted event value.
+ */
+function passthrough<T>(value: T, resolve: (value: T | PromiseLike<T>) => void): void {
+  resolve(value);
+}
 
 /**
  * Return a promise that resolves with the next emitted event, or with some future
@@ -23,15 +28,15 @@ const passthrough = (value: any, resolve: (value?: any) => void) => resolve(valu
  * `(event, resolve, reject)`. It will be called once per event until it resolves or
  * rejects.
  *
- * The default adapter is the passthrough function `(value, resolve) => resolve(value)`.
+ * The default adapter is the passthrough function that resolves with the event value.
  *
  * @param event the event
  * @param adapter controls resolution of the returned promise
  * @returns a promise that resolves or rejects as specified by the adapter
  */
-export function promiseFromEvent<T, U>(
+export function promiseFromEvent<T, U = T>(
   event: Event<T>,
-  adapter: PromiseAdapter<T, U> = passthrough,
+  adapter: PromiseAdapter<T, U> = passthrough as PromiseAdapter<T, U>,
 ): { promise: Promise<U>; cancel: EventEmitter<void> } {
   let subscription: Disposable;
   const cancel = new EventEmitter<void>();
@@ -50,7 +55,7 @@ export function promiseFromEvent<T, U>(
         subscription.dispose();
         return result;
       },
-      error => {
+      (error: unknown) => {
         subscription.dispose();
         throw error;
       },
