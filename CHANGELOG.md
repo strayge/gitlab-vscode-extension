@@ -1,3 +1,9 @@
+# **release**  [6.4.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.3.0...v6.4.0) (2025-03-19)
+
+### Features
+
+* ensure quick chat conversations are ephemeral ([50c08b2](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/50c08b2484a1c078859778dd4060824dbe6acfdb))
+
 # **release**  [6.3.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.2.2...v6.3.0) (2025-03-13)
 
 ### Bug Fixes
