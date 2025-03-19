@@ -793,7 +793,7 @@
     "semantic-release-slack-bot": "^4.0.2",
     "semantic-release-vsce": "^6.0.6",
     "simple-git": "^3.27.0",
-    "sinon": "^19.0.2",
+    "sinon": "^19.0.4",
     "ts-jest": "^29.2.6",
     "typescript": "^5.8.2",
     "vsce": "^2.15.0",
