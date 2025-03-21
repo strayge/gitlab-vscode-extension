@@ -18,4 +18,11 @@ export class Position {
       (position.line === this.line && this.character < position.character)
     );
   }
+
+  compareTo(position: Position): number {
+    if (this.line === position.line) {
+      return this.character - position.character;
+    }
+    return this.line - position.line;
+  }
 }
