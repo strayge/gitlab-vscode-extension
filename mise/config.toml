@@ -1,0 +1,10 @@
+[tools]
+markdownlint-cli2 = "0.17.1"
+node = "20.18.1"
+python = "3.10.0"
+vale = "3.9.3"
+
+[env]
+'_'.path = [
+  "{{config_root}}/node_modules/.bin"
+]

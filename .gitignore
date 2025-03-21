@@ -19,3 +19,4 @@ test/e2e/allure-results/
 test/e2e/json-results/
 test/e2e/wdio-logs/
 .npm/
+mise.local.toml
