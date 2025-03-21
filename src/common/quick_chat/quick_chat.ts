@@ -34,6 +34,7 @@ import {
   COMMAND_CLOSE_QUICK_CHAT,
   COMMAND_SHOW_AND_SEND_QUICK_CHAT_WITH_CONTEXT,
 } from './constants';
+import { FixWithDuoQuickChatActionProvider } from './code_actions/fix_with_duo_quick_chat_action_provider';
 import { QuickChatDecoration } from './decoration';
 import { QuickChatResponseProcessor } from './response_processor';
 import { QuickChatCommentThreadService } from './comment_thread_service';
@@ -110,6 +111,12 @@ export class QuickChat {
         { scheme: 'comment', pattern: '**' },
         { provideCompletionItems },
         '/',
+      ),
+
+      vscode.languages.registerCodeActionsProvider(
+        { scheme: 'file' }, // register for all languages
+        new FixWithDuoQuickChatActionProvider(),
+        { providedCodeActionKinds: FixWithDuoQuickChatActionProvider.providedCodeActionKinds },
       ),
 
       vscode.window.onDidChangeTextEditorSelection(handleSelectionChangeDebounced),

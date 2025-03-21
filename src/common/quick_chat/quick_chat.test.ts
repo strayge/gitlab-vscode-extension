@@ -24,6 +24,7 @@ import * as utils from './utils';
 import { QuickChatCommentThreadService } from './comment_thread_service';
 import { QuickChatDecoration } from './decoration';
 import { QuickChatResponseProcessor } from './response_processor';
+import { FixWithDuoQuickChatActionProvider } from './code_actions/fix_with_duo_quick_chat_action_provider';
 
 jest.mock('../chat/gitlab_chat_api');
 jest.mock('./comment_thread_service');
@@ -578,6 +579,16 @@ describe('QuickChat', () => {
         { scheme: 'comment', pattern: '**' },
         { provideCompletionItems: utils.provideCompletionItems },
         '/',
+      );
+    });
+  });
+
+  describe('Code Actions', () => {
+    it('registers a provider for code actions', () => {
+      expect(vscode.languages.registerCodeActionsProvider).toHaveBeenCalledWith(
+        { scheme: 'file' }, // register for all languages
+        expect.any(FixWithDuoQuickChatActionProvider),
+        { providedCodeActionKinds: FixWithDuoQuickChatActionProvider.providedCodeActionKinds },
       );
     });
   });

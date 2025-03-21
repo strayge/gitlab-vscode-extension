@@ -32,4 +32,22 @@ describe('Position', () => {
       },
     );
   });
+
+  describe('compareTo', () => {
+    it.each`
+      a                     | b                     | result
+      ${new Position(1, 1)} | ${new Position(1, 1)} | ${0}
+      ${new Position(1, 1)} | ${new Position(1, 2)} | ${-1}
+      ${new Position(1, 2)} | ${new Position(1, 1)} | ${1}
+      ${new Position(1, 1)} | ${new Position(2, 1)} | ${-1}
+      ${new Position(2, 1)} | ${new Position(1, 1)} | ${1}
+      ${new Position(2, 3)} | ${new Position(3, 1)} | ${-1}
+      ${new Position(3, 1)} | ${new Position(2, 5)} | ${1}
+    `(
+      'comparing position ($a.line,$a.character) to ($b.line,$b.character) results in $result',
+      ({ a, b, result }: { a: Position; b: Position; result: number }) => {
+        expect(Math.sign(a.compareTo(b))).toBe(result);
+      },
+    );
+  });
 });

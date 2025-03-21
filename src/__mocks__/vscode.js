@@ -80,6 +80,7 @@ module.exports = {
   languages: {
     registerInlineCompletionItemProvider: returnsDisposable(),
     registerCompletionItemProvider: jest.fn(),
+    registerCodeActionsProvider: jest.fn(),
   },
   workspace: {
     openTextDocument: jest.fn(),
@@ -116,13 +117,24 @@ module.exports = {
   Position,
   Selection: jest.fn(),
   Range: function Range(...args) {
+    let range;
     if (typeof args[0] === 'number') {
-      return {
-        start: { line: args[0], character: args[1] },
-        end: { line: args[2], character: args[3] },
-      };
+      const start = new Position(args[0], args[1]);
+      const end = new Position(args[2], args[3]);
+      range = { start, end };
+    } else {
+      range = { start: args[0], end: args[1] };
     }
-    return { start: args[0], end: args[1] };
+
+    Object.defineProperty(range, 'isEqual', {
+      value(other) {
+        return this.start.isEqual(other.start) && this.end.isEqual(other.end);
+      },
+      // Add the isEqual method as non-enumerable so it doesn't mess up `expect(range1).isEqual(range2)` comparisons
+      enumerable: false,
+    });
+
+    return range;
   },
   CancellationTokenSource: function CancellationTokenSource() {
     const controller = new AbortController();
@@ -190,6 +202,11 @@ module.exports = {
   CodeLens: jest.fn(),
   DocumentLink: jest.fn(),
   CodeAction: jest.fn(),
+  CodeActionKind: {
+    QuickFix: 'quickfix',
+    Refactor: 'refactor',
+    Source: 'source',
+  },
   Diagnostic: jest.fn(),
   CallHierarchyItem: jest.fn(),
   TypeHierarchyItem: jest.fn(),
