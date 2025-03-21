@@ -57,6 +57,9 @@ describe('LanguageClientWrapper', () => {
   let webviewMessageRegistry: WebviewMessageRegistry;
 
   let featureStateManager: FeatureStateManager;
+
+  let wrapper: LanguageClientWrapper;
+
   const createWrapper = (
     options: Partial<{
       mockClient: BaseLanguageClient;
@@ -114,9 +117,13 @@ describe('LanguageClientWrapper', () => {
     });
   });
 
+  afterEach(() => {
+    wrapper.dispose();
+  });
+
   describe('initAndStart', () => {
     it('starts the client and synchronizes the configuration', async () => {
-      const wrapper = createWrapper();
+      wrapper = createWrapper();
 
       await wrapper.initAndStart();
 
@@ -168,7 +175,7 @@ describe('LanguageClientWrapper', () => {
 
     it('sends empty token when there is no account', async () => {
       getGitLabPlatformMock.mockResolvedValue(undefined);
-      const wrapper = createWrapper();
+      wrapper = createWrapper();
 
       await wrapper.initAndStart();
 
@@ -181,7 +188,7 @@ describe('LanguageClientWrapper', () => {
     });
 
     it('stops client when disposed', async () => {
-      const wrapper = createWrapper();
+      wrapper = createWrapper();
 
       await wrapper.initAndStart();
       wrapper.dispose();
@@ -192,7 +199,7 @@ describe('LanguageClientWrapper', () => {
     describe('sendOpenTabs', () => {
       describe('with no open tabs', () => {
         it('does not send and "textDocument/didOpen" events', async () => {
-          const wrapper = createWrapper();
+          wrapper = createWrapper();
 
           await wrapper.initAndStart();
 
@@ -266,7 +273,7 @@ describe('LanguageClientWrapper', () => {
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           asMutable(vscode.window.tabGroups).all = null as any; // Force an invalid vscode state
 
-          const wrapper = createWrapper();
+          wrapper = createWrapper();
 
           await wrapper.initAndStart();
 
@@ -284,7 +291,7 @@ describe('LanguageClientWrapper', () => {
             }
             return Promise.resolve(createFakePartial<vscode.TextDocument>({}));
           });
-          const wrapper = createWrapper();
+          wrapper = createWrapper();
 
           await wrapper.initAndStart();
 
@@ -295,7 +302,7 @@ describe('LanguageClientWrapper', () => {
         });
 
         it('sends "textDocument/didOpen" event for each open document', async () => {
-          const wrapper = createWrapper();
+          wrapper = createWrapper();
 
           await wrapper.initAndStart();
 
@@ -320,7 +327,7 @@ describe('LanguageClientWrapper', () => {
         });
 
         it('does not send "textDocument/didOpen" event for unsupported document types', async () => {
-          const wrapper = createWrapper();
+          wrapper = createWrapper();
 
           await wrapper.initAndStart();
 
@@ -342,7 +349,7 @@ describe('LanguageClientWrapper', () => {
           document: { uri: activeEditorDocumentFileUri },
         });
 
-        const wrapper = createWrapper();
+        wrapper = createWrapper();
 
         await wrapper.initAndStart();
       });
@@ -370,7 +377,7 @@ describe('LanguageClientWrapper', () => {
       });
 
       it('sends the project path', async () => {
-        const wrapper = createWrapper();
+        wrapper = createWrapper();
 
         await wrapper.initAndStart();
 
@@ -393,7 +400,7 @@ describe('LanguageClientWrapper', () => {
         jest.mocked(handleWebviewRequest).mockReturnValue(mockRequestHandler);
         jest.mocked(handleWebviewNotification).mockReturnValue(mockNotificationHandler);
 
-        const wrapper = createWrapper();
+        wrapper = createWrapper();
 
         await wrapper.initAndStart();
 
@@ -408,7 +415,7 @@ describe('LanguageClientWrapper', () => {
       });
 
       it('initializes the webview message registry notifier', async () => {
-        const wrapper = createWrapper();
+        wrapper = createWrapper();
 
         await wrapper.initAndStart();
 
@@ -430,8 +437,6 @@ describe('LanguageClientWrapper', () => {
         NotificationType<unknown> | string,
         GenericNotificationHandler
       > = new Map();
-
-      let wrapper: LanguageClientWrapper;
 
       beforeEach(async () => {
         jest.mocked(client.onNotification).mockImplementation((type, handler) => {
@@ -456,7 +461,7 @@ describe('LanguageClientWrapper', () => {
 
   describe('sendSuggestionAcceptedEvent', () => {
     it('sends accepted notification', async () => {
-      const wrapper = createWrapper();
+      wrapper = createWrapper();
 
       // this is important step, we reference the function WITHOUT it's class instance
       // to test that we can pass it around as a command
@@ -476,11 +481,9 @@ describe('LanguageClientWrapper', () => {
   });
 
   describe('syncConfig', () => {
-    let subject: LanguageClientWrapper;
-
     beforeEach(async () => {
-      subject = createWrapper();
-      await subject.initAndStart();
+      wrapper = createWrapper();
+      await wrapper.initAndStart();
 
       // initAndStart() will trigger some mocks, so let's start from a clean slate
       jest.clearAllMocks();
@@ -491,7 +494,7 @@ describe('LanguageClientWrapper', () => {
         .mocked(getLocalFeatureFlagService)
         .mockReturnValue(createFakePartial<LocalFeatureFlagService>({ isEnabled: () => false }));
 
-      await subject.syncConfig();
+      await wrapper.syncConfig();
 
       expect(client.sendNotification).toHaveBeenCalledTimes(1);
       expect(client.sendNotification).toHaveBeenCalledWith(
@@ -515,7 +518,7 @@ describe('LanguageClientWrapper', () => {
           .mocked(gitLabTelemetryEnvironment.isTelemetryEnabled)
           .mockReturnValueOnce(isTelemetryEnabled);
 
-        await subject.syncConfig();
+        await wrapper.syncConfig();
 
         expect(client.sendNotification).toHaveBeenCalledWith(
           DidChangeConfigurationNotification.type,
@@ -543,7 +546,7 @@ describe('LanguageClientWrapper', () => {
       it('should send a configuration changed notification', async () => {
         setFakeWorkspaceConfiguration(configured);
 
-        await subject.syncConfig();
+        await wrapper.syncConfig();
 
         expect(client.sendNotification).toHaveBeenCalledWith(
           DidChangeConfigurationNotification.type,
@@ -557,7 +560,6 @@ describe('LanguageClientWrapper', () => {
 
   describe('git diff request handling', () => {
     let requestHandlers: Record<string, (...args: unknown[]) => unknown>;
-    let wrapper: LanguageClientWrapper;
 
     beforeEach(async () => {
       requestHandlers = {};

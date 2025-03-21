@@ -134,7 +134,23 @@ export class LanguageClientWrapper {
     await this.syncConfig();
     await this.#sendOpenTabs();
     await this.#sendActiveDocument();
+
+    const interval = setInterval(this.pingWithCredentials, 10 * 1000);
+    this.#subscriptions.push(new vscode.Disposable(() => clearInterval(interval)));
   }
+
+  // syncing credentials every 10s is a hotfix for https://gitlab.com/gitlab-org/gitlab/-/issues/504999#note_2405943396
+  // the idea is that we ask people to disable the lsCredentialsSync FF to help us reproduce the issue again
+  pingWithCredentials = async () => {
+    if (!getLocalFeatureFlagService().isEnabled(FeatureFlag.LsCredentialsSync)) return;
+
+    const platform = await this.#suggestionsManager.getGitLabPlatform();
+    const { instanceUrl, token } = platform?.account || {};
+
+    await this.#client.sendNotification(DidChangeConfigurationNotification.type, {
+      settings: { baseUrl: instanceUrl, token },
+    });
+  };
 
   syncConfig = async () => {
     const platform = await this.#suggestionsManager.getGitLabPlatform();
