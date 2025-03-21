@@ -1,3 +1,15 @@
+# **release**  [6.5.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.4.0...v6.5.0) (2025-03-21)
+
+### Bug Fixes
+
+* introduce workaround for credential synchronization issues ([86c22e4](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/86c22e45543368ca33e8614610a1621f49840d78))
+* Web IDE compatability for latest version ([8a5d190](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/8a5d1905b3a3b6c2658ce702d46c83c978b7ecef))
+
+
+### Features
+
+* add `Fix with Duo` quick fix code action ([ae8317e](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/ae8317e6a2cae4acfbddd2831cd97fae7d49cdee))
+
 # **release**  [6.4.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.3.0...v6.4.0) (2025-03-19)
 
 ### Features
