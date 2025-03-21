@@ -47,15 +47,6 @@ export const activate = async (context: vscode.ExtensionContext) => {
   const extensionStateService = new DefaultExtensionStateService();
   const diagnosticsService = new DefaultDiagnosticsService(extensionStateService);
 
-  await activateCommon(
-    context,
-    dependencyContainer,
-    outputChannel,
-    aiContextManager,
-    diagnosticsService,
-    featureStateManager,
-  );
-
   let languageServerManager: LanguageServerManager | undefined;
 
   if (getLocalFeatureFlagService().isEnabled(FeatureFlag.LanguageServerWebIDE)) {
