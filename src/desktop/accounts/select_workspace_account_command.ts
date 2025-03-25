@@ -6,16 +6,29 @@ import {
   GITLAB_STANDARD_SCHEMA_URL,
 } from '../../common/snowplow/snowplow_options';
 import { getEnvironment } from '../../common/snowplow/get_environment';
-import { WorkspaceAccountManager, NO_ACCOUNTS, SINGLE_ACCOUNT } from './workspace_account_manager';
+import {
+  WorkspaceAccountManager,
+  NO_ACCOUNTS,
+  SINGLE_ACCOUNT,
+  ACCOUNT_SELECTED,
+  ACCOUNT_PRESELECTED,
+  WorkspaceAccountState,
+} from './workspace_account_manager';
 
 export interface AccountQuickPickItem extends vscode.QuickPickItem {
   account: Account;
 }
 
-const getAvailableAccounts = (accountManager: WorkspaceAccountManager): Account[] => {
-  if (accountManager.state.type === NO_ACCOUNTS) return [];
-  if (accountManager.state.type === SINGLE_ACCOUNT) return [accountManager.state.account];
-  return accountManager.state.availableAccounts;
+const getAvailableAccounts = (state: WorkspaceAccountState): Account[] => {
+  if (state.type === NO_ACCOUNTS) return [];
+  if (state.type === SINGLE_ACCOUNT) return [state.account];
+
+  if (state.type === ACCOUNT_SELECTED || state.type === ACCOUNT_PRESELECTED) {
+    const activeAccount = state.account;
+    return [activeAccount, ...state.availableAccounts.filter(a => a.id !== activeAccount.id)];
+  }
+
+  return state.availableAccounts;
 };
 
 const trackCommand = async (instanceUrl: string) => {
@@ -39,7 +52,7 @@ export const createSelectWorkspaceAccountCommand =
   (accountManager: WorkspaceAccountManager) => async () => {
     if (accountManager.state.type === NO_ACCOUNTS) return;
     const quickPickItems: AccountQuickPickItem[] = [
-      ...getAvailableAccounts(accountManager).map(account => ({
+      ...getAvailableAccounts(accountManager.state).map(account => ({
         label: account.username,
         description: account.instanceUrl,
         account,

@@ -12,7 +12,12 @@ import {
   AccountQuickPickItem,
   createSelectWorkspaceAccountCommand,
 } from './select_workspace_account_command';
-import { WorkspaceAccountManager, MULTIPLE_AVAILABLE_ACCOUNTS } from './workspace_account_manager';
+import {
+  WorkspaceAccountManager,
+  MULTIPLE_AVAILABLE_ACCOUNTS,
+  ACCOUNT_SELECTED,
+  ACCOUNT_PRESELECTED,
+} from './workspace_account_manager';
 
 jest.mock('../../common/snowplow/snowplow');
 
@@ -64,4 +69,36 @@ describe('select workspace account command', () => {
       [standardContext, 'ide-extension-context'],
     );
   });
+});
+
+describe('account ordering', () => {
+  const activeAccount = account;
+  const secondAccount = createOAuthAccount('https://example.com', 1);
+  const thirdAccount = createOAuthAccount('https://example.com', 2);
+
+  beforeEach(() => {
+    jest.mocked(vscode.window.showQuickPick).mockReset();
+  });
+
+  it.each([ACCOUNT_SELECTED, ACCOUNT_PRESELECTED])(
+    'shows active account first when in %s',
+    async stateType => {
+      const manager = createFakePartial<WorkspaceAccountManager>({
+        state: {
+          type: stateType,
+          account: activeAccount,
+          availableAccounts: [secondAccount, thirdAccount, activeAccount],
+        },
+      });
+
+      const command = createSelectWorkspaceAccountCommand(manager);
+      await command();
+
+      // First item should be the active account
+      const quickPickItems = jest.mocked(vscode.window.showQuickPick).mock
+        .calls[0][0] as AccountQuickPickItem[];
+      expect(quickPickItems[0].account).toBe(activeAccount);
+      expect(quickPickItems).toHaveLength(3);
+    },
+  );
 });
