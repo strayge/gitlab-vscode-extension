@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import { CHAT, DUO_DISABLED_FOR_PROJECT } from '@gitlab-org/gitlab-lsp';
-import { LanguageServerFeatureStateProvider } from '../language_server/feature_state_manager';
+import { LanguageServerFeatureStateProvider } from '../language_server/language_server_feature_state_provider';
 import { diffEmitter } from '../utils/diff_emitter';
 import { log } from '../log';
 

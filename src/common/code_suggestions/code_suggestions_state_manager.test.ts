@@ -7,7 +7,7 @@ import { createFakePartial } from '../test_utils/create_fake_partial';
 import { GitLabPlatformManager } from '../platform/gitlab_platform';
 import { createExtensionContext, gitlabPlatformForProject } from '../test_utils/entities';
 import { waitForMs } from '../utils/wait_for_ms';
-import { LanguageServerFeatureStateProvider } from '../language_server/feature_state_manager';
+import { LanguageServerFeatureStateProvider } from '../language_server/language_server_feature_state_provider';
 import {
   CodeSuggestionsStateManager,
   VisibleCodeSuggestionsState,

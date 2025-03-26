@@ -42,7 +42,7 @@ import {
   handleWebviewRequest,
   WebviewMessageRegistry,
 } from '../webview';
-import { LanguageServerFeatureStateProvider } from './feature_state_manager';
+import { LanguageServerFeatureStateProvider } from './language_server_feature_state_provider';
 
 const createNotifyFn =
   <T>(client: BaseLanguageClient, method: string) =>

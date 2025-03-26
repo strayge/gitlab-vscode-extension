@@ -7,7 +7,7 @@ import {
   getLocalFeatureFlagService,
   LocalFeatureFlagService,
 } from '../feature_flags/local_feature_flag_service';
-import { LanguageServerFeatureStateProvider } from '../language_server/feature_state_manager';
+import { LanguageServerFeatureStateProvider } from '../language_server/language_server_feature_state_provider';
 import { activateChat } from './gitlab_chat';
 import { GitLabChatController } from './gitlab_chat_controller';
 import { isDuoChatAvailable } from './utils/chat_availability_utils';

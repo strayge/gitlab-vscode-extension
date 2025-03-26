@@ -47,7 +47,7 @@ import { LanguageClientFactory } from './client_factory';
 import { getClientContext } from './get_client_context';
 import { LanguageClientMiddleware } from './language_client_middleware';
 import { LanguageClientWrapper } from './language_client_wrapper';
-import { LanguageServerFeatureStateProvider } from './feature_state_manager';
+import { LanguageServerFeatureStateProvider } from './language_server_feature_state_provider';
 
 export class LanguageServerManager implements WebviewManager, VersionProvider {
   #client: BaseLanguageClient | undefined;

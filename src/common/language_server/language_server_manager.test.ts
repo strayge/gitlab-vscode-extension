@@ -27,7 +27,7 @@ import { WebviewMessageRegistry } from '../webview';
 import { LanguageClientWrapper } from './language_client_wrapper';
 import { LanguageServerManager } from './language_server_manager';
 import { LanguageClientFactory } from './client_factory';
-import { LanguageServerFeatureStateProvider } from './feature_state_manager';
+import { LanguageServerFeatureStateProvider } from './language_server_feature_state_provider';
 
 jest.mock('../code_suggestions/code_suggestions_gutter_icon');
 jest.mock('../code_suggestions/code_suggestions_status_bar_item');

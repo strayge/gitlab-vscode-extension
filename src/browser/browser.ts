@@ -11,7 +11,7 @@ import { setupWebviews, WebviewMessageRegistry } from '../common/webview';
 import { WEB_IDE_EXTENSION_ID, WebIDEExtension } from '../common/platform/web_ide';
 import { runExtensionConfigurationMigrations } from '../common/utils/extension_configuration_migrations/migrations';
 import { AIContextManagerWebIde } from '../common/chat/ai_context_manager_web_ide';
-import { LanguageServerFeatureStateProvider } from '../common/language_server/feature_state_manager';
+import { LanguageServerFeatureStateProvider } from '../common/language_server/language_server_feature_state_provider';
 import { DefaultDiagnosticsService } from '../common/diagnostics/diagnostics_service';
 import { DefaultExtensionStateService } from '../common/state/extension_state_service';
 import { VersionStateProvider } from '../common/state/version_state_provider';
