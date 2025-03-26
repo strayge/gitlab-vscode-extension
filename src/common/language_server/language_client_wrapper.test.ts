@@ -146,6 +146,7 @@ describe('LanguageClientWrapper', () => {
               streamCodeGenerations: true,
             },
             codeCompletion: {
+              enabled: true,
               additionalLanguages: [],
               disabledSupportedLanguages: [],
             },
@@ -167,6 +168,9 @@ describe('LanguageClientWrapper', () => {
                 dockerSocket: '/var/run/docker.sock',
                 useDocker: false,
               },
+            },
+            duoChat: {
+              enabled: true,
             },
           },
         },

@@ -20,6 +20,7 @@ export const CONFIG_DW_USE_DOCKER = 'duo.workflow.useDocker';
 export const CONFIG_DW_DOCKER_SOCKET = 'duo.workflow.dockerSocket';
 export const DUO_ENABLE_WITHOUT_GITLAB_PROJECT = 'gitlab.duo.enabledWithoutGitlabProject';
 export const GITLAB_BRANCH_PROTECTION = 'gitlab.branchProtection';
+export const DUO_CHAT_CONFIG_NAMESPACE = 'gitlab.duoChat';
 
 export interface DuoWorkflowConfiguration {
   useDocker: boolean;
@@ -29,6 +30,10 @@ export interface DuoWorkflowConfiguration {
 export interface DuoConfiguration {
   enabledWithoutGitLabProject: boolean;
   workflow: DuoWorkflowConfiguration;
+}
+
+export interface DuoChatConfiguration {
+  enabled: boolean;
 }
 
 export interface ExtensionConfiguration {
@@ -113,6 +118,13 @@ export function getDuoCodeSuggestionsConfiguration(): DuoCodeSuggestionsConfigur
     additionalLanguages: getAdditionalLanguages(duoCodeSuggestionsConfig),
     enabledSupportedLanguages: getEnabledSupportedLanguages(duoCodeSuggestionsConfig),
     openTabsContext: booleanOrDefault(duoCodeSuggestionsConfig.openTabsContext, true),
+  };
+}
+
+export function getDuoChatConfiguration(): DuoChatConfiguration {
+  const duoChatConfig = vscode.workspace.getConfiguration(DUO_CHAT_CONFIG_NAMESPACE);
+  return {
+    enabled: booleanOrDefault(duoChatConfig.enabled, true),
   };
 }
 

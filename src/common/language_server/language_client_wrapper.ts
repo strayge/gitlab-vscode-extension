@@ -23,6 +23,7 @@ import {
 import { GitLabPlatformManagerForCodeSuggestions } from '../code_suggestions/gitlab_platform_manager_for_code_suggestions';
 import {
   getDuoCodeSuggestionsConfiguration,
+  getDuoChatConfiguration,
   getExtensionConfiguration,
   getHttpAgentConfiguration,
   getSecurityScannerConfiguration,
@@ -165,6 +166,7 @@ export class LanguageClientWrapper {
     const extensionConfiguration = getExtensionConfiguration();
     const httpAgentConfiguration = getHttpAgentConfiguration();
     const codeSuggestionsConfiguration = getDuoCodeSuggestionsConfiguration();
+    const duoChatConfiguration = getDuoChatConfiguration();
     const securityScannerConfiguration = getSecurityScannerConfiguration();
     const isEnabled = (flag: FeatureFlag) => getLocalFeatureFlagService().isEnabled(flag);
     const settings: ClientConfig = {
@@ -186,6 +188,7 @@ export class LanguageClientWrapper {
       openTabsContext: codeSuggestionsConfiguration.openTabsContext,
       suggestionsCache: codeSuggestionsConfiguration.suggestionsCache,
       codeCompletion: {
+        enabled: codeSuggestionsConfiguration.enabled,
         additionalLanguages: codeSuggestionsConfiguration.additionalLanguages,
         disabledSupportedLanguages: parseDisabledSupportedLanguages(
           codeSuggestionsConfiguration.enabledSupportedLanguages,
@@ -206,6 +209,9 @@ export class LanguageClientWrapper {
           dockerSocket: extensionConfiguration.duo.workflow.dockerSocket,
           useDocker: extensionConfiguration.duo.workflow.useDocker,
         },
+      },
+      duoChat: {
+        enabled: duoChatConfiguration.enabled,
       },
     };
 
