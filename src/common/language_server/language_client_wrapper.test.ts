@@ -33,7 +33,7 @@ import {
   DEFAULT_WEBVIEW_REQUEST_METHOD,
 } from '../webview';
 import { LanguageClientWrapper } from './language_client_wrapper';
-import { LanguageServerFeatureStateProvider } from './feature_state_manager';
+import { LanguageServerFeatureStateProvider } from './language_server_feature_state_provider';
 
 jest.mock('../code_suggestions/gitlab_platform_manager_for_code_suggestions');
 jest.mock('../log'); // disable logging in tests

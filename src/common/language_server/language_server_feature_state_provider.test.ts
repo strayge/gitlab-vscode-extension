@@ -6,7 +6,7 @@ import {
   CHAT_NO_LICENSE,
 } from '@gitlab-org/gitlab-lsp';
 import { createFakePartial } from '../test_utils/create_fake_partial';
-import { LanguageServerFeatureStateProvider } from './feature_state_manager';
+import { LanguageServerFeatureStateProvider } from './language_server_feature_state_provider';
 
 describe('LanguageServerFeatureStateProvider', () => {
   let languageServerFeatureStateProvider: LanguageServerFeatureStateProvider;

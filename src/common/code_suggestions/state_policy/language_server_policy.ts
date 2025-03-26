@@ -9,7 +9,7 @@ import {
 } from '@gitlab-org/gitlab-lsp';
 import { log } from '../../log';
 import { DO_NOT_SHOW_CODE_SUGGESTIONS_VERSION_WARNING } from '../../constants';
-import { LanguageServerFeatureStateProvider } from '../../language_server/feature_state_manager';
+import { LanguageServerFeatureStateProvider } from '../../language_server/language_server_feature_state_provider';
 import { StatePolicy } from './state_policy';
 
 export const UNSUPPORTED_LANGUAGE = 'code-suggestions-document-unsupported-language';

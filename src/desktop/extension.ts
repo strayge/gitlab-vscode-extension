@@ -18,7 +18,7 @@ import { CodeSuggestions } from '../common/code_suggestions/code_suggestions';
 import { setupWebviews, WebviewMessageRegistry } from '../common/webview';
 import { runExtensionConfigurationMigrations } from '../common/utils/extension_configuration_migrations/migrations';
 import { DefaultAIContextManager } from '../common/chat/ai_context_manager';
-import { LanguageServerFeatureStateProvider } from '../common/language_server/feature_state_manager';
+import { LanguageServerFeatureStateProvider } from '../common/language_server/language_server_feature_state_provider';
 import { DefaultDiagnosticsService } from '../common/diagnostics/diagnostics_service';
 import { DefaultExtensionStateService } from '../common/state/extension_state_service';
 import {

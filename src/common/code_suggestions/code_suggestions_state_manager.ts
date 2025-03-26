@@ -2,7 +2,7 @@ import * as vscode from 'vscode';
 import { SUGGESTIONS_API_ERROR } from '@gitlab-org/gitlab-lsp';
 import { GitLabPlatformManager } from '../platform/gitlab_platform';
 import { log } from '../log';
-import { LanguageServerFeatureStateProvider } from '../language_server/feature_state_manager';
+import { LanguageServerFeatureStateProvider } from '../language_server/language_server_feature_state_provider';
 import {
   FeatureFlag,
   getLocalFeatureFlagService,

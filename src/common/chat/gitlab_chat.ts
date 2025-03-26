@@ -14,7 +14,7 @@ import {
   FeatureFlag,
   getLocalFeatureFlagService,
 } from '../feature_flags/local_feature_flag_service';
-import { LanguageServerFeatureStateProvider } from '../language_server/feature_state_manager';
+import { LanguageServerFeatureStateProvider } from '../language_server/language_server_feature_state_provider';
 import { QuickChatCommentThreadService } from '../quick_chat/comment_thread_service';
 import { QuickChatDecoration } from '../quick_chat/decoration';
 import { QuickChatResponseProcessor } from '../quick_chat/response_processor';

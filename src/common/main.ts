@@ -15,7 +15,7 @@ import { DependencyContainer } from './dependency_container';
 import { setupVersionCheck } from './gitlab/check_version';
 import { AIContextManager } from './chat/ai_context_manager';
 import { USER_COMMANDS } from './command_names';
-import { LanguageServerFeatureStateProvider } from './language_server/feature_state_manager';
+import { LanguageServerFeatureStateProvider } from './language_server/language_server_feature_state_provider';
 import { diagnosticsCommand } from './diagnostics/diagnostics_command';
 import { DiagnosticsService } from './diagnostics/diagnostics_service';
 import { DiagnosticsDocumentProvider } from './diagnostics/diagnostics_document_provider';

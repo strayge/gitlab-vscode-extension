@@ -9,7 +9,7 @@ import {
 import { createFakePartial } from '../../test_utils/create_fake_partial';
 import { createExtensionContext } from '../../test_utils/entities';
 import { DO_NOT_SHOW_CODE_SUGGESTIONS_VERSION_WARNING } from '../../constants';
-import { LanguageServerFeatureStateProvider } from '../../language_server/feature_state_manager';
+import { LanguageServerFeatureStateProvider } from '../../language_server/language_server_feature_state_provider';
 import { LanguageServerPolicy, UNSUPPORTED_LANGUAGE } from './language_server_policy';
 
 describe('LanguageServerPolicy', () => {
