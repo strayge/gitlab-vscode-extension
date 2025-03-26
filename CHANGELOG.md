@@ -1,3 +1,10 @@
+# **release**  [6.6.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.5.0...v6.6.0) (2025-03-26)
+
+### Features
+
+* Add enabled user setting to LS sync ([6f74010](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/6f7401003e8d7853fcd67111626dc1401f27b8c3))
+* preselect active account in the 'select account' menu ([bfab5a1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/bfab5a1ffdfba5205537638d43a163e4a8642f83))
+
 # **release**  [6.5.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.4.0...v6.5.0) (2025-03-21)
 
 ### Bug Fixes
