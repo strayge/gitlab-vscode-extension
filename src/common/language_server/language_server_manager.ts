@@ -47,7 +47,7 @@ import { LanguageClientFactory } from './client_factory';
 import { getClientContext } from './get_client_context';
 import { LanguageClientMiddleware } from './language_client_middleware';
 import { LanguageClientWrapper } from './language_client_wrapper';
-import { FeatureStateManager } from './feature_state_manager';
+import { LanguageServerFeatureStateProvider } from './feature_state_manager';
 
 export class LanguageServerManager implements WebviewManager, VersionProvider {
   #client: BaseLanguageClient | undefined;
@@ -62,7 +62,7 @@ export class LanguageServerManager implements WebviewManager, VersionProvider {
 
   #webviewMessageRegistry: WebviewMessageRegistry;
 
-  #featureStateManager: FeatureStateManager;
+  #languageServerFeatureStateProvider: LanguageServerFeatureStateProvider;
 
   #subscriptions: vscode.Disposable[] = [];
 
@@ -73,13 +73,13 @@ export class LanguageServerManager implements WebviewManager, VersionProvider {
     clientFactory: LanguageClientFactory,
     dependencyContainer: DependencyContainer,
     webviewMessageRegistry: WebviewMessageRegistry,
-    featureStateManager: FeatureStateManager,
+    languageServerFeatureStateProvider: LanguageServerFeatureStateProvider,
   ) {
     this.#context = context;
     this.#clientFactory = clientFactory;
     this.#dependencyContainer = dependencyContainer;
     this.#webviewMessageRegistry = webviewMessageRegistry;
-    this.#featureStateManager = featureStateManager;
+    this.#languageServerFeatureStateProvider = languageServerFeatureStateProvider;
   }
 
   onChange = this.#versionChangeEmitter.event;
@@ -93,7 +93,7 @@ export class LanguageServerManager implements WebviewManager, VersionProvider {
     const stateManager = new CodeSuggestionsStateManager(
       gitLabPlatformManager,
       this.#context,
-      this.#featureStateManager,
+      this.#languageServerFeatureStateProvider,
     );
     const statusBarItem = new CodeSuggestionsStatusBarItem(stateManager);
     const gutterIcon = new CodeSuggestionsGutterIcon(this.#context, stateManager);
@@ -127,7 +127,7 @@ export class LanguageServerManager implements WebviewManager, VersionProvider {
       gitLabTelemetryEnvironment,
       this.#dependencyContainer.lsGitProvider,
       this.#webviewMessageRegistry,
-      this.#featureStateManager,
+      this.#languageServerFeatureStateProvider,
     );
 
     await this.#wrapper.initAndStart();

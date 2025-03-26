@@ -33,7 +33,7 @@ import {
   DEFAULT_WEBVIEW_REQUEST_METHOD,
 } from '../webview';
 import { LanguageClientWrapper } from './language_client_wrapper';
-import { FeatureStateManager } from './feature_state_manager';
+import { LanguageServerFeatureStateProvider } from './feature_state_manager';
 
 jest.mock('../code_suggestions/gitlab_platform_manager_for_code_suggestions');
 jest.mock('../log'); // disable logging in tests
@@ -56,7 +56,7 @@ describe('LanguageClientWrapper', () => {
 
   let webviewMessageRegistry: WebviewMessageRegistry;
 
-  let featureStateManager: FeatureStateManager;
+  let languageServerFeatureStateProvider: LanguageServerFeatureStateProvider;
 
   let wrapper: LanguageClientWrapper;
 
@@ -67,7 +67,7 @@ describe('LanguageClientWrapper', () => {
       mockTelemetryEnvironment: GitLabTelemetryEnvironment;
       mockLsGitProvider: LSGitProvider;
       mockWebviewMessageRegistry: WebviewMessageRegistry;
-      mockFeatureStateManager: FeatureStateManager;
+      mockFeatureStateManager: LanguageServerFeatureStateProvider;
     }> = {},
   ) => {
     const {
@@ -76,7 +76,7 @@ describe('LanguageClientWrapper', () => {
       mockTelemetryEnvironment = gitLabTelemetryEnvironment,
       mockLsGitProvider = lsGitProvider,
       mockWebviewMessageRegistry = webviewMessageRegistry,
-      mockFeatureStateManager = featureStateManager,
+      mockFeatureStateManager = languageServerFeatureStateProvider,
     } = options;
 
     return new LanguageClientWrapper(
@@ -112,7 +112,7 @@ describe('LanguageClientWrapper', () => {
       initNotifier: jest.fn(),
     });
 
-    featureStateManager = createFakePartial<FeatureStateManager>({
+    languageServerFeatureStateProvider = createFakePartial<LanguageServerFeatureStateProvider>({
       setStates: jest.fn(),
     });
   });
@@ -454,7 +454,9 @@ describe('LanguageClientWrapper', () => {
         const notificationPayload = createFakePartial<FeatureState[]>([]);
         notificationHandlers.get(FeatureStateChangeNotificationType)?.(notificationPayload);
 
-        expect(featureStateManager.setStates).toHaveBeenLastCalledWith(notificationPayload);
+        expect(languageServerFeatureStateProvider.setStates).toHaveBeenLastCalledWith(
+          notificationPayload,
+        );
       });
     });
   });

@@ -41,7 +41,7 @@ import {
   handleWebviewRequest,
   WebviewMessageRegistry,
 } from '../webview';
-import { FeatureStateManager } from './feature_state_manager';
+import { LanguageServerFeatureStateProvider } from './feature_state_manager';
 
 const createNotifyFn =
   <T>(client: BaseLanguageClient, method: string) =>
@@ -61,7 +61,7 @@ export class LanguageClientWrapper {
 
   #webviewMessageRegistry: WebviewMessageRegistry;
 
-  #featureStateManager: FeatureStateManager;
+  #languageServerFeatureStateProvider: LanguageServerFeatureStateProvider;
 
   constructor(
     client: BaseLanguageClient,
@@ -69,14 +69,14 @@ export class LanguageClientWrapper {
     telemetryEnvironment: GitLabTelemetryEnvironment,
     lsGitProvider: LSGitProvider,
     webviewMessageRegistry: WebviewMessageRegistry,
-    featureStateManager: FeatureStateManager,
+    languageServerFeatureStateProvider: LanguageServerFeatureStateProvider,
   ) {
     this.#client = client;
     this.#suggestionsManager = suggestionsManager;
     this.#telemetryEnvironment = telemetryEnvironment;
     this.#lsGitProvider = lsGitProvider;
     this.#webviewMessageRegistry = webviewMessageRegistry;
-    this.#featureStateManager = featureStateManager;
+    this.#languageServerFeatureStateProvider = languageServerFeatureStateProvider;
   }
 
   async initAndStart() {
@@ -122,7 +122,7 @@ export class LanguageClientWrapper {
     );
 
     this.#client.onNotification(FeatureStateChangeNotificationType, async params => {
-      this.#featureStateManager.setStates(params);
+      this.#languageServerFeatureStateProvider.setStates(params);
     });
 
     this.#webviewMessageRegistry.initNotifier(

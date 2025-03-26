@@ -9,7 +9,7 @@ import {
 import { createFakePartial } from '../../test_utils/create_fake_partial';
 import { createExtensionContext } from '../../test_utils/entities';
 import { DO_NOT_SHOW_CODE_SUGGESTIONS_VERSION_WARNING } from '../../constants';
-import { FeatureStateManager } from '../../language_server/feature_state_manager';
+import { LanguageServerFeatureStateProvider } from '../../language_server/feature_state_manager';
 import { LanguageServerPolicy, UNSUPPORTED_LANGUAGE } from './language_server_policy';
 
 describe('LanguageServerPolicy', () => {
@@ -17,7 +17,7 @@ describe('LanguageServerPolicy', () => {
   let context: vscode.ExtensionContext;
   const mockOnChange = jest.fn();
   const mockOnChangeDisposable = jest.fn();
-  const featureStateManager = createFakePartial<FeatureStateManager>({
+  const languageServerFeatureStateProvider = createFakePartial<LanguageServerFeatureStateProvider>({
     onChange: mockOnChange,
   });
   let triggerOnChange: (params: FeatureState[]) => void;
@@ -52,7 +52,7 @@ describe('LanguageServerPolicy', () => {
   beforeEach(async () => {
     context = createExtensionContext();
     jest.resetAllMocks();
-    policy = new LanguageServerPolicy(featureStateManager, context);
+    policy = new LanguageServerPolicy(languageServerFeatureStateProvider, context);
     mockOnChange.mockImplementation(_callback => {
       triggerOnChange = _callback;
       return { dispose: mockOnChangeDisposable };

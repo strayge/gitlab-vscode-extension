@@ -9,7 +9,7 @@ import {
 } from '@gitlab-org/gitlab-lsp';
 import { log } from '../../log';
 import { DO_NOT_SHOW_CODE_SUGGESTIONS_VERSION_WARNING } from '../../constants';
-import { FeatureStateManager } from '../../language_server/feature_state_manager';
+import { LanguageServerFeatureStateProvider } from '../../language_server/feature_state_manager';
 import { StatePolicy } from './state_policy';
 
 export const UNSUPPORTED_LANGUAGE = 'code-suggestions-document-unsupported-language';
@@ -19,7 +19,7 @@ export class LanguageServerPolicy implements StatePolicy {
 
   #eventEmitter = new vscode.EventEmitter<boolean>();
 
-  #featureStateManager: FeatureStateManager;
+  #languageServerFeatureStateProvider: LanguageServerFeatureStateProvider;
 
   state?: StateCheckId;
 
@@ -29,14 +29,17 @@ export class LanguageServerPolicy implements StatePolicy {
 
   #instanceUrlsWithShownDeprecatedVersionWarning: Record<string, boolean> = {};
 
-  constructor(featureStateManager: FeatureStateManager, context: vscode.ExtensionContext) {
-    this.#featureStateManager = featureStateManager;
+  constructor(
+    languageServerFeatureStateProvider: LanguageServerFeatureStateProvider,
+    context: vscode.ExtensionContext,
+  ) {
+    this.#languageServerFeatureStateProvider = languageServerFeatureStateProvider;
     this.#context = context;
   }
 
   async init() {
     this.#subscriptions.push(
-      this.#featureStateManager.onChange(async state => {
+      this.#languageServerFeatureStateProvider.onChange(async state => {
         const engagedCheck = LanguageServerPolicy.#getEngagedCheck(state);
         const newState = engagedCheck?.checkId;
         const changed = newState !== this.state;

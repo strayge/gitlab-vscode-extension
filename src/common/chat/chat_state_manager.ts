@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import { CHAT, DUO_DISABLED_FOR_PROJECT } from '@gitlab-org/gitlab-lsp';
-import { FeatureStateManager } from '../language_server/feature_state_manager';
+import { LanguageServerFeatureStateProvider } from '../language_server/feature_state_manager';
 import { diffEmitter } from '../utils/diff_emitter';
 import { log } from '../log';
 
@@ -17,7 +17,7 @@ const setChatAvailableForProject = (available: boolean) =>
 export class ChatStateManager implements vscode.Disposable {
   #subscriptions: vscode.Disposable[] = [];
 
-  #featureStateManager!: FeatureStateManager;
+  #languageServerFeatureStateProvider!: LanguageServerFeatureStateProvider;
 
   #chatState: ChatState = { chatAvailable: false };
 
@@ -25,11 +25,11 @@ export class ChatStateManager implements vscode.Disposable {
 
   onChange = this.#eventEmitter.event;
 
-  constructor(featureStateManager: FeatureStateManager) {
-    this.#featureStateManager = featureStateManager;
+  constructor(languageServerFeatureStateProvider: LanguageServerFeatureStateProvider) {
+    this.#languageServerFeatureStateProvider = languageServerFeatureStateProvider;
 
     this.#subscriptions.push(
-      this.#featureStateManager.onChange(async states => {
+      this.#languageServerFeatureStateProvider.onChange(async states => {
         const chatState = states.find(({ featureId }) => featureId === CHAT);
         if (!chatState) {
           log.warn(
