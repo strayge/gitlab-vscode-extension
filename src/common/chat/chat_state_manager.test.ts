@@ -8,7 +8,7 @@ import {
 import vscode from 'vscode';
 import { createFakePartial } from '../test_utils/create_fake_partial';
 import { UNSUPPORTED_LANGUAGE } from '../code_suggestions/state_policy/language_server_policy';
-import { FeatureStateManager } from '../language_server/feature_state_manager';
+import { LanguageServerFeatureStateProvider } from '../language_server/feature_state_manager';
 import { ChatState, ChatStateManager } from './chat_state_manager';
 
 const waitForPromises = () => new Promise(process.nextTick);
@@ -18,7 +18,7 @@ describe('Chat State Manager', () => {
   let triggerOnChange: (params: FeatureState[]) => void;
   const mockOnChange = jest.fn();
   const mockOnChangeDisposable = jest.fn();
-  const featureStateManager = createFakePartial<FeatureStateManager>({
+  const languageServerFeatureStateProvider = createFakePartial<LanguageServerFeatureStateProvider>({
     onChange: mockOnChange,
   });
 
@@ -27,7 +27,7 @@ describe('Chat State Manager', () => {
       triggerOnChange = _callback;
       return { dispose: mockOnChangeDisposable };
     });
-    chatStataManager = new ChatStateManager(featureStateManager);
+    chatStataManager = new ChatStateManager(languageServerFeatureStateProvider);
   });
 
   describe('Chat License check', () => {

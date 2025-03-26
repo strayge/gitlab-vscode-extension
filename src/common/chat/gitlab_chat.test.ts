@@ -7,7 +7,7 @@ import {
   getLocalFeatureFlagService,
   LocalFeatureFlagService,
 } from '../feature_flags/local_feature_flag_service';
-import { FeatureStateManager } from '../language_server/feature_state_manager';
+import { LanguageServerFeatureStateProvider } from '../language_server/feature_state_manager';
 import { activateChat } from './gitlab_chat';
 import { GitLabChatController } from './gitlab_chat_controller';
 import { isDuoChatAvailable } from './utils/chat_availability_utils';
@@ -148,8 +148,14 @@ describe('activateChat', () => {
     describe('when Language Server is enabled ', () => {
       beforeEach(async () => {
         isLanguageServerEnabledMock.mockReturnValue(true);
-        const featureStateManager = createFakePartial<FeatureStateManager>({});
-        await activateChat(context, gitlabPlatformManager, aiContextManager, featureStateManager);
+        const languageServerFeatureStateProvider =
+          createFakePartial<LanguageServerFeatureStateProvider>({});
+        await activateChat(
+          context,
+          gitlabPlatformManager,
+          aiContextManager,
+          languageServerFeatureStateProvider,
+        );
       });
 
       it('should create "ChatStateManager" to handle chat availability', () => {

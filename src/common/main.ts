@@ -15,7 +15,7 @@ import { DependencyContainer } from './dependency_container';
 import { setupVersionCheck } from './gitlab/check_version';
 import { AIContextManager } from './chat/ai_context_manager';
 import { USER_COMMANDS } from './command_names';
-import { FeatureStateManager } from './language_server/feature_state_manager';
+import { LanguageServerFeatureStateProvider } from './language_server/feature_state_manager';
 import { diagnosticsCommand } from './diagnostics/diagnostics_command';
 import { DiagnosticsService } from './diagnostics/diagnostics_service';
 import { DiagnosticsDocumentProvider } from './diagnostics/diagnostics_document_provider';
@@ -27,7 +27,7 @@ export const activateCommon = async (
   outputChannel: vscode.OutputChannel,
   aiContextManager: AIContextManager,
   diagnosticsService: DiagnosticsService,
-  featureStateManager?: FeatureStateManager,
+  languageServerFeatureStateProvider?: LanguageServerFeatureStateProvider,
 ) => {
   setupTelemetry(context, container.gitLabTelemetryEnvironment);
   const featureFlagService = new InstanceFeatureFlagService(container.gitLabPlatformManager);
@@ -58,6 +58,6 @@ export const activateCommon = async (
     context,
     container.gitLabPlatformManager,
     aiContextManager,
-    featureStateManager,
+    languageServerFeatureStateProvider,
   );
 };

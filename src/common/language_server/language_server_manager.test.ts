@@ -27,7 +27,7 @@ import { WebviewMessageRegistry } from '../webview';
 import { LanguageClientWrapper } from './language_client_wrapper';
 import { LanguageServerManager } from './language_server_manager';
 import { LanguageClientFactory } from './client_factory';
-import { FeatureStateManager } from './feature_state_manager';
+import { LanguageServerFeatureStateProvider } from './feature_state_manager';
 
 jest.mock('../code_suggestions/code_suggestions_gutter_icon');
 jest.mock('../code_suggestions/code_suggestions_status_bar_item');
@@ -49,7 +49,7 @@ describe('LanguageServerManager', () => {
   let languageServerManager: LanguageServerManager;
   let webviewMessageRegistry: WebviewMessageRegistry;
   const triggerActiveTextEditorChange = createActiveTextEditorChangeTrigger();
-  let featureStateManager: FeatureStateManager;
+  let languageServerFeatureStateProvider: LanguageServerFeatureStateProvider;
   let uninitializedLanguageServerManager: LanguageServerManager;
 
   beforeEach(async () => {
@@ -110,7 +110,7 @@ describe('LanguageServerManager', () => {
     context = createExtensionContext();
     jest.mocked(CodeSuggestionsStateManager).mockReturnValue(stateManager);
 
-    featureStateManager = createFakePartial<FeatureStateManager>({});
+    languageServerFeatureStateProvider = createFakePartial<LanguageServerFeatureStateProvider>({});
 
     webviewMessageRegistry = createFakePartial<WebviewMessageRegistry>({});
     languageServerManager = new LanguageServerManager(
@@ -118,7 +118,7 @@ describe('LanguageServerManager', () => {
       languageClientFactory,
       dependencyContainer,
       webviewMessageRegistry,
-      featureStateManager,
+      languageServerFeatureStateProvider,
     );
     await languageServerManager.startLanguageServer();
   });
@@ -245,7 +245,7 @@ describe('LanguageServerManager', () => {
         languageClientFactory,
         dependencyContainer,
         webviewMessageRegistry,
-        featureStateManager,
+        languageServerFeatureStateProvider,
       );
 
       await expect(() => uninitializedManager.publishWebviewTheme(theme)).toThrow(
@@ -293,7 +293,7 @@ describe('LanguageServerManager', () => {
         languageClientFactory,
         dependencyContainer,
         webviewMessageRegistry,
-        featureStateManager,
+        languageServerFeatureStateProvider,
       );
     });
 

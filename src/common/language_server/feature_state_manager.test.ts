@@ -6,25 +6,25 @@ import {
   CHAT_NO_LICENSE,
 } from '@gitlab-org/gitlab-lsp';
 import { createFakePartial } from '../test_utils/create_fake_partial';
-import { FeatureStateManager } from './feature_state_manager';
+import { LanguageServerFeatureStateProvider } from './feature_state_manager';
 
-describe('FeatureStateManager', () => {
-  let featureStateManager: FeatureStateManager;
+describe('LanguageServerFeatureStateProvider', () => {
+  let languageServerFeatureStateProvider: LanguageServerFeatureStateProvider;
 
   beforeEach(() => {
-    featureStateManager = new FeatureStateManager();
+    languageServerFeatureStateProvider = new LanguageServerFeatureStateProvider();
   });
 
   it('should initialize with an empty state', () => {
-    expect(featureStateManager.state).toEqual([]);
+    expect(languageServerFeatureStateProvider.state).toEqual([]);
   });
 
   it('should update state and emit an event when "setStates" is called', () => {
     const mockStates: FeatureState[] = [{ featureId: CHAT, engagedChecks: [] }];
 
-    featureStateManager.setStates(mockStates);
+    languageServerFeatureStateProvider.setStates(mockStates);
 
-    expect(featureStateManager.state).toEqual(mockStates);
+    expect(languageServerFeatureStateProvider.state).toEqual(mockStates);
   });
 
   it('should call "onChange" listener with the initial state when listener is added', () => {
@@ -39,10 +39,10 @@ describe('FeatureStateManager', () => {
         ],
       },
     ];
-    featureStateManager.setStates(mockStates);
+    languageServerFeatureStateProvider.setStates(mockStates);
     expect(listener).not.toHaveBeenCalled();
 
-    featureStateManager.onChange(listener);
+    languageServerFeatureStateProvider.onChange(listener);
 
     expect(listener).toHaveBeenCalledWith(mockStates);
   });
@@ -50,12 +50,12 @@ describe('FeatureStateManager', () => {
   it('should call "onChange" listener with the new state when state is updated', () => {
     const listener = jest.fn();
 
-    featureStateManager.onChange(listener);
+    languageServerFeatureStateProvider.onChange(listener);
     const mockStates: FeatureState[] = [
       { featureId: CHAT, engagedChecks: [] },
       { featureId: CODE_SUGGESTIONS, engagedChecks: [] },
     ];
-    featureStateManager.setStates(mockStates);
+    languageServerFeatureStateProvider.setStates(mockStates);
     expect(listener).toHaveBeenCalledWith(mockStates);
   });
 });

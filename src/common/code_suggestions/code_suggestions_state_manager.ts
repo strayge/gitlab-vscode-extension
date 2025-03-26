@@ -2,7 +2,7 @@ import * as vscode from 'vscode';
 import { SUGGESTIONS_API_ERROR } from '@gitlab-org/gitlab-lsp';
 import { GitLabPlatformManager } from '../platform/gitlab_platform';
 import { log } from '../log';
-import { FeatureStateManager } from '../language_server/feature_state_manager';
+import { LanguageServerFeatureStateProvider } from '../language_server/feature_state_manager';
 import {
   FeatureFlag,
   getLocalFeatureFlagService,
@@ -78,14 +78,14 @@ export class CodeSuggestionsStateManager {
 
   #missingAccountPolicy: MissingAccountPolicy;
 
-  #featureStateManager?: FeatureStateManager;
+  #languageServerFeatureStateProvider?: LanguageServerFeatureStateProvider;
 
   #extensionContext: vscode.ExtensionContext;
 
   constructor(
     gitlabPlatformManager: GitLabPlatformManager,
     context: vscode.ExtensionContext,
-    featureStateManager?: FeatureStateManager,
+    languageServerFeatureStateProvider?: LanguageServerFeatureStateProvider,
   ) {
     this.#gitlabPlatformManager = gitlabPlatformManager;
     this.#manager = new GitLabPlatformManagerForCodeSuggestions(this.#gitlabPlatformManager);
@@ -105,17 +105,20 @@ export class CodeSuggestionsStateManager {
     );
 
     this.#subscriptions.push(this.#manager);
-    this.#featureStateManager = featureStateManager;
+    this.#languageServerFeatureStateProvider = languageServerFeatureStateProvider;
   }
 
   async init() {
     try {
       if (
         getLocalFeatureFlagService().isEnabled(FeatureFlag.LanguageServer) &&
-        this.#featureStateManager
+        this.#languageServerFeatureStateProvider
       ) {
         this.#policies.push(
-          new LanguageServerPolicy(this.#featureStateManager, this.#extensionContext),
+          new LanguageServerPolicy(
+            this.#languageServerFeatureStateProvider,
+            this.#extensionContext,
+          ),
         );
       } else {
         // There are still some users who don't have the language server enabled in legacy versions.

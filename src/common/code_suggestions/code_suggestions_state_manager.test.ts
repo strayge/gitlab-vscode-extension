@@ -7,7 +7,7 @@ import { createFakePartial } from '../test_utils/create_fake_partial';
 import { GitLabPlatformManager } from '../platform/gitlab_platform';
 import { createExtensionContext, gitlabPlatformForProject } from '../test_utils/entities';
 import { waitForMs } from '../utils/wait_for_ms';
-import { FeatureStateManager } from '../language_server/feature_state_manager';
+import { LanguageServerFeatureStateProvider } from '../language_server/feature_state_manager';
 import {
   CodeSuggestionsStateManager,
   VisibleCodeSuggestionsState,
@@ -43,7 +43,7 @@ describe('Code suggestions state manager', () => {
   let languagePolicyMock: StatePolicy;
   let languageServerPolicyMock: StatePolicy;
   let missingAccountPolicyMock: StatePolicy;
-  let featureStateManager: FeatureStateManager;
+  let languageServerFeatureStateProvider: LanguageServerFeatureStateProvider;
   const context = createExtensionContext();
   let mockedPolicies: StatePolicy[] = [];
 
@@ -117,7 +117,7 @@ describe('Code suggestions state manager', () => {
       missingAccountPolicyMock,
     ];
 
-    featureStateManager = createFakePartial<FeatureStateManager>({});
+    languageServerFeatureStateProvider = createFakePartial<LanguageServerFeatureStateProvider>({});
     stateManager = new CodeSuggestionsStateManager(platformManager, context);
     disabledForSessionPolicy.setTemporaryDisabled(false);
     await stateManager.init();
@@ -152,7 +152,11 @@ describe('Code suggestions state manager', () => {
     it('if a policy initialization fails, the init does not crash', async () => {
       licensePolicyMock.init = jest.fn().mockRejectedValue(new Error('init error'));
 
-      stateManager = new CodeSuggestionsStateManager(platformManager, context, featureStateManager);
+      stateManager = new CodeSuggestionsStateManager(
+        platformManager,
+        context,
+        languageServerFeatureStateProvider,
+      );
 
       await expect(stateManager.init()).resolves.not.toThrow();
     });
@@ -286,7 +290,9 @@ describe('Code suggestions state manager', () => {
               minGitlabVersionPolicy,
               accountPolicy,
             ];
-        const availableFeatureStateManager = enabled ? featureStateManager : undefined;
+        const availableFeatureStateManager = enabled
+          ? languageServerFeatureStateProvider
+          : undefined;
 
         mutations = [...mutationsFromLeastImportant];
         mutations.splice(2, 0, ...clientOrLSPolicies);

@@ -18,7 +18,7 @@ import { CodeSuggestions } from '../common/code_suggestions/code_suggestions';
 import { setupWebviews, WebviewMessageRegistry } from '../common/webview';
 import { runExtensionConfigurationMigrations } from '../common/utils/extension_configuration_migrations/migrations';
 import { DefaultAIContextManager } from '../common/chat/ai_context_manager';
-import { FeatureStateManager } from '../common/language_server/feature_state_manager';
+import { LanguageServerFeatureStateProvider } from '../common/language_server/feature_state_manager';
 import { DefaultDiagnosticsService } from '../common/diagnostics/diagnostics_service';
 import { DefaultExtensionStateService } from '../common/state/extension_state_service';
 import {
@@ -363,17 +363,17 @@ export const activate = async (context: vscode.ExtensionContext) => {
   }
 
   let languageServerManager: LanguageServerManager | undefined;
-  let featureStateManager: FeatureStateManager | undefined;
+  let languageServerFeatureStateProvider: LanguageServerFeatureStateProvider | undefined;
 
   if (getLocalFeatureFlagService().isEnabled(FeatureFlag.LanguageServer)) {
     const webviewMessageRegistry = new WebviewMessageRegistry();
-    featureStateManager = new FeatureStateManager();
+    languageServerFeatureStateProvider = new LanguageServerFeatureStateProvider();
     languageServerManager = new LanguageServerManager(
       context,
       desktopLanguageClientFactory,
       dependencyContainer,
       webviewMessageRegistry,
-      featureStateManager,
+      languageServerFeatureStateProvider,
     );
     await languageServerManager.startLanguageServer();
     context.subscriptions.push(await setupWebviews(languageServerManager, webviewMessageRegistry));
@@ -417,7 +417,7 @@ export const activate = async (context: vscode.ExtensionContext) => {
         outputChannel,
         aiContextManager,
         diagnosticsService,
-        featureStateManager,
+        languageServerFeatureStateProvider,
       ),
     ]).catch(e => handleError(e)),
   );

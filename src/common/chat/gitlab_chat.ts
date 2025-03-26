@@ -14,7 +14,7 @@ import {
   FeatureFlag,
   getLocalFeatureFlagService,
 } from '../feature_flags/local_feature_flag_service';
-import { FeatureStateManager } from '../language_server/feature_state_manager';
+import { LanguageServerFeatureStateProvider } from '../language_server/feature_state_manager';
 import { QuickChatCommentThreadService } from '../quick_chat/comment_thread_service';
 import { QuickChatDecoration } from '../quick_chat/decoration';
 import { QuickChatResponseProcessor } from '../quick_chat/response_processor';
@@ -85,10 +85,13 @@ export const activateChat = async (
   context: vscode.ExtensionContext,
   manager: GitLabPlatformManager,
   aiContextManager: AIContextManager,
-  featureStateManager?: FeatureStateManager,
+  languageServerFeatureStateProvider?: LanguageServerFeatureStateProvider,
 ) => {
-  if (getLocalFeatureFlagService().isEnabled(FeatureFlag.LanguageServer) && featureStateManager) {
-    const chatStateManager = new ChatStateManager(featureStateManager);
+  if (
+    getLocalFeatureFlagService().isEnabled(FeatureFlag.LanguageServer) &&
+    languageServerFeatureStateProvider
+  ) {
+    const chatStateManager = new ChatStateManager(languageServerFeatureStateProvider);
     context.subscriptions.push(
       chatStateManager,
       chatStateManager.onChange(chatState => {

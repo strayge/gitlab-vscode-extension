@@ -11,7 +11,7 @@ import { setupWebviews, WebviewMessageRegistry } from '../common/webview';
 import { WEB_IDE_EXTENSION_ID, WebIDEExtension } from '../common/platform/web_ide';
 import { runExtensionConfigurationMigrations } from '../common/utils/extension_configuration_migrations/migrations';
 import { AIContextManagerWebIde } from '../common/chat/ai_context_manager_web_ide';
-import { FeatureStateManager } from '../common/language_server/feature_state_manager';
+import { LanguageServerFeatureStateProvider } from '../common/language_server/feature_state_manager';
 import { DefaultDiagnosticsService } from '../common/diagnostics/diagnostics_service';
 import { DefaultExtensionStateService } from '../common/state/extension_state_service';
 import { VersionStateProvider } from '../common/state/version_state_provider';
@@ -43,7 +43,7 @@ export const activate = async (context: vscode.ExtensionContext) => {
 
   // TODO: integrate language server into web IDE duo chat
   const aiContextManager = new AIContextManagerWebIde();
-  let featureStateManager: FeatureStateManager | undefined;
+  let languageServerFeatureStateProvider: LanguageServerFeatureStateProvider | undefined;
   const extensionStateService = new DefaultExtensionStateService();
   const diagnosticsService = new DefaultDiagnosticsService(extensionStateService);
 
@@ -51,13 +51,13 @@ export const activate = async (context: vscode.ExtensionContext) => {
 
   if (getLocalFeatureFlagService().isEnabled(FeatureFlag.LanguageServerWebIDE)) {
     const webviewMessageRegistry = new WebviewMessageRegistry();
-    featureStateManager = new FeatureStateManager();
+    languageServerFeatureStateProvider = new LanguageServerFeatureStateProvider();
     languageServerManager = new LanguageServerManager(
       context,
       browserLanguageClientFactory,
       dependencyContainer,
       webviewMessageRegistry,
-      featureStateManager,
+      languageServerFeatureStateProvider,
     );
     await languageServerManager.startLanguageServer();
     context.subscriptions.push(await setupWebviews(languageServerManager, webviewMessageRegistry));
@@ -87,6 +87,6 @@ export const activate = async (context: vscode.ExtensionContext) => {
     outputChannel,
     aiContextManager,
     diagnosticsService,
-    featureStateManager,
+    languageServerFeatureStateProvider,
   );
 };
