@@ -42,13 +42,16 @@ export class TokenExchangeService {
     assert(latestAccount, `Account with id ${accountId} doesn't exist.`);
     if (latestAccount.type === 'token') return latestAccount;
     if (!needsRefresh(latestAccount)) {
-      log.debug(`Using non-expired OAuth account ${latestAccount.id}.`);
       return latestAccount;
     }
     const refreshInProgress = this.#refreshesInProgress[accountId];
-    if (refreshInProgress) return refreshInProgress;
-    log.info(`Refreshing expired token for account ${latestAccount.id}.`);
-    log.debug(`Refreshing expired token for account ${serializeAccountSafe(latestAccount)}.`);
+    if (refreshInProgress) {
+      log.info(
+        `[auth] Token refresh already in progress for account ${accountId}, reusing existing promise`,
+      );
+      return refreshInProgress;
+    }
+    log.info(`[auth]Refreshing expired token for account ${serializeAccountSafe(latestAccount)}`);
     const refresh = this.#refreshToken(latestAccount).finally(() => {
       // eslint-disable-next-line @typescript-eslint/no-dynamic-delete
       delete this.#refreshesInProgress[accountId];
@@ -59,6 +62,7 @@ export class TokenExchangeService {
 
   async #refreshToken(account: OAuthAccount): Promise<OAuthAccount> {
     const { instanceUrl, refreshToken } = account;
+    log.info(`[auth] Exchanging refresh token for account ${serializeAccountSafe(account)})`);
     const response = await GitLabService.exchangeToken({
       grantType: 'refresh_token',
       instanceUrl,
@@ -70,9 +74,11 @@ export class TokenExchangeService {
       refreshToken: response.refresh_token,
       expiresAtTimestampInSeconds: createExpiresTimestamp(response),
     };
+    log.info(
+      `[auth] Successfully refreshed token for account ${serializeAccountSafe(refreshedAccount)})`,
+    );
     await this.#accountService.updateAccountSecret(refreshedAccount);
-    log.info(`Saved refreshed token for account ${refreshedAccount.id}.`);
-    log.debug(`Saved refreshed token for account ${serializeAccountSafe(refreshedAccount)}.`);
+    log.info(`[auth] Saved refreshed token for account ${serializeAccountSafe(refreshedAccount)}`);
     return refreshedAccount;
   }
 }

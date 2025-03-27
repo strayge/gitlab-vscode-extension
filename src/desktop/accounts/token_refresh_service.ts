@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import { ExponentialBackoffCircuitBreaker } from '@gitlab-org/gitlab-lsp';
-import { OAuthAccount } from '../../common/platform/gitlab_account';
+import { OAuthAccount, serializeAccountSafe } from '../../common/platform/gitlab_account';
 import { log } from '../../common/log';
 import { TokenExchangeService } from '../gitlab/token_exchange_service';
 import { AccountService } from './account_service';
@@ -47,8 +47,8 @@ export class TokenRefreshService implements vscode.Disposable {
     const msUntilExpiry = Math.max(account.expiresAtTimestampInSeconds * 1000 - Date.now(), 0);
     const circuitBreaker = new ExponentialBackoffCircuitBreaker();
 
-    log.debug(
-      `Scheduling token refresh for account ${account.id} in ${msUntilExpiry / 1000} seconds`,
+    log.info(
+      `[TokenRefreshService][auth] Scheduling token refresh for ${serializeAccountSafe(account)} in ${msUntilExpiry / 1000} seconds (expires at ${new Date(account.expiresAtTimestampInSeconds * 1000).toISOString()})`,
     );
 
     const timeout = setTimeout(() => this.#refreshToken(account, circuitBreaker), msUntilExpiry);
@@ -61,8 +61,8 @@ export class TokenRefreshService implements vscode.Disposable {
 
   async #refreshToken(account: OAuthAccount, circuitBreaker: ExponentialBackoffCircuitBreaker) {
     if (circuitBreaker.isOpen()) {
-      log.debug(
-        `Token refresh circuit breaker is open for account ${account.id}. We'll attempt another refresh soon.`,
+      log.info(
+        `[TokenRefreshService][auth] Token refresh circuit breaker is open for account ${serializeAccountSafe(account)}. Will retry when circuit closes.`,
       );
       const disposable = circuitBreaker.onClose(async () => {
         disposable.dispose();
@@ -72,10 +72,16 @@ export class TokenRefreshService implements vscode.Disposable {
     }
 
     try {
+      log.info(
+        `[TokenRefreshService][auth] Triggering scheduled token refresh for account ${serializeAccountSafe(account)}`,
+      );
       await this.#tokenExchangeService.refreshIfNeeded(account.id);
     } catch (error) {
       circuitBreaker.error();
-      log.error('Failed to refresh token:', error);
+      log.error(
+        `[TokenRefreshService][auth] Failed to refresh token for account ${account.id}:`,
+        error,
+      );
       // The next call will check circuit breaker state and handle appropriately
       await this.#refreshToken(account, circuitBreaker);
     }

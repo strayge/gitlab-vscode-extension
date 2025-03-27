@@ -112,7 +112,7 @@ describe('TokenRefreshService', () => {
 
     await jest.runAllTimersAsync();
 
-    expect(log.error).toHaveBeenCalledWith('Failed to refresh token:', error);
+    expect(log.error).toHaveBeenCalledWith(expect.stringMatching(/Failed to refresh token/), error);
   });
 
   it('uses exponential backoff when refresh fails repeatedly', async () => {
