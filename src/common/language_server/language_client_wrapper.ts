@@ -35,6 +35,7 @@ import { QUICK_CHAT_OPEN_TRIGGER } from '../quick_chat/constants';
 import { LSGitProvider } from '../git/ls_git_provider';
 import { FeatureFlag } from '../feature_flags/constants';
 import { getLocalFeatureFlagService } from '../feature_flags/local_feature_flag_service';
+import { serializeAccountSafe } from '../platform/gitlab_account';
 import {
   DEFAULT_WEBVIEW_NOTIFICATION_METHOD,
   DEFAULT_WEBVIEW_REQUEST_METHOD,
@@ -88,7 +89,7 @@ export class LanguageClientWrapper {
       TokenCheckNotificationType,
       (response: TokenCheckNotificationParams) => {
         log.warn(
-          `Token validation failed in Language Server: (${response.message}). This can happen with OAuth token refresh. If the rest of the extension works, this won't be a problem.`,
+          `[auth] Token validation failed in Language Server: (${response.message}). This can happen during OAuth token refresh.`,
         );
       },
     );
@@ -146,17 +147,26 @@ export class LanguageClientWrapper {
     if (!getLocalFeatureFlagService().isEnabled(FeatureFlag.LsCredentialsSync)) return;
 
     const platform = await this.#suggestionsManager.getGitLabPlatform();
-    const { instanceUrl, token } = platform?.account || {};
+    const account = platform?.account;
 
+    if (account) {
+      log.debug(
+        `[auth] Syncing account credentials to language server ${serializeAccountSafe(account)}`,
+      );
+    } else {
+      log.debug(`[auth] Sending empty credentials to language server (no account available)`);
+    }
     await this.#client.sendNotification(DidChangeConfigurationNotification.type, {
-      settings: { baseUrl: instanceUrl, token },
+      settings: { baseUrl: account?.instanceUrl, token: account?.token },
     });
   };
 
   syncConfig = async () => {
     const platform = await this.#suggestionsManager.getGitLabPlatform();
     if (!platform) {
-      log.warn('There is no GitLab account available with access to suggestions');
+      log.warn(
+        'There is no GitLab account available. Sending empty credentials to GitLab Language Server',
+      );
       // we let the LS know not to use the previous account
       await this.#client.sendNotification(DidChangeConfigurationNotification.type, {
         settings: { token: '' },

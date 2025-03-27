@@ -1,3 +1,5 @@
+import { friendlyTokenHashOnlyForLogging } from '@gitlab-org/gitlab-lsp';
+
 export interface Credentials {
   instanceUrl: string;
   token: string;
@@ -20,8 +22,8 @@ export interface OAuthAccount extends AccountBase {
 
 export type Account = TokenAccount | OAuthAccount;
 
-export const serializeAccountSafe = (account: Account) =>
-  JSON.stringify(account, ['instanceUrl', 'id', 'username', 'scopes']);
+export const serializeAccountSafe = (account: { id: string; token: string }) =>
+  `(${account.id} - ${friendlyTokenHashOnlyForLogging(account.token)})`;
 
 export const makeAccountId = (instanceUrl: string, userId: string | number) =>
   `${instanceUrl}|${userId}`;

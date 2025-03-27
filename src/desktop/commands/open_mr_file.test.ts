@@ -11,13 +11,9 @@ import { openMrFile } from './open_mr_file';
 jest.mock('../gitlab/mr_cache');
 jest.mock('../gitlab/gitlab_project_repository');
 
-jest.mock('fs', () => ({
-  promises: {
-    access: jest.fn(),
-  },
-}));
-
 describe('openMrFile', () => {
+  let accessSpy;
+
   beforeEach(() => {
     jest.mocked(getProjectRepository).mockReturnValue(
       createFakePartial<GitLabProjectRepository>({
@@ -25,7 +21,9 @@ describe('openMrFile', () => {
       }),
     );
     jest.mocked(mrCache.getMr).mockReturnValue(createFakePartial<CachedMr>({ mrVersion }));
-    jest.mocked(fs.promises.access).mockResolvedValue(undefined);
+    accessSpy = jest.spyOn(fs.promises, 'access');
+
+    jest.mocked(accessSpy).mockResolvedValue(undefined);
   });
 
   it('calls VS Code open with the correct diff file', async () => {

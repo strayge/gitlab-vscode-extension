@@ -10,6 +10,7 @@ import {
   Account,
   makeAccountId,
   OAuthAccount,
+  serializeAccountSafe,
   TokenAccount,
 } from '../../common/platform/gitlab_account';
 import { readSingleLineFromFile, setEnvVariableFromFile } from '../utils/env_var_helpers';
@@ -139,7 +140,7 @@ export class AccountService {
     const accounts = this.getAllAccounts().filter(a => a.instanceUrl === instanceUrl);
     if (accounts.length > 1)
       log.warn(
-        `There are multiple accounts for ${instanceUrl}.` +
+        `[AccountService] There are multiple accounts for ${instanceUrl}.` +
           `Extension will use the one for user ${accounts[0].username}`,
       );
     return accounts[0];
@@ -206,10 +207,14 @@ export class AccountService {
   }
 
   async updateAccountSecret(account: Account) {
+    log.info(`[AccountService][auth] Updating account secret for ${serializeAccountSafe(account)}`);
     assert(this.context);
 
     const { secret } = splitAccount(account);
     await this.#storeSecret(account.id, secret);
+    log.info(
+      `[AccountService][auth] Successfully updated account secret for ${serializeAccountSafe(account)}`,
+    );
     this.#onDidChangeEmitter.fire();
   }
 
@@ -221,7 +226,7 @@ export class AccountService {
     this.secrets = newSecrets;
     if (!isDeepStrictEqual(Object.keys(oldSecrets), Object.keys(newSecrets))) {
       log.info(
-        `AccountService reloaded tokens, and the locally cached tokens didn't match the tokens saved in the OS Keychain.\n` +
+        `[AccountService][auth] Token cache mismatch detected between local memory and OS Keychain.\n` +
           `Cached account IDs: ${Object.keys(oldSecrets)}, ` +
           `OS Keychain account IDs: ${Object.keys(newSecrets)}`,
       );
@@ -260,7 +265,7 @@ export class AccountService {
       .filter(a => !a.token)
       .forEach(a =>
         log.error(
-          `Account for instance ${a.instanceUrl} and user ${a.username} is missing a token in secret storage. Remove the account and add it again.`,
+          `[AccountService][auth] Account for instance ${a.instanceUrl} and user ${a.username} is missing a token in secret storage. Remove the account and add it again.`,
         ),
       );
     return accountsWithMaybeTokens.filter((a): a is Account => hasPresentKey('token')(a));
