@@ -13,7 +13,7 @@ import { ChatState, ChatStateManager } from './chat_state_manager';
 
 const waitForPromises = () => new Promise(process.nextTick);
 describe('Chat State Manager', () => {
-  let chatStataManager: ChatStateManager;
+  let chatStateManager: ChatStateManager;
 
   let triggerOnChange: (params: FeatureState[]) => void;
   const mockOnChange = jest.fn();
@@ -27,7 +27,7 @@ describe('Chat State Manager', () => {
       triggerOnChange = _callback;
       return { dispose: mockOnChangeDisposable };
     });
-    chatStataManager = new ChatStateManager(languageServerFeatureStateProvider);
+    chatStateManager = new ChatStateManager(languageServerFeatureStateProvider);
   });
 
   describe('Chat License check', () => {
@@ -129,7 +129,7 @@ describe('Chat State Manager', () => {
   it('should call "onChange" listener with the new state when state is updated', async () => {
     const listener = jest.fn();
 
-    chatStataManager.onChange(listener);
+    chatStateManager.onChange(listener);
     const mockStates: FeatureState[] = [
       { featureId: CHAT, engagedChecks: [] },
       { featureId: CODE_SUGGESTIONS, engagedChecks: [] },
