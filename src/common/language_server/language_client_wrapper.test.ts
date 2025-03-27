@@ -137,7 +137,7 @@ describe('LanguageClientWrapper', () => {
             projectPath: '',
             token: gitlabPlatformForAccount.account.token,
             telemetry: {
-              actions: [{ action: TRACKING_EVENTS.ACCEPTED }],
+              actions: [{ action: TRACKING_EVENTS.SHOWN }, { action: TRACKING_EVENTS.ACCEPTED }],
             },
             featureFlags: {
               codeSuggestionsClientDirectToGateway: true,
