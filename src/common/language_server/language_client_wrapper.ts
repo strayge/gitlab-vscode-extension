@@ -175,7 +175,7 @@ export class LanguageClientWrapper {
       telemetry: {
         trackingUrl: extensionConfiguration.trackingUrl,
         enabled: this.#telemetryEnvironment.isTelemetryEnabled(),
-        actions: [{ action: TRACKING_EVENTS.ACCEPTED }],
+        actions: [{ action: TRACKING_EVENTS.SHOWN }, { action: TRACKING_EVENTS.ACCEPTED }],
       },
       featureFlags: {
         [FeatureFlag.CodeSuggestionsClientDirectToGateway]: isEnabled(

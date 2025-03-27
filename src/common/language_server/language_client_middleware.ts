@@ -9,7 +9,11 @@ import {
 import {
   CancelStreamingNotificationType,
   START_STREAMING_COMMAND,
+  SUGGESTION_ACCEPTED_COMMAND,
   StreamingCompletionResponseNotificationType,
+  TelemetryNotificationType,
+  CODE_SUGGESTIONS_CATEGORY,
+  TRACKING_EVENTS,
 } from '@gitlab-org/gitlab-lsp';
 import { CodeSuggestionsStateManager } from '../code_suggestions/code_suggestions_state_manager';
 import { waitForCancellationToken } from '../utils/wait_for_cancellation_token';
@@ -17,6 +21,7 @@ import { waitForMs } from '../utils/wait_for_ms';
 import { log } from '../log';
 import { CODE_SUGGESTION_STREAM_ACCEPTED_COMMAND } from '../code_suggestions/commands/code_suggestion_stream_accepted';
 import { isInlineCompletionList } from '../utils/code_suggestions';
+import { doNotAwait } from '../utils/do_not_await';
 import { serializeInlineCompletionContext } from './serialization_utils';
 import { GenerationIndicator } from './generation_indicator';
 
@@ -75,14 +80,24 @@ export class LanguageClientMiddleware implements Middleware {
         next(document, position, serializeInlineCompletionContext(context), token),
       ]);
 
-      if (isInlineCompletionList(response)) {
-        const command = response.items?.[0]?.command?.command;
-        if (command === START_STREAMING_COMMAND) {
-          const [streamId, uniqueTrackingId] = response.items?.[0]?.command?.arguments ?? [];
+      let uniqueTrackingId;
 
+      if (isInlineCompletionList(response)) {
+        const { command, arguments: args } = response?.items?.[0]?.command ?? {};
+
+        if (command === SUGGESTION_ACCEPTED_COMMAND) {
+          const [trackingId] = args ?? [];
+          uniqueTrackingId = trackingId;
+        }
+
+        if (command === START_STREAMING_COMMAND) {
+          const [streamId, trackingId] = args ?? [];
+          uniqueTrackingId = trackingId;
           return await this.#listenToIncomingStream(position, token, streamId, uniqueTrackingId);
         }
       }
+
+      this.#trackSuggestionShown(uniqueTrackingId);
 
       return response;
     } catch (e) {
@@ -138,6 +153,9 @@ export class LanguageClientMiddleware implements Middleware {
             log.debug(
               `Duo Code Suggestion Generation (Stream ID: ${streamId}): Showing suggestion`,
             );
+
+            this.#trackSuggestionShown(uniqueTrackingId);
+
             const acceptedCommand: vscode.Command = {
               title: 'Code Suggestion Stream Accepted',
               command: CODE_SUGGESTION_STREAM_ACCEPTED_COMMAND,
@@ -199,5 +217,17 @@ export class LanguageClientMiddleware implements Middleware {
       `[LanguageClientMiddleware] TextDocument "didOpen" event intercepted, but document is not actually open. Preventing event emitting. ${document.uri.toString()}`,
     );
     return Promise.resolve();
+  }
+
+  #trackSuggestionShown(trackingId?: string) {
+    if (!this.#client || !trackingId) return;
+
+    doNotAwait(
+      this.#client.sendNotification(TelemetryNotificationType.method, {
+        category: CODE_SUGGESTIONS_CATEGORY,
+        action: TRACKING_EVENTS.SHOWN,
+        context: { trackingId },
+      }),
+    );
   }
 }

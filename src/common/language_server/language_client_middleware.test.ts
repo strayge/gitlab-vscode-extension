@@ -1,6 +1,12 @@
 import vscode, { TabGroup } from 'vscode';
 import { BaseLanguageClient, TextDocumentPositionParams } from 'vscode-languageclient';
-import { START_STREAMING_COMMAND } from '@gitlab-org/gitlab-lsp';
+import {
+  CODE_SUGGESTIONS_CATEGORY,
+  START_STREAMING_COMMAND,
+  SUGGESTION_ACCEPTED_COMMAND,
+  TelemetryNotificationType,
+  TRACKING_EVENTS,
+} from '@gitlab-org/gitlab-lsp';
 import { ProvideInlineCompletionItemsSignature } from 'vscode-languageclient/lib/common/inlineCompletion';
 import { CodeSuggestionsStateManager } from '../code_suggestions/code_suggestions_state_manager';
 import { createFakePartial } from '../test_utils/create_fake_partial';
@@ -90,6 +96,7 @@ describe('LanguageClientMiddleware', () => {
         let middleware: LanguageClientMiddleware;
         const client = createFakePartial<BaseLanguageClient>({
           sendRequest: jest.fn(),
+          sendNotification: jest.fn(),
         });
 
         beforeEach(() => {
@@ -111,6 +118,34 @@ describe('LanguageClientMiddleware', () => {
           );
 
           expect(result).toEqual([mockItem]);
+        });
+
+        it('runs command to track telemetry "suggestion shown" event', async () => {
+          const uniqueTrackingId = 'trackingId';
+          const mockItem = createFakePartial<vscode.InlineCompletionItem>({
+            insertText: 'log(',
+            command: {
+              command: SUGGESTION_ACCEPTED_COMMAND,
+              arguments: [uniqueTrackingId],
+            },
+          });
+          const next = jest.fn().mockResolvedValue({ items: [mockItem] });
+
+          await middleware.provideInlineCompletionItems(
+            d,
+            p,
+            ctx,
+            cancellationTokenSource.token,
+            next,
+          );
+
+          expect(client.sendNotification).toHaveBeenCalledWith(TelemetryNotificationType.method, {
+            action: TRACKING_EVENTS.SHOWN,
+            category: CODE_SUGGESTIONS_CATEGORY,
+            context: {
+              trackingId: uniqueTrackingId,
+            },
+          });
         });
 
         it('sets suggestions to loading state', async () => {
@@ -166,6 +201,7 @@ describe('LanguageClientMiddleware', () => {
       let nextSpy: ProvideInlineCompletionItemsSignature;
       let middleware: LanguageClientMiddleware;
       const streamId = 'code-suggestion-stream-LS-id';
+      const uniqueTrackingId = 'tracking-id';
 
       beforeEach(() => {
         nextSpy = jest.fn().mockResolvedValue({
@@ -174,7 +210,7 @@ describe('LanguageClientMiddleware', () => {
               insertText: '',
               command: {
                 command: START_STREAMING_COMMAND,
-                arguments: [streamId],
+                arguments: [streamId, uniqueTrackingId],
               },
             },
           ],
@@ -314,6 +350,23 @@ describe('LanguageClientMiddleware', () => {
               [true], // generation request started
               [false], // generation request ended
             ]);
+          });
+
+          it('runs command to track telemetry "suggestion shown" event', async () => {
+            client.onNotification = invokeNotifications([
+              { id: streamId, completion: 'test', done: false },
+              { id: streamId, completion: '', done: true },
+            ]);
+
+            await middleware.provideInlineCompletionItems(d, p, ctx, token, nextSpy);
+
+            expect(client.sendNotification).toHaveBeenCalledWith(TelemetryNotificationType.method, {
+              action: TRACKING_EVENTS.SHOWN,
+              category: CODE_SUGGESTIONS_CATEGORY,
+              context: {
+                trackingId: uniqueTrackingId,
+              },
+            });
           });
         });
       });
