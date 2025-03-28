@@ -2,7 +2,12 @@ import * as vscode from 'vscode';
 import { createFakePartial } from '../../test_utils/create_fake_partial';
 import { DUO_CHAT_WEBVIEW_ID } from '../../constants';
 import { USER_COMMANDS } from '../../command_names';
+import { handleError } from '../../errors/handle_error';
+import { UserFriendlyError } from '../../errors/user_friendly_error';
+import { escapeHtml } from '../escape_html';
 import { LSDuoChatWebviewController } from './duo_chat_controller';
+
+jest.mock('../../errors/handle_error');
 
 describe('LSDuoChatWebviewController', () => {
   const mockUrl = new URL('http://localhost');
@@ -24,11 +29,8 @@ describe('LSDuoChatWebviewController', () => {
     });
 
     mockWebviewView = createFakePartial<vscode.WebviewView>({
-      webview: {
-        options: {},
-      },
+      webview: { options: {} },
       show: jest.fn(),
-
       visible: false,
     });
 
@@ -39,17 +41,46 @@ describe('LSDuoChatWebviewController', () => {
     jest.clearAllMocks();
   });
 
+  const setupWebviewAndResolve = async ({
+    webviewVisible = true,
+    setChatReady = true,
+    advanceTimersBy = 300,
+  }: {
+    webviewVisible?: boolean;
+    setChatReady?: boolean;
+    advanceTimersBy?: number;
+  } = {}) => {
+    mockWebviewView = createFakePartial<vscode.WebviewView>({
+      ...mockWebviewView,
+      visible: webviewVisible,
+    });
+
+    const resolveWebviewPromise = controller.resolveWebviewView(mockWebviewView);
+    await jest.runAllTicks();
+
+    if (setChatReady) {
+      controller.setChatReady();
+    }
+
+    jest.advanceTimersByTime(advanceTimersBy);
+    await resolveWebviewPromise;
+
+    return resolveWebviewPromise;
+  };
+
   describe('show', () => {
     describe('when view exists', () => {
       describe('when view is visible', () => {
         it('does not call show', async () => {
-          mockWebviewView = createFakePartial<vscode.WebviewView>({
-            ...mockWebviewView,
-            visible: true,
+          await setupWebviewAndResolve({
+            webviewVisible: true,
+            setChatReady: true,
+            advanceTimersBy: 300,
           });
-          await controller.resolveWebviewView(mockWebviewView);
 
-          await controller.show();
+          const showPromise = controller.show();
+          await jest.advanceTimersByTime(50);
+          await showPromise;
 
           expect(mockWebviewView.show).not.toHaveBeenCalled();
         });
@@ -57,13 +88,11 @@ describe('LSDuoChatWebviewController', () => {
 
       describe('when view is not visible', () => {
         it('shows the view', async () => {
-          await controller.resolveWebviewView(mockWebviewView);
-
+          await setupWebviewAndResolve({ webviewVisible: false, setChatReady: true });
           const showPromise = controller.show();
-          controller.setChatReady();
-          jest.advanceTimersByTime(10000);
-
+          await jest.advanceTimersByTime(50);
           await showPromise;
+
           expect(mockWebviewView.show).toHaveBeenCalled();
         });
       });
@@ -73,16 +102,7 @@ describe('LSDuoChatWebviewController', () => {
       it('waits for view to load and executes focus command', async () => {
         const showPromise = controller.show();
         expect(mockExecuteCommand).toHaveBeenCalledWith('gl.webview.duo-chat-v2.focus');
-        await jest.runAllTicks();
-        controller.setChatReady();
-        jest.advanceTimersByTime(10000);
-
-        mockWebviewView = createFakePartial<vscode.WebviewView>({
-          ...mockWebviewView,
-          visible: true,
-        });
-        await controller.resolveWebviewView(mockWebviewView);
-
+        await setupWebviewAndResolve({ webviewVisible: true, setChatReady: true });
         await showPromise;
         expect(mockExecuteCommand).toHaveBeenCalledWith(USER_COMMANDS.FOCUS_CHAT);
       });
@@ -92,11 +112,7 @@ describe('LSDuoChatWebviewController', () => {
   describe('hide', () => {
     describe('when view is visible', () => {
       it('runs command to close sidebar', async () => {
-        mockWebviewView = createFakePartial<vscode.WebviewView>({
-          ...mockWebviewView,
-          visible: true,
-        });
-        await controller.resolveWebviewView(mockWebviewView);
+        await setupWebviewAndResolve({ webviewVisible: true, setChatReady: true });
 
         await controller.hide();
 
@@ -115,11 +131,7 @@ describe('LSDuoChatWebviewController', () => {
   describe('focusChat', () => {
     describe('when view is visible', () => {
       it('runs command to focus chat', async () => {
-        mockWebviewView = createFakePartial<vscode.WebviewView>({
-          ...mockWebviewView,
-          visible: true,
-        });
-        await controller.resolveWebviewView(mockWebviewView);
+        await setupWebviewAndResolve({ webviewVisible: true, setChatReady: true });
 
         await controller.focusChat();
 
@@ -137,19 +149,15 @@ describe('LSDuoChatWebviewController', () => {
 
   describe('#waitForChatReady', () => {
     it('resolves when chat is set ready within timeout', async () => {
-      const showPromise = controller.show();
-      await jest.runAllTicks();
-      controller.setChatReady();
-      jest.advanceTimersByTime(500);
-
-      await expect(showPromise).resolves.toBeUndefined();
+      await expect(setupWebviewAndResolve()).resolves.toBeUndefined();
     });
 
     it('rejects if chat was not ready within timeout', async () => {
-      const showPromise = controller.show(); // Starts the wait
-      await jest.runAllTicks();
-      jest.advanceTimersByTime(10000);
-      await expect(showPromise).rejects.toThrow(`The webview didn't initialize in ${10000}ms`);
+      await setupWebviewAndResolve({ setChatReady: false, advanceTimersBy: 10000 });
+      expect(handleError).toBeCalledWith(expect.any(UserFriendlyError));
+      expect(mockWebviewView.webview.html).toContain(
+        escapeHtml(`The webview didn't initialize in ${10000}ms`),
+      );
     });
   });
 });
