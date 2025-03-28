@@ -1,8 +1,10 @@
 import * as vscode from 'vscode';
+import { isNumber } from 'lodash';
 import { AIContextCategory, AIContextItem } from '@gitlab-org/gitlab-lsp';
 import { waitForWebview } from '../utils/webviews/wait_for_webview';
 import { log } from '../log';
 import { prepareWebviewSource } from '../utils/webviews/prepare_webview_source';
+import { CONFIG_NAMESPACE } from '../constants';
 import { GitLabChatRecord } from './gitlab_chat_record';
 import { defaultSlashCommands } from './gitlab_chat_slash_commands';
 import type { GitlabChatSlashCommand } from './gitlab_chat_slash_commands';
@@ -174,7 +176,13 @@ export class GitLabChatView {
       initialState,
     );
 
-    await waitForWebview(this.#chatView.webview);
+    const timeoutSecondsSetting = vscode.workspace
+      .getConfiguration(CONFIG_NAMESPACE)
+      .get('webviewTimeoutSeconds');
+    const timeoutMs = isNumber(timeoutSecondsSetting) ? timeoutSecondsSetting * 1000 : undefined;
+
+    if (timeoutMs) log.info(`Setting Duo Chat webview timeout to ${timeoutMs}ms`);
+    await waitForWebview(this.#chatView.webview, timeoutMs);
 
     this.#chatView.webview.onDidReceiveMessage(m => this.#messageEmitter.fire(m));
     this.#chatView.onDidChangeVisibility(() => {
