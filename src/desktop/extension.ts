@@ -132,7 +132,6 @@ import { createDeselectWorkspaceAccountCommand } from './accounts/deselect_works
 import { AccountPreselectionService } from './accounts/account_preselection_service';
 import { TokenRefreshService } from './accounts/token_refresh_service';
 import { tokenExchangeService } from './gitlab/token_exchange_service';
-import { AccountIndicatorMessage } from './accounts/account_indicator_message';
 
 const registerCommands = (
   context: vscode.ExtensionContext,
@@ -311,7 +310,6 @@ export const activate = async (context: vscode.ExtensionContext) => {
   );
   setGlobalProjectRepository(projectRepository);
   context.subscriptions.push(new AccountStatusBarItem(getWorkspaceAccountManager()));
-  context.subscriptions.push(new AccountIndicatorMessage(context, getWorkspaceAccountManager()));
   context.subscriptions.push(
     new AccountPreselectionService(getWorkspaceAccountManager(), gitExtensionWrapper),
   );
