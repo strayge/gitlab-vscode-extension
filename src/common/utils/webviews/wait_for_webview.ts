@@ -1,4 +1,5 @@
-import { Disposable, Webview } from 'vscode';
+import * as vscode from 'vscode';
+import { CONFIG_NAMESPACE } from '../../constants';
 
 const WAIT_TIMEOUT_MS = 10000;
 
@@ -27,8 +28,8 @@ const WAIT_TIMEOUT_MS = 10000;
  * ```
  *
  */
-export const waitForWebview = async (webview: Webview) => {
-  let sub: Disposable;
+export const waitForWebview = async (webview: vscode.Webview, timeoutMs?: number) => {
+  let sub: vscode.Disposable;
   return new Promise<void>((resolve, reject) => {
     sub = webview.onDidReceiveMessage(message => {
       if (message.command === 'appReady') {
@@ -36,10 +37,11 @@ export const waitForWebview = async (webview: Webview) => {
         resolve();
       }
     });
+
     // reject after waiting WAIT_TIMEOUT_MS, otherwise we would be waiting indefinitely without error
     setTimeout(() => {
       sub.dispose();
       reject(new Error(`The webview didn't initialize in ${WAIT_TIMEOUT_MS}ms`));
-    }, WAIT_TIMEOUT_MS);
+    }, timeoutMs ?? WAIT_TIMEOUT_MS);
   });
 };
