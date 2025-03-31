@@ -792,7 +792,7 @@
     "semantic-release-vsce": "^6.0.7",
     "simple-git": "^3.27.0",
     "sinon": "^20.0.0",
-    "ts-jest": "^29.3.0",
+    "ts-jest": "^29.3.1",
     "typescript": "^5.8.2",
     "vsce": "^2.15.0",
     "vscode-test": "^1.6.1",
