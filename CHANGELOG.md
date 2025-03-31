@@ -1,3 +1,9 @@
+## **release**  [6.6.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.6.0...v6.6.1) (2025-03-31)
+
+### Bug Fixes
+
+* Update telemetry for new streaming implementation ([5831ae8](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/5831ae8cfee1908308f66d99c54076490605f6f7))
+
 # **release**  [6.6.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.5.0...v6.6.0) (2025-03-26)
 
 ### Features
