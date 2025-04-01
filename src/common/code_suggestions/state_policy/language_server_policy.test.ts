@@ -2,14 +2,15 @@ import vscode from 'vscode';
 import {
   CODE_SUGGESTIONS,
   UNSUPPORTED_GITLAB_VERSION,
-  FeatureStateNotificationParams,
-  StateCheckId,
-  FeatureState,
+  SUGGESTIONS_DISABLED_BY_USER,
 } from '@gitlab-org/gitlab-lsp';
 import { createFakePartial } from '../../test_utils/create_fake_partial';
 import { createExtensionContext } from '../../test_utils/entities';
 import { DO_NOT_SHOW_CODE_SUGGESTIONS_VERSION_WARNING } from '../../constants';
-import { LanguageServerFeatureStateProvider } from '../../language_server/language_server_feature_state_provider';
+import {
+  AllFeaturesState,
+  LanguageServerFeatureStateProvider,
+} from '../../language_server/language_server_feature_state_provider';
 import { LanguageServerPolicy, UNSUPPORTED_LANGUAGE } from './language_server_policy';
 
 describe('LanguageServerPolicy', () => {
@@ -20,34 +21,67 @@ describe('LanguageServerPolicy', () => {
   const languageServerFeatureStateProvider = createFakePartial<LanguageServerFeatureStateProvider>({
     onChange: mockOnChange,
   });
-  let triggerOnChange: (params: FeatureState[]) => void;
+  let triggerOnChange: (params: AllFeaturesState) => void;
   const engageListener = jest.fn();
 
-  const engagedPolicyParams = createFakePartial<FeatureStateNotificationParams>([
-    {
+  const engagedPolicyParams = createFakePartial<AllFeaturesState>({
+    [CODE_SUGGESTIONS]: {
       featureId: CODE_SUGGESTIONS,
       engagedChecks: [
         {
           checkId: UNSUPPORTED_LANGUAGE,
           details: 'test',
+          engaged: true,
+        },
+      ],
+      allChecks: [
+        {
+          checkId: UNSUPPORTED_LANGUAGE,
+          details: 'test',
+          engaged: true,
         },
       ],
     },
-  ]);
+  });
 
-  const anotherEngagedPolicyParams = createFakePartial<FeatureStateNotificationParams>([
-    {
+  const anotherEngagedPolicyParams = createFakePartial<AllFeaturesState>({
+    [CODE_SUGGESTIONS]: {
       featureId: CODE_SUGGESTIONS,
       engagedChecks: [
         {
-          checkId: 'test' as StateCheckId,
+          checkId: SUGGESTIONS_DISABLED_BY_USER,
           details: 'test',
+          engaged: true,
+        },
+      ],
+      allChecks: [
+        {
+          checkId: SUGGESTIONS_DISABLED_BY_USER,
+          details: 'test',
+          engaged: true,
+        },
+        {
+          checkId: UNSUPPORTED_LANGUAGE,
+          details: 'test',
+          engaged: false,
         },
       ],
     },
-  ]);
+  });
 
-  const notEngagedParams = createFakePartial<FeatureStateNotificationParams>([]);
+  const notEngagedParams = createFakePartial<AllFeaturesState>({
+    [CODE_SUGGESTIONS]: {
+      featureId: CODE_SUGGESTIONS,
+      engagedChecks: [],
+      allChecks: [
+        {
+          checkId: UNSUPPORTED_LANGUAGE,
+          details: 'test',
+          engaged: false,
+        },
+      ],
+    },
+  });
 
   beforeEach(async () => {
     context = createExtensionContext();
@@ -70,7 +104,7 @@ describe('LanguageServerPolicy', () => {
   });
 
   it('is NOT engaged when LS notifies about the code suggestions state with an empty state', () => {
-    const params = createFakePartial<FeatureStateNotificationParams>([]);
+    const params = createFakePartial<AllFeaturesState>({});
     triggerOnChange(params);
 
     expect(policy.engaged).toBe(false);
@@ -114,8 +148,8 @@ describe('LanguageServerPolicy', () => {
       const baseUrl = 'http://test.com';
       const version = '16.7';
 
-      const engagedMinGitLabVersionCheckParams = createFakePartial<FeatureStateNotificationParams>([
-        {
+      const engagedMinGitLabVersionCheckParams = createFakePartial<AllFeaturesState>({
+        [CODE_SUGGESTIONS]: {
           featureId: CODE_SUGGESTIONS,
           engagedChecks: [
             {
@@ -124,10 +158,21 @@ describe('LanguageServerPolicy', () => {
                 baseUrl,
                 version,
               },
+              engaged: true,
+            },
+          ],
+          allChecks: [
+            {
+              checkId: UNSUPPORTED_GITLAB_VERSION,
+              context: {
+                baseUrl,
+                version,
+              },
+              engaged: true,
             },
           ],
         },
-      ]);
+      });
 
       it(`shows error notification when version is below 16.8`, async () => {
         await triggerOnChange(engagedMinGitLabVersionCheckParams);

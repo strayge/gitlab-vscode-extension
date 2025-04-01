@@ -1,14 +1,28 @@
 import * as vscode from 'vscode';
-import { FeatureState } from '@gitlab-org/gitlab-lsp';
+import {
+  AUTHENTICATION,
+  CHAT,
+  CODE_SUGGESTIONS,
+  Feature,
+  FeatureState,
+} from '@gitlab-org/gitlab-lsp';
 import { diffEmitter } from '../utils/diff_emitter';
+import { StateKey } from '../state/extension_state_service';
+
+export type AllFeaturesState = {
+  [key in Feature]: FeatureState;
+};
+
+export const LanguageServerFeatureStateKey =
+  'LanguageServerFeatureState' as StateKey<AllFeaturesState>;
 
 export class LanguageServerFeatureStateProvider {
-  #eventEmitter = diffEmitter(new vscode.EventEmitter<FeatureState[]>());
+  #eventEmitter = diffEmitter(new vscode.EventEmitter<AllFeaturesState>());
 
   #states: FeatureState[] = [];
 
   onChange(
-    listener: (e: FeatureState[]) => void,
+    listener: (e: AllFeaturesState) => void,
     thisArgs?: unknown,
     disposables?: vscode.Disposable[],
   ): vscode.Disposable {
@@ -26,7 +40,21 @@ export class LanguageServerFeatureStateProvider {
     this.#eventEmitter.fire(this.state);
   };
 
-  get state(): FeatureState[] {
-    return this.#states;
+  get state(): AllFeaturesState {
+    const allFeaturesState: AllFeaturesState = {
+      [AUTHENTICATION]: { featureId: AUTHENTICATION, engagedChecks: [], allChecks: [] },
+      [CODE_SUGGESTIONS]: { featureId: CODE_SUGGESTIONS, engagedChecks: [], allChecks: [] },
+      [CHAT]: { featureId: CHAT, engagedChecks: [], allChecks: [] },
+    } as AllFeaturesState;
+
+    this.#states.forEach(state => {
+      allFeaturesState[state.featureId] = {
+        featureId: state.featureId,
+        engagedChecks: state.engagedChecks,
+        allChecks: state.allChecks,
+      };
+    });
+
+    return allFeaturesState;
   }
 }

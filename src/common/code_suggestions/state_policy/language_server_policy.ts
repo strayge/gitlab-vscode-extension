@@ -5,7 +5,6 @@ import {
   UNSUPPORTED_GITLAB_VERSION,
   FeatureStateCheck,
   MINIMUM_CODE_SUGGESTIONS_VERSION,
-  FeatureState,
 } from '@gitlab-org/gitlab-lsp';
 import { log } from '../../log';
 import { DO_NOT_SHOW_CODE_SUGGESTIONS_VERSION_WARNING } from '../../constants';
@@ -39,8 +38,18 @@ export class LanguageServerPolicy implements StatePolicy {
 
   async init() {
     this.#subscriptions.push(
-      this.#languageServerFeatureStateProvider.onChange(async state => {
-        const engagedCheck = LanguageServerPolicy.#getEngagedCheck(state);
+      this.#languageServerFeatureStateProvider.onChange(async checkResults => {
+        if (!checkResults) {
+          return;
+        }
+
+        const checks = checkResults[CODE_SUGGESTIONS];
+
+        if (!checks || !checks.allChecks) {
+          return;
+        }
+
+        const engagedCheck = checks.allChecks?.find(ch => ch.engaged);
         const newState = engagedCheck?.checkId;
         const changed = newState !== this.state;
         this.state = newState;
@@ -58,12 +67,6 @@ export class LanguageServerPolicy implements StatePolicy {
 
   dispose(): void {
     this.#subscriptions.forEach(s => s.dispose());
-  }
-
-  static #getEngagedCheck(newState: FeatureState[]) {
-    const featureState = newState.find(({ featureId }) => featureId === CODE_SUGGESTIONS);
-
-    return featureState?.engagedChecks[0];
   }
 
   async #handleState(stateCheck?: FeatureStateCheck<StateCheckId>) {

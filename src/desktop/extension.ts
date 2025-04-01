@@ -18,7 +18,10 @@ import { CodeSuggestions } from '../common/code_suggestions/code_suggestions';
 import { setupWebviews, WebviewMessageRegistry } from '../common/webview';
 import { runExtensionConfigurationMigrations } from '../common/utils/extension_configuration_migrations/migrations';
 import { DefaultAIContextManager } from '../common/chat/ai_context_manager';
-import { LanguageServerFeatureStateProvider } from '../common/language_server/language_server_feature_state_provider';
+import {
+  LanguageServerFeatureStateKey,
+  LanguageServerFeatureStateProvider,
+} from '../common/language_server/language_server_feature_state_provider';
 import { DefaultDiagnosticsService } from '../common/diagnostics/diagnostics_service';
 import { DefaultExtensionStateService } from '../common/state/extension_state_service';
 import {
@@ -27,6 +30,7 @@ import {
 } from '../common/diagnostics/version_diagnostics/version_diagnostics_renderer';
 import { VersionStateProvider } from '../common/state/version_state_provider';
 import { GitLabInstanceVersionProvider } from '../common/state/gitlab_instance_version_provider';
+import { FeatureStateDiagnosticsRenderer } from '../common/diagnostics/feature_state_diagnostics/feature_state_diagnostics_renderer';
 import { runDuoWorkflowCommand, runDuoWorkflowSearchCommand } from './workflow/commands';
 import * as openers from './commands/openers';
 import * as tokenInput from './accounts/remove_account';
@@ -361,11 +365,10 @@ export const activate = async (context: vscode.ExtensionContext) => {
   }
 
   let languageServerManager: LanguageServerManager | undefined;
-  let languageServerFeatureStateProvider: LanguageServerFeatureStateProvider | undefined;
+  const languageServerFeatureStateProvider = new LanguageServerFeatureStateProvider();
 
   if (getLocalFeatureFlagService().isEnabled(FeatureFlag.LanguageServer)) {
     const webviewMessageRegistry = new WebviewMessageRegistry();
-    languageServerFeatureStateProvider = new LanguageServerFeatureStateProvider();
     languageServerManager = new LanguageServerManager(
       context,
       desktopLanguageClientFactory,
@@ -394,6 +397,12 @@ export const activate = async (context: vscode.ExtensionContext) => {
     ),
   );
   diagnosticsService.addRenderer(new VersionDiagnosticsRenderer());
+
+  extensionStateService.addStateProvider(
+    LanguageServerFeatureStateKey,
+    languageServerFeatureStateProvider,
+  );
+  diagnosticsService.addRenderer(new FeatureStateDiagnosticsRenderer());
 
   registerCommands(context, languageServerManager, getWorkspaceAccountManager());
 

@@ -4,58 +4,67 @@ import {
   FeatureState,
   FeatureStateCheck,
   CHAT_NO_LICENSE,
+  AUTHENTICATION,
 } from '@gitlab-org/gitlab-lsp';
 import { createFakePartial } from '../test_utils/create_fake_partial';
-import { LanguageServerFeatureStateProvider } from './language_server_feature_state_provider';
+import {
+  AllFeaturesState,
+  LanguageServerFeatureStateProvider,
+} from './language_server_feature_state_provider';
 
 describe('LanguageServerFeatureStateProvider', () => {
   let languageServerFeatureStateProvider: LanguageServerFeatureStateProvider;
+  let mockStates: FeatureState[];
+  let mockStateProviderResponse: AllFeaturesState;
 
   beforeEach(() => {
     languageServerFeatureStateProvider = new LanguageServerFeatureStateProvider();
-  });
 
-  it('should initialize with an empty state', () => {
-    expect(languageServerFeatureStateProvider.state).toEqual([]);
-  });
-
-  it('should update state and emit an event when "setStates" is called', () => {
-    const mockStates: FeatureState[] = [{ featureId: CHAT, engagedChecks: [] }];
-
-    languageServerFeatureStateProvider.setStates(mockStates);
-
-    expect(languageServerFeatureStateProvider.state).toEqual(mockStates);
-  });
-
-  it('should call "onChange" listener with the initial state when listener is added', () => {
-    const listener = jest.fn();
-    const mockStates: FeatureState[] = [
+    mockStates = [
       {
         featureId: CHAT,
         engagedChecks: [
           createFakePartial<FeatureStateCheck<typeof CHAT_NO_LICENSE>>({
             details: 'No chat license.',
+            engaged: true,
           }),
         ],
+        allChecks: [],
       },
     ];
-    languageServerFeatureStateProvider.setStates(mockStates);
-    expect(listener).not.toHaveBeenCalled();
 
-    languageServerFeatureStateProvider.onChange(listener);
-
-    expect(listener).toHaveBeenCalledWith(mockStates);
+    mockStateProviderResponse = createFakePartial<AllFeaturesState>({
+      [AUTHENTICATION]: createFakePartial<FeatureState>({
+        featureId: AUTHENTICATION,
+        engagedChecks: [],
+        allChecks: [],
+      }),
+      [CHAT]: createFakePartial<FeatureState>({
+        featureId: CHAT,
+        engagedChecks: [
+          createFakePartial<FeatureStateCheck<typeof CHAT_NO_LICENSE>>({
+            details: 'No chat license.',
+            engaged: true,
+          }),
+        ],
+        allChecks: [],
+      }),
+      [CODE_SUGGESTIONS]: createFakePartial<FeatureState>({
+        featureId: CODE_SUGGESTIONS,
+        engagedChecks: [],
+        allChecks: [],
+      }),
+    });
   });
 
-  it('should call "onChange" listener with the new state when state is updated', () => {
+  it('should update state and emit an event "setStates" is called', () => {
     const listener = jest.fn();
 
     languageServerFeatureStateProvider.onChange(listener);
-    const mockStates: FeatureState[] = [
-      { featureId: CHAT, engagedChecks: [] },
-      { featureId: CODE_SUGGESTIONS, engagedChecks: [] },
-    ];
+
     languageServerFeatureStateProvider.setStates(mockStates);
-    expect(listener).toHaveBeenCalledWith(mockStates);
+
+    expect(listener).toHaveBeenCalledWith(mockStateProviderResponse);
+    expect(languageServerFeatureStateProvider.state.chat).toEqual(mockStateProviderResponse.chat);
   });
 });
