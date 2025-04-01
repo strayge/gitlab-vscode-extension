@@ -686,6 +686,7 @@ describe('GitLabChatController', () => {
         });
 
         expect(aiContextManager.query).toHaveBeenCalledWith({
+          featureType: 'duo_chat',
           workspaceFolders: expect.any(Array),
           query,
           category,
