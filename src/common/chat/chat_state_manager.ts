@@ -30,7 +30,7 @@ export class ChatStateManager implements vscode.Disposable {
 
     this.#subscriptions.push(
       this.#languageServerFeatureStateProvider.onChange(async states => {
-        const chatState = states.find(({ featureId }) => featureId === CHAT);
+        const chatState = states[CHAT];
         if (!chatState) {
           log.warn(
             `Feature state manager can't find the Duo Chat state. We will disable chat. Please report this as a bug.`,

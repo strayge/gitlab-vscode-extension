@@ -11,7 +11,10 @@ import { setupWebviews, WebviewMessageRegistry } from '../common/webview';
 import { WEB_IDE_EXTENSION_ID, WebIDEExtension } from '../common/platform/web_ide';
 import { runExtensionConfigurationMigrations } from '../common/utils/extension_configuration_migrations/migrations';
 import { AIContextManagerWebIde } from '../common/chat/ai_context_manager_web_ide';
-import { LanguageServerFeatureStateProvider } from '../common/language_server/language_server_feature_state_provider';
+import {
+  LanguageServerFeatureStateKey,
+  LanguageServerFeatureStateProvider,
+} from '../common/language_server/language_server_feature_state_provider';
 import { DefaultDiagnosticsService } from '../common/diagnostics/diagnostics_service';
 import { DefaultExtensionStateService } from '../common/state/extension_state_service';
 import { VersionStateProvider } from '../common/state/version_state_provider';
@@ -20,6 +23,7 @@ import {
   VersionDiagnosticsRenderer,
 } from '../common/diagnostics/version_diagnostics/version_diagnostics_renderer';
 import { GitLabInstanceVersionProvider } from '../common/state/gitlab_instance_version_provider';
+import { FeatureStateDiagnosticsRenderer } from '../common/diagnostics/feature_state_diagnostics/feature_state_diagnostics_renderer';
 import { browserLanguageClientFactory } from './language_server/browser_language_client_factory';
 import { createDependencyContainer } from './dependency_container_browser';
 
@@ -43,7 +47,7 @@ export const activate = async (context: vscode.ExtensionContext) => {
 
   // TODO: integrate language server into web IDE duo chat
   const aiContextManager = new AIContextManagerWebIde();
-  let languageServerFeatureStateProvider: LanguageServerFeatureStateProvider | undefined;
+  const languageServerFeatureStateProvider = new LanguageServerFeatureStateProvider();
   const extensionStateService = new DefaultExtensionStateService();
   const diagnosticsService = new DefaultDiagnosticsService(extensionStateService);
 
@@ -51,7 +55,6 @@ export const activate = async (context: vscode.ExtensionContext) => {
 
   if (getLocalFeatureFlagService().isEnabled(FeatureFlag.LanguageServerWebIDE)) {
     const webviewMessageRegistry = new WebviewMessageRegistry();
-    languageServerFeatureStateProvider = new LanguageServerFeatureStateProvider();
     languageServerManager = new LanguageServerManager(
       context,
       browserLanguageClientFactory,
@@ -80,6 +83,12 @@ export const activate = async (context: vscode.ExtensionContext) => {
     ),
   );
   diagnosticsService.addRenderer(new VersionDiagnosticsRenderer());
+
+  extensionStateService.addStateProvider(
+    LanguageServerFeatureStateKey,
+    languageServerFeatureStateProvider,
+  );
+  diagnosticsService.addRenderer(new FeatureStateDiagnosticsRenderer());
 
   await activateCommon(
     context,

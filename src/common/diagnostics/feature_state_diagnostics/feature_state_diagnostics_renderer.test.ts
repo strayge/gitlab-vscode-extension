@@ -1,0 +1,126 @@
+import { AUTHENTICATION, CHAT, CODE_SUGGESTIONS, StateCheckId } from '@gitlab-org/gitlab-lsp';
+import { AllFeaturesState } from '../../language_server/language_server_feature_state_provider';
+import { FeatureStateDiagnosticsRenderer } from './feature_state_diagnostics_renderer';
+
+const createMockState = (engaged: boolean): AllFeaturesState => {
+  const createCheck = (checkId: StateCheckId, details?: string) => ({
+    checkId,
+    details,
+    engaged,
+  });
+
+  return {
+    [AUTHENTICATION]: { featureId: AUTHENTICATION, engagedChecks: [], allChecks: [] },
+    [CHAT]: {
+      featureId: CHAT,
+      engagedChecks: engaged
+        ? [
+            createCheck('authentication-required', 'Authentication required.'),
+            createCheck('chat-disabled-by-user', 'Duo Chat manually disabled.'),
+            createCheck(
+              'chat-no-license',
+              'Duo Chat is now a paid feature, part of Duo Pro. Contact your GitLab administrator to upgrade',
+            ),
+            createCheck('duo-disabled-for-project', 'Duo features are disabled for this project'),
+          ]
+        : [],
+      allChecks: [
+        createCheck('authentication-required', 'Authentication required.'),
+        createCheck('chat-disabled-by-user', 'Duo Chat manually disabled.'),
+        createCheck(
+          'chat-no-license',
+          'Duo Chat is now a paid feature, part of Duo Pro. Contact your GitLab administrator to upgrade',
+        ),
+        createCheck('duo-disabled-for-project', 'Duo features are disabled for this project'),
+      ],
+    },
+    [CODE_SUGGESTIONS]: {
+      featureId: CODE_SUGGESTIONS,
+      engagedChecks: engaged
+        ? [
+            createCheck('authentication-required', 'Authentication required.'),
+            createCheck('code-suggestions-disabled-by-user', 'Code Suggestions manually disabled.'),
+            createCheck('code-suggestions-api-error', 'Error requesting suggestions from the API.'),
+            createCheck('code-suggestions-unsupported-gitlab-version'),
+            createCheck(
+              'code-suggestions-no-license',
+              'Code Suggestions is now a paid feature, part of Duo Pro. Contact your GitLab administrator to upgrade',
+            ),
+            createCheck('duo-disabled-for-project', 'Duo features are disabled for this project'),
+            createCheck(
+              'code-suggestions-document-unsupported-language',
+              'Code suggestions are not supported for this language',
+            ),
+          ]
+        : [],
+      allChecks: [
+        createCheck('authentication-required', 'Authentication required.'),
+        createCheck('code-suggestions-disabled-by-user', 'Code Suggestions manually disabled.'),
+        createCheck('code-suggestions-api-error', 'Error requesting suggestions from the API.'),
+        createCheck('code-suggestions-unsupported-gitlab-version'),
+        createCheck(
+          'code-suggestions-no-license',
+          'Code Suggestions is now a paid feature, part of Duo Pro. Contact your GitLab administrator to upgrade',
+        ),
+        createCheck('duo-disabled-for-project', 'Duo features are disabled for this project'),
+        createCheck(
+          'code-suggestions-document-unsupported-language',
+          'Code suggestions are not supported for this language',
+        ),
+      ],
+    },
+  };
+};
+
+describe('FeatureStateDiagnosticsRenderer', () => {
+  const testCases = [
+    {
+      name: 'when checks are not engaged',
+      engaged: false,
+      expectedStatus: 'On',
+      checkStatus: '✅',
+    },
+    {
+      name: 'when checks are engaged',
+      engaged: true,
+      expectedStatus: 'Off',
+      checkStatus: '❌',
+    },
+  ];
+
+  test.each(testCases)('$name', ({ engaged, expectedStatus, checkStatus }) => {
+    const renderer = new FeatureStateDiagnosticsRenderer();
+    const mockState = createMockState(engaged);
+    const result = renderer.render([mockState]);
+
+    const expectedCodeSuggestions =
+      `${checkStatus} User is authenticated\n` +
+      `${checkStatus} Code Suggestions are enabled in settings\n` +
+      `${checkStatus} Code Suggestions API connection is working\n` +
+      `${checkStatus} The GitLab instance version supports Code Suggestions\n` +
+      `${checkStatus} Valid GitLab Duo Pro license\n` +
+      `${checkStatus} GitLab Duo is enabled for the open project(s)`;
+
+    const expectedDuo =
+      `${checkStatus} User is authenticated\n` +
+      `${checkStatus} Chat is enabled in settings\n` +
+      `${checkStatus} Valid GitLab Duo Pro license\n` +
+      `${checkStatus} GitLab Duo is enabled for the open project(s)`;
+
+    expect(result[0].title).toBe(`GitLab Duo Code Suggestions (${expectedStatus})`);
+    expect(result[0].content).toBe(expectedCodeSuggestions);
+    expect(result[1].title).toBe(`GitLab Duo Chat (${expectedStatus})`);
+    expect(result[1].content).toBe(expectedDuo);
+  });
+
+  it('should return an empty array when language server is disabled', () => {
+    const renderer = new FeatureStateDiagnosticsRenderer();
+    const mockEmptyState = {
+      [AUTHENTICATION]: { featureId: AUTHENTICATION, engagedChecks: [], allChecks: [] },
+      [CHAT]: { featureId: CHAT, engagedChecks: [], allChecks: [] },
+      [CODE_SUGGESTIONS]: { featureId: CODE_SUGGESTIONS, engagedChecks: [], allChecks: [] },
+    };
+    const result = renderer.render([mockEmptyState]);
+    expect(result).toEqual([]);
+  });
+});
