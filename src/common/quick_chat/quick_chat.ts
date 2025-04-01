@@ -1,6 +1,7 @@
 import vscode from 'vscode';
 import { v4 as uuidv4 } from 'uuid';
 import { debounce } from 'lodash';
+import { createActor } from 'xstate';
 import { log } from '../log';
 import { AiCompletionResponseMessageType } from '../api/graphql/ai_completion_response_channel';
 import { GitLabPlatformManagerForChat } from '../chat/get_platform_manager_for_chat';
@@ -38,6 +39,8 @@ import { FixWithDuoQuickChatActionProvider } from './code_actions/fix_with_duo_q
 import { QuickChatDecoration } from './decoration';
 import { QuickChatResponseProcessor } from './response_processor';
 import { QuickChatCommentThreadService } from './comment_thread_service';
+import { DocumentStateMachine } from './document_state';
+import { QuickChatStateMachine } from './quick_chat_state';
 
 interface QuickChatMessageSentOptions {
   message: string;
@@ -73,6 +76,10 @@ export class QuickChat {
 
   #disposables: vscode.Disposable[] = [];
 
+  #stateMachine = createActor(QuickChatStateMachine);
+
+  #documentStateMachine = createActor(DocumentStateMachine);
+
   // if Quick Chat is expanded in active document
   #isActive = false;
 
@@ -102,6 +109,9 @@ export class QuickChat {
       100,
     );
 
+    this.#stateMachine.start();
+    this.#documentStateMachine.start();
+
     this.#disposables.push(
       this.#commentThreadService,
       this.#decoration,
@@ -129,6 +139,11 @@ export class QuickChat {
         const thread = this.#commentThreadService.getThread();
         if (thread && event.textEditor.document.uri === thread.uri) {
           this.#decoration.toggleGutterIcon(thread);
+          if (thread.collapsibleState === vscode.CommentThreadCollapsibleState.Expanded) {
+            this.#stateMachine.send({ type: 'expandChat' });
+          } else {
+            this.#stateMachine.send({ type: 'collapseChat' });
+          }
           // listening for changes in visible text ranges to sync open/close context state via mouse clicks
           this.#isActive = await this.#commentThreadService.setOpenInDocContext(
             event.textEditor.document.uri,
@@ -137,6 +152,10 @@ export class QuickChat {
       }),
 
       vscode.window.onDidChangeActiveTextEditor(async event => {
+        this.#documentStateMachine.send({
+          type: 'switchDocument',
+          documentPath: event?.document.uri,
+        });
         this.#isActive = await this.#commentThreadService.setOpenInDocContext(event?.document.uri);
       }),
 
@@ -146,7 +165,9 @@ export class QuickChat {
         this.#commentThreadService.updateThreadRange(event.contentChanges[0]);
         this.#decoration.toggleGutterIcon(thread);
       }),
-      vscode.commands.registerCommand(COMMAND_OPEN_QUICK_CHAT, () => this.show()),
+      vscode.commands.registerCommand(COMMAND_OPEN_QUICK_CHAT, async () => {
+        await this.show();
+      }),
       vscode.commands.registerCommand(COMMAND_SEND_QUICK_CHAT, (reply: vscode.CommentReply) =>
         this.send(reply),
       ),
@@ -154,20 +175,24 @@ export class QuickChat {
         COMMAND_SEND_QUICK_CHAT_DUPLICATE,
         (reply: vscode.CommentReply) => this.send(reply),
       ),
-      vscode.commands.registerCommand(COMMAND_OPEN_QUICK_CHAT_WITH_SHORTCUT, () =>
-        this.show({ trigger: QUICK_CHAT_OPEN_TRIGGER.SHORTCUT }),
-      ),
+      vscode.commands.registerCommand(COMMAND_OPEN_QUICK_CHAT_WITH_SHORTCUT, async () => {
+        await this.show({ trigger: QUICK_CHAT_OPEN_TRIGGER.SHORTCUT });
+      }),
       vscode.commands.registerCommand(
         COMMAND_SHOW_AND_SEND_QUICK_CHAT_WITH_CONTEXT,
-        (openOptions: QuickChatOpenOptions) => this.show(openOptions),
+        async (openOptions: QuickChatOpenOptions) => {
+          await this.show(openOptions);
+        },
       ),
       vscode.commands.registerCommand(COMMAND_CLOSE_QUICK_CHAT, async () => {
+        this.#stateMachine.send({ type: 'collapseChat' });
         this.#commentThreadService.hideThread();
       }),
     );
   }
 
   async show(context?: QuickChatOpenOptions) {
+    this.#stateMachine.send({ type: 'triggerQuickChat' });
     this.#trackChatOpenTelemetry(context);
     const editor = vscode.window.activeTextEditor;
     if (!editor) return;
@@ -177,7 +202,10 @@ export class QuickChat {
 
     const message =
       context?.message ?? (await vscode.window.showInputBox({ placeHolder: prompt, title }));
-    if (!message?.trim()) return; // Exit if user cancels or input is empty
+    if (!message?.trim()) {
+      this.#stateMachine.send({ type: 'closeQuickChat' });
+      return;
+    } // Exit if user cancels or input is empty
 
     await this.#clearChat();
 
@@ -197,7 +225,14 @@ export class QuickChat {
     const isHandled = await this.#tryHandleSpecialMessage(reply.text);
     if (isHandled) return;
 
+    this.#stateMachine.send({ type: 'sendMessage' });
+
     this.#responseProcessor.init();
+
+    this.#documentStateMachine.send({
+      type: 'initialized',
+      threadPath: reply.thread.uri,
+    });
 
     this.#commentThreadService.addUserComment(reply.text);
     // shows 'GitLab Duo Chat is finding an answer' loading message
@@ -213,7 +248,13 @@ export class QuickChat {
     const subscriptionId = uuidv4();
     await this.#commentThreadService.setLoadingContext(true); // disables the 'Send' button
     await this.#api.subscribeToUpdates(this.#subscriptionUpdateHandler.bind(this), subscriptionId);
-    const result = await this.#submitQuestion(reply, subscriptionId, fileContext).catch(log.error);
+    const result = await this.#submitQuestion(reply, subscriptionId, fileContext).catch(
+      async error => {
+        this.#stateMachine.send({ type: 'errorOccurred' });
+        log.error(error);
+      },
+    );
+    this.#stateMachine.send({ type: 'receiveResponse' });
     if (result?.aiAction?.threadId) {
       this.#threadId = result?.aiAction?.threadId;
     }
@@ -246,9 +287,11 @@ export class QuickChat {
   async #tryHandleSpecialMessage(text: string) {
     switch (text.trim().toLowerCase()) {
       case SPECIAL_MESSAGES.CLEAR:
+        this.#stateMachine.send({ type: 'executeSpecialCommand', command: SPECIAL_MESSAGES.CLEAR });
         await this.#clearChat();
         return true;
       case SPECIAL_MESSAGES.RESET:
+        this.#stateMachine.send({ type: 'executeSpecialCommand', command: SPECIAL_MESSAGES.RESET });
         await this.#resetChat();
         return true;
       default:

@@ -619,6 +619,7 @@ describe('QuickChat', () => {
       mockThread = createFakePartial<vscode.CommentThread>({
         label: originalLabel,
         range: new vscode.Range(0, 0, 0, 0),
+        uri: vscode.Uri.file('/test/file.ts'),
       });
 
       await showChatWithEditor();
