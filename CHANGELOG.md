@@ -1,3 +1,14 @@
+# **release**  [6.7.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.6.1...v6.7.0) (2025-04-03)
+
+### Bug Fixes
+
+* add custom timeout for the Duo Chat webview ([80e9c0f](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/80e9c0f3681496bc5f8d92046da609914c164bef))
+
+
+### Features
+
+* **diagnostics:** Add Feature State Diagnostics ([77bf21d](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/77bf21de7196612575514f67333fe80ca9e94684))
+
 ## **release**  [6.6.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.6.0...v6.6.1) (2025-03-31)
 
 ### Bug Fixes
