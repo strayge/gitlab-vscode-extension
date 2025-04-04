@@ -45,7 +45,7 @@ const LABELS: Record<StateCheckId, string | undefined> = {
 };
 
 const checkEnabledMapper = ({ engaged, checkId }: FeatureStateCheck<StateCheckId>) =>
-  `${engaged ? '❌' : '✅'} ${LABELS[checkId]}`;
+  `${engaged ? '❌ [false]' : '✅ [true]'} ${LABELS[checkId]}`;
 
 const createFeatureStateDiagnosticsSection = (
   title: string,
