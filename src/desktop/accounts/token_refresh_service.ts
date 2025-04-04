@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { isNumber } from 'lodash';
 import { ExponentialBackoffCircuitBreaker } from '@gitlab-org/gitlab-lsp';
 import { OAuthAccount, serializeAccountSafe } from '../../common/platform/gitlab_account';
 import { log } from '../../common/log';
@@ -44,6 +45,15 @@ export class TokenRefreshService implements vscode.Disposable {
   }
 
   #scheduleTokenRefresh(account: OAuthAccount) {
+    if (!isNumber(account.expiresAtTimestampInSeconds)) {
+      // some OAuth accounts don't have this property and they fail the whole extension startup
+      // https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/issues/1909
+      // we don't know why, hopefully these logs will tell us what's stored inside the `expiresAtTimestampInSeconds` property
+      log.warn(
+        `[TokenRefreshService][auth] Unable to schedule OAuth token refresh for account ${serializeAccountSafe(account)}, the 'expiresAtTimestampInSeconds' property is not a number: ${account.expiresAtTimestampInSeconds}. Please remove the account and authenticate again.`,
+      );
+      return;
+    }
     const msUntilExpiry = Math.max(account.expiresAtTimestampInSeconds * 1000 - Date.now(), 0);
     const circuitBreaker = new ExponentialBackoffCircuitBreaker();
 
