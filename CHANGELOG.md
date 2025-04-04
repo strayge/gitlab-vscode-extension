@@ -1,3 +1,9 @@
+## **release**  [6.7.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.7.0...v6.7.1) (2025-04-04)
+
+### Bug Fixes
+
+* broken account refresh logic thanks to malformed OAuth account ([b8c56f5](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/b8c56f50e10c6570a619729797a85332fd194eb8))
+
 # **release**  [6.7.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.6.1...v6.7.0) (2025-04-03)
 
 ### Bug Fixes
