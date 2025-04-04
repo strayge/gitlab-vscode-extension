@@ -78,13 +78,13 @@ describe('FeatureStateDiagnosticsRenderer', () => {
       name: 'when checks are not engaged',
       engaged: false,
       expectedStatus: 'On',
-      checkStatus: '✅',
+      checkStatus: '✅ [true]',
     },
     {
       name: 'when checks are engaged',
       engaged: true,
       expectedStatus: 'Off',
-      checkStatus: '❌',
+      checkStatus: '❌ [false]',
     },
   ];
 
