@@ -162,6 +162,58 @@ test-integration:
   except:
     - schedules
 
+
+.shared_windows_runners:
+  tags:
+    - saas-windows-medium-amd64
+  cache:
+    key: ${CI_COMMIT_REF_SLUG}-npm
+    paths:
+      - .npm/
+    policy: pull-push
+  before_script:
+    - New-Item -Path "C:\Users\gitlab_runner\AppData\Roaming" -Name "npm" -ItemType "directory"
+    - npm ci --cache .npm --prefer-offline --no-audit --force
+  variables:
+    npm_config_cache: '.npm'
+
+.windows_job:
+  retry: 2
+  extends: .shared_windows_runners
+  rules:
+      - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH  # Always run on main branch
+        when: always
+        allow_failure: false
+      - if: $CI_MERGE_REQUEST_EVENT_TYPE == "merge_train"  # Run on merge train
+        when: always
+        allow_failure: false
+      - when: manual  # Optional manual run in all other cases
+        allow_failure: true
+
+test-e2e-windows:
+  extends:
+    - .windows_job
+  stage: test
+  script:
+    - npm run package
+    - cd test/e2e
+    - npm install
+    - npm run test:e2e
+  after_script:
+    - |
+      echo "Allure test report:"
+      echo "https://gitlab-org.gitlab.io/-/gitlab-vscode-extension/-/jobs/$env:CI_JOB_ID/artifacts/test/e2e/allure-report/index.html"
+  artifacts:
+    expire_in: 10 days
+    when: always
+    name: gitlab_vscode_extension_e2e_windows_test_results
+    paths:
+      - '**/**/allure-report/*.html'
+      - '**/**/allure-results/*.png'
+      - '**/**/allure-results/*.mp4'
+      - '**/**/json-results/*.json'
+      - '**/**/wdio-logs/*.log'
+
 test-webview:
   stage: test
   script:

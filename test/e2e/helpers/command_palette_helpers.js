@@ -7,7 +7,7 @@ const waitForPromptTitleToContain = async (prompt, title) => {
       return typeof promptText === 'string' && promptText.includes(title);
     },
     {
-      timeout: 15000,
+      timeout: 30000,
       timeoutMsg: `Prompt title did not contain "${title}".`,
     },
   );

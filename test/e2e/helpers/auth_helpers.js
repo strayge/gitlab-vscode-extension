@@ -25,7 +25,7 @@ const invokeAuthPrompt = async () => {
       return typeof promptText === 'string' && promptText.includes('Select GitLab instance');
     },
     {
-      timeout: 15000,
+      timeout: 30000,
       timeoutMsg: `Command palette did not have 'GitLab: Authenticate' after 15 seconds".`,
     },
   );

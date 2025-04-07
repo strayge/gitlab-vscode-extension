@@ -136,7 +136,7 @@ export const config = {
   baseUrl: process.env.E2E_BASE_URL || '',
   //
   // Default timeout for all waitFor* commands.
-  waitforTimeout: process.env.E2E_WAIT_FOR_TIMEOUT || 10000,
+  waitforTimeout: parseInt(process.env.E2E_WAIT_FOR_TIMEOUT, 10) || 60000,
   //
   // Default timeout in milliseconds for request
   // if browser driver or grid doesn't send response
