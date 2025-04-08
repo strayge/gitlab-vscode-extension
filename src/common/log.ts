@@ -1,7 +1,7 @@
 import dayjs from 'dayjs';
 import { isDetailedError } from './errors/common';
 import { prettyJson } from './utils/json';
-import { getExtensionConfiguration } from './utils/extension_configuration';
+import { extensionConfigurationService } from './utils/extension_configuration_service';
 
 type logFunction = (line: string) => void;
 // eslint-disable-next-line no-console
@@ -55,7 +55,8 @@ const logWithLevel = (level: LogLevel, a1: Error | string, a2?: Error) => {
 
 /** This method logs only if user added `"debug": true` to their `settings.json` */
 const debug = (a1: Error | string, a2?: Error) => {
-  if (getExtensionConfiguration().debug) logWithLevel(LOG_LEVEL.DEBUG, a1, a2);
+  const config = extensionConfigurationService.getConfiguration();
+  if (config.debug) logWithLevel(LOG_LEVEL.DEBUG, a1, a2);
 };
 const info = (a1: Error | string, a2?: Error) => logWithLevel(LOG_LEVEL.INFO, a1, a2);
 const warn = (a1: Error | string, a2?: Error) => logWithLevel(LOG_LEVEL.WARNING, a1, a2);

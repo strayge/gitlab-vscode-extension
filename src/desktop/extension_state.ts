@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { extensionConfigurationService } from '../common/utils/extension_configuration_service';
 import { gitExtensionWrapper } from './git/git_extension_wrapper';
 import {
   WorkspaceAccountManager,
@@ -28,10 +29,7 @@ export class ExtensionState {
   constructor(workspaceAccountManager: WorkspaceAccountManager) {
     this.#workspaceAccountManager = workspaceAccountManager;
     workspaceAccountManager.onChange(this.#updateExtensionStatus, this);
-    vscode.workspace.onDidChangeConfiguration(async e => {
-      if (!e.affectsConfiguration('gitlab')) return;
-      await this.#updateExtensionStatus();
-    });
+    extensionConfigurationService.onChange(this.#updateExtensionStatus, this);
     this.#lastValid = this.isValid();
   }
 

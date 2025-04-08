@@ -10,32 +10,9 @@ import {
   setDuoCodeSuggestionsConfiguration,
   parseDisabledSupportedLanguages,
   getDuoCodeSuggestionsConfiguration,
-  getExtensionConfiguration,
 } from './extension_configuration';
 
 describe('utils/extension_configuration', () => {
-  describe('getExtensionConfiguration', () => {
-    it('parses the `duo` config', () => {
-      jest.mocked(vscode.workspace.getConfiguration).mockReturnValue(
-        createFakePartial<vscode.WorkspaceConfiguration>({
-          duo: {
-            enabledWithoutGitlabProject: true,
-          },
-          get: key => {
-            if (key === 'duo.workflow.useDocker') return true;
-            if (key === 'duo.workflow.dockerSocket') return '/custom/docker.sock';
-            return undefined;
-          },
-        }),
-      );
-
-      const config = getExtensionConfiguration();
-
-      expect(config.duo.enabledWithoutGitLabProject).toBe(true);
-      expect(config.duo.workflow.useDocker).toBe(true);
-      expect(config.duo.workflow.dockerSocket).toBe('/custom/docker.sock');
-    });
-  });
   describe('setDuoCodeSuggestionsConfiguration', () => {
     let mockAiConfig: vscode.WorkspaceConfiguration;
 

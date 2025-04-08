@@ -5,8 +5,6 @@ import {
   DUO_CODE_SUGGESTIONS_LANGUAGES,
 } from '../code_suggestions/constants';
 import { SECURITY_SCANNER_NAMESPACE } from '../security_scans/constants';
-import { CustomQuery } from '../gitlab/custom_query';
-import { FeatureFlag } from '../feature_flags/constants';
 import { isArrayOfString, isBoolean, isRecordOfStringBoolean } from './type_predicates';
 import { getConfigurationTargetForKey } from './get_configuration_target_for_key';
 
@@ -36,17 +34,6 @@ export interface DuoChatConfiguration {
   enabled: boolean;
 }
 
-export interface ExtensionConfiguration {
-  pipelineGitRemoteName?: string;
-  debug: boolean;
-  /** this is an undocumented setting to help us test telemetry changes by pointing them to local snowplow instance */
-  trackingUrl: string;
-  ignoreCertificateErrors: boolean;
-  featureFlags: Partial<Record<FeatureFlag, boolean>>;
-  customQueries: CustomQuery[];
-  duo: DuoConfiguration;
-}
-
 export interface DuoCodeSuggestionsConfiguration {
   enabled: boolean;
   suggestionsCache?: object; // Optional as does not define contributes.configuration
@@ -67,31 +54,12 @@ export interface SecurityScannerConfiguration {
 }
 
 // VS Code returns a value or `null` but undefined is better for using default function arguments
-const turnNullToUndefined = <T>(val: T | null | undefined): T | undefined => val ?? undefined;
+export function turnNullToUndefined<T>(val: T | null | undefined): T | undefined {
+  return val ?? undefined;
+}
 
 const booleanOrDefault = (val: unknown, defaultValue: boolean): boolean =>
   isBoolean(val) ? val : defaultValue;
-
-export function getExtensionConfiguration(): ExtensionConfiguration {
-  const workspaceConfig = vscode.workspace.getConfiguration(CONFIG_NAMESPACE);
-  const defaultDockerSocket = '/var/run/docker.sock';
-
-  return {
-    duo: {
-      enabledWithoutGitLabProject: workspaceConfig?.duo?.enabledWithoutGitlabProject,
-      workflow: {
-        dockerSocket: workspaceConfig?.get(CONFIG_DW_DOCKER_SOCKET) || defaultDockerSocket,
-        useDocker: workspaceConfig?.get(CONFIG_DW_USE_DOCKER) || false,
-      },
-    },
-    pipelineGitRemoteName: turnNullToUndefined(workspaceConfig?.pipelineGitRemoteName),
-    featureFlags: workspaceConfig?.featureFlags ?? {},
-    debug: workspaceConfig?.debug || false,
-    ignoreCertificateErrors: workspaceConfig?.ignoreCertificateErrors || false,
-    customQueries: workspaceConfig?.customQueries || [],
-    trackingUrl: turnNullToUndefined(workspaceConfig?.trackingUrl),
-  };
-}
 
 function getAdditionalLanguages(
   config: vscode.WorkspaceConfiguration,

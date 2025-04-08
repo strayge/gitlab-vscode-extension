@@ -1,8 +1,8 @@
 import * as vscode from 'vscode';
 import { ExtensionState } from '../extension_state';
 import { gitExtensionWrapper } from '../git/git_extension_wrapper';
-import { getExtensionConfiguration } from '../../common/utils/extension_configuration';
 import { getProjectRepository } from '../gitlab/gitlab_project_repository';
+import { extensionConfigurationService } from '../../common/utils/extension_configuration_service';
 import { onSidebarViewStateChange } from './sidebar_view_state';
 import { ItemModel } from './items/item_model';
 import { MultipleProjectsItem } from './items/multiple_projects_item';
@@ -31,7 +31,7 @@ export class IssuableDataProvider implements vscode.TreeDataProvider<ItemModel |
 
     this.#children.forEach(ch => ch.dispose());
     if (!this.#extensionState.isValid()) return []; // show welcome screen
-    const { customQueries } = getExtensionConfiguration();
+    const { customQueries } = extensionConfigurationService.getConfiguration();
     const children = gitExtensionWrapper.gitRepositories.map(r => {
       const selected = getProjectRepository().getSelectedOrDefaultForRepository(r.rootFsPath);
       if (selected) {

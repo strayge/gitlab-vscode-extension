@@ -5,10 +5,6 @@ import { DEFAULT_FETCH_RESPONSE } from '../../common/__mocks__/fetch_logged';
 import { CustomQueryType } from '../../common/gitlab/custom_query_type';
 import { CustomQuery } from '../../common/gitlab/custom_query';
 import { externalStatus, mr, securityReportFinding } from '../test_utils/entities';
-import {
-  ExtensionConfiguration,
-  getExtensionConfiguration,
-} from '../../common/utils/extension_configuration';
 import { testCredentials } from '../test_utils/test_credentials';
 import { getProject } from '../../common/gitlab/api/get_project';
 import { gqlProject, project } from '../../common/test_utils/entities';
@@ -19,6 +15,10 @@ import { currentUserRequest } from '../../common/gitlab/api/get_current_user';
 import { connectToCable } from '../../common/gitlab/api/action_cable';
 import { FetchError } from '../../common/errors/fetch_error';
 import { createFakePartial } from '../../common/test_utils/create_fake_partial';
+import {
+  extensionConfigurationService,
+  ExtensionConfiguration,
+} from '../../common/utils/extension_configuration_service';
 import { getHttpAgentOptions } from './http/get_http_agent_options';
 import { GitLabService } from './gitlab_service';
 
@@ -179,7 +179,9 @@ describe('gitlab_service', () => {
   describe('fetchIssueables', () => {
     beforeEach(() => {
       jest.mocked(fetch).mockResolvedValue(crossFetchResponse([]));
-      jest.mocked(getExtensionConfiguration).mockReturnValue({} as ExtensionConfiguration);
+      jest
+        .spyOn(extensionConfigurationService, 'getConfiguration')
+        .mockReturnValue(createFakePartial<ExtensionConfiguration>({}));
     });
 
     afterEach(() => {

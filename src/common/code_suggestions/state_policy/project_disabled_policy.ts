@@ -5,10 +5,8 @@ import { GitLabPlatform, GitLabPlatformForProject } from '../../platform/gitlab_
 import { log } from '../../log';
 import { GitLabPlatformManagerForCodeSuggestions } from '../gitlab_platform_manager_for_code_suggestions';
 import { diffEmitter } from '../../utils/diff_emitter';
-import {
-  DUO_ENABLE_WITHOUT_GITLAB_PROJECT,
-  getExtensionConfiguration,
-} from '../../utils/extension_configuration';
+import { DUO_ENABLE_WITHOUT_GITLAB_PROJECT } from '../../utils/extension_configuration';
+import { extensionConfigurationService } from '../../utils/extension_configuration_service';
 import { PassiveCache } from './passive_cache';
 import { StatePolicy } from './state_policy';
 
@@ -80,7 +78,8 @@ export class ProjectDisabledPolicy implements StatePolicy {
 
   /** this value is used if we can't contact API (e.g. project is on self-manged.com but the account is for gitlab.com) */
   #isDisabledByDefault(): boolean {
-    return !getExtensionConfiguration().duo.enabledWithoutGitLabProject;
+    const config = extensionConfigurationService.getConfiguration();
+    return !config.duo.enabledWithoutGitLabProject;
   }
 
   state = DISABLED_BY_PROJECT;
