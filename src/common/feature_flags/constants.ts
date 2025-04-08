@@ -29,7 +29,7 @@ export const FEATURE_FLAGS_DEFAULT_VALUES = {
   [FeatureFlag.LanguageServerWebIDE]: false,
   [FeatureFlag.StreamCodeGenerations]: true,
   [FeatureFlag.CodeSuggestionsLicensePolicy]: true,
-  [FeatureFlag.LanguageServerWebviews]: false,
+  [FeatureFlag.LanguageServerWebviews]: true,
   [FeatureFlag.DuoWorkflowBinary]: false,
   [FeatureFlag.DuoWorkflowSearch]: false,
   [FeatureFlag.DuoWorkflowPanel]: false,
