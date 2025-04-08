@@ -14,11 +14,13 @@ import { ApiRequest, PostRequest } from '../platform/web_ide';
 import { createFakePartial } from '../test_utils/create_fake_partial';
 import {
   DuoCodeSuggestionsConfiguration,
-  ExtensionConfiguration,
   getDuoCodeSuggestionsConfiguration,
   getDuoCodeSuggestionsLanguages,
-  getExtensionConfiguration,
 } from '../utils/extension_configuration';
+import {
+  ExtensionConfiguration,
+  extensionConfigurationService,
+} from '../utils/extension_configuration_service';
 import { codeSuggestionsTelemetry, Experiment } from './code_suggestions_telemetry';
 
 import {
@@ -230,7 +232,7 @@ describe('CodeSuggestionsProvider', () => {
       .mocked(getDuoCodeSuggestionsConfiguration)
       .mockReturnValue(createFakePartial<DuoCodeSuggestionsConfiguration>({ enabled: true }));
 
-    jest.mocked(getExtensionConfiguration).mockReturnValue(
+    jest.spyOn(extensionConfigurationService, 'getConfiguration').mockReturnValue(
       createFakePartial<ExtensionConfiguration>({
         duo: { enabledWithoutGitLabProject: true },
         featureFlags: {},

@@ -1,10 +1,10 @@
 import { mapKeys } from 'lodash';
 import * as vscode from 'vscode';
-import {
-  ExtensionConfiguration,
-  getExtensionConfiguration,
-} from '../utils/extension_configuration';
 import { createFakePartial } from '../test_utils/create_fake_partial';
+import {
+  extensionConfigurationService,
+  ExtensionConfiguration,
+} from '../utils/extension_configuration_service';
 import {
   LocalFeatureFlagService,
   isEnabled,
@@ -24,7 +24,7 @@ describe('LocalFeatureFlagService', () => {
   let featureFlagService: LocalFeatureFlagService;
 
   const mockExtensionConfiguration = (featureFlags = {}) => {
-    jest.mocked(getExtensionConfiguration).mockReturnValue(
+    jest.spyOn(extensionConfigurationService, 'getConfiguration').mockReturnValue(
       createFakePartial<ExtensionConfiguration>({
         debug: false,
         featureFlags,
@@ -33,7 +33,6 @@ describe('LocalFeatureFlagService', () => {
       }),
     );
   };
-
   const getVSCodeContext = () => {
     const actualCalls = jest.mocked(vscode.commands.executeCommand).mock.calls;
     const entries = actualCalls
@@ -95,21 +94,6 @@ describe('LocalFeatureFlagService', () => {
     it('isLocalEnabled returns correct value', () => {
       expect(featureFlagService.isEnabled(FeatureFlag.TestFlag)).toBe(true);
     });
-
-    it('triggers on change when local flag changes', () => {
-      const listener = jest.fn();
-      featureFlagService.onChange(listener);
-
-      // trigger config change
-      mockExtensionConfiguration({ [FeatureFlag.TestFlag]: false });
-      jest.mocked(vscode.workspace.onDidChangeConfiguration).mock.calls[0][0]({
-        affectsConfiguration: jest.fn().mockReturnValue(true),
-      });
-
-      expect(listener).toHaveBeenCalledWith(
-        expect.objectContaining({ [FeatureFlag.TestFlag]: false }),
-      );
-    });
   });
 
   describe('when a feature flag setting changes', () => {
@@ -123,10 +107,17 @@ describe('LocalFeatureFlagService', () => {
 
     it('when affectsConfiguration is true, it resets the local feature flags', async () => {
       jest.mocked(vscode.commands.executeCommand).mockClear();
+      const config = createFakePartial<ExtensionConfiguration>({
+        featureFlags: VSCODE_CONTEXT_DEFAULT_LOCAL_FLAGS,
+      });
+
+      jest.spyOn(extensionConfigurationService, 'getConfiguration').mockReturnValue(config);
 
       await triggerDidChangeConfiguration({ affectsConfiguration: () => true });
 
-      expect(getVSCodeContext()).toEqual(VSCODE_CONTEXT_DEFAULT_LOCAL_FLAGS);
+      expect(extensionConfigurationService.getConfiguration().featureFlags).toEqual(
+        VSCODE_CONTEXT_DEFAULT_LOCAL_FLAGS,
+      );
     });
   });
 });

@@ -1,0 +1,117 @@
+import * as vscode from 'vscode';
+import { createFakePartial } from '../test_utils/create_fake_partial';
+import { CONFIG_NAMESPACE } from '../constants';
+import { ExtensionConfigurationService } from './extension_configuration_service';
+
+describe('ExtensionConfigurationService', () => {
+  let configService: ExtensionConfigurationService;
+  let configChangeHandler: (event: vscode.ConfigurationChangeEvent) => void;
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    jest.mocked(vscode.workspace.onDidChangeConfiguration).mockImplementation(handler => {
+      configChangeHandler = handler;
+      return { dispose: jest.fn() };
+    });
+
+    configService = new ExtensionConfigurationService();
+  });
+
+  describe('onChange', () => {
+    it('should notify listener when configuration changes', () => {
+      const listener = jest.fn();
+
+      configService.onChange(listener);
+
+      configChangeHandler({
+        affectsConfiguration: (section: string) => section === CONFIG_NAMESPACE,
+      });
+
+      expect(listener).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('getConfiguration', () => {
+    it('should return default configuration when no workspace config exists', () => {
+      jest.mocked(vscode.workspace.getConfiguration).mockReturnValue(
+        createFakePartial<vscode.WorkspaceConfiguration>({
+          get: jest.fn(),
+          duo: undefined,
+          featureFlags: undefined,
+          debug: undefined,
+          ignoreCertificateErrors: undefined,
+          customQueries: undefined,
+          pipelineGitRemoteName: undefined,
+          trackingUrl: undefined,
+        }),
+      );
+
+      const config = configService.getConfiguration();
+
+      expect(config).toEqual({
+        duo: {
+          enabledWithoutGitLabProject: undefined,
+          workflow: {
+            dockerSocket: '/var/run/docker.sock',
+            useDocker: false,
+          },
+        },
+        pipelineGitRemoteName: undefined,
+        featureFlags: {},
+        debug: false,
+        ignoreCertificateErrors: false,
+        customQueries: [],
+        trackingUrl: undefined,
+      });
+    });
+
+    it('should return configured values when workspace config exists', () => {
+      jest.mocked(vscode.workspace.getConfiguration).mockReturnValue(
+        createFakePartial<vscode.WorkspaceConfiguration>({
+          get: jest.fn().mockImplementation(key => {
+            if (key === 'duo.workflow.dockerSocket') return '/var/run/docker.sock';
+            if (key === 'duo.workflow.useDocker') return false;
+            return undefined;
+          }),
+          duo: {
+            enabledWithoutGitlabProject: true,
+            workflow: {
+              dockerSocket: '/var/run/docker.sock',
+              useDocker: false,
+            },
+          },
+          featureFlags: {
+            'feature-flag-1': true,
+            'feature-flag-2': false,
+          },
+          debug: true,
+          ignoreCertificateErrors: true,
+          customQueries: ['query-1', 'query-2'],
+          pipelineGitRemoteName: 'origin',
+          trackingUrl: 'https://example.com',
+        }),
+      );
+
+      const config = configService.getConfiguration();
+
+      expect(config).toEqual({
+        duo: {
+          enabledWithoutGitLabProject: true,
+          workflow: {
+            dockerSocket: '/var/run/docker.sock',
+            useDocker: false,
+          },
+        },
+        pipelineGitRemoteName: 'origin',
+        featureFlags: {
+          'feature-flag-1': true,
+          'feature-flag-2': false,
+        },
+        debug: true,
+        ignoreCertificateErrors: true,
+        customQueries: ['query-1', 'query-2'],
+        trackingUrl: 'https://example.com',
+      });
+    });
+  });
+});

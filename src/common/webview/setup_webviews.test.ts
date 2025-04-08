@@ -37,6 +37,18 @@ jest.mock('vscode', () => ({
     One: 1,
     Beside: -2,
   },
+  EventEmitter: jest.fn().mockImplementation(() => ({
+    event: jest.fn(),
+    fire: jest.fn(),
+    dispose: jest.fn(),
+  })),
+  workspace: {
+    onDidChangeConfiguration: jest.fn(),
+    getConfiguration: jest.fn().mockReturnValue({
+      debug: false,
+      get: jest.fn(),
+    }),
+  },
   Disposable: jest.fn(),
 }));
 

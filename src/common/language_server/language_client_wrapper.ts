@@ -24,7 +24,6 @@ import { GitLabPlatformManagerForCodeSuggestions } from '../code_suggestions/git
 import {
   getDuoCodeSuggestionsConfiguration,
   getDuoChatConfiguration,
-  getExtensionConfiguration,
   getHttpAgentConfiguration,
   getSecurityScannerConfiguration,
   parseDisabledSupportedLanguages,
@@ -43,6 +42,7 @@ import {
   handleWebviewRequest,
   WebviewMessageRegistry,
 } from '../webview';
+import { extensionConfigurationService } from '../utils/extension_configuration_service';
 import { LanguageServerFeatureStateProvider } from './language_server_feature_state_provider';
 
 const createNotifyFn =
@@ -173,7 +173,7 @@ export class LanguageClientWrapper {
       });
       return;
     }
-    const extensionConfiguration = getExtensionConfiguration();
+    const extensionConfiguration = extensionConfigurationService.getConfiguration();
     const httpAgentConfiguration = getHttpAgentConfiguration();
     const codeSuggestionsConfiguration = getDuoCodeSuggestionsConfiguration();
     const duoChatConfiguration = getDuoChatConfiguration();

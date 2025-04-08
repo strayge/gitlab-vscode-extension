@@ -1,8 +1,8 @@
-import {
-  ExtensionConfiguration,
-  getExtensionConfiguration,
-} from '../common/utils/extension_configuration';
 import { createFakePartial } from '../common/test_utils/create_fake_partial';
+import {
+  extensionConfigurationService,
+  ExtensionConfiguration,
+} from '../common/utils/extension_configuration_service';
 import { BranchState, CurrentBranchRefresher, TagState } from './current_branch_refresher';
 import {
   pipeline,
@@ -30,7 +30,7 @@ jest.mock('./gitlab/security_findings/get_all_security_reports');
 describe('CurrentBranchRefrehser', () => {
   beforeEach(() => {
     jest
-      .mocked(getExtensionConfiguration)
+      .spyOn(extensionConfigurationService, 'getConfiguration')
       .mockReturnValue(createFakePartial<ExtensionConfiguration>({ featureFlags: {} }));
   });
 

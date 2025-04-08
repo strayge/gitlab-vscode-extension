@@ -21,7 +21,7 @@ import {
   runSecurityScan,
 } from '../security_scans/run_security_scan';
 import { GitLabPlatformManagerForCodeSuggestions } from '../code_suggestions/gitlab_platform_manager_for_code_suggestions';
-import { CONFIG_NAMESPACE, DUO_WORKFLOW_WEBVIEW_ID } from '../constants';
+import { DUO_WORKFLOW_WEBVIEW_ID } from '../constants';
 import { DependencyContainer } from '../dependency_container';
 import { log } from '../log';
 import {
@@ -43,6 +43,7 @@ import { WebviewManager } from '../webview/webview_manager';
 import { getSecurityScannerConfiguration } from '../utils/extension_configuration';
 import { onDidSaveActiveTextDocument } from '../utils/vscode_event';
 import { VersionProvider } from '../state/version_state_provider';
+import { extensionConfigurationService } from '../utils/extension_configuration_service';
 import { LanguageClientFactory } from './client_factory';
 import { getClientContext } from './get_client_context';
 import { LanguageClientMiddleware } from './language_client_middleware';
@@ -173,13 +174,7 @@ export class LanguageServerManager implements WebviewManager, VersionProvider {
         COMMAND_QUICK_CHAT_MESSAGE_TELEMETRY,
         this.#wrapper?.sendQuickChatMessageEvent,
       ),
-      vscode.workspace.onDidChangeConfiguration(async e => {
-        if (!e.affectsConfiguration(CONFIG_NAMESPACE)) {
-          return;
-        }
-
-        await this.#wrapper?.syncConfig();
-      }),
+      extensionConfigurationService.onChange(async () => this.#wrapper?.syncConfig()),
       gitLabTelemetryEnvironment.onDidChangeTelemetryEnabled(this.#wrapper.syncConfig),
       gitLabPlatformManager.onAccountChange(this.#wrapper.syncConfig),
 

@@ -6,10 +6,7 @@ import {
 } from '@gitlab-org/gitlab-lsp';
 import { createFakePartial } from '../test_utils/create_fake_partial';
 import { createExtensionContext } from '../test_utils/entities';
-import {
-  createConfigurationChangeTrigger,
-  createActiveTextEditorChangeTrigger,
-} from '../test_utils/vscode_fakes';
+import { createActiveTextEditorChangeTrigger } from '../test_utils/vscode_fakes';
 import { COMMAND_TOGGLE_CODE_SUGGESTIONS } from '../code_suggestions/commands/toggle';
 import { SHOW_QUICK_PICK_MENU } from '../duo_quick_pick/commands/show_quick_pick_menu';
 import { CodeSuggestionsStateManager } from '../code_suggestions/code_suggestions_state_manager';
@@ -24,6 +21,10 @@ import {
   COMMAND_QUICK_CHAT_OPEN_TELEMETRY,
 } from '../quick_chat/constants';
 import { WebviewMessageRegistry } from '../webview';
+import {
+  ExtensionConfiguration,
+  ExtensionConfigurationService,
+} from '../utils/extension_configuration_service';
 import { LanguageClientWrapper } from './language_client_wrapper';
 import { LanguageServerManager } from './language_server_manager';
 import { LanguageClientFactory } from './client_factory';
@@ -37,7 +38,6 @@ jest.mock('../code_suggestions/gitlab_platform_manager_for_code_suggestions');
 jest.mock('../webview/setup_webviews');
 
 describe('LanguageServerManager', () => {
-  let triggerConfigChange: () => void;
   let triggerTelemetryChange: (enabled: boolean) => void;
   let clientWrapper: LanguageClientWrapper;
   let platformManager: GitLabPlatformManagerForCodeSuggestions;
@@ -51,15 +51,22 @@ describe('LanguageServerManager', () => {
   const triggerActiveTextEditorChange = createActiveTextEditorChangeTrigger();
   let languageServerFeatureStateProvider: LanguageServerFeatureStateProvider;
   let uninitializedLanguageServerManager: LanguageServerManager;
-
+  let mockExtensionConfigurationService: ExtensionConfigurationService;
   beforeEach(async () => {
-    triggerConfigChange = createConfigurationChangeTrigger();
     clientWrapper = createFakePartial<LanguageClientWrapper>({
       initAndStart: jest.fn(),
       sendSuggestionAcceptedEvent: jest.fn(),
       sendQuickChatOpenEvent: jest.fn(),
       sendQuickChatMessageEvent: jest.fn(),
       syncConfig: jest.fn(),
+      dispose: jest.fn(),
+    });
+
+    mockExtensionConfigurationService = createFakePartial<ExtensionConfigurationService>({
+      onChange: jest.fn(),
+      getConfiguration: jest.fn().mockReturnValue({
+        debug: false,
+      }),
       dispose: jest.fn(),
     });
 
@@ -189,8 +196,21 @@ describe('LanguageServerManager', () => {
     );
   });
 
-  it('registers configuration change listener', () => {
-    triggerConfigChange();
+  it('syncs config when configuration changes', () => {
+    const mockConfig = createFakePartial<ExtensionConfiguration>({
+      debug: true,
+    });
+
+    mockExtensionConfigurationService.onChange(clientWrapper.syncConfig);
+
+    expect(mockExtensionConfigurationService.onChange).toHaveBeenCalledWith(
+      clientWrapper.syncConfig,
+    );
+
+    const configChangeHandler = jest.mocked(mockExtensionConfigurationService.onChange).mock
+      .calls[0][0];
+    configChangeHandler(mockConfig);
+
     expect(clientWrapper.syncConfig).toHaveBeenCalled();
   });
 

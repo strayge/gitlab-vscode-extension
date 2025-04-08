@@ -6,9 +6,9 @@ import { CS_DISABLED_PROJECT_CHECK_INTERVAL } from '../constants';
 import { getProjectCodeSuggestionsEnabled } from '../api/get_project_code_suggestions_enabled';
 import { createFakeFetchFromApi } from '../../test_utils/create_fake_fetch_from_api';
 import {
+  extensionConfigurationService,
   ExtensionConfiguration,
-  getExtensionConfiguration,
-} from '../../utils/extension_configuration';
+} from '../../utils/extension_configuration_service';
 import { ProjectDisabledPolicy } from './project_disabled_policy';
 
 jest.mock('../../utils/extension_configuration');
@@ -56,7 +56,7 @@ describe('ProjectDisabledPolicy', () => {
       'engaged is $shouldBeEngaged when the enabledWithoutGitLabProject setting is $enabledWithoutGitLabProject',
       ({ enabledWithoutGitLabProject, shouldBeEngaged }) => {
         beforeEach(() => {
-          jest.mocked(getExtensionConfiguration).mockReturnValue(
+          jest.spyOn(extensionConfigurationService, 'getConfiguration').mockReturnValue(
             createFakePartial<ExtensionConfiguration>({
               duo: { enabledWithoutGitLabProject },
             }),

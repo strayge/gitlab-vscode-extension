@@ -1,7 +1,6 @@
 import * as vscode from 'vscode';
-import { CONFIG_NAMESPACE } from '../constants';
-import { getExtensionConfiguration } from '../utils/extension_configuration';
 import { diffEmitter } from '../utils/diff_emitter';
+import { extensionConfigurationService } from '../utils/extension_configuration_service';
 import { FEATURE_FLAGS_DEFAULT_VALUES, FeatureFlag } from './constants';
 import { setFeatureFlagContext } from './utils';
 
@@ -11,7 +10,7 @@ export type AllFeatureFlags = Record<FeatureFlag, boolean>;
 
 /** @deprecated Use getLocalFeatureFlagService().isEnabled() instead */
 export function isEnabled(feature: FeatureFlag): boolean {
-  const featureFlagUserPreferences = getExtensionConfiguration()?.featureFlags;
+  const featureFlagUserPreferences = extensionConfigurationService.getConfiguration()?.featureFlags;
   const configurationValue = featureFlagUserPreferences?.[feature];
   const defaultValue = FEATURE_FLAGS_DEFAULT_VALUES[feature];
 
@@ -19,7 +18,6 @@ export function isEnabled(feature: FeatureFlag): boolean {
 }
 
 export interface LocalFeatureFlagService {
-  onChange: vscode.Event<AllFeatureFlags>;
   isEnabled(flag: FeatureFlag): boolean;
 }
 
@@ -28,18 +26,14 @@ export class DefaultLocalFeatureFlagService implements LocalFeatureFlagService, 
 
   readonly #onChangeEmitter = diffEmitter(new vscode.EventEmitter<AllFeatureFlags>());
 
-  readonly onChange = this.#onChangeEmitter.event;
-
   #localFeatureFlags: AllFeatureFlags = FEATURE_FLAGS_DEFAULT_VALUES;
 
   constructor() {
     this.#updateLocalFeatureFlags();
 
     this.#disposables.push(
-      vscode.workspace.onDidChangeConfiguration(async event => {
-        if (event.affectsConfiguration(CONFIG_NAMESPACE)) {
-          this.#updateLocalFeatureFlags();
-        }
+      extensionConfigurationService.onChange(async () => {
+        this.#updateLocalFeatureFlags();
       }),
     );
   }

@@ -1,8 +1,11 @@
 import { DetailedError } from './errors/common';
 import { initializeLogging, log } from './log';
-import { ExtensionConfiguration, getExtensionConfiguration } from './utils/extension_configuration';
+import {
+  extensionConfigurationService,
+  ExtensionConfiguration,
+} from './utils/extension_configuration_service';
 
-jest.mock('./utils/extension_configuration');
+jest.mock('./utils/extension_configuration_service');
 
 type LogLevels = keyof typeof log;
 
@@ -23,7 +26,7 @@ describe('logging', () => {
   describe('log', () => {
     beforeEach(() => {
       jest
-        .mocked(getExtensionConfiguration)
+        .spyOn(extensionConfigurationService, 'getConfiguration')
         .mockReturnValue({ debug: true } as ExtensionConfiguration);
     });
 
@@ -50,7 +53,7 @@ describe('logging', () => {
 
     it('does not log debug messages if debug mode is disabled', () => {
       jest
-        .mocked(getExtensionConfiguration)
+        .spyOn(extensionConfigurationService, 'getConfiguration')
         .mockReturnValue({ debug: false } as ExtensionConfiguration);
 
       log.debug('message');

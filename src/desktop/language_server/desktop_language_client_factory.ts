@@ -5,7 +5,7 @@ import {
   LANGUAGE_SERVER_NAME,
   LanguageClientFactory,
 } from '../../common/language_server/client_factory';
-import { getExtensionConfiguration } from '../../common/utils/extension_configuration';
+import { extensionConfigurationService } from '../../common/utils/extension_configuration_service';
 
 function proxyEnv():
   | {
@@ -40,7 +40,9 @@ export const desktopLanguageClientFactory: LanguageClientFactory = {
       transport: TransportKind.stdio,
     };
 
-    const runArgs = getExtensionConfiguration().debug ? ['--use-source-maps'] : []; // this initializes source maps for stack trace
+    const runArgs = extensionConfigurationService.getConfiguration().debug
+      ? ['--use-source-maps']
+      : []; // this initializes source maps for stack trace
 
     const env = proxyEnv();
     const options = env?.HTTPS_PROXY || env?.http_proxy ? { env } : undefined;
