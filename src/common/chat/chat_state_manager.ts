@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { CHAT, DUO_DISABLED_FOR_PROJECT } from '@gitlab-org/gitlab-lsp';
+import { CHAT, CHAT_TERMINAL_CONTEXT, DUO_DISABLED_FOR_PROJECT } from '@gitlab-org/gitlab-lsp';
 import { LanguageServerFeatureStateProvider } from '../language_server/language_server_feature_state_provider';
 import { diffEmitter } from '../utils/diff_emitter';
 import { log } from '../log';
@@ -13,6 +13,9 @@ const setChatAvailable = (available: boolean) =>
 
 const setChatAvailableForProject = (available: boolean) =>
   vscode.commands.executeCommand('setContext', 'gitlab:chatAvailableForProject', available);
+
+const setChatTerminalContextAvailable = (available: boolean) =>
+  vscode.commands.executeCommand('setContext', 'gitlab:chatTerminalContextAvailable', available);
 
 export class ChatStateManager implements vscode.Disposable {
   #subscriptions: vscode.Disposable[] = [];
@@ -47,6 +50,10 @@ export class ChatStateManager implements vscode.Disposable {
         await setChatAvailable(chatAvailable);
         await setChatAvailableForProject(duoEnabledForProject);
         this.#chatState.chatAvailable = chatAvailable;
+
+        const terminalContextState = states[CHAT_TERMINAL_CONTEXT];
+        const chatTerminalContextAvailable = terminalContextState?.engagedChecks.length === 0;
+        await setChatTerminalContextAvailable(chatTerminalContextAvailable);
 
         this.#eventEmitter.fire(this.state);
       }),
