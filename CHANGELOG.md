@@ -1,3 +1,15 @@
+# **release**  [6.8.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.7.1...v6.8.0) (2025-04-09)
+
+### Bug Fixes
+
+* fix some webviews not rendering properly on WSL ([5b51c07](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/5b51c07906ee6fee1c4b024512ad7d2a6b78d043))
+* Update FS Diagnostics Renderer with True/False ([e5babbb](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/e5babbb6e41b8a35331c67b0600e719fb3e657cc))
+
+
+### Features
+
+* Enable LS Duo Chat by default ([be17ada](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/be17ada5db01a0736e0134140472842773aa3b19))
+
 ## **release**  [6.7.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.7.0...v6.7.1) (2025-04-04)
 
 ### Bug Fixes
