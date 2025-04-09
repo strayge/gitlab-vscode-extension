@@ -4,26 +4,38 @@ import { DUO_CHAT_WEBVIEW_ID } from '../../constants';
 import { getActiveFileContext } from '../../chat/gitlab_chat_file_context';
 import { WebviewMessageRegistry } from '../message_handlers/webview_message_registry';
 import { insertCodeSnippet as insertCodeSnippetFn } from '../../chat/insert_code_snippet';
-import { copyCodeSnippet as copyCodeSnippetFn } from '../../chat/copy_code_snippet';
+import { copyContent } from '../../chat/copy_content';
 import { LSDuoChatWebviewController } from './duo_chat_controller';
 
 interface SnippetActionParams {
   snippet: string;
 }
 
+interface CopyMessageActionParams {
+  message: string;
+}
+
 export const insertCodeSnippet = async (params: SnippetActionParams | unknown) => {
-  const { snippet } = params as SnippetActionParams;
+  const { snippet } = (params as SnippetActionParams) ?? {};
   if (snippet) {
     await insertCodeSnippetFn(snippet);
   }
 };
 
 export const copyCodeSnippet = async (params: SnippetActionParams | unknown) => {
-  const { snippet } = params as SnippetActionParams;
+  const { snippet } = (params as SnippetActionParams) ?? {};
   if (snippet) {
-    await copyCodeSnippetFn(snippet);
+    await copyContent(snippet);
   }
 };
+
+export const copyMessage = async (params: CopyMessageActionParams | unknown) => {
+  const { message } = (params as CopyMessageActionParams) ?? {};
+  if (message) {
+    await copyContent(message);
+  }
+};
+
 export type MessageType = 'error' | 'warning' | 'info';
 
 interface UserMessageParams {
@@ -32,7 +44,7 @@ interface UserMessageParams {
 }
 
 export const showUserMessage = async (params: UserMessageParams | unknown) => {
-  const { type, message } = params as UserMessageParams;
+  const { type, message } = (params as UserMessageParams) ?? {};
 
   switch (type) {
     case 'error':
@@ -91,4 +103,5 @@ export const registerDuoChatHandlers = (
   registry.onNotification(DUO_CHAT_WEBVIEW_ID, 'focusChange', setChatFocusState);
   registry.onNotification(DUO_CHAT_WEBVIEW_ID, 'appReady', () => controller.setChatReady());
   registry.onNotification(DUO_CHAT_WEBVIEW_ID, 'openLink', openLink);
+  registry.onNotification(DUO_CHAT_WEBVIEW_ID, 'copyMessage', copyMessage);
 };

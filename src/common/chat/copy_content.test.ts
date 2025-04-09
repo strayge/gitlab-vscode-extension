@@ -1,18 +1,18 @@
 import * as vscode from 'vscode';
-import { copyCodeSnippet } from './copy_code_snippet';
+import { copyContent } from './copy_content';
 
-describe('copyCodeSnippet', () => {
-  it('should copy snippet to clipboard and show success message', async () => {
+describe('copyContent', () => {
+  it('should copy content to clipboard and show success message', async () => {
     const snippet = 'const test = "hello";';
     const writeTextSpy = jest.spyOn(vscode.env.clipboard, 'writeText').mockResolvedValue();
     const showInfoMessageSpy = jest
       .spyOn(vscode.window, 'showInformationMessage')
       .mockResolvedValue(undefined);
 
-    await copyCodeSnippet(snippet);
+    await copyContent(snippet);
 
     expect(writeTextSpy).toHaveBeenCalledWith(snippet);
-    expect(showInfoMessageSpy).toHaveBeenCalledWith('Snippet copied to clipboard.');
+    expect(showInfoMessageSpy).toHaveBeenCalledWith('Copied to clipboard.');
   });
 
   it('should show error message when copying fails', async () => {
@@ -23,8 +23,8 @@ describe('copyCodeSnippet', () => {
       .spyOn(vscode.window, 'showErrorMessage')
       .mockResolvedValue(undefined);
 
-    await copyCodeSnippet(snippet);
+    await copyContent(snippet);
 
-    expect(showErrorMessageSpy).toHaveBeenCalledWith('Error copying snippet: Failed to copy');
+    expect(showErrorMessageSpy).toHaveBeenCalledWith('Error copying: Failed to copy');
   });
 });
