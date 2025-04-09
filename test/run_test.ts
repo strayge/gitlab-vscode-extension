@@ -12,7 +12,7 @@ async function go() {
     await runTests({
       extensionDevelopmentPath,
       extensionTestsPath,
-      version: '1.88.1',
+      version: '1.92.2',
       launchArgs: ['--disable-extensions', '--disable-workspace-trust', TEST_WORKSPACE_DIR],
     });
   } catch (err) {

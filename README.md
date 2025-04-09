@@ -9,7 +9,7 @@ If you face an issue, check out our [troubleshooting page](https://docs.gitlab.c
 - GitLab versions 16.1 and later. While many extension features might work with earlier versions, they are unsupported.
 - [GitLab Duo Code Suggestions](https://docs.gitlab.com/ee/user/project/repository/code_suggestions/) requires both:
   1. GitLab version 16.8 or later.
-  1. VS Code 1.88.1 or later.
+  1. VS Code 1.92.2 or later.
 - [Security Findings](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/#view-security-findings) requires GitLab Workflow version 3.74.0 or later, and GitLab Ultimate.
 
 To find your GitLab version, visit `/help` (like `https://gitlab.com/help`).
