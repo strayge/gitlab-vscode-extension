@@ -2,6 +2,7 @@ import * as vscode from 'vscode';
 import {
   AUTHENTICATION,
   CHAT,
+  CHAT_TERMINAL_CONTEXT,
   CODE_SUGGESTIONS,
   Feature,
   FeatureState,
@@ -45,6 +46,11 @@ export class LanguageServerFeatureStateProvider {
       [AUTHENTICATION]: { featureId: AUTHENTICATION, engagedChecks: [], allChecks: [] },
       [CODE_SUGGESTIONS]: { featureId: CODE_SUGGESTIONS, engagedChecks: [], allChecks: [] },
       [CHAT]: { featureId: CHAT, engagedChecks: [], allChecks: [] },
+      [CHAT_TERMINAL_CONTEXT]: {
+        featureId: CHAT_TERMINAL_CONTEXT,
+        engagedChecks: [],
+        allChecks: [],
+      },
     } as AllFeaturesState;
 
     this.#states.forEach(state => {

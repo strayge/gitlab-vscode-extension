@@ -1,4 +1,11 @@
-import { AUTHENTICATION, CHAT, CODE_SUGGESTIONS, StateCheckId } from '@gitlab-org/gitlab-lsp';
+import {
+  AUTHENTICATION,
+  CHAT,
+  CHAT_INCLUDE_TERMINAL_CONTEXT_UNAVAILABLE,
+  CHAT_TERMINAL_CONTEXT,
+  CODE_SUGGESTIONS,
+  StateCheckId,
+} from '@gitlab-org/gitlab-lsp';
 import { AllFeaturesState } from '../../language_server/language_server_feature_state_provider';
 import { FeatureStateDiagnosticsRenderer } from './feature_state_diagnostics_renderer';
 
@@ -32,6 +39,23 @@ const createMockState = (engaged: boolean): AllFeaturesState => {
           'Duo Chat is now a paid feature, part of Duo Pro. Contact your GitLab administrator to upgrade',
         ),
         createCheck('duo-disabled-for-project', 'Duo features are disabled for this project'),
+      ],
+    },
+    [CHAT_TERMINAL_CONTEXT]: {
+      featureId: CHAT_TERMINAL_CONTEXT,
+      engagedChecks: engaged
+        ? [
+            createCheck(
+              CHAT_INCLUDE_TERMINAL_CONTEXT_UNAVAILABLE,
+              'Chat terminal context not enabled for user.',
+            ),
+          ]
+        : [],
+      allChecks: [
+        createCheck(
+          CHAT_INCLUDE_TERMINAL_CONTEXT_UNAVAILABLE,
+          'Chat terminal context not enabled for user.',
+        ),
       ],
     },
     [CODE_SUGGESTIONS]: {
@@ -115,9 +139,14 @@ describe('FeatureStateDiagnosticsRenderer', () => {
 
   it('should return an empty array when language server is disabled', () => {
     const renderer = new FeatureStateDiagnosticsRenderer();
-    const mockEmptyState = {
+    const mockEmptyState: AllFeaturesState = {
       [AUTHENTICATION]: { featureId: AUTHENTICATION, engagedChecks: [], allChecks: [] },
       [CHAT]: { featureId: CHAT, engagedChecks: [], allChecks: [] },
+      [CHAT_TERMINAL_CONTEXT]: {
+        featureId: CHAT_TERMINAL_CONTEXT,
+        engagedChecks: [],
+        allChecks: [],
+      },
       [CODE_SUGGESTIONS]: { featureId: CODE_SUGGESTIONS, engagedChecks: [], allChecks: [] },
     };
     const result = renderer.render([mockEmptyState]);

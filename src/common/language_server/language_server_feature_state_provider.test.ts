@@ -5,6 +5,8 @@ import {
   FeatureStateCheck,
   CHAT_NO_LICENSE,
   AUTHENTICATION,
+  CHAT_INCLUDE_TERMINAL_CONTEXT_UNAVAILABLE,
+  CHAT_TERMINAL_CONTEXT,
 } from '@gitlab-org/gitlab-lsp';
 import { createFakePartial } from '../test_utils/create_fake_partial';
 import {
@@ -31,6 +33,16 @@ describe('LanguageServerFeatureStateProvider', () => {
         ],
         allChecks: [],
       },
+      {
+        featureId: CHAT_TERMINAL_CONTEXT,
+        engagedChecks: [
+          createFakePartial<FeatureStateCheck<typeof CHAT_INCLUDE_TERMINAL_CONTEXT_UNAVAILABLE>>({
+            details: 'Chat terminal context not enabled.',
+            engaged: true,
+          }),
+        ],
+        allChecks: [],
+      },
     ];
 
     mockStateProviderResponse = createFakePartial<AllFeaturesState>({
@@ -52,6 +64,16 @@ describe('LanguageServerFeatureStateProvider', () => {
       [CODE_SUGGESTIONS]: createFakePartial<FeatureState>({
         featureId: CODE_SUGGESTIONS,
         engagedChecks: [],
+        allChecks: [],
+      }),
+      [CHAT_TERMINAL_CONTEXT]: createFakePartial<FeatureState>({
+        featureId: CHAT_TERMINAL_CONTEXT,
+        engagedChecks: [
+          createFakePartial<FeatureStateCheck<typeof CHAT_INCLUDE_TERMINAL_CONTEXT_UNAVAILABLE>>({
+            details: 'Chat terminal context not enabled.',
+            engaged: true,
+          }),
+        ],
         allChecks: [],
       }),
     });

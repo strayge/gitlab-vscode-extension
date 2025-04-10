@@ -1,6 +1,8 @@
 import {
   CHAT,
+  CHAT_INCLUDE_TERMINAL_CONTEXT_UNAVAILABLE,
   CHAT_NO_LICENSE,
+  CHAT_TERMINAL_CONTEXT,
   CODE_SUGGESTIONS,
   DUO_DISABLED_FOR_PROJECT,
 } from '@gitlab-org/gitlab-lsp';
@@ -113,6 +115,54 @@ describe('Chat State Manager', () => {
         'setContext',
         'gitlab:chatAvailableForProject',
         true,
+      );
+    });
+  });
+
+  describe('Chat terminal context check', () => {
+    it('should set terminal context available when terminal context has no engaged checks', async () => {
+      const params = createFakePartial<AllFeaturesState>({
+        [CHAT]: {
+          featureId: CHAT,
+          engagedChecks: [],
+          allChecks: [],
+        },
+        [CHAT_TERMINAL_CONTEXT]: {
+          featureId: CHAT_TERMINAL_CONTEXT,
+          engagedChecks: [],
+          allChecks: [{ checkId: CHAT_INCLUDE_TERMINAL_CONTEXT_UNAVAILABLE, engaged: false }],
+        },
+      });
+
+      triggerOnChange(params);
+      await waitForPromises();
+      expect(vscode.commands.executeCommand).toHaveBeenCalledWith(
+        'setContext',
+        'gitlab:chatTerminalContextAvailable',
+        true,
+      );
+    });
+
+    it('should set terminal context unavailable when terminal context has engaged checks', async () => {
+      const params = createFakePartial<AllFeaturesState>({
+        [CHAT]: {
+          featureId: CHAT,
+          engagedChecks: [],
+          allChecks: [],
+        },
+        [CHAT_TERMINAL_CONTEXT]: {
+          featureId: CHAT_TERMINAL_CONTEXT,
+          engagedChecks: [{ checkId: CHAT_INCLUDE_TERMINAL_CONTEXT_UNAVAILABLE, engaged: true }],
+          allChecks: [],
+        },
+      });
+
+      triggerOnChange(params);
+      await waitForPromises();
+      expect(vscode.commands.executeCommand).toHaveBeenCalledWith(
+        'setContext',
+        'gitlab:chatTerminalContextAvailable',
+        false,
       );
     });
   });
