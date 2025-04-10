@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import { StatusBarItemUI, createStatusBarItem } from '../utils/status_bar_item';
 import { SHOW_QUICK_PICK_MENU } from '../duo_quick_pick/commands/show_quick_pick_menu';
+import { log } from '../log';
 import {
   CodeSuggestionsStateManager,
   VisibleCodeSuggestionsState,
@@ -53,6 +54,10 @@ export const CODE_SUGGESTIONS_STATUSES: Record<VisibleCodeSuggestionsState, Stat
     iconName: 'gitlab-code-suggestions-disabled',
     tooltip: 'GitLab Duo Code Suggestions requires GitLab version 16.8 or later.',
   },
+  [VisibleCodeSuggestionsState.AUTHENTICATION_REQUIRED]: {
+    iconName: 'gitlab-code-suggestions-disabled',
+    tooltip: 'Authentication required for Code Suggestions',
+  },
 };
 
 export class CodeSuggestionsStatusBarItem {
@@ -65,6 +70,15 @@ export class CodeSuggestionsStatusBarItem {
     if (state === VisibleCodeSuggestionsState.LOADING) return;
 
     const newUiState = CODE_SUGGESTIONS_STATUSES[state];
+
+    if (!newUiState) {
+      log.warn(
+        `[Duo Status Bar Item] State ${state} doesn't have a UI icon defined, falling back to "gitlab-code-suggestions-disabled"`,
+      );
+      this.codeSuggestionsStatusBarItem.text = `$(gitlab-code-suggestions-disabled) ${CODE_SUGGESTION_LABEL}`;
+      this.codeSuggestionsStatusBarItem.tooltip = `Code suggestions unavailable (unknown state: ${state})`;
+      return;
+    }
 
     this.codeSuggestionsStatusBarItem.text = `$(${newUiState.iconName}) ${CODE_SUGGESTION_LABEL}`;
     this.codeSuggestionsStatusBarItem.tooltip = newUiState.tooltip;

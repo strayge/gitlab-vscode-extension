@@ -49,6 +49,7 @@ export const VisibleCodeSuggestionsState = {
   LOADING: 'code-suggestions-loading',
   UNSUPPORTED_GITLAB_VERSION,
   SUGGESTIONS_API_ERROR,
+  AUTHENTICATION_REQUIRED: 'authentication-required',
 } as const;
 
 export class CodeSuggestionsStateManager {
