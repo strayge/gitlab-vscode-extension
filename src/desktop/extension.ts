@@ -29,6 +29,11 @@ import { VersionStateProvider } from '../common/state/version_state_provider';
 import { GitLabInstanceVersionProvider } from '../common/state/gitlab_instance_version_provider';
 import { FeatureStateDiagnosticsRenderer } from '../common/diagnostics/feature_state_diagnostics/feature_state_diagnostics_renderer';
 import { extensionConfigurationService } from '../common/utils/extension_configuration_service';
+import { SettingsStateDiagnosticsRenderer } from '../common/diagnostics/settings_diagnostics/settings_diagnostics_renderer';
+import {
+  SettingsDetailsStateKey,
+  SettingsStateProvider,
+} from '../common/state/settings_state_provider';
 import { runDuoWorkflowCommand, runDuoWorkflowSearchCommand } from './workflow/commands';
 import * as openers from './commands/openers';
 import * as tokenInput from './accounts/remove_account';
@@ -401,6 +406,12 @@ export const activate = async (context: vscode.ExtensionContext) => {
     languageServerFeatureStateProvider,
   );
   diagnosticsService.addRenderer(new FeatureStateDiagnosticsRenderer());
+
+  extensionStateService.addStateProvider(
+    SettingsDetailsStateKey,
+    new SettingsStateProvider(extensionConfigurationService),
+  );
+  diagnosticsService.addRenderer(new SettingsStateDiagnosticsRenderer());
 
   registerCommands(context, languageServerManager, getWorkspaceAccountManager());
 
