@@ -122,13 +122,13 @@ describe('FeatureStateDiagnosticsRenderer', () => {
       `${checkStatus} Code Suggestions are enabled in settings\n` +
       `${checkStatus} Code Suggestions API connection is working\n` +
       `${checkStatus} The GitLab instance version supports Code Suggestions\n` +
-      `${checkStatus} Valid GitLab Duo Pro license\n` +
+      `${checkStatus} Valid GitLab license\n` +
       `${checkStatus} GitLab Duo is enabled for the open project(s)`;
 
     const expectedDuo =
       `${checkStatus} User is authenticated\n` +
       `${checkStatus} Chat is enabled in settings\n` +
-      `${checkStatus} Valid GitLab Duo Pro license\n` +
+      `${checkStatus} Valid GitLab license\n` +
       `${checkStatus} GitLab Duo is enabled for the open project(s)`;
 
     expect(result[0].title).toBe(`GitLab Duo Code Suggestions (${expectedStatus})`);
