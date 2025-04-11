@@ -23,6 +23,7 @@ let saasAccount: Credentials | undefined;
 jest.mock('../accounts/account_service', () => ({
   accountService: {
     getAllAccounts: jest.fn().mockImplementation(() => [saasAccount]),
+    getAccount: jest.fn().mockImplementation(() => projectInRepository.account),
   },
 }));
 
@@ -144,7 +145,7 @@ describe('gitlabPlatformManagerDesktop', () => {
       const platform = await gitlabPlatformManagerDesktop.getForActiveProject(false);
       const result = await platform?.fetchFromApi(req);
       expect(result).toBe(gqlProject);
-      expect(getGitLabService).toHaveBeenCalledWith(projectInRepository);
+      expect(getGitLabServiceForAccount).toHaveBeenCalledWith(projectInRepository.account);
     });
   });
 

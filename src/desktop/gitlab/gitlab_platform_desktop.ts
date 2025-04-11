@@ -4,12 +4,18 @@ import {
   GitLabPlatformForAccount,
   GitLabPlatformManager,
 } from '../../common/platform/gitlab_platform';
-import { Account } from '../../common/platform/gitlab_account';
+import { Account, serializeAccountSafe } from '../../common/platform/gitlab_account';
 import { getWorkspaceAccountManager } from '../accounts/workspace_account_manager';
-import { getGitLabService, getGitLabServiceForAccount } from './get_gitlab_service';
+import { accountService } from '../accounts/account_service';
+import { log } from '../../common/log';
+import { extensionConfigurationService } from '../../common/utils/extension_configuration_service';
+import { doNotAwait } from '../../common/utils/do_not_await';
+import { getGitLabServiceForAccount } from './get_gitlab_service';
 import { ProjectInRepository } from './new_project';
 import { getUserAgentHeader } from './http/get_user_agent_header';
 import { getProjectRepository } from './gitlab_project_repository';
+
+let inconsistencyWarningShown = false;
 
 const getProjectInRepository = async (userInitiated: boolean) => {
   let projectInRepository: ProjectInRepository | undefined;
@@ -39,13 +45,36 @@ export const gitlabPlatformManagerDesktop: GitLabPlatformManager = {
     if (!projectInRepository) {
       return undefined;
     }
+    const upToDateAccount = await accountService.getAccount(projectInRepository.account.id);
+    if (!upToDateAccount) {
+      log.error(
+        `[GitLabPlatformManagerDesktop][auth] The account ${projectInRepository.account.id} no longer exists`,
+      );
+      return undefined;
+    }
+    if (upToDateAccount.token !== projectInRepository.account.token) {
+      log.warn(
+        `[auth] The token stored in project repository is out of date with the main VS Code storage` +
+          `ProjectRepository account ${serializeAccountSafe(projectInRepository.account)}` +
+          `VS Code storage account ${serializeAccountSafe(upToDateAccount)}`,
+      );
+      if (extensionConfigurationService.getConfiguration().debug && !inconsistencyWarningShown) {
+        inconsistencyWarningShown = true;
+        doNotAwait(
+          vscode.window.showWarningMessage(
+            'We noticed and fixed inconsistency in the GitLab account cache. The extension will continue working as expected. ' +
+              'We cannot reliably reproduce this inconsistency, please help us by adding a comment to [this issue](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/issues/1935) ' +
+              'with [your logs](https://docs.gitlab.com/editor_extensions/visual_studio_code/troubleshooting/#view-log-files) from all running VS Code windows',
+          ),
+        );
+      }
+    }
     return {
       type: 'project',
-      account: projectInRepository.account,
+      account: upToDateAccount,
       project: projectInRepository.project,
-      fetchFromApi: async req => getGitLabService(projectInRepository).fetchFromApi(req),
-      connectToCable: async () =>
-        getGitLabServiceForAccount(projectInRepository.account).connectToCable(),
+      fetchFromApi: async req => getGitLabServiceForAccount(upToDateAccount).fetchFromApi(req),
+      connectToCable: async () => getGitLabServiceForAccount(upToDateAccount).connectToCable(),
       getUserAgentHeader,
     };
   },
