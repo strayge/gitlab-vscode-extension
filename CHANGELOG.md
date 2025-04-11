@@ -1,3 +1,18 @@
+# **release**  [6.9.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.8.0...v6.9.0) (2025-04-11)
+
+### Bug Fixes
+
+* fix a missing feature state icon issue ([b1dd49a](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/b1dd49a50afb3a60d0466a5bcce11281d24255f6))
+* hotfix for inconsistent token cache ([358e2fd](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/358e2fd50cf7c3e421a55bf050cd5198e8dd8543))
+* **Walkthrough:** fix link, add path to link-checker ([6fe6c26](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/6fe6c26cde2ba480b98fc292b98a82ce54319515))
+
+
+### Features
+
+* add terminal_context status check ([8e09651](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/8e0965141be6a74e48ecc46b1122f0a2d35ae46e))
+* **desktop:** Adding Settings section to Diagnostics ([10ed1b8](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/10ed1b8f34c9f735f5d755b20d556f0d9af8cb0c))
+* enable agentic chat placeholder ([a20d5b5](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/a20d5b5c4aea85a5beab1e98cee311044f6f24b0))
+
 # **release**  [6.8.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.7.1...v6.8.0) (2025-04-09)
 
 ### Bug Fixes
