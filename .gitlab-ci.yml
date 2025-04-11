@@ -75,7 +75,7 @@ check-docs-markdown:
     # Lint Markdown
     - markdownlint-cli2 'docs/**/*.md' README.md CONTRIBUTING.md
     # Check links
-    - lychee --offline --include-fragments docs/**/*.md *.md
+    - lychee --offline --include-fragments docs/**/*.md walkthroughs/**/*.md *.md
   except:
     - schedules
 
