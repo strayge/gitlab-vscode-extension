@@ -14,7 +14,7 @@ import { LanguageServerManager } from '../common/language_server/language_server
 import { CodeSuggestions } from '../common/code_suggestions/code_suggestions';
 import { setupWebviews, WebviewMessageRegistry } from '../common/webview';
 import { runExtensionConfigurationMigrations } from '../common/utils/extension_configuration_migrations/migrations';
-import { DefaultAIContextManager } from '../common/chat/ai_context_manager';
+import { AIContextManager, DefaultAIContextManager } from '../common/chat/ai_context_manager';
 import {
   LanguageServerFeatureStateKey,
   LanguageServerFeatureStateProvider,
@@ -364,6 +364,7 @@ export const activate = async (context: vscode.ExtensionContext) => {
 
   let languageServerManager: LanguageServerManager | undefined;
   const languageServerFeatureStateProvider = new LanguageServerFeatureStateProvider();
+  let aiContextManager: AIContextManager;
 
   if (getLocalFeatureFlagService().isEnabled(FeatureFlag.LanguageServer)) {
     const webviewMessageRegistry = new WebviewMessageRegistry();
@@ -375,8 +376,12 @@ export const activate = async (context: vscode.ExtensionContext) => {
       languageServerFeatureStateProvider,
     );
     await languageServerManager.startLanguageServer();
-    context.subscriptions.push(await setupWebviews(languageServerManager, webviewMessageRegistry));
+    aiContextManager = new DefaultAIContextManager(languageServerManager);
+    context.subscriptions.push(
+      await setupWebviews(languageServerManager, webviewMessageRegistry, aiContextManager),
+    );
   } else {
+    aiContextManager = new DefaultAIContextManager();
     const codeSuggestions = new CodeSuggestions(context, dependencyContainer.gitLabPlatformManager);
     await codeSuggestions.init();
     context.subscriptions.push(codeSuggestions);
@@ -403,8 +408,6 @@ export const activate = async (context: vscode.ExtensionContext) => {
   diagnosticsService.addRenderer(new FeatureStateDiagnosticsRenderer());
 
   registerCommands(context, languageServerManager, getWorkspaceAccountManager());
-
-  const aiContextManager = new DefaultAIContextManager(languageServerManager);
 
   // we don't want to hold the extension startup by waiting on VS Code and GitLab API
   doNotAwait(

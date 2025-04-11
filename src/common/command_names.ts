@@ -14,6 +14,7 @@ export const USER_COMMANDS = {
   // Duo Chat WebView commands
   CLOSE_CHAT: 'gl.webview.closeChat',
   EXPLAIN_SELECTED_CODE: 'gl.webview.explainSelectedCode',
+  EXPLAIN_SELECTED_TERMINAL_OUTPUT: 'gl.webview.explainSelectedTerminalOutput',
   GENERATE_TESTS: 'gl.webview.generateTests',
   REFACTOR_CODE: 'gl.webview.refactorCode',
   FIX_CODE: 'gl.webview.fixCode',

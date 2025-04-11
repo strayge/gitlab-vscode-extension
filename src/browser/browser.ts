@@ -63,7 +63,9 @@ export const activate = async (context: vscode.ExtensionContext) => {
       languageServerFeatureStateProvider,
     );
     await languageServerManager.startLanguageServer();
-    context.subscriptions.push(await setupWebviews(languageServerManager, webviewMessageRegistry));
+    context.subscriptions.push(
+      await setupWebviews(languageServerManager, webviewMessageRegistry, aiContextManager),
+    );
   } else {
     const codeSuggestions = new CodeSuggestions(context, dependencyContainer.gitLabPlatformManager);
     await codeSuggestions.init();
