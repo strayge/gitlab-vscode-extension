@@ -134,6 +134,11 @@
         "category": "GitLab Duo Chat"
       },
       {
+        "command": "gl.webview.explainSelectedTerminalOutput",
+        "title": "Explain with Duo",
+        "category": "GitLab Duo Chat"
+      },
+      {
         "command": "gl.generateTests",
         "title": "Generate tests",
         "category": "GitLab Duo"
@@ -247,6 +252,13 @@
         {
           "group": "z_commands",
           "submenu": "gl.gitlabDuo"
+        }
+      ],
+      "terminal/context": [
+        {
+          "command": "gl.webview.explainSelectedTerminalOutput",
+          "group": "navigation",
+          "when": "gitlab:chatTerminalContextAvailable && config.gitlab.duoChat.enabled && gitlab:chatAvailable && gitlab:chatAvailableForProject && gitlab.featureFlags.languageServerWebviews"
         }
       ],
       "gl.gitlabDuo": [

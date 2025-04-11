@@ -4,6 +4,7 @@ import {
   DUO_WORKFLOW_WEBVIEW_ID,
   SECURITY_VULNS_WEBVIEW_ID,
 } from '../constants';
+import { AIContextManager } from '../chat/ai_context_manager';
 import { LsWebviewController } from './ls_webview_controller';
 import { WebviewInfo } from './webview_info_provider';
 import { WebviewThemePublisher } from './theme/types';
@@ -94,6 +95,7 @@ const setupPanelWebview = async (
   webviewInfo: WebviewInfo,
   themePublisher: WebviewThemePublisher,
   webviewMessageRegistry: WebviewMessageRegistry,
+  aiContextManager: AIContextManager,
 ): Promise<vscode.Disposable> => {
   const viewId = `gl.webview.${webviewInfo.id}`;
   // Temporary mapping while Duo Workflow supports two set of commands for the same webview
@@ -136,6 +138,7 @@ const setupPanelWebview = async (
       await registerDuoChatCommands(
         webviewMessageRegistry,
         controller as LSDuoChatWebviewController,
+        aiContextManager,
       ),
     );
   }
@@ -146,13 +149,14 @@ const setupPanelWebview = async (
 export const setupWebviews = async (
   webviewManager: WebviewManager,
   webviewMessageRegistry: WebviewMessageRegistry,
+  aiContextManager: AIContextManager,
 ): Promise<vscode.Disposable> => {
   const allInfos = await webviewManager.getWebviewInfos();
   const panelWebviewInfos = allInfos.filter(i => PANEL_WEBVIEW_IDS.includes(i.id));
   const editorWebviewInfos = allInfos.filter(i => EDITOR_WEBVIEW_IDS.includes(i.id));
   const disposables = await Promise.all([
     ...panelWebviewInfos.map(webviewInfo =>
-      setupPanelWebview(webviewInfo, webviewManager, webviewMessageRegistry),
+      setupPanelWebview(webviewInfo, webviewManager, webviewMessageRegistry, aiContextManager),
     ),
     ...editorWebviewInfos.map(webviewInfo => setupEditorWebview(webviewInfo, webviewManager)),
   ]);
