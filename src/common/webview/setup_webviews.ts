@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import {
+  AGENTIC_CHAT_WEBVIEW_ID,
   DUO_CHAT_WEBVIEW_ID,
   DUO_WORKFLOW_WEBVIEW_ID,
   SECURITY_VULNS_WEBVIEW_ID,
@@ -12,14 +13,16 @@ import { createThemeHandlerMiddleware } from './theme/create_theme_handler_middl
 import { createInitialStateMiddleware } from './theme/create_initial_state_middleware';
 import { getWebviewContent } from './get_ls_webview_content';
 import { applyMiddleware } from './middleware';
-import { registerDuoChatHandlers } from './duo_chat/duo_chat_handlers';
+import { registerDuoChatHandlers, WebviewId } from './duo_chat/duo_chat_handlers';
 import { WebviewManager } from './webview_manager';
 import { WebviewMessageRegistry } from './message_handlers';
 import { registerDuoChatCommands } from './duo_chat/duo_chat_commands';
 import { LSDuoChatWebviewController } from './duo_chat/duo_chat_controller';
 
+const CHAT_WEBVIEW_IDS = [DUO_CHAT_WEBVIEW_ID, AGENTIC_CHAT_WEBVIEW_ID];
+
 // webviews that show in the VS Code panels, sidebar or other custom views (like activity bar)
-const PANEL_WEBVIEW_IDS = [DUO_CHAT_WEBVIEW_ID, DUO_WORKFLOW_WEBVIEW_ID];
+const PANEL_WEBVIEW_IDS = [...CHAT_WEBVIEW_IDS, DUO_WORKFLOW_WEBVIEW_ID];
 
 // webviews in the editor area (i.e. tabs)
 const EDITOR_WEBVIEW_IDS = [SECURITY_VULNS_WEBVIEW_ID, DUO_WORKFLOW_WEBVIEW_ID];
@@ -111,10 +114,9 @@ const setupPanelWebview = async (
     middlewares,
   };
 
-  const controller =
-    webviewInfo.id === DUO_CHAT_WEBVIEW_ID
-      ? new LSDuoChatWebviewController(controllerParams)
-      : new LsWebviewController(controllerParams);
+  const controller = CHAT_WEBVIEW_IDS.includes(webviewInfo.id)
+    ? new LSDuoChatWebviewController(controllerParams)
+    : new LsWebviewController(controllerParams);
 
   const disposables: vscode.Disposable[] = [];
 
@@ -131,9 +133,15 @@ const setupPanelWebview = async (
     }),
   );
 
-  if (webviewInfo.id === DUO_CHAT_WEBVIEW_ID) {
-    registerDuoChatHandlers(webviewMessageRegistry, controller as LSDuoChatWebviewController);
+  if (CHAT_WEBVIEW_IDS.includes(webviewInfo.id)) {
+    registerDuoChatHandlers(
+      webviewMessageRegistry,
+      controller as LSDuoChatWebviewController,
+      webviewInfo.id as WebviewId,
+    );
+  }
 
+  if (webviewInfo.id === DUO_CHAT_WEBVIEW_ID) {
     disposables.push(
       await registerDuoChatCommands(
         webviewMessageRegistry,

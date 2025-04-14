@@ -31,7 +31,7 @@ describe('registerDuoChatHandlers', () => {
       onNotification: jest.fn(),
     });
 
-    registerDuoChatHandlers(mockRegistry, chatController);
+    registerDuoChatHandlers(mockRegistry, chatController, DUO_CHAT_WEBVIEW_ID);
   });
 
   const notificationHandlers = [

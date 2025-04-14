@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import { log } from '../../log';
-import { DUO_CHAT_WEBVIEW_ID } from '../../constants';
+import { DUO_CHAT_WEBVIEW_ID, AGENTIC_CHAT_WEBVIEW_ID } from '../../constants';
 import { getActiveFileContext } from '../../chat/gitlab_chat_file_context';
 import { WebviewMessageRegistry } from '../message_handlers/webview_message_registry';
 import { insertCodeSnippet as insertCodeSnippetFn } from '../../chat/insert_code_snippet';
@@ -90,18 +90,20 @@ export const openLink = async (params: OpenLinkParams | unknown) => {
     log.warn(e.message);
   }
 };
+export type WebviewId = typeof DUO_CHAT_WEBVIEW_ID | typeof AGENTIC_CHAT_WEBVIEW_ID;
 
 export const registerDuoChatHandlers = (
   registry: WebviewMessageRegistry,
   controller: LSDuoChatWebviewController,
+  webviewId: WebviewId,
 ) => {
-  registry.onRequest(DUO_CHAT_WEBVIEW_ID, 'getCurrentFileContext', getActiveFileContext);
+  registry.onRequest(webviewId, 'getCurrentFileContext', getActiveFileContext);
 
-  registry.onNotification(DUO_CHAT_WEBVIEW_ID, 'insertCodeSnippet', insertCodeSnippet);
-  registry.onNotification(DUO_CHAT_WEBVIEW_ID, 'copyCodeSnippet', copyCodeSnippet);
-  registry.onNotification(DUO_CHAT_WEBVIEW_ID, 'showMessage', showUserMessage);
-  registry.onNotification(DUO_CHAT_WEBVIEW_ID, 'focusChange', setChatFocusState);
-  registry.onNotification(DUO_CHAT_WEBVIEW_ID, 'appReady', () => controller.setChatReady());
-  registry.onNotification(DUO_CHAT_WEBVIEW_ID, 'openLink', openLink);
-  registry.onNotification(DUO_CHAT_WEBVIEW_ID, 'copyMessage', copyMessage);
+  registry.onNotification(webviewId, 'insertCodeSnippet', insertCodeSnippet);
+  registry.onNotification(webviewId, 'copyCodeSnippet', copyCodeSnippet);
+  registry.onNotification(webviewId, 'showMessage', showUserMessage);
+  registry.onNotification(webviewId, 'focusChange', setChatFocusState);
+  registry.onNotification(webviewId, 'appReady', () => controller.setChatReady());
+  registry.onNotification(webviewId, 'openLink', openLink);
+  registry.onNotification(webviewId, 'copyMessage', copyMessage);
 };
