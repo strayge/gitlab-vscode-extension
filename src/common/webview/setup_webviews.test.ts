@@ -380,6 +380,7 @@ describe('setupWebviews', () => {
       expect(registerDuoChatHandlers).toHaveBeenCalledWith(
         webviewMessageRegistry,
         expect.any(LSDuoChatWebviewController),
+        DUO_CHAT_WEBVIEW_ID,
       );
     });
 

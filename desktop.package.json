@@ -856,7 +856,7 @@
         {
           "id": "gitlab-agentic-duo-chat",
           "title": "GitLab Agentic Duo Chat",
-          "icon": "assets/icons/gitlab-duo-chat-enabled.svg"
+          "icon": "assets/icons/gitlab-agentic-chat.svg"
         }
       ]
     },
