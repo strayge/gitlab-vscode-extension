@@ -24,8 +24,14 @@ import {
 } from '../common/diagnostics/version_diagnostics/version_diagnostics_renderer';
 import { GitLabInstanceVersionProvider } from '../common/state/gitlab_instance_version_provider';
 import { FeatureStateDiagnosticsRenderer } from '../common/diagnostics/feature_state_diagnostics/feature_state_diagnostics_renderer';
+import {
+  SettingsDetailsStateKey,
+  SettingsStateProvider,
+} from '../common/state/settings_state_provider';
+import { extensionConfigurationService } from '../common/utils/extension_configuration_service';
 import { browserLanguageClientFactory } from './language_server/browser_language_client_factory';
 import { createDependencyContainer } from './dependency_container_browser';
+import { SettingsStateDiagnosticsRenderer } from './diagnostics/settings_diagnostics_renderer';
 
 export const activate = async (context: vscode.ExtensionContext) => {
   const webIdeExtension =
@@ -89,6 +95,12 @@ export const activate = async (context: vscode.ExtensionContext) => {
     languageServerFeatureStateProvider,
   );
   diagnosticsService.addRenderer(new FeatureStateDiagnosticsRenderer());
+
+  extensionStateService.addStateProvider(
+    SettingsDetailsStateKey,
+    new SettingsStateProvider(extensionConfigurationService),
+  );
+  diagnosticsService.addRenderer(new SettingsStateDiagnosticsRenderer());
 
   await activateCommon(
     context,
