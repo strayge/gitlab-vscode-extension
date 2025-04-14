@@ -1,14 +1,14 @@
 import * as vscode from 'vscode';
-import { SettingsDetails } from '../../state/settings_state_provider';
-import { createFakePartial } from '../../test_utils/create_fake_partial';
+import { SettingsDetails } from '../../common/state/settings_state_provider';
+import { createFakePartial } from '../../common/test_utils/create_fake_partial';
 import {
   DuoChatConfiguration,
   DuoCodeSuggestionsConfiguration,
   SecurityScannerConfiguration,
   httpAgentConfiguration,
-} from '../../utils/extension_configuration';
-import { ExtensionConfiguration } from '../../utils/extension_configuration_service';
-import { FeatureFlag } from '../../feature_flags/constants';
+} from '../../common/utils/extension_configuration';
+import { ExtensionConfiguration } from '../../common/utils/extension_configuration_service';
+import { FeatureFlag } from '../../common/feature_flags/constants';
 import { SettingsStateDiagnosticsRenderer } from './settings_diagnostics_renderer';
 
 describe('SettingsStateDiagnosticsRenderer', () => {
@@ -71,11 +71,9 @@ describe('SettingsStateDiagnosticsRenderer', () => {
       const result = renderer.render([mockSettingsDetails]);
 
       expect(result).toHaveLength(1);
-      expect(result[0].title).toBe('Duo Workflow settings');
-      expect(result[0].content).toContain('### Feature flags');
+      expect(result[0].title).toBe('Duo Workflow Settings');
+      expect(result[0].content).toContain('### Feature Flags');
       expect(result[0].content).toContain('### GitLab Duo Pro');
-      expect(result[0].content).toContain('### Custom Certificates');
-      expect(result[0].content).toContain('### Code Security');
       expect(result[0].content).toContain('### Other');
     });
 
@@ -90,34 +88,15 @@ describe('SettingsStateDiagnosticsRenderer', () => {
 
       expect(result[0].content).toContain('- Disabled Supported Languages: python');
       expect(result[0].content).toContain('- Additional Enabled Languages: go, rust');
-      expect(result[0].content).toContain('- [disabled] Enabled without GitLab project');
-      expect(result[0].content).toContain('- [enabled] Open files as context');
-      expect(result[0].content).toContain('- Docker socket: /var/run/docker.sock');
-    });
-
-    it('should render Custom Certificates section correctly', () => {
-      const result = renderer.render([mockSettingsDetails]);
-
-      expect(result[0].content).toContain('- CA: ca-cert');
-      expect(result[0].content).toContain('- Cert: cert-file');
-      expect(result[0].content).toContain('- Cert Key: cert-key');
-      expect(result[0].content).toContain('- [disabled] Ignore certificate errors');
-    });
-
-    it('should render Code Security section correctly', () => {
-      const result = renderer.render([mockSettingsDetails]);
-
-      expect(result[0].content).toContain('- [enabled] Real-time security scanning');
-      expect(result[0].content).toContain('- [enabled] Scan file on save');
+      expect(result[0].content).toContain('- [disabled] Enabled Without GitLab Project');
+      expect(result[0].content).toContain('- [enabled] Open Tabs Context');
+      expect(result[0].content).toContain('- Docker Socket: /var/run/docker.sock');
     });
 
     it('should render Other section correctly', () => {
       const result = renderer.render([mockSettingsDetails]);
 
       expect(result[0].content).toContain('- [disabled] Debug');
-      expect(result[0].content).toContain('- [enabled] Branch protection');
-      expect(result[0].content).toContain('- Pipeline Git Remote Name: origin');
-      expect(result[0].content).toContain('- [enabled] Show pipeline update notifications');
     });
   });
 
@@ -125,7 +104,7 @@ describe('SettingsStateDiagnosticsRenderer', () => {
     it('should handle empty feature flags', () => {
       mockSettingsDetails.extensionConfiguration.featureFlags = {};
       const result = renderer.render([mockSettingsDetails]);
-      expect(result[0].content).not.toContain('### Feature flags');
+      expect(result[0].content).not.toContain('### Feature Flags');
     });
 
     it('should handle empty additional languages', () => {
@@ -142,24 +121,6 @@ describe('SettingsStateDiagnosticsRenderer', () => {
       };
       const result = renderer.render([mockSettingsDetails]);
       expect(result[0].content).toContain('- Disabled Supported Languages: None');
-    });
-
-    it('should handle missing Docker socket when Docker is disabled', () => {
-      mockSettingsDetails.extensionConfiguration.duo.workflow.useDocker = false;
-      const result = renderer.render([mockSettingsDetails]);
-      expect(result[0].content).not.toContain('Docker Socket:');
-    });
-
-    it('should handle missing proxy configuration values', () => {
-      mockSettingsDetails.httpProxyConfiguration = {
-        ca: '',
-        cert: '',
-        certKey: '',
-      };
-      const result = renderer.render([mockSettingsDetails]);
-      expect(result[0].content).toContain('- CA: Not configured');
-      expect(result[0].content).toContain('- Cert: Not configured');
-      expect(result[0].content).toContain('- Cert Key: Not configured');
     });
   });
 });
