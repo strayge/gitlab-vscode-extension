@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import { USER_COMMANDS } from '../command_names';
+import { CONFIG_NAMESPACE } from '../../common/constants';
 import { doNotAwait } from '../../common/utils/do_not_await';
 
 enum WorkflowType {
@@ -14,8 +15,15 @@ export const runDuoWorkflowCommand = async () => {
   });
 
   if (goal) {
+    const config = vscode.workspace.getConfiguration(CONFIG_NAMESPACE);
+    const workflowType =
+      config.get<string>('duo.workflow.graph') || WorkflowType.SOFTWARE_DEVELOPMENT;
+
     doNotAwait(vscode.window.showInformationMessage(`Running workflow for: ${goal}`));
-    await vscode.commands.executeCommand(USER_COMMANDS.SHOW_DUO_WORKFLOW_WEBVIEW, { goal });
+    await vscode.commands.executeCommand(USER_COMMANDS.SHOW_DUO_WORKFLOW_WEBVIEW, {
+      goal,
+      type: workflowType,
+    });
   }
 };
 

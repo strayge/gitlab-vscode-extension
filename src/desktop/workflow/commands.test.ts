@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { createFakePartial } from '../../common/test_utils/create_fake_partial';
 import { runDuoWorkflowCommand, runDuoWorkflowSearchCommand } from './commands';
 
 jest.mock('../../common/security_scans/run_security_scan', () => ({ runSecurityScan: jest.fn() }));
@@ -9,6 +10,9 @@ jest.mock('vscode', () => ({
   },
   commands: {
     executeCommand: jest.fn(),
+  },
+  workspace: {
+    getConfiguration: jest.fn(),
   },
 }));
 
@@ -21,19 +25,28 @@ describe('runDuoWorkflowCommand', () => {
     });
   });
 
-  it('should execute duoWorkflow command with goal when input is provided', async () => {
-    const mockGoal = 'Test workflow';
-    (vscode.window.showInputBox as jest.Mock).mockResolvedValue(mockGoal);
+  it.each([undefined, 'custom_workflow_type'])(
+    'should execute duoWorkflow command with goal when input is provided and with correct workflow type',
+    async workflowType => {
+      const mockGoal = 'Test workflow';
+      (vscode.workspace.getConfiguration as jest.Mock).mockReturnValue(
+        createFakePartial<vscode.WorkspaceConfiguration>({
+          get: jest.fn().mockReturnValue(workflowType),
+        }),
+      );
+      (vscode.window.showInputBox as jest.Mock).mockResolvedValue(mockGoal);
 
-    await runDuoWorkflowCommand();
+      await runDuoWorkflowCommand();
 
-    expect(vscode.commands.executeCommand).toHaveBeenCalledWith('gl.webview.duoWorkflow.show', {
-      goal: mockGoal,
-    });
-    expect(vscode.window.showInformationMessage).toHaveBeenCalledWith(
-      'Running workflow for: Test workflow',
-    );
-  });
+      expect(vscode.commands.executeCommand).toHaveBeenCalledWith('gl.webview.duoWorkflow.show', {
+        goal: mockGoal,
+        type: workflowType || 'software_development',
+      });
+      expect(vscode.window.showInformationMessage).toHaveBeenCalledWith(
+        'Running workflow for: Test workflow',
+      );
+    },
+  );
 
   it('should not execute duoWorkflow command when input is cancelled', async () => {
     (vscode.window.showInputBox as jest.Mock).mockResolvedValue(undefined);
