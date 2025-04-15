@@ -218,6 +218,7 @@ export class LanguageClientWrapper {
         workflow: {
           dockerSocket: extensionConfiguration.duo.workflow.dockerSocket,
           useDocker: extensionConfiguration.duo.workflow.useDocker,
+          graph: extensionConfiguration.duo.workflow.graph,
         },
       },
       duoChat: {

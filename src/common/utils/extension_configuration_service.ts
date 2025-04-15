@@ -5,6 +5,7 @@ import { FeatureFlag } from '../feature_flags/constants';
 import {
   CONFIG_DW_DOCKER_SOCKET,
   CONFIG_DW_USE_DOCKER,
+  CONFIG_DW_GRAPH_TYPE,
   DuoConfiguration,
   turnNullToUndefined,
 } from './extension_configuration';
@@ -50,6 +51,7 @@ export class ExtensionConfigurationService {
         workflow: {
           dockerSocket: workspaceConfig?.get(CONFIG_DW_DOCKER_SOCKET) || defaultDockerSocket,
           useDocker: workspaceConfig?.get(CONFIG_DW_USE_DOCKER) || false,
+          graph: workspaceConfig?.get(CONFIG_DW_GRAPH_TYPE),
         },
       },
       pipelineGitRemoteName: turnNullToUndefined(workspaceConfig?.pipelineGitRemoteName),
