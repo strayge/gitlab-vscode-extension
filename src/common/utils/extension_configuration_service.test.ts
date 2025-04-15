@@ -48,12 +48,13 @@ describe('ExtensionConfigurationService', () => {
 
       const config = configService.getConfiguration();
 
-      expect(config).toEqual({
+      expect(config).toStrictEqual({
         duo: {
           enabledWithoutGitLabProject: undefined,
           workflow: {
             dockerSocket: '/var/run/docker.sock',
             useDocker: false,
+            graph: undefined,
           },
         },
         pipelineGitRemoteName: undefined,
@@ -71,6 +72,7 @@ describe('ExtensionConfigurationService', () => {
           get: jest.fn().mockImplementation(key => {
             if (key === 'duo.workflow.dockerSocket') return '/var/run/docker.sock';
             if (key === 'duo.workflow.useDocker') return false;
+            if (key === 'duo.workflow.graph') return 'foo_bar';
             return undefined;
           }),
           duo: {
@@ -78,6 +80,7 @@ describe('ExtensionConfigurationService', () => {
             workflow: {
               dockerSocket: '/var/run/docker.sock',
               useDocker: false,
+              graph: 'foo_bar',
             },
           },
           featureFlags: {
@@ -94,12 +97,13 @@ describe('ExtensionConfigurationService', () => {
 
       const config = configService.getConfiguration();
 
-      expect(config).toEqual({
+      expect(config).toStrictEqual({
         duo: {
           enabledWithoutGitLabProject: true,
           workflow: {
             dockerSocket: '/var/run/docker.sock',
             useDocker: false,
+            graph: 'foo_bar',
           },
         },
         pipelineGitRemoteName: 'origin',
