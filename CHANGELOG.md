@@ -1,3 +1,12 @@
+# **release**  [6.10.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.9.0...v6.10.0) (2025-04-15)
+
+### Features
+
+* add ability to explain terminal output with Duo Chat ([3ef405e](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/3ef405ee0aaf40cd5f4344c85a237db5fbed994c))
+* **webIde:** Enable Settings Diagnostics for WebIde ([f95cda7](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/f95cda78703f7f655a4e417062abf84c8c777c91))
+* **workflow:** configurable Graph setting ([d42f369](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/d42f369881bb027774af17b6405675e18e0ba6b4))
+* **workflow:** pass the graph name to LS ([23762e8](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/23762e8c76c4e5d84c1eb94e286602712a27d948))
+
 # **release**  [6.9.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.8.0...v6.9.0) (2025-04-11)
 
 ### Bug Fixes
