@@ -34,6 +34,15 @@ If run in a CI pipeline, the Allure report will be stored in job artifacts for 1
 
 To successfully test [AI-assisted features](https://gitlab.com/gitlab-org/gitlab-vscode-extension#ai-assisted-features) the personal access token set with `TEST_GITLAB_TOKEN` must have access to the AI-assisted features under test.
 
+### Running duo_workflow.e2e.js locally
+
+Currently, we can only execute [duo_workflow.e2e.js](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/blob/main/test/e2e/specs/duo_workflow.e2e.js?ref_type=heads) locally due to some issues:
+
+- When run in CI, Duo Workflow healthcheck refuses to recognize [gitlab-vscode-extension](https://gitlab.com/gitlab-org/gitlab-vscode-extension) as a Gitlab project. See [discussion](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/issues/1940#note_2450087281) for more information.
+- [Issue with vscode browser](https://github.com/webdriverio-community/wdio-vscode-service/issues/136#issuecomment-2638674692) - We can only run the test successfully using browser versions upto `1.92.2`. Any versions after this will result in the same issue of browser closing when triggering some events. To run this spec locally, **change** 'browserVersion:' in [wdio.conf.js](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/blob/main/test/e2e/wdio.conf.js?ref_type=heads#L92) to '1.92.2'
+  and unskip [describe block](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/blob/main/test/e2e/specs/duo_workflow.e2e.js?ref_type=heads#L27).
+- [Optional] - to execute this spec only when run `npm run test:e2e`, **append** `--spec specs/duo_workflow.e2e.js` to `"test:e2e": "wdio run ./wdio.conf.js"` in [package.json](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/blob/main/test/e2e/package.json?ref_type=heads#L20).
+
 #### Rate limiting of AI features
 
 Please note that AI-assisted features are rate limited, so depending on how many times the end-to-end tests are run, it can cause the test user to hit a rate limit which can cause test failures.
