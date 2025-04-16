@@ -68,7 +68,7 @@
         "category": "GitLab"
       },
       {
-        "command": "gl.showDuoQuickPickMenu",
+        "command": "gl.showDiagnosticsFromSidePanel",
         "title": "STATUS",
         "category": "GitLab Duo Chat"
       },
@@ -213,7 +213,7 @@
     "menus": {
       "view/title": [
         {
-          "command": "gl.showDuoQuickPickMenu",
+          "command": "gl.showDiagnosticsFromSidePanel",
           "when": "view =~ /(gl.chatView|gl.webview.duo-chat-v2)/",
           "group": "navigation"
         }

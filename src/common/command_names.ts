@@ -21,4 +21,5 @@ export const USER_COMMANDS = {
   NEW_CHAT_CONVERSATION: 'gl.webview.newChatConversation',
   FOCUS_CHAT: 'gl.webview.focusChat',
   DUO_TUTORIAL: 'gl.duoTutorial',
+  SHOW_DIAGNOSTICS_FROM_SIDE_PANEL: 'gl.showDiagnosticsFromSidePanel',
 };
