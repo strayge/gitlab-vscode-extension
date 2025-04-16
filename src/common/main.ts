@@ -49,6 +49,7 @@ export const activateCommon = async (
     [COMMAND_CODE_SUGGESTION_ACCEPTED]: codeSuggestionAccepted,
     [COMMAND_TOGGLE_CODE_SUGGESTIONS_FOR_LANGUAGE]: toggleCodeSuggestionsForLanguage,
     [USER_COMMANDS.DUO_TUTORIAL]: duoTutorial,
+    [USER_COMMANDS.SHOW_DIAGNOSTICS_FROM_SIDE_PANEL]: diagnosticsCommand,
   };
   Object.entries(commands).forEach(([cmdName, cmd]) => {
     context.subscriptions.push(vscode.commands.registerCommand(cmdName, cmd));
