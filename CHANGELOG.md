@@ -1,3 +1,10 @@
+# **release**  [6.11.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.10.0...v6.11.0) (2025-04-17)
+
+### Features
+
+* Change STATUS buton to open diagnostics ([4035caa](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/4035caa71eb0d083ed28e4d5c2977862cb722830))
+* **workflow:** send workflow type config in initialState ([40f9ce9](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/40f9ce905732ab3c6f1277b278706c5233eaad80))
+
 # **release**  [6.10.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.9.0...v6.10.0) (2025-04-15)
 
 ### Features
