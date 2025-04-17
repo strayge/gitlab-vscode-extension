@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { DuoWorkflowExecutorType } from '@gitlab-org/gitlab-lsp';
 import { CONFIG_NAMESPACE } from '../constants';
 import {
   DUO_CODE_SUGGESTIONS_CONFIG_NAMESPACE,
@@ -17,6 +18,7 @@ export const DUO_CODE_SUGGESTIONS_USER_LANGUAGES = 'gitlab.duoCodeSuggestions.ad
 export const CONFIG_DW_USE_DOCKER = 'duo.workflow.useDocker';
 export const CONFIG_DW_DOCKER_SOCKET = 'duo.workflow.dockerSocket';
 export const CONFIG_DW_GRAPH_TYPE = 'duo.workflow.graph';
+export const CONFIG_DW_EXECUTOR = 'duo.workflow.executor';
 export const DUO_ENABLE_WITHOUT_GITLAB_PROJECT = 'gitlab.duo.enabledWithoutGitlabProject';
 export const GITLAB_BRANCH_PROTECTION = 'gitlab.branchProtection';
 export const DUO_CHAT_CONFIG_NAMESPACE = 'gitlab.duoChat';
@@ -25,6 +27,7 @@ export interface DuoWorkflowConfiguration {
   useDocker: boolean;
   dockerSocket?: string;
   graph: string | undefined;
+  executor?: DuoWorkflowExecutorType;
 }
 
 export interface DuoConfiguration {

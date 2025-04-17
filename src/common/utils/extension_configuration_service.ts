@@ -4,6 +4,7 @@ import { CustomQuery } from '../gitlab/custom_query';
 import { FeatureFlag } from '../feature_flags/constants';
 import {
   CONFIG_DW_DOCKER_SOCKET,
+  CONFIG_DW_EXECUTOR,
   CONFIG_DW_USE_DOCKER,
   CONFIG_DW_GRAPH_TYPE,
   DuoConfiguration,
@@ -52,6 +53,7 @@ export class ExtensionConfigurationService {
           dockerSocket: workspaceConfig?.get(CONFIG_DW_DOCKER_SOCKET) || defaultDockerSocket,
           useDocker: workspaceConfig?.get(CONFIG_DW_USE_DOCKER) || false,
           graph: workspaceConfig?.get(CONFIG_DW_GRAPH_TYPE),
+          executor: workspaceConfig?.get(CONFIG_DW_EXECUTOR),
         },
       },
       pipelineGitRemoteName: turnNullToUndefined(workspaceConfig?.pipelineGitRemoteName),
