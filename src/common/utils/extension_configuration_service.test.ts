@@ -54,6 +54,7 @@ describe('ExtensionConfigurationService', () => {
           workflow: {
             dockerSocket: '/var/run/docker.sock',
             useDocker: false,
+            executor: undefined,
             graph: undefined,
           },
         },
@@ -102,6 +103,7 @@ describe('ExtensionConfigurationService', () => {
           enabledWithoutGitLabProject: true,
           workflow: {
             dockerSocket: '/var/run/docker.sock',
+            executor: undefined,
             useDocker: false,
             graph: 'foo_bar',
           },
