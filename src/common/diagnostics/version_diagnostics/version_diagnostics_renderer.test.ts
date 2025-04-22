@@ -30,7 +30,7 @@ describe('VersionDiagnosticsRenderer', () => {
     mockVersionDetails.languageServerVersion = undefined;
     mockVersionDetails.gitlabInstanceVersion = undefined;
     const result = mockVersionDiagnosticsRenderer.render([mockVersionDetails]);
-    const expectedContent = `- IDE: ${mockVersionDetails.vscodeAppName} (${mockVersionDetails.vscodeVersion})\n- Extension: GitLab Workflow version (${mockVersionDetails.extensionVersion})\n- Language Server version: Not Available\n- GitLab instance version: Not Available`;
+    const expectedContent = `- IDE: ${mockVersionDetails.vscodeAppName} (${mockVersionDetails.vscodeVersion})\n- Extension: GitLab Workflow version (${mockVersionDetails.extensionVersion})\n- Language Server version: Not available\n- GitLab instance version: Not available`;
 
     expect(result[0].title).toBe(mockVersionTitle);
     expect(result[0].content).toBe(expectedContent);
