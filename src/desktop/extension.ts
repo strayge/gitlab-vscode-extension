@@ -33,7 +33,7 @@ import {
   SettingsDetailsStateKey,
   SettingsStateProvider,
 } from '../common/state/settings_state_provider';
-import { SettingsStateDiagnosticsRenderer } from './diagnostics/settings_diagnostics_renderer';
+import { DesktopSettingsStateDiagnosticsRenderer } from './diagnostics/settings_diagnostics_renderer';
 import { runDuoWorkflowCommand, runDuoWorkflowSearchCommand } from './workflow/commands';
 import * as openers from './commands/openers';
 import * as tokenInput from './accounts/remove_account';
@@ -416,7 +416,7 @@ export const activate = async (context: vscode.ExtensionContext) => {
     SettingsDetailsStateKey,
     new SettingsStateProvider(extensionConfigurationService),
   );
-  diagnosticsService.addRenderer(new SettingsStateDiagnosticsRenderer());
+  diagnosticsService.addRenderer(new DesktopSettingsStateDiagnosticsRenderer());
 
   registerCommands(context, languageServerManager, getWorkspaceAccountManager());
 
