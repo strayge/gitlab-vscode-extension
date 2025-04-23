@@ -1,7 +1,8 @@
 import vscode from 'vscode';
+import { isNumber } from 'lodash';
 import { LsWebviewController, WebviewControllerProps } from '../ls_webview_controller';
 import { USER_COMMANDS } from '../../command_names';
-import { DUO_CHAT_WEBVIEW_ID } from '../../constants';
+import { CONFIG_NAMESPACE, DUO_CHAT_WEBVIEW_ID } from '../../constants';
 import { getErrorScreenHtml } from '../../chat/error_screen';
 import { handleError } from '../../errors/handle_error';
 import { UserFriendlyError } from '../../errors/user_friendly_error';
@@ -60,6 +61,14 @@ export class LSDuoChatWebviewController extends LsWebviewController {
   }
 
   async #waitForChatReady(): Promise<void> {
+    const timeoutSecondsSetting = vscode.workspace
+      .getConfiguration(CONFIG_NAMESPACE)
+      .get('webviewTimeoutSeconds');
+
+    const timeoutMs = isNumber(timeoutSecondsSetting)
+      ? timeoutSecondsSetting * 1000
+      : WAIT_TIMEOUT_MS;
+
     return new Promise((resolve, reject) => {
       const checkInterval = 200;
       const startTime = Date.now();
@@ -68,9 +77,9 @@ export class LSDuoChatWebviewController extends LsWebviewController {
         if (this.#chatReady) {
           clearInterval(interval);
           resolve();
-        } else if (Date.now() - startTime >= WAIT_TIMEOUT_MS) {
+        } else if (Date.now() - startTime >= timeoutMs) {
           clearInterval(interval);
-          reject(new Error(`The webview didn't initialize in ${WAIT_TIMEOUT_MS}ms`));
+          reject(new Error(`The webview didn't initialize in ${timeoutMs}ms`));
         }
       }, checkInterval);
     });
