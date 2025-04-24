@@ -16,8 +16,8 @@ import {
 } from '../feature_flags/local_feature_flag_service';
 import { LanguageServerFeatureStateProvider } from '../language_server/language_server_feature_state_provider';
 import { QuickChatCommentThreadService } from '../quick_chat/comment_thread_service';
-import { QuickChatDecoration } from '../quick_chat/decoration';
 import { QuickChatResponseProcessor } from '../quick_chat/response_processor';
+import { QuickChatGutterIcon } from '../quick_chat/quick_chat_gutter_icon';
 import { GitLabChatController } from './gitlab_chat_controller';
 import { COMMAND_OPEN_GITLAB_CHAT, openGitLabChat } from './commands/open_gitlab_chat';
 import {
@@ -51,7 +51,7 @@ const setQuickChatAvailable = (
   if (isChatAvailable) {
     const platformManagerForChat = new GitLabPlatformManagerForChat(manager);
     const commentThreadService = new QuickChatCommentThreadService();
-    const decoration = new QuickChatDecoration(context);
+    const gutterIcon = new QuickChatGutterIcon(context);
     const responseProcessor = new QuickChatResponseProcessor(
       new MarkdownProcessorPipeline([addCopyAndInsertButtonsToCodeBlocks]),
     );
@@ -59,7 +59,7 @@ const setQuickChatAvailable = (
       platformManagerForChat,
       aiContextManager,
       commentThreadService,
-      decoration,
+      gutterIcon,
       responseProcessor,
     );
   } else {

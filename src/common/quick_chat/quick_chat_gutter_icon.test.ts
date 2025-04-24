@@ -1,15 +1,14 @@
 import vscode, { CommentThreadCollapsibleState } from 'vscode';
 import { createFakePartial } from '../test_utils/create_fake_partial';
-import * as constants from '../constants';
-import { QuickChatDecoration } from './decoration';
 import { COMMENT_CONTROLLER_ID } from './utils';
+import { QuickChatGutterIcon } from './quick_chat_gutter_icon';
 
 const mockDecorationType = createFakePartial<vscode.TextEditorDecorationType>({
   dispose: jest.fn(),
 });
 
-describe('QuickChatDecoration', () => {
-  let mockDecoration: QuickChatDecoration;
+describe('QuickChatGutterIcon', () => {
+  let mockGutterIcon: QuickChatGutterIcon;
   let mockExtensionContext: vscode.ExtensionContext;
   let mockEditor: vscode.TextEditor;
   let mockFileUri: vscode.Uri;
@@ -38,7 +37,7 @@ describe('QuickChatDecoration', () => {
     (vscode.window.createTextEditorDecorationType as jest.Mock).mockImplementation(
       mockKeybindingHintDecoration,
     );
-    mockDecoration = new QuickChatDecoration(mockExtensionContext);
+    mockGutterIcon = new QuickChatGutterIcon(mockExtensionContext);
   });
 
   afterEach(() => {
@@ -46,18 +45,6 @@ describe('QuickChatDecoration', () => {
   });
 
   describe('constructor', () => {
-    it('creates keybinding hint decoration', () => {
-      expect(vscode.window.createTextEditorDecorationType).toHaveBeenCalledWith({
-        after: {
-          contentText: constants.IS_OSX ? '⌥C Duo Quick Chat' : '(Alt+C) Duo Quick Chat',
-          margin: '0 0 0 2ch', // Add left margin
-          color: new vscode.ThemeColor('editorHint.foreground'),
-          fontStyle: 'normal',
-          textDecoration: 'none; filter: opacity(0.34);',
-        },
-      });
-    });
-
     it('creates gutter icon decoration', () => {
       expect(vscode.window.createTextEditorDecorationType).toHaveBeenCalledWith({
         gutterIconPath: vscode.Uri.joinPath(
@@ -66,92 +53,11 @@ describe('QuickChatDecoration', () => {
         ),
       });
     });
-    it.each`
-      isOSX    | expectedContentText         | description
-      ${false} | ${'(Alt+C) Duo Quick Chat'} | ${'non-macOS'}
-      ${true}  | ${'⌥C Duo Quick Chat'}      | ${'macOS'}
-    `('should create correct hint for $description', ({ isOSX, expectedContentText }) => {
-      jest.mocked(constants).IS_OSX = isOSX;
-      mockDecoration = new QuickChatDecoration(mockExtensionContext);
-
-      expect(mockKeybindingHintDecoration).toHaveBeenCalledWith({
-        after: {
-          contentText: expectedContentText,
-          margin: '0 0 0 2ch',
-          color: new vscode.ThemeColor('editorHint.foreground'),
-          fontStyle: 'normal',
-          textDecoration: 'none; filter: opacity(0.34);',
-        },
-      });
-    });
-  });
-
-  describe('updateKeybindingHint', () => {
-    let isQuickChatActive = false;
-    beforeEach(() => {
-      mockDecoration.resetKeybindingHint = jest.fn();
-    });
-
-    it('does not show hint when disabled', () => {
-      vscode.workspace.getConfiguration = jest
-        .fn()
-        .mockReturnValueOnce({ keybindingHints: { enabled: false } });
-
-      mockDecoration.onConfigChange();
-      mockDecoration.updateKeybindingHint(mockEditor, isQuickChatActive);
-
-      expect(mockDecoration.resetKeybindingHint).toHaveBeenCalled();
-
-      expect(mockEditor.setDecorations).not.toHaveBeenCalledWith(
-        mockDecorationType,
-        expect.arrayContaining([expect.any(vscode.Range)]),
-      );
-    });
-
-    it('does not show hint on non-empty lines', async () => {
-      mockEditor.document.lineAt = jest.fn().mockReturnValue({ isEmptyOrWhitespace: false });
-      mockDecoration.updateKeybindingHint(mockEditor, isQuickChatActive);
-
-      expect(mockDecoration.resetKeybindingHint).toHaveBeenCalled();
-      expect(mockEditor.setDecorations).not.toHaveBeenCalledWith(
-        mockDecorationType,
-        expect.arrayContaining([expect.any(vscode.Range)]),
-      );
-    });
-
-    it('does not show hint for non-file documents', async () => {
-      mockEditor = createFakePartial<vscode.TextEditor>({
-        selection: createFakePartial<vscode.Selection>({ active: new vscode.Position(0, 0) }),
-        document: createFakePartial<vscode.TextDocument>({
-          lineAt: jest.fn().mockReturnValue({ isEmptyOrWhitespace: true }),
-          uri: vscode.Uri.parse('output:test'), // Create a non-file URI
-        }),
-        setDecorations: jest.fn(),
-      });
-      mockDecoration.updateKeybindingHint(mockEditor, isQuickChatActive);
-
-      expect(mockDecoration.resetKeybindingHint).toHaveBeenCalled();
-      expect(mockEditor.setDecorations).not.toHaveBeenCalledWith(
-        mockDecorationType,
-        expect.arrayContaining([expect.any(vscode.Range)]),
-      );
-    });
-
-    it('does not show hint when chat is open', () => {
-      isQuickChatActive = true;
-      mockDecoration.updateKeybindingHint(mockEditor, isQuickChatActive);
-      expect(mockDecoration.resetKeybindingHint).toHaveBeenCalled();
-    });
   });
 
   describe('reset decorations', () => {
-    it('resetKeybindingHint', () => {
-      mockDecoration.resetKeybindingHint(mockEditor);
-      expect(mockEditor.setDecorations).toHaveBeenCalledWith(mockDecorationType, []);
-    });
-
     it('resetGutterIcon', () => {
-      mockDecoration.resetGutterIcon(mockEditor);
+      mockGutterIcon.resetGutterIcon(mockEditor);
       expect(mockEditor.setDecorations).toHaveBeenCalledWith(mockDecorationType, []);
     });
   });
@@ -171,7 +77,7 @@ describe('QuickChatDecoration', () => {
     it('sets gutter icon decoration at the specified position', () => {
       const position = new vscode.Position(1, 1);
 
-      mockDecoration.updateGutterIcon(mockEditor, position);
+      mockGutterIcon.updateGutterIcon(mockEditor, position);
 
       expect(vscode.window.createTextEditorDecorationType).toHaveBeenCalledWith({
         gutterIconPath: vscode.Uri.joinPath(
@@ -192,8 +98,8 @@ describe('QuickChatDecoration', () => {
       (vscode.window.createTextEditorDecorationType as jest.Mock).mockReturnValue(
         mockGutterIconDecoration,
       );
-      mockDecoration.resetGutterIcon = jest.fn();
-      mockDecoration.updateGutterIcon = jest.fn();
+      mockGutterIcon.resetGutterIcon = jest.fn();
+      mockGutterIcon.updateGutterIcon = jest.fn();
     });
 
     describe('hides gutter icon', () => {
@@ -204,12 +110,12 @@ describe('QuickChatDecoration', () => {
           uri: mockFileUri,
           collapsibleState: CommentThreadCollapsibleState.Collapsed,
         });
-        mockDecoration.toggleGutterIcon(mockThread);
+        mockGutterIcon.toggleGutterIcon(mockThread);
 
         // icon is disposed
-        expect(mockDecoration.resetGutterIcon).toHaveBeenCalled();
+        expect(mockGutterIcon.resetGutterIcon).toHaveBeenCalled();
         // updateGutterIcon is not called to recreate an icon decoration
-        expect(mockDecoration.updateGutterIcon).not.toHaveBeenCalled();
+        expect(mockGutterIcon.updateGutterIcon).not.toHaveBeenCalled();
       });
 
       it('for different documents', () => {
@@ -219,12 +125,12 @@ describe('QuickChatDecoration', () => {
           uri: vscode.Uri.file('test/notActiveFile.ts'),
           collapsibleState: CommentThreadCollapsibleState.Expanded,
         });
-        mockDecoration.toggleGutterIcon(mockThread);
+        mockGutterIcon.toggleGutterIcon(mockThread);
 
         // icon is disposed
-        expect(mockDecoration.resetGutterIcon).toHaveBeenCalled();
+        expect(mockGutterIcon.resetGutterIcon).toHaveBeenCalled();
         // updateGutterIcon is not called to recreate an icon decoration
-        expect(mockDecoration.updateGutterIcon).not.toHaveBeenCalled();
+        expect(mockGutterIcon.updateGutterIcon).not.toHaveBeenCalled();
       });
     });
 
@@ -251,13 +157,13 @@ describe('QuickChatDecoration', () => {
         (vscode.window.visibleTextEditors as unknown) = [mockEditor];
         (vscode.window.activeTextEditor as unknown) = commentInputEditor;
 
-        mockDecoration.toggleGutterIcon(mockThread);
+        mockGutterIcon.toggleGutterIcon(mockThread);
 
         // icon is disposed
-        expect(mockDecoration.resetGutterIcon).toHaveBeenCalled();
+        expect(mockGutterIcon.resetGutterIcon).toHaveBeenCalled();
 
         // updateGutterIcon is called with active editor NOT comment input editor
-        expect(mockDecoration.updateGutterIcon).toHaveBeenCalledWith(
+        expect(mockGutterIcon.updateGutterIcon).toHaveBeenCalledWith(
           mockEditor,
           mockThread.range.end,
         );
@@ -270,11 +176,11 @@ describe('QuickChatDecoration', () => {
           uri: mockFileUri,
           collapsibleState: CommentThreadCollapsibleState.Expanded,
         });
-        mockDecoration.toggleGutterIcon(mockThread);
+        mockGutterIcon.toggleGutterIcon(mockThread);
         // icon is disposed
-        expect(mockDecoration.resetGutterIcon).toHaveBeenCalled();
+        expect(mockGutterIcon.resetGutterIcon).toHaveBeenCalled();
         // updateGutterIcon is called to create an icon decoration
-        expect(mockDecoration.updateGutterIcon).toHaveBeenCalledWith(
+        expect(mockGutterIcon.updateGutterIcon).toHaveBeenCalledWith(
           mockEditor,
           mockThread.range.end,
         );

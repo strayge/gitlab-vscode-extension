@@ -36,11 +36,12 @@ import {
   COMMAND_SHOW_AND_SEND_QUICK_CHAT_WITH_CONTEXT,
 } from './constants';
 import { FixWithDuoQuickChatActionProvider } from './code_actions/fix_with_duo_quick_chat_action_provider';
-import { QuickChatDecoration } from './decoration';
+import { QuickChatHint } from './quick_chat_hint';
 import { QuickChatResponseProcessor } from './response_processor';
 import { QuickChatCommentThreadService } from './comment_thread_service';
 import { DocumentStateMachine } from './document_state';
 import { QuickChatStateMachine } from './quick_chat_state';
+import { QuickChatGutterIcon } from './quick_chat_gutter_icon';
 
 interface QuickChatMessageSentOptions {
   message: string;
@@ -70,7 +71,9 @@ export class QuickChat {
 
   #commentThreadService: QuickChatCommentThreadService;
 
-  #decoration: QuickChatDecoration;
+  #hint?: QuickChatHint;
+
+  #gutterIcon: QuickChatGutterIcon;
 
   #responseProcessor: QuickChatResponseProcessor;
 
@@ -80,22 +83,20 @@ export class QuickChat {
 
   #documentStateMachine = createActor(DocumentStateMachine);
 
-  // if Quick Chat is expanded in active document
-  #isActive = false;
-
   #threadId?: GitLabGID;
 
   constructor(
     manager: GitLabPlatformManagerForChat,
     aiContextManager: AIContextManager,
     commentThreadService: QuickChatCommentThreadService,
-    decoration: QuickChatDecoration,
+    gutterIcon: QuickChatGutterIcon,
     responseProcessor: QuickChatResponseProcessor,
   ) {
     this.#api = new GitLabChatApi(manager, [], aiContextManager);
 
     this.#commentThreadService = commentThreadService;
-    this.#decoration = decoration;
+    this.#gutterIcon = gutterIcon;
+    this.#hint = new QuickChatHint();
     this.#responseProcessor = responseProcessor;
 
     const handleSelectionChangeDebounced = debounce(
@@ -104,7 +105,7 @@ export class QuickChat {
           event.textEditor.document.uri,
           event.textEditor,
         );
-        this.#decoration.updateKeybindingHint(event.textEditor, this.#isActive);
+        this.#hint?.updateKeybindingHint(event);
       },
       100,
     );
@@ -114,7 +115,8 @@ export class QuickChat {
 
     this.#disposables.push(
       this.#commentThreadService,
-      this.#decoration,
+      this.#hint,
+      this.#gutterIcon,
 
       // Registers a completion item provider for quick actions (e.g. /tests)
       vscode.languages.registerCompletionItemProvider(
@@ -132,22 +134,20 @@ export class QuickChat {
       vscode.window.onDidChangeTextEditorSelection(handleSelectionChangeDebounced),
 
       vscode.workspace.onDidChangeConfiguration(() => {
-        this.#decoration.onConfigChange();
+        this.#hint?.onConfigChange();
       }),
 
       vscode.window.onDidChangeTextEditorVisibleRanges(async event => {
         const thread = this.#commentThreadService.getThread();
         if (thread && event.textEditor.document.uri === thread.uri) {
-          this.#decoration.toggleGutterIcon(thread);
+          this.#gutterIcon.toggleGutterIcon(thread);
           if (thread.collapsibleState === vscode.CommentThreadCollapsibleState.Expanded) {
             this.#stateMachine.send({ type: 'expandChat' });
           } else {
             this.#stateMachine.send({ type: 'collapseChat' });
           }
           // listening for changes in visible text ranges to sync open/close context state via mouse clicks
-          this.#isActive = await this.#commentThreadService.setOpenInDocContext(
-            event.textEditor.document.uri,
-          );
+          await this.#createOrDestroyHint(event.textEditor.document.uri);
         }
       }),
 
@@ -156,14 +156,14 @@ export class QuickChat {
           type: 'switchDocument',
           documentPath: event?.document.uri,
         });
-        this.#isActive = await this.#commentThreadService.setOpenInDocContext(event?.document.uri);
+        await this.#createOrDestroyHint(event?.document.uri);
       }),
 
       vscode.workspace.onDidChangeTextDocument(event => {
         const thread = this.#commentThreadService.getThread();
         if (event.document.uri !== thread?.uri) return;
         this.#commentThreadService.updateThreadRange(event.contentChanges[0]);
-        this.#decoration.toggleGutterIcon(thread);
+        this.#gutterIcon.toggleGutterIcon(thread);
       }),
       vscode.commands.registerCommand(COMMAND_OPEN_QUICK_CHAT, async () => {
         await this.show();
@@ -191,6 +191,16 @@ export class QuickChat {
     );
   }
 
+  async #createOrDestroyHint(editorUri: vscode.Uri | undefined) {
+    const isExpanded = await this.#commentThreadService.setOpenInDocContext(editorUri);
+    if (isExpanded) {
+      this.#hint?.dispose();
+      this.#hint = undefined;
+    } else {
+      this.#hint = this.#hint ?? new QuickChatHint();
+    }
+  }
+
   async show(context?: QuickChatOpenOptions) {
     this.#stateMachine.send({ type: 'triggerQuickChat' });
     this.#trackChatOpenTelemetry(context);
@@ -215,7 +225,7 @@ export class QuickChat {
 
     const thread = this.#commentThreadService.createCommentThread(document.uri, range, prompt);
     await this.#commentThreadService.setLoadingContext(false);
-    this.#decoration.updateGutterIcon(editor, range.end);
+    this.#gutterIcon.updateGutterIcon(editor, range.end);
 
     await this.send({ text: message, thread }, context);
   }
