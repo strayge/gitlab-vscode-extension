@@ -22,13 +22,15 @@ import {
 } from './constants';
 import * as utils from './utils';
 import { QuickChatCommentThreadService } from './comment_thread_service';
-import { QuickChatDecoration } from './decoration';
+import { QuickChatHint } from './quick_chat_hint';
 import { QuickChatResponseProcessor } from './response_processor';
 import { FixWithDuoQuickChatActionProvider } from './code_actions/fix_with_duo_quick_chat_action_provider';
+import { QuickChatGutterIcon } from './quick_chat_gutter_icon';
 
 jest.mock('../chat/gitlab_chat_api');
 jest.mock('./comment_thread_service');
-jest.mock('./decoration');
+jest.mock('./quick_chat_gutter_icon');
+jest.mock('./quick_chat_hint');
 jest.mock('./response_processor');
 
 const mockCommentController = createFakePartial<vscode.CommentController>({
@@ -77,10 +79,9 @@ describe('QuickChat', () => {
   let mockAiContextManager: AIContextManager;
   let mockUri: vscode.Uri;
   let mockCommentThreadService: QuickChatCommentThreadService;
-  let mockDecoration: QuickChatDecoration;
+  let mockHint: QuickChatHint;
+  let mockGutterIcon: QuickChatGutterIcon;
   let mockResponseProcessor: QuickChatResponseProcessor;
-
-  const shouldHideQuickChat = false;
 
   beforeEach(() => {
     mockUri = vscode.Uri.file('/path/to/file.ts');
@@ -114,7 +115,9 @@ describe('QuickChat', () => {
       extensionUri: vscode.Uri.file('/path/to/extension'),
     });
     mockCommentThreadService = new QuickChatCommentThreadService();
-    mockDecoration = new QuickChatDecoration(mockExtensionContext);
+    mockHint = new QuickChatHint();
+    jest.mocked(QuickChatHint).mockReturnValue(mockHint);
+    mockGutterIcon = new QuickChatGutterIcon(mockExtensionContext);
     const mockMardownProcessorPipeline = createFakePartial<utils.MarkdownProcessorPipeline>({});
     mockResponseProcessor = new QuickChatResponseProcessor(mockMardownProcessorPipeline);
 
@@ -123,7 +126,7 @@ describe('QuickChat', () => {
       mockManager,
       mockAiContextManager,
       mockCommentThreadService,
-      mockDecoration,
+      mockGutterIcon,
       mockResponseProcessor,
     );
   });
@@ -196,7 +199,7 @@ describe('QuickChat', () => {
       mockManager,
       mockAiContextManager,
       mockCommentThreadService,
-      mockDecoration,
+      mockGutterIcon,
       mockResponseProcessor,
     );
     quickChat.dispose();
@@ -635,10 +638,7 @@ describe('QuickChat', () => {
         mockChangeEvent.textEditor.document.uri,
         mockChangeEvent.textEditor,
       );
-      expect(mockDecoration.updateKeybindingHint).toHaveBeenCalledWith(
-        mockChangeEvent.textEditor,
-        shouldHideQuickChat,
-      );
+      expect(mockHint.updateKeybindingHint).toHaveBeenCalledWith(mockChangeEvent);
     });
   });
 
@@ -669,10 +669,7 @@ describe('QuickChat', () => {
       await triggerSelectionChange();
 
       jest.runAllTimers();
-      expect(mockDecoration.updateKeybindingHint).toHaveBeenCalledWith(
-        mockEditor,
-        shouldHideQuickChat,
-      );
+      expect(mockHint.updateKeybindingHint).toHaveBeenCalledWith({ textEditor: mockEditor });
     });
   });
 
@@ -680,7 +677,7 @@ describe('QuickChat', () => {
     it('shows gutter icon when chat is shown', async () => {
       const { mockRange, mockEditor } = await showChatWithEditor();
 
-      expect(mockDecoration.updateGutterIcon).toHaveBeenCalledWith(mockEditor, mockRange.end);
+      expect(mockGutterIcon.updateGutterIcon).toHaveBeenCalledWith(mockEditor, mockRange.end);
     });
 
     it('removes gutter icon when thread is collapsed', async () => {
@@ -698,7 +695,7 @@ describe('QuickChat', () => {
           ),
         );
 
-      expect(mockDecoration.toggleGutterIcon).toHaveBeenCalledWith(mockThread);
+      expect(mockGutterIcon.toggleGutterIcon).toHaveBeenCalledWith(mockThread);
     });
   });
 
