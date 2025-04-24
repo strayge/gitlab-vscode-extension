@@ -5,6 +5,7 @@ import { USER_COMMANDS } from '../../command_names';
 import { handleError } from '../../errors/handle_error';
 import { UserFriendlyError } from '../../errors/user_friendly_error';
 import { escapeHtml } from '../escape_html';
+import { setFakeWorkspaceConfiguration } from '../../test_utils/vscode_fakes';
 import { LSDuoChatWebviewController } from './duo_chat_controller';
 
 jest.mock('../../errors/handle_error');
@@ -158,6 +159,22 @@ describe('LSDuoChatWebviewController', () => {
       expect(mockWebviewView.webview.html).toContain(
         escapeHtml(`The webview didn't initialize in ${10000}ms`),
       );
+    });
+
+    describe('with custom webview timeout', () => {
+      beforeEach(() => {
+        setFakeWorkspaceConfiguration({
+          webviewTimeoutSeconds: 7,
+        });
+      });
+
+      it('rejects  after custom timeout', async () => {
+        await setupWebviewAndResolve({ setChatReady: false, advanceTimersBy: 7000 });
+        expect(handleError).toBeCalledWith(expect.any(UserFriendlyError));
+        expect(mockWebviewView.webview.html).toContain(
+          escapeHtml(`The webview didn't initialize in ${7000}ms`),
+        );
+      });
     });
   });
 });
