@@ -7,21 +7,34 @@ const mockDecorationType = createFakePartial<vscode.TextEditorDecorationType>({
   dispose: jest.fn(),
 });
 
+// Helper function to create a fake document from a multiline string
+function createFakeDocument(content: string, uri = 'file:///test/file.ts') {
+  const lines = content.split('\n');
+  return createFakePartial<vscode.TextDocument>({
+    lineAt: jest.fn().mockImplementation((lineNumber: number) => {
+      const line = lines[lineNumber] || '';
+      return {
+        text: line,
+        trimEnd: () => line.trimEnd(),
+      };
+    }),
+    uri: uri === 'file:///test/file.ts' ? vscode.Uri.file('test/file.ts') : vscode.Uri.parse(uri),
+  });
+}
+
 describe('QuickChatHint', () => {
   let mockDecoration: QuickChatHint;
   let mockEvent: vscode.TextEditorSelectionChangeEvent;
   let mockEditor: vscode.TextEditor;
-  let mockFileUri: vscode.Uri;
-  let mockKeybindingHintDecoration: jest.Mock;
+  let documentContent: string;
 
   beforeEach(() => {
-    mockFileUri = vscode.Uri.file('test/file.ts');
+    documentContent = '';
     mockEditor = createFakePartial<vscode.TextEditor>({
       selection: createFakePartial<vscode.Selection>({ active: new vscode.Position(0, 0) }),
-      document: createFakePartial<vscode.TextDocument>({
-        lineAt: jest.fn().mockReturnValue({ isEmptyOrWhitespace: true }),
-        uri: mockFileUri, // Default to a file URI
-      }),
+      get document() {
+        return createFakeDocument(documentContent);
+      },
       setDecorations: jest.fn(),
     });
     vscode.window.activeTextEditor = mockEditor;
@@ -29,13 +42,11 @@ describe('QuickChatHint', () => {
       .fn()
       .mockReturnValue({ keybindingHints: { enabled: true } });
 
-    mockKeybindingHintDecoration = jest.fn().mockReturnValue(mockDecorationType);
-    (vscode.window.createTextEditorDecorationType as jest.Mock).mockImplementation(
-      mockKeybindingHintDecoration,
-    );
+    jest.mocked(vscode.window.createTextEditorDecorationType).mockReturnValue(mockDecorationType);
     mockDecoration = new QuickChatHint();
     mockEvent = createFakePartial<vscode.TextEditorSelectionChangeEvent>({
       textEditor: mockEditor,
+      selections: [{ isEmpty: true }],
     });
   });
 
@@ -48,7 +59,7 @@ describe('QuickChatHint', () => {
       expect(vscode.window.createTextEditorDecorationType).toHaveBeenCalledWith({
         after: {
           contentText: constants.IS_OSX ? '⌥C Duo Quick Chat' : '(Alt+C) Duo Quick Chat',
-          margin: '0 0 0 2ch', // Add left margin
+          margin: '0 0 0 6ch',
           color: new vscode.ThemeColor('editorHint.foreground'),
           fontStyle: 'normal',
           textDecoration: 'none; filter: opacity(0.34);',
@@ -63,10 +74,10 @@ describe('QuickChatHint', () => {
       jest.mocked(constants).IS_OSX = isOSX;
       mockDecoration = new QuickChatHint();
 
-      expect(mockKeybindingHintDecoration).toHaveBeenCalledWith({
+      expect(vscode.window.createTextEditorDecorationType).toHaveBeenCalledWith({
         after: {
           contentText: expectedContentText,
-          margin: '0 0 0 2ch',
+          margin: '0 0 0 6ch',
           color: new vscode.ThemeColor('editorHint.foreground'),
           fontStyle: 'normal',
           textDecoration: 'none; filter: opacity(0.34);',
@@ -76,10 +87,6 @@ describe('QuickChatHint', () => {
   });
 
   describe('updateKeybindingHint', () => {
-    beforeEach(() => {
-      mockDecoration.resetKeybindingHint = jest.fn();
-    });
-
     it('does not show hint when disabled', () => {
       vscode.workspace.getConfiguration = jest
         .fn()
@@ -88,48 +95,117 @@ describe('QuickChatHint', () => {
       mockDecoration.onConfigChange();
       mockDecoration.updateKeybindingHint(mockEvent);
 
-      expect(mockDecoration.resetKeybindingHint).toHaveBeenCalled();
-
-      expect(mockEditor.setDecorations).not.toHaveBeenCalledWith(
-        mockDecorationType,
-        expect.arrayContaining([expect.any(vscode.Range)]),
-      );
+      expect(mockEditor.setDecorations).toHaveBeenCalledWith(mockDecorationType, []);
     });
 
-    it('does not show hint on non-empty lines', async () => {
-      mockEditor.document.lineAt = jest.fn().mockReturnValue({ isEmptyOrWhitespace: false });
+    it('does not show hint when there is no selection (isEmpty)', () => {
+      mockEvent = createFakePartial<vscode.TextEditorSelectionChangeEvent>({
+        textEditor: mockEditor,
+        selections: [{ isEmpty: true }],
+      });
+
       mockDecoration.updateKeybindingHint(mockEvent);
 
-      expect(mockDecoration.resetKeybindingHint).toHaveBeenCalled();
-      expect(mockEditor.setDecorations).not.toHaveBeenCalledWith(
-        mockDecorationType,
-        expect.arrayContaining([expect.any(vscode.Range)]),
-      );
+      expect(mockEditor.setDecorations).toHaveBeenCalledWith(mockDecorationType, []);
     });
 
-    it('does not show hint for non-file documents', async () => {
+    it('does not show hint for non-file documents', () => {
       mockEditor = createFakePartial<vscode.TextEditor>({
-        selection: createFakePartial<vscode.Selection>({ active: new vscode.Position(0, 0) }),
-        document: createFakePartial<vscode.TextDocument>({
-          lineAt: jest.fn().mockReturnValue({ isEmptyOrWhitespace: true }),
-          uri: vscode.Uri.parse('output:test'), // Create a non-file URI
-        }),
+        document: createFakeDocument('content', 'output:test'), // Non-file URI
         setDecorations: jest.fn(),
       });
+
+      mockEvent = createFakePartial<vscode.TextEditorSelectionChangeEvent>({
+        textEditor: mockEditor,
+        selections: [{ isEmpty: false }],
+      });
+
       mockDecoration.updateKeybindingHint(mockEvent);
 
-      expect(mockDecoration.resetKeybindingHint).toHaveBeenCalled();
-      expect(mockEditor.setDecorations).not.toHaveBeenCalledWith(
-        mockDecorationType,
-        expect.arrayContaining([expect.any(vscode.Range)]),
-      );
+      expect(mockEditor.setDecorations).toHaveBeenCalledWith(mockDecorationType, []);
+    });
+
+    it('shows hint when there is a text selection in a file document', () => {
+      // Create document with content
+      documentContent = ['line 0', 'some text content', 'line 2', 'line 3'].join('\n');
+
+      // Create selection from line 1 to line 3
+      const textSelection = createFakePartial<vscode.Selection>({
+        isEmpty: false,
+        start: new vscode.Position(1, 0),
+        end: new vscode.Position(3, 10),
+      });
+
+      mockEvent = createFakePartial<vscode.TextEditorSelectionChangeEvent>({
+        textEditor: mockEditor,
+        selections: [textSelection],
+      });
+
+      mockDecoration.updateKeybindingHint(mockEvent);
+
+      // Expect decoration to be applied at the end of line 1 + offset
+      const expectedPosition = new vscode.Position(1, 'some text content'.length);
+      const expectedRange = new vscode.Range(expectedPosition, expectedPosition);
+
+      expect(mockEditor.setDecorations).toHaveBeenCalledWith(mockDecorationType, [
+        { range: expectedRange },
+      ]);
+    });
+
+    it('handles empty lines in selection and places hint on first non-empty line', () => {
+      // Create document with empty lines and content
+      documentContent = ['line 0', '', '', 'content on line 3', 'line 4', 'line 5'].join('\n');
+
+      // Create selection from line 1 to line 5
+      const textSelection = createFakePartial<vscode.Selection>({
+        isEmpty: false,
+        start: new vscode.Position(1, 0),
+        end: new vscode.Position(5, 5),
+      });
+
+      mockEvent = createFakePartial<vscode.TextEditorSelectionChangeEvent>({
+        textEditor: mockEditor,
+        selections: [textSelection],
+      });
+
+      mockDecoration.updateKeybindingHint(mockEvent);
+
+      // Expect decoration to be applied at the end of line 3 + offset
+      const expectedPosition = new vscode.Position(3, 'content on line 3'.length);
+      const expectedRange = new vscode.Range(expectedPosition, expectedPosition);
+
+      expect(mockEditor.setDecorations).toHaveBeenCalledWith(mockDecorationType, [
+        { range: expectedRange },
+      ]);
+    });
+
+    it('does not show hint when selection contains only empty lines', () => {
+      // Create document with only empty lines
+      documentContent = ['line 0', '', '', '', 'line 4'].join('\n');
+
+      // Create selection of only empty lines
+      const textSelection = createFakePartial<vscode.Selection>({
+        isEmpty: false,
+        start: new vscode.Position(1, 0),
+        end: new vscode.Position(3, 1),
+      });
+
+      mockEvent = createFakePartial<vscode.TextEditorSelectionChangeEvent>({
+        textEditor: mockEditor,
+        selections: [textSelection],
+      });
+
+      mockDecoration.updateKeybindingHint(mockEvent);
+
+      // Expect no decoration to be applied
+      expect(mockEditor.setDecorations).toHaveBeenCalledWith(mockDecorationType, []);
     });
   });
 
-  describe('reset decorations', () => {
+  describe('dispose', () => {
     it('resetKeybindingHint', () => {
-      mockDecoration.resetKeybindingHint(mockEditor);
-      expect(mockEditor.setDecorations).toHaveBeenCalledWith(mockDecorationType, []);
+      mockDecoration.dispose();
+      expect(mockDecorationType.dispose).toHaveBeenCalled();
     });
   });
 });
