@@ -21,5 +21,5 @@ if [ "${IS_PRERELEASE}" == "true" ] || [ "$1" = "--prerelease" ]; then
 else
   echo "IS_PRERELEASE=false" && echo "Publishing main release"
   npx vsce publish --packagePath dist-desktop/*.vsix -p $AZURE_ACCESS_TOKEN
-  npm run publish-ovsx -- dist-desktop/*.vsix -p $OPENVSX_ACCESS_TOKEN
+  npm run publish-ovsx -- dist-desktop/*.vsix -p $OPENVSX_ACCESS_TOKEN || echo "OpenVSX publish failed, continuing with release"
 fi
