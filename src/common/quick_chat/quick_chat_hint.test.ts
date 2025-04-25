@@ -23,8 +23,8 @@ function createFakeDocument(content: string, uri = 'file:///test/file.ts') {
 }
 
 describe('QuickChatHint', () => {
-  let mockDecoration: QuickChatHint;
-  let mockEvent: vscode.TextEditorSelectionChangeEvent;
+  let hint: QuickChatHint;
+  let mockSelectionChangeEvent: vscode.TextEditorSelectionChangeEvent;
   let mockEditor: vscode.TextEditor;
   let documentContent: string;
 
@@ -43,8 +43,8 @@ describe('QuickChatHint', () => {
       .mockReturnValue({ keybindingHints: { enabled: true } });
 
     jest.mocked(vscode.window.createTextEditorDecorationType).mockReturnValue(mockDecorationType);
-    mockDecoration = new QuickChatHint();
-    mockEvent = createFakePartial<vscode.TextEditorSelectionChangeEvent>({
+    hint = new QuickChatHint();
+    mockSelectionChangeEvent = createFakePartial<vscode.TextEditorSelectionChangeEvent>({
       textEditor: mockEditor,
       selections: [{ isEmpty: true }],
     });
@@ -55,7 +55,7 @@ describe('QuickChatHint', () => {
   });
 
   describe('constructor', () => {
-    it('creates keybinding hint decoration', () => {
+    it('creates hint decoration', () => {
       expect(vscode.window.createTextEditorDecorationType).toHaveBeenCalledWith({
         after: {
           contentText: constants.IS_OSX ? '⌥C Duo Quick Chat' : '(Alt+C) Duo Quick Chat',
@@ -72,7 +72,7 @@ describe('QuickChatHint', () => {
       ${true}  | ${'⌥C Duo Quick Chat'}      | ${'macOS'}
     `('should create correct hint for $description', ({ isOSX, expectedContentText }) => {
       jest.mocked(constants).IS_OSX = isOSX;
-      mockDecoration = new QuickChatHint();
+      hint = new QuickChatHint();
 
       expect(vscode.window.createTextEditorDecorationType).toHaveBeenCalledWith({
         after: {
@@ -86,25 +86,25 @@ describe('QuickChatHint', () => {
     });
   });
 
-  describe('updateKeybindingHint', () => {
+  describe('updateHint', () => {
     it('does not show hint when disabled', () => {
       vscode.workspace.getConfiguration = jest
         .fn()
         .mockReturnValueOnce({ keybindingHints: { enabled: false } });
 
-      mockDecoration.onConfigChange();
-      mockDecoration.updateKeybindingHint(mockEvent);
+      hint.onConfigChange();
+      hint.updateHint(mockSelectionChangeEvent);
 
       expect(mockEditor.setDecorations).toHaveBeenCalledWith(mockDecorationType, []);
     });
 
     it('does not show hint when there is no selection (isEmpty)', () => {
-      mockEvent = createFakePartial<vscode.TextEditorSelectionChangeEvent>({
+      mockSelectionChangeEvent = createFakePartial<vscode.TextEditorSelectionChangeEvent>({
         textEditor: mockEditor,
         selections: [{ isEmpty: true }],
       });
 
-      mockDecoration.updateKeybindingHint(mockEvent);
+      hint.updateHint(mockSelectionChangeEvent);
 
       expect(mockEditor.setDecorations).toHaveBeenCalledWith(mockDecorationType, []);
     });
@@ -115,12 +115,12 @@ describe('QuickChatHint', () => {
         setDecorations: jest.fn(),
       });
 
-      mockEvent = createFakePartial<vscode.TextEditorSelectionChangeEvent>({
+      mockSelectionChangeEvent = createFakePartial<vscode.TextEditorSelectionChangeEvent>({
         textEditor: mockEditor,
         selections: [{ isEmpty: false }],
       });
 
-      mockDecoration.updateKeybindingHint(mockEvent);
+      hint.updateHint(mockSelectionChangeEvent);
 
       expect(mockEditor.setDecorations).toHaveBeenCalledWith(mockDecorationType, []);
     });
@@ -136,12 +136,12 @@ describe('QuickChatHint', () => {
         end: new vscode.Position(3, 10),
       });
 
-      mockEvent = createFakePartial<vscode.TextEditorSelectionChangeEvent>({
+      mockSelectionChangeEvent = createFakePartial<vscode.TextEditorSelectionChangeEvent>({
         textEditor: mockEditor,
         selections: [textSelection],
       });
 
-      mockDecoration.updateKeybindingHint(mockEvent);
+      hint.updateHint(mockSelectionChangeEvent);
 
       // Expect decoration to be applied at the end of line 1 + offset
       const expectedPosition = new vscode.Position(1, 'some text content'.length);
@@ -163,12 +163,12 @@ describe('QuickChatHint', () => {
         end: new vscode.Position(5, 5),
       });
 
-      mockEvent = createFakePartial<vscode.TextEditorSelectionChangeEvent>({
+      mockSelectionChangeEvent = createFakePartial<vscode.TextEditorSelectionChangeEvent>({
         textEditor: mockEditor,
         selections: [textSelection],
       });
 
-      mockDecoration.updateKeybindingHint(mockEvent);
+      hint.updateHint(mockSelectionChangeEvent);
 
       // Expect decoration to be applied at the end of line 3 + offset
       const expectedPosition = new vscode.Position(3, 'content on line 3'.length);
@@ -190,12 +190,12 @@ describe('QuickChatHint', () => {
         end: new vscode.Position(3, 1),
       });
 
-      mockEvent = createFakePartial<vscode.TextEditorSelectionChangeEvent>({
+      mockSelectionChangeEvent = createFakePartial<vscode.TextEditorSelectionChangeEvent>({
         textEditor: mockEditor,
         selections: [textSelection],
       });
 
-      mockDecoration.updateKeybindingHint(mockEvent);
+      hint.updateHint(mockSelectionChangeEvent);
 
       // Expect no decoration to be applied
       expect(mockEditor.setDecorations).toHaveBeenCalledWith(mockDecorationType, []);
@@ -203,8 +203,8 @@ describe('QuickChatHint', () => {
   });
 
   describe('dispose', () => {
-    it('resetKeybindingHint', () => {
-      mockDecoration.dispose();
+    it('disposes hint decoration', () => {
+      hint.dispose();
       expect(mockDecorationType.dispose).toHaveBeenCalled();
     });
   });

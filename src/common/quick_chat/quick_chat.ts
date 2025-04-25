@@ -105,7 +105,7 @@ export class QuickChat {
           event.textEditor.document.uri,
           event.textEditor,
         );
-        this.#hint?.updateKeybindingHint(event);
+        this.#hint?.updateHint(event);
       },
       100,
     );

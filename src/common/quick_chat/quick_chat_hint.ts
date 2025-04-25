@@ -5,20 +5,20 @@ import { CONFIG_NAMESPACE, IS_OSX } from '../constants';
 export class QuickChatHint {
   #hintDecoration: vscode.TextEditorDecorationType;
 
-  #isKeybindingHintEnabled: boolean;
+  #isHintEnabled: boolean;
 
   constructor() {
-    this.#hintDecoration = this.#createTooltipDecoration();
-    this.#isKeybindingHintEnabled =
+    this.#hintDecoration = this.#createHintDecoration();
+    this.#isHintEnabled =
       vscode.workspace.getConfiguration(CONFIG_NAMESPACE)?.keybindingHints?.enabled || false;
   }
 
-  updateKeybindingHint(event: vscode.TextEditorSelectionChangeEvent) {
+  updateHint(event: vscode.TextEditorSelectionChangeEvent) {
     const editor = event.textEditor;
     const selection = event.selections[0];
 
     if (
-      !this.#isKeybindingHintEnabled || // if user disabled the hint in settings
+      !this.#isHintEnabled || // if user disabled the hint in settings
       selection.isEmpty || // if there is no selected text
       editor.document.uri.scheme !== 'file' // if we are not in a file
     ) {
@@ -26,7 +26,7 @@ export class QuickChatHint {
       return;
     }
 
-    const position = this.#calculateTooltipPosition(editor, selection);
+    const position = this.#calculateHintPosition(editor, selection);
     if (!position) {
       editor.setDecorations(this.#hintDecoration, []);
       return;
@@ -39,7 +39,7 @@ export class QuickChatHint {
     ]);
   }
 
-  #calculateTooltipPosition(
+  #calculateHintPosition(
     editor: vscode.TextEditor,
     selection: vscode.Selection,
   ): vscode.Position | undefined {
@@ -64,7 +64,7 @@ export class QuickChatHint {
     return new vscode.Position(firstNonEmptyLine, getLineEndChar(firstNonEmptyLine));
   }
 
-  #createTooltipDecoration = (): vscode.TextEditorDecorationType =>
+  #createHintDecoration = (): vscode.TextEditorDecorationType =>
     vscode.window.createTextEditorDecorationType({
       after: {
         contentText: IS_OSX ? '⌥C Duo Quick Chat' : '(Alt+C) Duo Quick Chat',
@@ -76,7 +76,7 @@ export class QuickChatHint {
     });
 
   onConfigChange() {
-    this.#isKeybindingHintEnabled =
+    this.#isHintEnabled =
       vscode.workspace.getConfiguration(CONFIG_NAMESPACE)?.keybindingHints?.enabled;
   }
 
