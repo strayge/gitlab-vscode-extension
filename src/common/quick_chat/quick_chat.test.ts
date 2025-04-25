@@ -638,7 +638,7 @@ describe('QuickChat', () => {
         mockChangeEvent.textEditor.document.uri,
         mockChangeEvent.textEditor,
       );
-      expect(mockHint.updateKeybindingHint).toHaveBeenCalledWith(mockChangeEvent);
+      expect(mockHint.updateHint).toHaveBeenCalledWith(mockChangeEvent);
     });
   });
 
@@ -669,7 +669,7 @@ describe('QuickChat', () => {
       await triggerSelectionChange();
 
       jest.runAllTimers();
-      expect(mockHint.updateKeybindingHint).toHaveBeenCalledWith({ textEditor: mockEditor });
+      expect(mockHint.updateHint).toHaveBeenCalledWith({ textEditor: mockEditor });
     });
   });
 

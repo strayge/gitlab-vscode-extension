@@ -8,11 +8,10 @@ const mockDecorationType = createFakePartial<vscode.TextEditorDecorationType>({
 });
 
 describe('QuickChatGutterIcon', () => {
-  let mockGutterIcon: QuickChatGutterIcon;
+  let gutterIcon: QuickChatGutterIcon;
   let mockExtensionContext: vscode.ExtensionContext;
   let mockEditor: vscode.TextEditor;
   let mockFileUri: vscode.Uri;
-  let mockKeybindingHintDecoration: jest.Mock;
 
   beforeEach(() => {
     mockExtensionContext = createFakePartial<vscode.ExtensionContext>({
@@ -33,11 +32,8 @@ describe('QuickChatGutterIcon', () => {
       .fn()
       .mockReturnValue({ keybindingHints: { enabled: true } });
 
-    mockKeybindingHintDecoration = jest.fn().mockReturnValue(mockDecorationType);
-    (vscode.window.createTextEditorDecorationType as jest.Mock).mockImplementation(
-      mockKeybindingHintDecoration,
-    );
-    mockGutterIcon = new QuickChatGutterIcon(mockExtensionContext);
+    jest.mocked(vscode.window.createTextEditorDecorationType).mockReturnValue(mockDecorationType);
+    gutterIcon = new QuickChatGutterIcon(mockExtensionContext);
   });
 
   afterEach(() => {
@@ -57,27 +53,25 @@ describe('QuickChatGutterIcon', () => {
 
   describe('reset decorations', () => {
     it('resetGutterIcon', () => {
-      mockGutterIcon.resetGutterIcon(mockEditor);
+      gutterIcon.resetGutterIcon(mockEditor);
       expect(mockEditor.setDecorations).toHaveBeenCalledWith(mockDecorationType, []);
     });
   });
 
   describe('updateGutterIcon', () => {
-    let mockGutterIconDecoration: vscode.TextEditorDecorationType;
-
     beforeEach(() => {
-      mockGutterIconDecoration = createFakePartial<vscode.TextEditorDecorationType>({
+      const mockGutterIconDecoration = createFakePartial<vscode.TextEditorDecorationType>({
         dispose: jest.fn(),
       });
-      (vscode.window.createTextEditorDecorationType as jest.Mock).mockReturnValue(
-        mockGutterIconDecoration,
-      );
+      jest
+        .mocked(vscode.window.createTextEditorDecorationType)
+        .mockReturnValue(mockGutterIconDecoration);
     });
 
     it('sets gutter icon decoration at the specified position', () => {
       const position = new vscode.Position(1, 1);
 
-      mockGutterIcon.updateGutterIcon(mockEditor, position);
+      gutterIcon.updateGutterIcon(mockEditor, position);
 
       expect(vscode.window.createTextEditorDecorationType).toHaveBeenCalledWith({
         gutterIconPath: vscode.Uri.joinPath(
@@ -89,17 +83,15 @@ describe('QuickChatGutterIcon', () => {
   });
 
   describe('toggleGutterIcon', () => {
-    let mockGutterIconDecoration: vscode.TextEditorDecorationType;
-
     beforeEach(() => {
-      mockGutterIconDecoration = createFakePartial<vscode.TextEditorDecorationType>({
+      const mockGutterIconDecoration = createFakePartial<vscode.TextEditorDecorationType>({
         dispose: jest.fn(),
       });
-      (vscode.window.createTextEditorDecorationType as jest.Mock).mockReturnValue(
-        mockGutterIconDecoration,
-      );
-      mockGutterIcon.resetGutterIcon = jest.fn();
-      mockGutterIcon.updateGutterIcon = jest.fn();
+      jest
+        .mocked(vscode.window.createTextEditorDecorationType)
+        .mockReturnValue(mockGutterIconDecoration);
+      gutterIcon.resetGutterIcon = jest.fn();
+      gutterIcon.updateGutterIcon = jest.fn();
     });
 
     describe('hides gutter icon', () => {
@@ -110,12 +102,12 @@ describe('QuickChatGutterIcon', () => {
           uri: mockFileUri,
           collapsibleState: CommentThreadCollapsibleState.Collapsed,
         });
-        mockGutterIcon.toggleGutterIcon(mockThread);
+        gutterIcon.toggleGutterIcon(mockThread);
 
         // icon is disposed
-        expect(mockGutterIcon.resetGutterIcon).toHaveBeenCalled();
+        expect(gutterIcon.resetGutterIcon).toHaveBeenCalled();
         // updateGutterIcon is not called to recreate an icon decoration
-        expect(mockGutterIcon.updateGutterIcon).not.toHaveBeenCalled();
+        expect(gutterIcon.updateGutterIcon).not.toHaveBeenCalled();
       });
 
       it('for different documents', () => {
@@ -125,12 +117,12 @@ describe('QuickChatGutterIcon', () => {
           uri: vscode.Uri.file('test/notActiveFile.ts'),
           collapsibleState: CommentThreadCollapsibleState.Expanded,
         });
-        mockGutterIcon.toggleGutterIcon(mockThread);
+        gutterIcon.toggleGutterIcon(mockThread);
 
         // icon is disposed
-        expect(mockGutterIcon.resetGutterIcon).toHaveBeenCalled();
+        expect(gutterIcon.resetGutterIcon).toHaveBeenCalled();
         // updateGutterIcon is not called to recreate an icon decoration
-        expect(mockGutterIcon.updateGutterIcon).not.toHaveBeenCalled();
+        expect(gutterIcon.updateGutterIcon).not.toHaveBeenCalled();
       });
     });
 
@@ -157,16 +149,13 @@ describe('QuickChatGutterIcon', () => {
         (vscode.window.visibleTextEditors as unknown) = [mockEditor];
         (vscode.window.activeTextEditor as unknown) = commentInputEditor;
 
-        mockGutterIcon.toggleGutterIcon(mockThread);
+        gutterIcon.toggleGutterIcon(mockThread);
 
         // icon is disposed
-        expect(mockGutterIcon.resetGutterIcon).toHaveBeenCalled();
+        expect(gutterIcon.resetGutterIcon).toHaveBeenCalled();
 
         // updateGutterIcon is called with active editor NOT comment input editor
-        expect(mockGutterIcon.updateGutterIcon).toHaveBeenCalledWith(
-          mockEditor,
-          mockThread.range.end,
-        );
+        expect(gutterIcon.updateGutterIcon).toHaveBeenCalledWith(mockEditor, mockThread.range.end);
       });
 
       it('when in active editor', () => {
@@ -176,14 +165,11 @@ describe('QuickChatGutterIcon', () => {
           uri: mockFileUri,
           collapsibleState: CommentThreadCollapsibleState.Expanded,
         });
-        mockGutterIcon.toggleGutterIcon(mockThread);
+        gutterIcon.toggleGutterIcon(mockThread);
         // icon is disposed
-        expect(mockGutterIcon.resetGutterIcon).toHaveBeenCalled();
+        expect(gutterIcon.resetGutterIcon).toHaveBeenCalled();
         // updateGutterIcon is called to create an icon decoration
-        expect(mockGutterIcon.updateGutterIcon).toHaveBeenCalledWith(
-          mockEditor,
-          mockThread.range.end,
-        );
+        expect(gutterIcon.updateGutterIcon).toHaveBeenCalledWith(mockEditor, mockThread.range.end);
       });
     });
   });
