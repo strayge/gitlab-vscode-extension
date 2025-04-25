@@ -56,6 +56,7 @@ describe('ExtensionConfigurationService', () => {
             useDocker: false,
             executor: undefined,
             graph: undefined,
+            toolApproval: false,
           },
         },
         pipelineGitRemoteName: undefined,
@@ -82,6 +83,7 @@ describe('ExtensionConfigurationService', () => {
               dockerSocket: '/var/run/docker.sock',
               useDocker: false,
               graph: 'foo_bar',
+              toolApproval: false,
             },
           },
           featureFlags: {
@@ -106,6 +108,7 @@ describe('ExtensionConfigurationService', () => {
             executor: undefined,
             useDocker: false,
             graph: 'foo_bar',
+            toolApproval: false,
           },
         },
         pipelineGitRemoteName: 'origin',
