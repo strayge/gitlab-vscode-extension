@@ -19,6 +19,8 @@ export const CONFIG_DW_USE_DOCKER = 'duo.workflow.useDocker';
 export const CONFIG_DW_DOCKER_SOCKET = 'duo.workflow.dockerSocket';
 export const CONFIG_DW_GRAPH_TYPE = 'duo.workflow.graph';
 export const CONFIG_DW_EXECUTOR = 'duo.workflow.executor';
+// TODO: This is for development purpose. Remove once the feature is mature enough.
+export const CONFIG_DW_TOOL_APPROVAL = 'duo.workflow.toolApproval';
 export const DUO_ENABLE_WITHOUT_GITLAB_PROJECT = 'gitlab.duo.enabledWithoutGitlabProject';
 export const GITLAB_BRANCH_PROTECTION = 'gitlab.branchProtection';
 export const DUO_CHAT_CONFIG_NAMESPACE = 'gitlab.duoChat';
@@ -28,6 +30,7 @@ export interface DuoWorkflowConfiguration {
   dockerSocket?: string;
   graph: string | undefined;
   executor?: DuoWorkflowExecutorType;
+  toolApproval: boolean;
 }
 
 export interface DuoConfiguration {
