@@ -7,6 +7,7 @@ import {
   MULTIPLE_AVAILABLE_ACCOUNTS,
 } from './accounts/workspace_account_manager';
 
+const CONTEXT_REMOTE_ENV = 'gitlab:isRemoteEnvironment';
 const CONTEXT_NO_ACCOUNT = 'gitlab:noAccount';
 const CONTEXT_OPEN_REPO_COUNT = 'gitlab:openRepositoryCount';
 const CONTEXT_VALID_STATE = 'gitlab:validState';
@@ -51,6 +52,7 @@ export class ExtensionState {
   }
 
   async #updateExtensionStatus(): Promise<void> {
+    await setContext(CONTEXT_REMOTE_ENV, Boolean(vscode.env.remoteName));
     await setContext(CONTEXT_NO_ACCOUNT, !this.#hasAnyAccounts());
     await setContext(CONTEXT_OPEN_REPO_COUNT, openRepositoryCount());
     await setContext(CONTEXT_SHOULD_SELECT_ACCOUNT, this.#shouldSelectAccount());
