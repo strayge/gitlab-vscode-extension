@@ -898,6 +898,14 @@
           "name": "",
           "when": "gitlab.featureFlags.agenticDuoChat && gitlab:chatAvailable && gitlab:chatAvailableForProject"
         }
+      ],
+      "gitlab-duo-workflow-panel": [
+        {
+          "type": "webview",
+          "id": "gl.webview.duo-workflow-panel",
+          "name": "",
+          "when": "gitlab.featureFlags.duoWorkflowPanel"
+        }
       ]
     },
     "viewsWelcome": [

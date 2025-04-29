@@ -45,19 +45,9 @@
           "icon": "assets/icons/gitlab-duo-chat-enabled.svg"
         },
         {
-          "id": "gitlab-duo-workflow",
+          "id": "gitlab-duo-workflow-panel",
           "title": "GitLab Duo Workflow",
           "icon": "assets/icons/tanuki-ai.svg"
-        }
-      ]
-    },
-    "views": {
-      "gitlab-duo-workflow": [
-        {
-          "type": "webview",
-          "id": "gl.webview.duoWorkflow",
-          "name": "",
-          "when": "gitlab.featureFlags.duoWorkflowPanel"
         }
       ]
     },

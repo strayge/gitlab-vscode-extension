@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import {
   DUO_CHAT_WEBVIEW_ID,
+  DUO_WORKFLOW_PANEL_WEBVIEW_ID,
   DUO_WORKFLOW_WEBVIEW_ID,
   SECURITY_VULNS_WEBVIEW_ID,
 } from '../constants';
@@ -298,6 +299,11 @@ describe('setupWebviews', () => {
         title: 'Duo Workflow',
         uris: ['https://example.com/duo-workflow'],
       },
+      {
+        id: DUO_WORKFLOW_PANEL_WEBVIEW_ID,
+        title: 'Duo Workflow',
+        uris: ['https://example.com/duo-workflow-panel'],
+      },
     ]);
 
     const disposable = await setupWebviews(
@@ -322,7 +328,7 @@ describe('setupWebviews', () => {
       },
     );
     expect(vscode.window.registerWebviewViewProvider).toHaveBeenCalledWith(
-      `gl.webview.${DUO_WORKFLOW_WEBVIEW_ID}`,
+      `gl.webview.${DUO_WORKFLOW_PANEL_WEBVIEW_ID}`,
       expect.anything(),
       {
         webviewOptions: { retainContextWhenHidden: true },
