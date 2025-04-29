@@ -3,6 +3,7 @@ import {
   AGENTIC_CHAT_WEBVIEW_ID,
   DUO_CHAT_WEBVIEW_ID,
   DUO_WORKFLOW_WEBVIEW_ID,
+  DUO_WORKFLOW_PANEL_WEBVIEW_ID,
   SECURITY_VULNS_WEBVIEW_ID,
   CONFIG_NAMESPACE,
 } from '../constants';
@@ -24,7 +25,7 @@ import { LSDuoChatWebviewController } from './duo_chat/duo_chat_controller';
 const CHAT_WEBVIEW_IDS = [DUO_CHAT_WEBVIEW_ID, AGENTIC_CHAT_WEBVIEW_ID];
 
 // webviews that show in the VS Code panels, sidebar or other custom views (like activity bar)
-const PANEL_WEBVIEW_IDS = [...CHAT_WEBVIEW_IDS, DUO_WORKFLOW_WEBVIEW_ID];
+const PANEL_WEBVIEW_IDS = [...CHAT_WEBVIEW_IDS, DUO_WORKFLOW_PANEL_WEBVIEW_ID];
 
 // webviews in the editor area (i.e. tabs)
 const EDITOR_WEBVIEW_IDS = [SECURITY_VULNS_WEBVIEW_ID, DUO_WORKFLOW_WEBVIEW_ID];
@@ -112,14 +113,12 @@ const setupPanelWebview = async (
   aiContextManager: AIContextManager,
 ): Promise<vscode.Disposable> => {
   const viewId = `gl.webview.${webviewInfo.id}`;
-  // Temporary mapping while Duo Workflow supports two set of commands for the same webview
-  const panelId = webviewInfo.id === DUO_WORKFLOW_WEBVIEW_ID ? `${viewId}-panel` : viewId;
-  const commandId = `${kebabToCamelCase(panelId)}.show`;
+  const commandId = `${kebabToCamelCase(viewId)}.show`;
 
   const middlewares = [createThemeHandlerMiddleware(themePublisher)];
 
   const controllerParams = {
-    viewId: panelId,
+    viewId,
     url: new URL(webviewInfo.uris[0]), // FIXME this is not the right way to pick the uri, this should be platform dependent
     title: webviewInfo.title,
     middlewares,
