@@ -19,7 +19,7 @@ This document is for new extension maintainers.
 
 Your responsibilities as a maintainer are a superset of those as a maintainer of the main `gitlab-org/gitlab` project. On top of MR reviews, you are also responsible for managing the community: triaging issues, responding to marketplace reviews and generally engaging with people on issues and MRs.
 
-On the [main project page](https://gitlab.com/gitlab-org/gitlab-vscode-extension), [set your project notification settings](https://docs.gitlab.com/ee/user/profile/notifications.html#change-level-of-project-notifications) to "Watch". That way, you'll get an email for each new issue and MR in the project.
+On the [main project page](https://gitlab.com/gitlab-org/gitlab-vscode-extension), [set your project notification settings](https://docs.gitlab.com/user/profile/notifications/#change-level-of-project-notifications) to "Watch". That way, you'll get an email for each new issue and MR in the project.
 
 ### Review MRs
 
@@ -32,7 +32,7 @@ Ensure the conventional commit prefixes are used correctly:
 - `chore:`, `ci:`, or `refactor:` for features or fixes that involve _only_ developer tooling
 - `refactor:` for fixes to _unreleased_ defects
 
-When merging an MR with breaking changes and [squash commits](https://docs.gitlab.com/ee/user/project/merge_requests/squash_and_merge.html) enabled, edit the commit message to include the `BREAKING CHANGE:` trailer. This will ensure the breaking change can be identified during the release process.
+When merging an MR with breaking changes and [squash commits](https://docs.gitlab.com/user/project/merge_requests/squash_and_merge/) enabled, edit the commit message to include the `BREAKING CHANGE:` trailer. This will ensure the breaking change can be identified during the release process.
 
 ### Triage issues
 
@@ -42,7 +42,7 @@ Triaging the issue means trying to reproduce the bug or understanding the featur
 /label ~"devops::create" ~"group::code review" ~"VS Code" ~"Category:Editor Extension" ~"section::dev"
 ```
 
-and the appropriate [type label](https://docs.gitlab.com/ee/development/contributing/issue_workflow.html#type-labels).
+and the appropriate [type label](https://docs.gitlab.com/development/contributing/issue_workflow/#type-labels).
 
 If the issue isn't clear or the bug can't be reproduced, ask for more details and only add the "needs investigation" label.
 

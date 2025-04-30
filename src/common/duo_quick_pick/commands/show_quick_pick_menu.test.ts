@@ -156,7 +156,7 @@ describe('show duo quick pick menu command', () => {
   });
 
   it('should handle selection of the Documentation item', async () => {
-    const documentationUrl = 'https://docs.gitlab.com/ee/user/gitlab_duo/';
+    const documentationUrl = 'https://docs.gitlab.com/user/gitlab_duo/';
     await selectItemByLabel('Documentation');
 
     expect(vscode.env.openExternal).toHaveBeenCalledWith(vscode.Uri.parse(documentationUrl));

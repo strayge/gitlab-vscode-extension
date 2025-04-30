@@ -6,7 +6,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 # Use workspaces to develop the GitLab VS Code extension
 
-GitLab team members can use [Workspaces](https://docs.gitlab.com/ee/user/workspace/) to develop
+GitLab team members can use [Workspaces](https://docs.gitlab.com/user/workspace/) to develop
 the GitLab extension for VS Code.
 
 To create a new workspace:

@@ -8,7 +8,7 @@ import {
 /**
  * Please note that Duo Workflow feature is controlled by a feature flag and
  * currently only available for internal GitLab team members for testing.
- * See https://docs.gitlab.com/ee/user/duo_workflow/ for more information.
+ * See https://docs.gitlab.com/user/duo_workflow/ for more information.
  *
  *
  * Skipping this spec by default so that it won't run in CI for the time being
