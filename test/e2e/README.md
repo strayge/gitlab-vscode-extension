@@ -22,7 +22,7 @@ instance of VSCode and `gitlab.com`. These tests will launch the latest `stable`
 5. _ensure vsix file generated_
 6. `cd test/e2e`
 7. `npm install`
-8. Create a valid GitLab [PAT](https://docs.gitlab.com/ee/user/profile/personal_access_tokens.html#create-a-personal-access-token) with the `api` scope
+8. Create a valid GitLab [PAT](https://docs.gitlab.com/user/profile/personal_access_tokens/#create-a-personal-access-token) with the `api` scope
 9. `TEST_GITLAB_TOKEN=<PAT from previous step> npm run test:e2e` OR to run `E2E Tests` from the [Run view](https://code.visualstudio.com/Docs/editor/debugging#_run-view), add the PAT from the previous step to `TEST_GITLAB_TOKEN` in [launch.json](https://code.visualstudio.com/Docs/editor/debugging#_launch-configurations) before running.
 
 Note: the first time `test:e2e` is run, VSCode will be downloaded.
@@ -51,7 +51,7 @@ Running the test locally with a different personal access token may help confirm
 - `ai_action` (includes duo chat requests) rate limit is 160 across an 8 hour interval
 - `code_suggestions_api_endpoint` rate limit is 60 across a 1 minute interval
 
-See this [issue](https://gitlab.com/gitlab-org/gitlab/-/issues/494140) and [GitLab.com-specific rate limits](https://docs.gitlab.com/ee/user/gitlab_com/index.html#gitlabcom-specific-rate-limits) for more details. To workaround this issue this project has a dedicated test user.
+See this [issue](https://gitlab.com/gitlab-org/gitlab/-/issues/494140) and [GitLab.com-specific rate limits](https://docs.gitlab.com/user/gitlab_com/#rate-limits-on-gitlabcom) for more details. To workaround this issue this project has a dedicated test user.
 
 ### Debugging End-to-End tests
 

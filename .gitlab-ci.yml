@@ -35,7 +35,7 @@ default:
           - package-lock.json
           # the cache.key.files field only allows two files, so installing
           # dependencies for the vue3 webviews (the least often changed) will be a bit less efficient
-          # https://docs.gitlab.com/ee/ci/yaml/index.html#cachekeyfiles
+          # https://docs.gitlab.com/ci/yaml/#cachekeyfiles
           # - webviews/vue/package-lock.json
           - webviews/vue2/package-lock.json
       paths:

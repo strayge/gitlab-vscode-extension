@@ -11,7 +11,7 @@ import { Severity } from './items/security/severity_to_icon';
 
 const REFRESH_INTERVAL_MS = 300_000; // 5 minutes
 
-// details on the severity level can be found from https://docs.gitlab.com/ee/user/application_security/vulnerabilities/severities.html
+// details on the severity level can be found from https://docs.gitlab.com/user/application_security/vulnerabilities/severities/
 const SeverityLevelsMapping: Record<Severity, number> = {
   CRITICAL: 5,
   HIGH: 4,

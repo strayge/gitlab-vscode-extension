@@ -84,7 +84,7 @@ export class LanguageServerPolicy implements StatePolicy {
     const warningMessage = new vscode.MarkdownString(`
         GitLab Duo Code Suggestions requires GitLab version ${MINIMUM_CODE_SUGGESTIONS_VERSION} or later.
         GitLab instance located at: [${instanceUrl}](${instanceUrl}) is currently using ${version}.
-        [Click here](https://docs.gitlab.com/ee/update/) to learn about upgrading.
+        [Click here](https://docs.gitlab.com/update/) to learn about upgrading.
       `);
 
     log.warn(warningMessage.value);

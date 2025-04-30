@@ -3,7 +3,7 @@ import { GITLAB_COM_URL } from '../common/constants';
 import { DISMISSED_CODE_SUGGESTIONS_PROMO } from './constants';
 import { accountService } from './accounts/account_service';
 
-const DOCS_LINK = 'https://docs.gitlab.com/ee/user/project/repository/code_suggestions';
+const DOCS_LINK = 'https://docs.gitlab.com/user/project/repository/code_suggestions/';
 
 function isImmediatelyEligibleForPromo() {
   return accountService.getAllAccounts().some(account => account.instanceUrl === GITLAB_COM_URL);

@@ -43,7 +43,7 @@ upon merge, the maintainer can use its title as the final commit message, creati
 
 ## Is it okay that all my commits don't follow the conventions in a single MR?
 
-If your MR contains multiple commits but only one logical change, you can enable the [Squash commits when merge request is accepted](https://docs.gitlab.com/ee/user/project/merge_requests/squash_and_merge.html) option (enabled by default). Then GitLab uses the MR title.
+If your MR contains multiple commits but only one logical change, you can enable the [Squash commits when merge request is accepted](https://docs.gitlab.com/user/project/merge_requests/squash_and_merge/) option (enabled by default). Then GitLab uses the MR title.
 
 If your MR contains breaking changes, the commit message will need to be manually modified when using squash commits, to ensure the `BREAKING CHANGE:` trailer persists.
 

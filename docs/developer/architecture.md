@@ -10,7 +10,7 @@ This document gives you a high-level overview of the main components of the exte
 
 ## What does the extension do?
 
-The extension provides a "glue" layer between the [VS Code Extension API](https://code.visualstudio.com/api/references/vscode-api) and the GitLab instance API ([REST](https://docs.gitlab.com/ee/api/api_resources.html), [GraphQL](https://docs.gitlab.com/ee/api/graphql/)). The extension code aims to connect VS Code editor with GitLab functionality as efficiently as possible. The less code and abstractions, the better.
+The extension provides a "glue" layer between the [VS Code Extension API](https://code.visualstudio.com/api/references/vscode-api) and the GitLab instance API ([REST](https://docs.gitlab.com/api/api_resources/), [GraphQL](https://docs.gitlab.com/api/graphql/)). The extension code aims to connect VS Code editor with GitLab functionality as efficiently as possible. The less code and abstractions, the better.
 
 ## Environments
 
@@ -85,7 +85,7 @@ The main class interacting with the VS Code Git is [`GitExtensionWrapper`](../..
 
 ### GitLab integration
 
-We use [`gitlab_service.ts`](../../src/desktop/gitlab/gitlab_service.ts) for all calls to the GitLab API. We try to use predominantly [GraphQL](https://docs.gitlab.com/ee/api/graphql/), but some features are not available in GraphQL, and then we use `cross-fetch` to connect to the [REST](https://docs.gitlab.com/ee/api/api_resources.html) API.
+We use [`gitlab_service.ts`](../../src/desktop/gitlab/gitlab_service.ts) for all calls to the GitLab API. We try to use predominantly [GraphQL](https://docs.gitlab.com/api/graphql/), but some features are not available in GraphQL, and then we use `cross-fetch` to connect to the [REST](https://docs.gitlab.com/api/api_resources/) API.
 
 In most cases, the `GitLabService` is wrapped in `RefreshingGitLabService`, which checks that the OAuth token is valid before making an API call. If the token isn't valid, it refreshes the token.
 
@@ -183,7 +183,7 @@ share dependencies with each other or with the main extension project. `webviews
 Here are a couple of examples of the existing Vue webviews:
 
 - `webviews/vue3/issuable` - Issuable. This webview shows merge requests and issue details in the side-panel.
-- `webviews/vue2/gitlab_duo_chat` - GitLab Duo Chat. This webview integrates [the GitLab Duo Chat](https://docs.gitlab.com/ee/development/ai_features/duo_chat.html) into the extension.
+- `webviews/vue2/gitlab_duo_chat` - GitLab Duo Chat. This webview integrates [the GitLab Duo Chat](https://docs.gitlab.com/development/ai_features/duo_chat/) into the extension.
 
 #### Issuable Webview
 
@@ -255,7 +255,7 @@ To understand how the extension communicates with Webview, read the [Webview ext
 
 ### Accounts (`src/desktop/accounts/account_service.ts`) (desktop-only)
 
-We authenticate to GitLab API using [personal access tokens](https://docs.gitlab.com/ee/user/profile/personal_access_tokens.html) or [OAuth](https://docs.gitlab.com/ee/integration/oauth_provider.html). The main interface is the [`Account`](../../src/common/platform/gitlab_account.ts) and we store them using the [`AccountService`](../../src/desktop/accounts/account_service.ts).
+We authenticate to GitLab API using [personal access tokens](https://docs.gitlab.com/user/profile/personal_access_tokens/) or [OAuth](https://docs.gitlab.com/integration/oauth_provider/). The main interface is the [`Account`](../../src/common/platform/gitlab_account.ts) and we store them using the [`AccountService`](../../src/desktop/accounts/account_service.ts).
 
 OAuth accounts are more complex than Token accounts. We create them using the [`GitLabAuthenticationProvider`](../../src/desktop/accounts/oauth/gitlab_authentication_provider.ts). Then we refresh them when they expire using the [`TokenExchangeService`](../../src/desktop/gitlab/token_exchange_service.ts).
 

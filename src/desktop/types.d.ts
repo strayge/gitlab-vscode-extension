@@ -1,6 +1,6 @@
 /**
  * Slimmed-down version of the Issuable, returned for example by
- * https://docs.gitlab.com/ee/api/merge_requests.html#list-issues-that-close-on-merge
+ * https://docs.gitlab.com/api/merge_requests/#list-issues-that-close-on-merge
  */
 interface MinimalRestIssuable {
   id: number;

@@ -14,7 +14,7 @@ export const DOCUMENTATION = 'Documentation';
 export const GITLAB_FORUM = 'GitLab Forum';
 export const GITLAB_FORUM_DESCRIPTION = 'Help and feedback';
 
-export const DOCUMENTATION_URL = 'https://docs.gitlab.com/ee/user/gitlab_duo/';
+export const DOCUMENTATION_URL = 'https://docs.gitlab.com/user/gitlab_duo/';
 export const GITLAB_FORUM_URL = 'https://forum.gitlab.com/c/gitlab-duo/52';
 
 export const NO_ACTIVE_EDITOR_NOTIFICATION =

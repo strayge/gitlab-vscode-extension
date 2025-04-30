@@ -6,4 +6,4 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 # Custom queries
 
-This page has moved [into the GitLab documentation](https://docs.gitlab.com/ee/editor_extensions/visual_studio_code/custom_queries.html).
+This page has moved [into the GitLab documentation](https://docs.gitlab.com/editor_extensions/visual_studio_code/custom_queries/).
