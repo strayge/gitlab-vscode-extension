@@ -1,5 +1,4 @@
 import * as vscode from 'vscode';
-import { DuoWorkflowExecutorType } from '@gitlab-org/gitlab-lsp';
 import { CONFIG_NAMESPACE } from '../constants';
 import {
   DUO_CODE_SUGGESTIONS_CONFIG_NAMESPACE,
@@ -29,7 +28,8 @@ export interface DuoWorkflowConfiguration {
   useDocker: boolean;
   dockerSocket?: string;
   graph: string | undefined;
-  executor?: DuoWorkflowExecutorType;
+  // FIXME: use the  DuoWorkflowExecutorType here and also **validate it** when parsing the config
+  executor?: string;
   toolApproval: boolean;
 }
 
