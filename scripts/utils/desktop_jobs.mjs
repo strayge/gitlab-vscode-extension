@@ -51,12 +51,50 @@ export async function checkAndBuildExtension(args = []) {
   await buildExtension(args);
 }
 
+/**
+ * Copy a directory using native OS utils
+ * (not using NodeJS `fs` for performance reasons when copying large node_modules dirs)
+ */
+async function copyDirectory(sourcePath, destPath) {
+  if (process.platform === 'win32') {
+    // robocopy copies the contents of source into dest (does NOT create an additional subdirectory named after source)
+    // So ensure we handle that by making a more specific destPath
+    const sourceDir = path.basename(sourcePath);
+    const fullDestPath = path.join(destPath, sourceDir);
+
+    try {
+      const reduceOutputVerbosityFlags = ['/NFL', '/NDL', '/NJH', '/NJS', '/nc', '/ns', '/np'];
+      const copySubdirectoriesRecursivelyFlag = '/E';
+      await run('robocopy', [
+        sourcePath,
+        fullDestPath,
+        copySubdirectoriesRecursivelyFlag,
+        ...reduceOutputVerbosityFlags,
+      ]);
+    } catch (error) {
+      // robocopy exits with:
+      // 0 - no files copied (no change/no files)
+      // 1 - files copied successfully
+      // 2+ - some errors occurred
+      if (error.exitCode === 1 || error.code === 1) {
+        console.log(
+          'robocopy exited with code 1. This is not an error, everything copied correctly.',
+        );
+        return;
+      }
+      throw error;
+    }
+  } else {
+    await run('cp', ['-R', sourcePath, destPath]);
+  }
+}
+
 export async function copyNodeModules() {
-  await run('cp', ['-R', path.join(root, 'node_modules'), path.join(root, 'dist-desktop')]);
+  await copyDirectory(path.join(root, 'node_modules'), path.join(root, 'dist-desktop'));
 }
 
 export async function copyWalkthroughs() {
-  await run('cp', ['-R', path.join(root, 'walkthroughs'), path.join(root, 'dist-desktop')]);
+  await copyDirectory(path.join(root, 'walkthroughs'), path.join(root, 'dist-desktop'));
 }
 
 export function watchWebviews(signal) {
