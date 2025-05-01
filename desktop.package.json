@@ -367,7 +367,7 @@
         },
         {
           "command": "gl.duoWorkflow.runSearch",
-          "when": "gitlab.featureFlags.duo_workflow && gitlab.featureFlags.duoWorkflowSearch"
+          "when": "gitlab.featureFlags.duo_workflow && gitlab.featureFlags.duoWorkflowSearch && !gitlab.featureFlags.duoWorkflowPanel"
         },
         {
           "command": "gl.selectWorkspaceAccount",
