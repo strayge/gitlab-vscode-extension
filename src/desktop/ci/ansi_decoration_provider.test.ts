@@ -4,6 +4,21 @@ import * as vscode from 'vscode';
 import { AnsiDecorationProvider } from './ansi_decoration_provider';
 
 describe('AnsiDecorationProvider', () => {
+  it('removes timestamp information', async () => {
+    const rawTrace = await fs.readFile(
+      path.join(__dirname, '..', 'test_utils', 'raw_timestamped_trace.log'),
+      'utf-8',
+    );
+    const provider = new AnsiDecorationProvider();
+    const { filtered } = await provider.provideDecorationsForPrettifiedAnsi(rawTrace, false);
+
+    const expected = await fs.readFile(
+      path.join(__dirname, '..', 'test_utils', 'filtered_timestamped_trace.log'),
+      'utf-8',
+    );
+    expect(filtered).toEqual(expected);
+  });
+
   it('returns ranges', async () => {
     const rawTrace = await fs.readFile(
       path.join(__dirname, '..', 'test_utils', 'raw_trace.log'),
