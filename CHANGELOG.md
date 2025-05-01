@@ -1,3 +1,14 @@
+# **release**  [6.13.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.12.1...v6.13.0) (2025-05-01)
+
+### Bug Fixes
+
+* disable LS-hosted Chat webview in remote environments ([5c4ca9e](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/5c4ca9e583b02cd856cb0fe29513b9af28cc3050))
+
+
+### Features
+
+* Add duo workflow panel ([27342c9](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/27342c9a52665c616ec7d089d1b5fb2f57ccae63))
+
 ## **release**  [6.12.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.12.0...v6.12.1) (2025-04-28)
 
 # **release**  [6.11.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.10.0...v6.11.0) (2025-04-17)
