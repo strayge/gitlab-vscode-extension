@@ -1,3 +1,9 @@
+## **release**  [6.13.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.13.0...v6.13.1) (2025-05-07)
+
+### Bug Fixes
+
+* Strip per-line Timestamps in AnsiDecorationProvider ([e5ad5a2](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/e5ad5a22139a132e254fdab2a2e49b88faa0a9c6))
+
 # **release**  [6.13.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.12.1...v6.13.0) (2025-05-01)
 
 ### Bug Fixes
