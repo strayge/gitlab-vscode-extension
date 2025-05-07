@@ -6,6 +6,7 @@ import {
 import { COMMAND_SHOW_AND_SEND_QUICK_CHAT_WITH_CONTEXT } from '../constants';
 import { createFakePartial } from '../../test_utils/create_fake_partial';
 import { asMutable } from '../../test_utils/types';
+import { createMockTextDocument } from '../../__mocks__/mock_text_document';
 import { FixWithDuoQuickChatActionProvider } from './fix_with_duo_quick_chat_action_provider';
 
 jest.mock('../../feature_flags/local_feature_flag_service');
@@ -25,10 +26,7 @@ describe('FixWithDuoQuickChatActionProvider', () => {
       new vscode.Position(0, 0),
       new vscode.Position(1, 10),
     );
-    mockDocument = createFakePartial<vscode.TextDocument>({
-      uri: vscode.Uri.file('/test.ts'),
-      lineAt: jest.fn().mockReturnValue({ range: mockDiagnosticsRange }),
-    });
+    mockDocument = createMockTextDocument();
     mockDiagnostics = [
       createFakePartial<vscode.Diagnostic>({
         message: 'Test error message',
@@ -43,6 +41,8 @@ describe('FixWithDuoQuickChatActionProvider', () => {
       document: mockDocument,
       selection: mockEditorSelectionRange,
     });
+
+    vscode.languages.getDiagnostics = jest.fn().mockReturnValue(mockDiagnostics);
   });
 
   describe('provideCodeActions', () => {
@@ -80,36 +80,172 @@ describe('FixWithDuoQuickChatActionProvider', () => {
         expect(actions).toEqual([]);
       });
 
-      it('returns empty array if no diagnostics', async () => {
-        asMutable(mockContext).diagnostics = [];
+      it('returns both quickfix and source actions when no filter is provided', async () => {
         const actions = await provider.provideCodeActions(
           mockDocument,
           mockDiagnosticsRange,
           mockContext,
         );
-        expect(actions).toEqual([]);
+
+        expect(actions).toHaveLength(2);
+        expect(actions?.at(0)?.kind).toEqual(vscode.CodeActionKind.QuickFix);
+        expect(actions?.at(1)?.kind).toEqual(vscode.CodeActionKind.Source);
       });
 
-      it('returns a code action with diagnostics', async () => {
-        const actions = await provider.provideCodeActions(
-          mockDocument,
-          mockDiagnosticsRange,
-          mockContext,
-        );
+      describe('when requesting QuickFix code actions', () => {
+        beforeEach(() => {
+          asMutable(mockContext).only = createFakePartial<vscode.CodeActionKind>({
+            contains: (kind: vscode.CodeActionKind) => kind === vscode.CodeActionKind.QuickFix,
+            value: 'quickfix',
+          });
+        });
 
-        expect(vscode.CodeAction).toHaveBeenCalledWith(
-          'Fix with GitLab Duo',
-          vscode.CodeActionKind.QuickFix,
-        );
-        expect(actions).toHaveLength(1);
+        it('returns only Quick Fix action', async () => {
+          const actions = await provider.provideCodeActions(
+            mockDocument,
+            mockDiagnosticsRange,
+            mockContext,
+          );
 
-        const action = actions?.[0];
-        expect(action?.diagnostics).toEqual(mockDiagnostics);
+          expect(actions).toHaveLength(1);
+          expect(actions?.at(0)?.kind).toEqual(vscode.CodeActionKind.QuickFix);
+        });
 
-        expect(action?.command).toEqual({
-          command: COMMAND_SHOW_AND_SEND_QUICK_CHAT_WITH_CONTEXT,
-          title: 'Fix with GitLab Duo',
-          arguments: expect.any(Array),
+        it('code action contains diagnostics', async () => {
+          const actions = await provider.provideCodeActions(
+            mockDocument,
+            mockDiagnosticsRange,
+            mockContext,
+          );
+
+          const quickFixAction = actions?.at(0);
+          expect(quickFixAction?.diagnostics).toEqual(mockDiagnostics);
+        });
+
+        it('formats a single diagnostic correctly', async () => {
+          const diagnostic = createFakePartial<vscode.Diagnostic>({
+            message: 'Missing semicolon',
+            range: new vscode.Range(new vscode.Position(1, 0), new vscode.Position(1, 10)),
+          });
+          asMutable(mockContext).diagnostics = [diagnostic];
+
+          const actions = await provider.provideCodeActions(
+            mockDocument,
+            mockDiagnosticsRange,
+            mockContext,
+          );
+          const action = actions?.at(0);
+
+          const quickChatOptions = action?.command?.arguments?.at(0);
+          expect(quickChatOptions.message).toBe('/fix `Missing semicolon` on line 2');
+        });
+
+        it('formats multiple diagnostics correctly', async () => {
+          asMutable(mockContext).diagnostics = [
+            createFakePartial<vscode.Diagnostic>({
+              message: 'Missing semicolon',
+              range: new vscode.Range(new vscode.Position(1, 0), new vscode.Position(1, 10)),
+            }),
+            createFakePartial<vscode.Diagnostic>({
+              message: 'Unused variable',
+              range: new vscode.Range(new vscode.Position(2, 0), new vscode.Position(2, 10)),
+            }),
+          ];
+
+          const actions = await provider.provideCodeActions(
+            mockDocument,
+            mockDiagnosticsRange,
+            mockContext,
+          );
+          const action = actions?.at(0);
+
+          const quickChatOptions = action?.command?.arguments?.at(0);
+          expect(quickChatOptions.message).toContain('/fix multiple issues:');
+          expect(quickChatOptions.message).toContain('`Missing semicolon` on line 2');
+          expect(quickChatOptions.message).toContain('`Unused variable` on line 3');
+        });
+      });
+
+      describe('when requesting Source code actions', () => {
+        beforeEach(() => {
+          asMutable(mockContext).only = createFakePartial<vscode.CodeActionKind>({
+            contains: (kind: vscode.CodeActionKind) => kind === vscode.CodeActionKind.Source,
+            value: 'source',
+          });
+        });
+
+        describe('when the document has diagnostics', () => {
+          it('returns expected Source action', async () => {
+            const actions = await provider.provideCodeActions(
+              mockDocument,
+              mockDiagnosticsRange,
+              mockContext,
+            );
+
+            expect(actions).toHaveLength(1);
+
+            const sourceAction = actions?.at(0);
+            expect(sourceAction?.kind).toEqual(vscode.CodeActionKind.Source);
+            expect(sourceAction?.command).toEqual({
+              command: COMMAND_SHOW_AND_SEND_QUICK_CHAT_WITH_CONTEXT,
+              title: 'Fix with GitLab Duo',
+              arguments: expect.any(Array),
+            });
+
+            const quickChatOptions = sourceAction?.command?.arguments?.at(0);
+            expect(quickChatOptions.message).toBe('/fix');
+          });
+
+          it('creates a range covering the entire document', async () => {
+            const actions = await provider.provideCodeActions(
+              mockDocument,
+              mockDiagnosticsRange,
+              mockContext,
+            );
+
+            const sourceAction = actions?.at(0);
+            const quickChatOptions = sourceAction?.command?.arguments?.at(0);
+
+            expect(quickChatOptions.range.start.line).toBe(0);
+            expect(quickChatOptions.range.start.character).toBe(0);
+            expect(quickChatOptions.range.end.line).toBe(2);
+            expect(quickChatOptions.range.end.character).toBe(10);
+          });
+        });
+
+        describe('when the document has no diagnostics', () => {
+          beforeEach(() => {
+            asMutable(vscode.languages).getDiagnostics = jest.fn().mockReturnValue([]);
+          });
+
+          it('returns empty array', async () => {
+            const actions = await provider.provideCodeActions(
+              mockDocument,
+              mockDiagnosticsRange,
+              mockContext,
+            );
+
+            expect(actions).toHaveLength(0);
+          });
+        });
+      });
+
+      describe('when requesting an unknown code action', () => {
+        beforeEach(() => {
+          asMutable(mockContext).only = createFakePartial<vscode.CodeActionKind>({
+            contains: () => false,
+            value: 'unknown',
+          });
+        });
+
+        it('returns empty array', async () => {
+          const actions = await provider.provideCodeActions(
+            mockDocument,
+            mockDiagnosticsRange,
+            mockContext,
+          );
+
+          expect(actions).toEqual([]);
         });
       });
 
@@ -124,14 +260,14 @@ describe('FixWithDuoQuickChatActionProvider', () => {
           {
             name: 'when editor selection is empty and diagnostic range is not',
             diagnosticRange: { start: [1, 5], end: [2, 10] },
-            editorSelection: createFakePartial<vscode.Range>({ isEmpty: true }),
+            editorSelection: new vscode.Selection(0, 0, 0, 0),
             expected: { start: [1, 5], end: [2, 10] },
           },
           {
             name: 'when diagnostic range is zero-width and needs to be expanded to the full line',
             diagnosticRange: { start: [1, 0], end: [1, 0] }, // Zero-width range
-            editorSelection: createFakePartial<vscode.Range>({ isEmpty: true }),
-            expected: { start: [0, 0], end: [0, 10] }, // Full line set in mockDocument.lineAt
+            editorSelection: new vscode.Selection(0, 0, 0, 0),
+            expected: { start: [1, 0], end: [1, 11] },
           },
         ])('$name', ({ diagnosticRange, editorSelection, expected }) => {
           let diagnosticsRange: vscode.Range;
@@ -156,60 +292,14 @@ describe('FixWithDuoQuickChatActionProvider', () => {
               mockContext,
             );
 
-            const action = actions?.[0];
-            const quickChatOptions = action?.command?.arguments?.[0];
+            const action = actions?.at(0);
+            const quickChatOptions = action?.command?.arguments?.at(0);
 
             expect(quickChatOptions.range.start.line).toBe(expected.start[0]);
             expect(quickChatOptions.range.start.character).toBe(expected.start[1]);
             expect(quickChatOptions.range.end.line).toBe(expected.end[0]);
             expect(quickChatOptions.range.end.character).toBe(expected.end[1]);
           });
-        });
-      });
-
-      describe('getFixMessage', () => {
-        it('formats a single diagnostic correctly', async () => {
-          const diagnostic = createFakePartial<vscode.Diagnostic>({
-            message: 'Missing semicolon',
-            range: new vscode.Range(new vscode.Position(1, 0), new vscode.Position(1, 10)),
-          });
-          asMutable(mockContext).diagnostics = [diagnostic];
-
-          const actions = await provider.provideCodeActions(
-            mockDocument,
-            mockDiagnosticsRange,
-            mockContext,
-          );
-          const action = actions?.[0];
-
-          const quickChatOptions = action?.command?.arguments?.[0];
-          expect(quickChatOptions.message).toBe('/fix `Missing semicolon` on line 2');
-        });
-
-        it('formats multiple diagnostics correctly', async () => {
-          const diagnostics = [
-            createFakePartial<vscode.Diagnostic>({
-              message: 'Missing semicolon',
-              range: new vscode.Range(new vscode.Position(1, 0), new vscode.Position(1, 10)),
-            }),
-            createFakePartial<vscode.Diagnostic>({
-              message: 'Unused variable',
-              range: new vscode.Range(new vscode.Position(2, 0), new vscode.Position(2, 10)),
-            }),
-          ];
-          asMutable(mockContext).diagnostics = diagnostics;
-
-          const actions = await provider.provideCodeActions(
-            mockDocument,
-            mockDiagnosticsRange,
-            mockContext,
-          );
-          const action = actions?.[0];
-
-          const quickChatOptions = action?.command?.arguments?.[0];
-          expect(quickChatOptions.message).toContain('/fix multiple issues:');
-          expect(quickChatOptions.message).toContain('`Missing semicolon` on line 2');
-          expect(quickChatOptions.message).toContain('`Unused variable` on line 3');
         });
       });
     });

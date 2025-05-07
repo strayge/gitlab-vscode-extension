@@ -8,11 +8,15 @@ import {
   QUICK_CHAT_OPEN_TRIGGER,
 } from '../constants';
 import type { QuickChatOpenOptions } from '../quick_chat';
+import { log } from '../../log';
 
 const CODE_ACTION_LABEL = 'Fix with GitLab Duo';
 
 export class FixWithDuoQuickChatActionProvider implements vscode.CodeActionProvider {
-  static readonly providedCodeActionKinds = [vscode.CodeActionKind.QuickFix];
+  static readonly providedCodeActionKinds = [
+    vscode.CodeActionKind.QuickFix,
+    vscode.CodeActionKind.Source,
+  ];
 
   provideCodeActions(
     document: vscode.TextDocument,
@@ -27,94 +31,146 @@ export class FixWithDuoQuickChatActionProvider implements vscode.CodeActionProvi
     }
 
     const editor = vscode.window.activeTextEditor;
-    if (!editor || !context.diagnostics.length) {
+    if (!editor) {
       return [];
     }
 
-    const actions: vscode.CodeAction[] = [];
     const diagnostics = [...context.diagnostics];
 
-    if (diagnostics.length) {
-      const quickFixAction = getQuickFixAction(
-        diagnostics,
-        document,
-        diagnosticsRange,
-        editor.selection,
-      );
-      actions.push(quickFixAction);
-    } else {
-      // TODO: add non-diagnostics "Source" code action
-      // https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/issues/1863
+    const quickFixAction = this.#getQuickFixAction(
+      diagnostics,
+      document,
+      diagnosticsRange,
+      editor.selection,
+    );
+
+    const sourceAction = this.#getSourceAction(document);
+
+    if (!context.only) {
+      return [quickFixAction, sourceAction].filter(Boolean) as vscode.CodeAction[];
     }
 
-    return actions;
-  }
-}
+    if (context.only.contains(vscode.CodeActionKind.QuickFix)) {
+      return [quickFixAction];
+    }
 
-function getQuickFixAction(
-  diagnostics: vscode.Diagnostic[],
-  document: vscode.TextDocument,
-  diagnosticsRange: vscode.Range,
-  selectionRange: vscode.Selection,
-): vscode.CodeAction {
-  const quickChatOpenOptions: QuickChatOpenOptions = {
-    trigger: QUICK_CHAT_OPEN_TRIGGER.SHORTCUT,
-    document,
-    range: getCodeActionRange(diagnosticsRange, selectionRange, document),
-    message: getFixMessage(diagnostics),
-  };
+    if (context.only.contains(vscode.CodeActionKind.Source)) {
+      return sourceAction ? [sourceAction] : [];
+    }
 
-  const quickFixAction = new vscode.CodeAction(CODE_ACTION_LABEL, vscode.CodeActionKind.QuickFix);
-  quickFixAction.command = {
-    command: COMMAND_SHOW_AND_SEND_QUICK_CHAT_WITH_CONTEXT,
-    title: CODE_ACTION_LABEL,
-    arguments: [quickChatOpenOptions],
-  };
-  quickFixAction.diagnostics = [...diagnostics];
-
-  return quickFixAction;
-}
-
-/**
- * Gets the appropriate range for a code action, prioritizing user selection.
- * If the user has an active selection, use that range.
- * Otherwise, use the provided range (which encompasses the diagnostics).
- * Expands to full line if the range is a single point.
- */
-function getCodeActionRange(
-  diagnosticsRange: vscode.Range,
-  editorSelection: vscode.Selection,
-  document: vscode.TextDocument,
-): vscode.Range {
-  if (!editorSelection.isEmpty) {
-    return editorSelection;
+    log.warn(
+      `[FixWithDuoQuickChatActionProvider] Unknown CodeActionKind requested: "${context.only.value}"`,
+    );
+    return [];
   }
 
-  if (diagnosticsRange.start.isEqual(diagnosticsRange.end)) {
-    // Sometimes, diagnostics range is a single position/character where the error occurs, so start/end position will be equal.
-    // This results in a zero-width Range, so no code would be captured, and we must send code with the `/fix` command.
-    // So in this case we expand the range to include the full line of code, so that /fix has some content to work with.
-    const lineNumber = diagnosticsRange.start.line;
-    return document.lineAt(lineNumber).range;
+  #createCodeAction(
+    kind: vscode.CodeActionKind,
+    options: QuickChatOpenOptions,
+    diagnostics: vscode.Diagnostic[] = [],
+  ): vscode.CodeAction {
+    const action = new vscode.CodeAction(CODE_ACTION_LABEL, kind);
+    action.command = {
+      command: COMMAND_SHOW_AND_SEND_QUICK_CHAT_WITH_CONTEXT,
+      title: CODE_ACTION_LABEL,
+      arguments: [options],
+    };
+    action.diagnostics = [...diagnostics];
+
+    return action;
   }
 
-  return diagnosticsRange;
-}
+  #getQuickFixAction(
+    diagnostics: vscode.Diagnostic[],
+    document: vscode.TextDocument,
+    diagnosticsRange: vscode.Range,
+    selectionRange: vscode.Selection,
+  ): vscode.CodeAction {
+    const quickChatOpenOptions: QuickChatOpenOptions = {
+      trigger: QUICK_CHAT_OPEN_TRIGGER.SHORTCUT,
+      document,
+      range: this.#getCodeActionRange(diagnosticsRange, selectionRange, document),
+      message: this.#getFixMessage(diagnostics),
+    };
 
-/**
- * Formats a `/fix` message for Duo Chat which handles different numbers of diagnostic errors
- * This message format matches what the GitLab Jetbrains plugin sends from their equivalent code action
- */
-function getFixMessage(diagnostics: vscode.Diagnostic[]): string {
-  if (!diagnostics.length) {
-    return `/fix`;
+    return this.#createCodeAction(
+      vscode.CodeActionKind.QuickFix,
+      quickChatOpenOptions,
+      diagnostics,
+    );
   }
 
-  const formatDiagnostic = (diagnostic: vscode.Diagnostic) =>
-    `\`${diagnostic.message}\` on line ${diagnostic.range.start.line + 1}`;
-  if (diagnostics.length === 1) {
-    return `/fix ${formatDiagnostic(diagnostics[0])}`;
+  #getSourceAction(document: vscode.TextDocument): vscode.CodeAction | undefined {
+    // When VSCode calls the code action provider for "source" code actions, it does not pass in any array of diagnostics errors for the document.
+    // This is because in VSCode source actions can be unrelated to fixing issues (e.g. 'organise imports'). So for our own "/fix" source action,
+    // we need to explicitly get diagnostics for the document and early-exit if the document has no issues. This matches the Jetbrains implementation.
+    const allDocumentDiagnostics = vscode.languages.getDiagnostics(document.uri);
+    if (!allDocumentDiagnostics.length) {
+      return undefined;
+    }
+
+    // Since a "source" action targets the entire document, we provide the whole doc range rather than scoping to specific diagnostics
+    const diagnosticsRange = new vscode.Range(
+      0,
+      0,
+      document.lineCount - 1,
+      document.lineAt(document.lineCount - 1).text.length,
+    );
+
+    // A "source" action cannot be triggered if the editor has a selection, as it applies to the entire document
+    const emptyEditorSelection = new vscode.Selection(0, 0, 0, 0);
+
+    const quickChatOpenOptions: QuickChatOpenOptions = {
+      trigger: QUICK_CHAT_OPEN_TRIGGER.SHORTCUT,
+      document,
+      range: this.#getCodeActionRange(diagnosticsRange, emptyEditorSelection, document),
+      message: this.#getFixMessage([]),
+    };
+
+    return this.#createCodeAction(vscode.CodeActionKind.Source, quickChatOpenOptions);
   }
 
-  return `/fix multiple issues: \n\n${diagnostics.map(formatDiagnostic).join('\n')}`;
+  /**
+   * Gets the appropriate range for a code action, prioritizing user selection.
+   * If the user has an active selection, use that range.
+   * Otherwise, use the provided range (which encompasses the diagnostics).
+   * Expands to full line if the range is a single point.
+   */
+  #getCodeActionRange(
+    diagnosticsRange: vscode.Range,
+    editorSelection: vscode.Selection,
+    document: vscode.TextDocument,
+  ): vscode.Range {
+    if (!editorSelection.isEmpty) {
+      return editorSelection;
+    }
+
+    if (diagnosticsRange.start.isEqual(diagnosticsRange.end)) {
+      // Sometimes, diagnostics range is a single position/character where the error occurs, so start/end position will be equal.
+      // This results in a zero-width Range, so no code would be captured, and we must send code with the `/fix` command.
+      // So in this case we expand the range to include the full line of code, so that /fix has some content to work with.
+      const lineNumber = diagnosticsRange.start.line;
+      return document.lineAt(lineNumber).range;
+    }
+
+    return diagnosticsRange;
+  }
+
+  /**
+   * Formats a `/fix` message for Duo Chat which handles different numbers of diagnostic errors
+   * This message format matches what the GitLab Jetbrains plugin sends from their equivalent code action
+   */
+  #getFixMessage(diagnostics: vscode.Diagnostic[]): string {
+    if (!diagnostics.length) {
+      return `/fix`;
+    }
+
+    const formatDiagnostic = (diagnostic: vscode.Diagnostic) =>
+      `\`${diagnostic.message}\` on line ${diagnostic.range.start.line + 1}`;
+    if (diagnostics.length === 1) {
+      return `/fix ${formatDiagnostic(diagnostics[0])}`;
+    }
+
+    return `/fix multiple issues: \n\n${diagnostics.map(formatDiagnostic).join('\n')}`;
+  }
 }
