@@ -115,7 +115,21 @@ module.exports = {
   CommentThreadCollapsibleState: { Collapsed: 0, Expanded: 1 },
   CommentThreadState: { Unresolved: 0, Resolved: 1 },
   Position,
-  Selection: jest.fn(),
+  // eslint-disable-next-line max-params
+  Selection: function Selection(anchorLine, anchorCharacter, activeLine, activeCharacter) {
+    const anchor = new Position(anchorLine, anchorCharacter);
+    const active = new Position(activeLine, activeCharacter);
+
+    return {
+      anchor,
+      active,
+      start: anchor.isBefore(active) ? anchor : active,
+      end: anchor.isBefore(active) ? active : anchor,
+      get isEmpty() {
+        return this.start.isEqual(this.end);
+      },
+    };
+  },
   Range: function Range(...args) {
     let range;
     if (typeof args[0] === 'number') {
@@ -201,7 +215,9 @@ module.exports = {
   },
   CodeLens: jest.fn(),
   DocumentLink: jest.fn(),
-  CodeAction: jest.fn(),
+  CodeAction: function CodeAction(label, kind) {
+    return { label, kind };
+  },
   CodeActionKind: {
     QuickFix: 'quickfix',
     Refactor: 'refactor',
