@@ -88,8 +88,12 @@ describe('FixWithDuoQuickChatActionProvider', () => {
         );
 
         expect(actions).toHaveLength(2);
-        expect(actions?.at(0)?.kind).toEqual(vscode.CodeActionKind.QuickFix);
-        expect(actions?.at(1)?.kind).toEqual(vscode.CodeActionKind.Source);
+        expect(actions).toEqual(
+          expect.arrayContaining([
+            expect.objectContaining({ kind: vscode.CodeActionKind.QuickFix }),
+            expect.objectContaining({ kind: vscode.CodeActionKind.Source }),
+          ]),
+        );
       });
 
       describe('when requesting QuickFix code actions', () => {
@@ -107,8 +111,9 @@ describe('FixWithDuoQuickChatActionProvider', () => {
             mockContext,
           );
 
-          expect(actions).toHaveLength(1);
-          expect(actions?.at(0)?.kind).toEqual(vscode.CodeActionKind.QuickFix);
+          expect(actions).toEqual([
+            expect.objectContaining({ kind: vscode.CodeActionKind.QuickFix }),
+          ]);
         });
 
         it('code action contains diagnostics', async () => {
@@ -182,18 +187,20 @@ describe('FixWithDuoQuickChatActionProvider', () => {
               mockContext,
             );
 
-            expect(actions).toHaveLength(1);
-
-            const sourceAction = actions?.at(0);
-            expect(sourceAction?.kind).toEqual(vscode.CodeActionKind.Source);
-            expect(sourceAction?.command).toEqual({
-              command: COMMAND_SHOW_AND_SEND_QUICK_CHAT_WITH_CONTEXT,
-              title: 'Fix with GitLab Duo',
-              arguments: expect.any(Array),
-            });
-
-            const quickChatOptions = sourceAction?.command?.arguments?.at(0);
-            expect(quickChatOptions.message).toBe('/fix');
+            expect(actions).toEqual([
+              expect.objectContaining({
+                kind: vscode.CodeActionKind.Source,
+                command: expect.objectContaining({
+                  command: COMMAND_SHOW_AND_SEND_QUICK_CHAT_WITH_CONTEXT,
+                  title: 'Fix with GitLab Duo',
+                  arguments: expect.arrayContaining([
+                    expect.objectContaining({
+                      message: '/fix',
+                    }),
+                  ]),
+                }),
+              }),
+            ]);
           });
 
           it('creates a range covering the entire document', async () => {
