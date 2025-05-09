@@ -47,7 +47,7 @@ export class FixWithDuoQuickChatActionProvider implements vscode.CodeActionProvi
     const sourceAction = this.#getSourceAction(document);
 
     if (!context.only) {
-      return [quickFixAction, sourceAction].filter(Boolean) as vscode.CodeAction[];
+      return sourceAction ? [quickFixAction, sourceAction] : [quickFixAction];
     }
 
     if (context.only.contains(vscode.CodeActionKind.QuickFix)) {
