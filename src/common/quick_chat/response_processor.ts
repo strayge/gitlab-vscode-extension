@@ -29,11 +29,12 @@ export class QuickChatResponseProcessor {
     return this.#response;
   }
 
-  processUpdate(data: AiCompletionResponseMessageType) {
+  processUpdate(data: AiCompletionResponseMessageType, completeCallback?: () => void) {
     if (data.chunkId) {
       this.#processChunk(data.chunkId, data.content);
     } else {
       this.#processFull(data.content);
+      completeCallback?.();
     }
   }
 

@@ -19,31 +19,28 @@ export class QuickChatGutterIcon {
     });
 
   toggleGutterIcon(thread: vscode.CommentThread | null) {
-    this.resetGutterIcon();
     const threadUri = thread?.uri;
     const editor = vscode.window.activeTextEditor;
+    const isInLogOutput = editor?.document.languageId === 'Log';
 
     const isInCommentInput = editor?.document.uri.authority === COMMENT_CONTROLLER_ID;
     const isCollapsed = thread?.collapsibleState === vscode.CommentThreadCollapsibleState.Collapsed;
 
-    // If we're in comment input, find the editor for the thread's document
-    const targetEditor = isInCommentInput
-      ? vscode.window.visibleTextEditors.find(e => e.document.uri === threadUri)
-      : editor;
+    // If we're in comment input or output panel, find the editor for the thread's document
+    const targetEditor =
+      isInCommentInput || isInLogOutput
+        ? vscode.window.visibleTextEditors.find(e => e.document.uri === threadUri)
+        : editor;
+
+    this.resetGutterIcon(targetEditor);
 
     const shouldShowIcon = targetEditor && !isCollapsed && targetEditor.document.uri === threadUri;
 
     if (!shouldShowIcon || !thread) return;
 
-    this.updateGutterIcon(targetEditor, thread.range.end);
-  }
-
-  updateGutterIcon(editor: vscode.TextEditor, iconPosition: vscode.Position) {
-    this.resetGutterIcon(editor);
-
-    editor.setDecorations(this.#gutterIconDecoration, [
+    targetEditor.setDecorations(this.#gutterIconDecoration, [
       {
-        range: new vscode.Range(iconPosition, iconPosition),
+        range: new vscode.Range(thread.range.end, thread.range.end),
       },
     ]);
   }

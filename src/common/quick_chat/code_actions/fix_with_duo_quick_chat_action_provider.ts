@@ -7,7 +7,7 @@ import {
   COMMAND_SHOW_AND_SEND_QUICK_CHAT_WITH_CONTEXT,
   QUICK_CHAT_OPEN_TRIGGER,
 } from '../constants';
-import type { QuickChatOpenOptions } from '../quick_chat';
+import type { QuickChatOpenOptions } from '../quick_chat_state';
 import { log } from '../../log';
 
 const CODE_ACTION_LABEL = 'Fix with GitLab Duo';

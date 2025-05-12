@@ -58,40 +58,9 @@ describe('QuickChatGutterIcon', () => {
     });
   });
 
-  describe('updateGutterIcon', () => {
-    beforeEach(() => {
-      const mockGutterIconDecoration = createFakePartial<vscode.TextEditorDecorationType>({
-        dispose: jest.fn(),
-      });
-      jest
-        .mocked(vscode.window.createTextEditorDecorationType)
-        .mockReturnValue(mockGutterIconDecoration);
-    });
-
-    it('sets gutter icon decoration at the specified position', () => {
-      const position = new vscode.Position(1, 1);
-
-      gutterIcon.updateGutterIcon(mockEditor, position);
-
-      expect(vscode.window.createTextEditorDecorationType).toHaveBeenCalledWith({
-        gutterIconPath: vscode.Uri.joinPath(
-          vscode.Uri.file('/foo/bar'),
-          'assets/icons/gitlab-duo-quick-chat.svg',
-        ),
-      });
-    });
-  });
-
   describe('toggleGutterIcon', () => {
     beforeEach(() => {
-      const mockGutterIconDecoration = createFakePartial<vscode.TextEditorDecorationType>({
-        dispose: jest.fn(),
-      });
-      jest
-        .mocked(vscode.window.createTextEditorDecorationType)
-        .mockReturnValue(mockGutterIconDecoration);
       gutterIcon.resetGutterIcon = jest.fn();
-      gutterIcon.updateGutterIcon = jest.fn();
     });
 
     describe('hides gutter icon', () => {
@@ -106,8 +75,9 @@ describe('QuickChatGutterIcon', () => {
 
         // icon is disposed
         expect(gutterIcon.resetGutterIcon).toHaveBeenCalled();
-        // updateGutterIcon is not called to recreate an icon decoration
-        expect(gutterIcon.updateGutterIcon).not.toHaveBeenCalled();
+
+        // setDecorations is not called to create an icon decoration
+        expect(mockEditor.setDecorations).not.toHaveBeenCalled();
       });
 
       it('for different documents', () => {
@@ -121,8 +91,8 @@ describe('QuickChatGutterIcon', () => {
 
         // icon is disposed
         expect(gutterIcon.resetGutterIcon).toHaveBeenCalled();
-        // updateGutterIcon is not called to recreate an icon decoration
-        expect(gutterIcon.updateGutterIcon).not.toHaveBeenCalled();
+        // setDecorations is not called to create an icon decoration
+        expect(mockEditor.setDecorations).not.toHaveBeenCalled();
       });
     });
 
@@ -151,11 +121,13 @@ describe('QuickChatGutterIcon', () => {
 
         gutterIcon.toggleGutterIcon(mockThread);
 
-        // icon is disposed
-        expect(gutterIcon.resetGutterIcon).toHaveBeenCalled();
+        // icon is disposed in active editor NOT comment input editor
+        expect(gutterIcon.resetGutterIcon).toHaveBeenCalledWith(mockEditor);
 
-        // updateGutterIcon is called with active editor NOT comment input editor
-        expect(gutterIcon.updateGutterIcon).toHaveBeenCalledWith(mockEditor, mockThread.range.end);
+        // setDecorations is called with active editor NOT comment input editor
+        expect(mockEditor.setDecorations).toHaveBeenCalledWith(mockDecorationType, [
+          { range: new vscode.Range(mockThread.range.end, mockThread.range.end) },
+        ]);
       });
 
       it('when in active editor', () => {
@@ -168,8 +140,10 @@ describe('QuickChatGutterIcon', () => {
         gutterIcon.toggleGutterIcon(mockThread);
         // icon is disposed
         expect(gutterIcon.resetGutterIcon).toHaveBeenCalled();
-        // updateGutterIcon is called to create an icon decoration
-        expect(gutterIcon.updateGutterIcon).toHaveBeenCalledWith(mockEditor, mockThread.range.end);
+        // setDecorations is called to create an icon decoration
+        expect(mockEditor.setDecorations).toHaveBeenCalledWith(mockDecorationType, [
+          { range: new vscode.Range(mockThread.range.end, mockThread.range.end) },
+        ]);
       });
     });
   });

@@ -1,29 +1,20 @@
-import vscode from 'vscode';
+import vscode, { CommentThreadCollapsibleState } from 'vscode';
 import { v4 as uuidv4 } from 'uuid';
 import { debounce } from 'lodash';
-import { createActor } from 'xstate';
-import { log } from '../log';
 import { AiCompletionResponseMessageType } from '../api/graphql/ai_completion_response_channel';
-import { GitLabPlatformManagerForChat } from '../chat/get_platform_manager_for_chat';
-import {
-  AiActionResponseType,
-  ConversationType,
-  GitLabChatApi,
-  GitLabGID,
-} from '../chat/gitlab_chat_api';
+import { AiActionResponseType, ConversationType, GitLabChatApi } from '../chat/gitlab_chat_api';
 import {
   getActiveFileContext,
   getFileContext,
   GitLabChatFileContext,
 } from '../chat/gitlab_chat_file_context';
-import { AIContextManager } from '../chat/ai_context_manager';
 import { SPECIAL_MESSAGES } from '../chat/constants';
 import { doNotAwait } from '../utils/do_not_await';
 import {
   FeatureFlag,
   getLocalFeatureFlagService,
 } from '../feature_flags/local_feature_flag_service';
-import { openAndShowDocument, provideCompletionItems } from './utils';
+import { openAndShowDocument, provideCompletionItems, subscribeToStateChanges } from './utils';
 import {
   COMMAND_QUICK_CHAT_OPEN_TELEMETRY,
   COMMAND_QUICK_CHAT_MESSAGE_TELEMETRY,
@@ -39,32 +30,17 @@ import { FixWithDuoQuickChatActionProvider } from './code_actions/fix_with_duo_q
 import { QuickChatHint } from './quick_chat_hint';
 import { QuickChatResponseProcessor } from './response_processor';
 import { QuickChatCommentThreadService } from './comment_thread_service';
-import { DocumentStateMachine } from './document_state';
-import { QuickChatStateMachine } from './quick_chat_state';
+import {
+  createQuickChatMachine,
+  QuickChatOpenOptions,
+  QuickChatState,
+  SendMessageInput,
+} from './quick_chat_state';
 import { QuickChatGutterIcon } from './quick_chat_gutter_icon';
 
 interface QuickChatMessageSentOptions {
   message: string;
 }
-
-export interface QuickChatOpenOptionsBase {
-  trigger: QUICK_CHAT_OPEN_TRIGGER;
-  message?: string;
-}
-
-export interface QuickChatOpenOptionsWithSelection extends QuickChatOpenOptionsBase {
-  document: vscode.TextDocument;
-  range: vscode.Range | vscode.Selection;
-}
-
-export interface QuickChatOpenOptionsWithoutSelection extends QuickChatOpenOptionsBase {
-  document?: never;
-  range?: never;
-}
-
-export type QuickChatOpenOptions =
-  | QuickChatOpenOptionsWithSelection
-  | QuickChatOpenOptionsWithoutSelection;
 
 export class QuickChat {
   #api: GitLabChatApi;
@@ -79,20 +55,15 @@ export class QuickChat {
 
   #disposables: vscode.Disposable[] = [];
 
-  #stateMachine = createActor(QuickChatStateMachine);
-
-  #documentStateMachine = createActor(DocumentStateMachine);
-
-  #threadId?: GitLabGID;
+  #stateMachine: ReturnType<typeof createQuickChatMachine>;
 
   constructor(
-    manager: GitLabPlatformManagerForChat,
-    aiContextManager: AIContextManager,
+    api: GitLabChatApi,
     commentThreadService: QuickChatCommentThreadService,
     gutterIcon: QuickChatGutterIcon,
     responseProcessor: QuickChatResponseProcessor,
   ) {
-    this.#api = new GitLabChatApi(manager, [], aiContextManager);
+    this.#api = api;
 
     this.#commentThreadService = commentThreadService;
     this.#gutterIcon = gutterIcon;
@@ -110,8 +81,20 @@ export class QuickChat {
       100,
     );
 
+    this.#stateMachine = createQuickChatMachine(
+      this.#commentThreadService,
+      this.#gutterIcon,
+      this.#api,
+      this.handleSendMessage.bind(this),
+    );
+
     this.#stateMachine.start();
-    this.#documentStateMachine.start();
+
+    subscribeToStateChanges({
+      actorTitle: 'QuickChatStateMachine',
+      actor: this.#stateMachine,
+      callback: undefined,
+    });
 
     this.#disposables.push(
       this.#commentThreadService,
@@ -138,25 +121,33 @@ export class QuickChat {
       }),
 
       vscode.window.onDidChangeTextEditorVisibleRanges(async event => {
-        const thread = this.#commentThreadService.getThread();
+        const { thread } = this.#stateMachine.getSnapshot().context;
+
         if (thread && event.textEditor.document.uri === thread.uri) {
           this.#gutterIcon.toggleGutterIcon(thread);
-          if (thread.collapsibleState === vscode.CommentThreadCollapsibleState.Expanded) {
-            this.#stateMachine.send({ type: 'expandChat' });
-          } else {
-            this.#stateMachine.send({ type: 'collapseChat' });
-          }
-          // listening for changes in visible text ranges to sync open/close context state via mouse clicks
-          await this.#createOrDestroyHint(event.textEditor.document.uri);
         }
+        if (
+          !this.#isCollapseStateSync(
+            this.#stateMachine.getSnapshot().value.threadCollapsibleState,
+            thread?.collapsibleState,
+          )
+        )
+          this.#stateMachine.send({
+            type:
+              thread?.collapsibleState === CommentThreadCollapsibleState.Expanded
+                ? 'expandChat'
+                : 'collapseChat',
+            origin: 'non-command',
+          });
+        await this.#createOrDestroyHint();
       }),
 
       vscode.window.onDidChangeActiveTextEditor(async event => {
-        this.#documentStateMachine.send({
-          type: 'switchDocument',
+        this.#stateMachine.send({
+          type: 'setDocument',
           documentPath: event?.document.uri,
         });
-        await this.#createOrDestroyHint(event?.document.uri);
+        await this.#createOrDestroyHint();
       }),
 
       vscode.workspace.onDidChangeTextDocument(event => {
@@ -166,91 +157,66 @@ export class QuickChat {
         this.#gutterIcon.toggleGutterIcon(thread);
       }),
       vscode.commands.registerCommand(COMMAND_OPEN_QUICK_CHAT, async () => {
-        await this.show();
+        this.triggerNewChat();
       }),
       vscode.commands.registerCommand(COMMAND_SEND_QUICK_CHAT, (reply: vscode.CommentReply) =>
-        this.send(reply),
+        this.#stateMachine.send({ type: 'sendMessage', input: { reply } }),
       ),
       vscode.commands.registerCommand(
         COMMAND_SEND_QUICK_CHAT_DUPLICATE,
-        (reply: vscode.CommentReply) => this.send(reply),
+        (reply: vscode.CommentReply) =>
+          this.#stateMachine.send({ type: 'sendMessage', input: { reply } }),
       ),
       vscode.commands.registerCommand(COMMAND_OPEN_QUICK_CHAT_WITH_SHORTCUT, async () => {
-        await this.show({ trigger: QUICK_CHAT_OPEN_TRIGGER.SHORTCUT });
+        await this.triggerNewChat({ trigger: QUICK_CHAT_OPEN_TRIGGER.SHORTCUT });
       }),
       vscode.commands.registerCommand(
         COMMAND_SHOW_AND_SEND_QUICK_CHAT_WITH_CONTEXT,
         async (openOptions: QuickChatOpenOptions) => {
-          await this.show(openOptions);
+          await this.triggerNewChat(openOptions);
         },
       ),
       vscode.commands.registerCommand(COMMAND_CLOSE_QUICK_CHAT, async () => {
-        this.#stateMachine.send({ type: 'collapseChat' });
-        this.#commentThreadService.hideThread();
+        this.#stateMachine.send({ type: 'collapseChat', origin: 'command' });
       }),
     );
   }
 
-  async #createOrDestroyHint(editorUri: vscode.Uri | undefined) {
-    const isExpanded = await this.#commentThreadService.setOpenInDocContext(editorUri);
-    if (isExpanded) {
+  async #createOrDestroyHint() {
+    const isExpandedAndActive =
+      this.#stateMachine.getSnapshot().value.threadCollapsibleState ===
+        QuickChatState.THREAD_EXPANDED &&
+      this.#stateMachine.getSnapshot().value.documentState === 'inCurrentDocument';
+
+    if (isExpandedAndActive) {
       this.#hint?.dispose();
       this.#hint = undefined;
     } else {
       this.#hint = this.#hint ?? new QuickChatHint();
     }
+    await vscode.commands.executeCommand('setContext', 'gitlab:quickChatOpen', isExpandedAndActive);
   }
 
-  async show(context?: QuickChatOpenOptions) {
-    this.#stateMachine.send({ type: 'triggerQuickChat' });
-    this.#trackChatOpenTelemetry(context);
+  triggerNewChat(context?: QuickChatOpenOptions) {
     const editor = vscode.window.activeTextEditor;
     if (!editor) return;
 
-    const prompt = 'Ask a question or give an instruction...';
-    const title = 'GitLab Duo Quick Chat';
-
-    const message =
-      context?.message ?? (await vscode.window.showInputBox({ placeHolder: prompt, title }));
-    if (!message?.trim()) {
-      this.#stateMachine.send({ type: 'closeQuickChat' });
-      return;
-    } // Exit if user cancels or input is empty
-
-    await this.#clearChat();
-
-    const range = context?.range ?? new vscode.Range(editor.selection.start, editor.selection.end);
-
-    const document = context?.document ?? editor.document;
-
-    const thread = this.#commentThreadService.createCommentThread(document.uri, range, prompt);
-    await this.#commentThreadService.setLoadingContext(false);
-    this.#gutterIcon.updateGutterIcon(editor, range.end);
-
-    await this.send({ text: message, thread }, context);
+    this.#trackChatOpenTelemetry(context);
+    this.#stateMachine.send({ type: 'triggerQuickChat', openOptions: context });
   }
 
-  async send(reply: vscode.CommentReply, openContext?: QuickChatOpenOptions) {
-    this.#trackMessageSentTelemetry({ message: reply.text });
-    const isHandled = await this.#tryHandleSpecialMessage(reply.text);
-    if (isHandled) return;
-
-    this.#stateMachine.send({ type: 'sendMessage' });
+  async #handleUserMessage(input: SendMessageInput) {
+    const { reply, openOptions } = input;
 
     this.#responseProcessor.init();
-
-    this.#documentStateMachine.send({
-      type: 'initialized',
-      threadPath: reply.thread.uri,
-    });
 
     this.#commentThreadService.addUserComment(reply.text);
     // shows 'GitLab Duo Chat is finding an answer' loading message
     this.#commentThreadService.addLoaderComment();
 
     let fileContext: GitLabChatFileContext | undefined;
-    if (openContext?.document && openContext?.range) {
-      fileContext = getFileContext(openContext.document, openContext.range);
+    if (openOptions?.document && openOptions?.range) {
+      fileContext = getFileContext(openOptions.document, openOptions.range);
     } else {
       fileContext = getActiveFileContext();
     }
@@ -258,16 +224,29 @@ export class QuickChat {
     const subscriptionId = uuidv4();
     await this.#commentThreadService.setLoadingContext(true); // disables the 'Send' button
     await this.#api.subscribeToUpdates(this.#subscriptionUpdateHandler.bind(this), subscriptionId);
-    const result = await this.#submitQuestion(reply, subscriptionId, fileContext).catch(
-      async error => {
-        this.#stateMachine.send({ type: 'errorOccurred' });
-        log.error(error);
-      },
-    );
-    this.#stateMachine.send({ type: 'receiveResponse' });
-    if (result?.aiAction?.threadId) {
-      this.#threadId = result?.aiAction?.threadId;
+    try {
+      const result = await this.#submitQuestion(reply, subscriptionId, fileContext);
+      if (result?.aiAction?.threadId) {
+        this.#stateMachine.send({
+          type: 'updateAiActionThreadId',
+          aiActionThreadId: result?.aiAction?.threadId,
+        });
+      }
+      return result;
+    } catch (error) {
+      this.#stateMachine.send({ type: 'errorOccurred', error });
+      throw error;
     }
+  }
+
+  async handleSendMessage(input: SendMessageInput) {
+    const { reply } = input;
+    this.#trackMessageSentTelemetry({ message: reply.text });
+    const isHandled = await this.#tryHandleSpecialMessage(reply.text);
+    if (isHandled) {
+      return;
+    }
+    await this.#handleUserMessage(input);
   }
 
   async #submitQuestion(
@@ -282,14 +261,17 @@ export class QuickChat {
       fileContext,
       undefined,
       ConversationType.DUO_QUICK_CHAT,
-      this.#threadId,
+      this.#stateMachine.getSnapshot().context.aiActionThreadId,
     );
   }
 
   async #subscriptionUpdateHandler(data: AiCompletionResponseMessageType) {
+    this.#stateMachine.send({ type: 'streamingResponse' });
     this.#commentThreadService.removeLoaderComment();
     this.#commentThreadService.addResponseComment(this.#responseProcessor.getResponse());
-    this.#responseProcessor.processUpdate(data);
+    this.#responseProcessor.processUpdate(data, () => {
+      this.#stateMachine.send({ type: 'requestComplete' });
+    });
     this.#commentThreadService.refreshComments();
     await this.#commentThreadService.setLoadingContext(false);
   }
@@ -298,33 +280,14 @@ export class QuickChat {
     switch (text.trim().toLowerCase()) {
       case SPECIAL_MESSAGES.CLEAR:
         this.#stateMachine.send({ type: 'executeSpecialCommand', command: SPECIAL_MESSAGES.CLEAR });
-        await this.#clearChat();
         return true;
       case SPECIAL_MESSAGES.RESET:
         this.#stateMachine.send({ type: 'executeSpecialCommand', command: SPECIAL_MESSAGES.RESET });
-        await this.#resetChat();
         return true;
       default:
         // Not a special message
         return false;
     }
-  }
-
-  async #clearChat() {
-    await this.#commentThreadService.setLoadingContext(false);
-    this.#commentThreadService.clearComments();
-    this.#api.clearChat(this.#threadId).catch(log.error);
-    this.#threadId = undefined;
-    // FIXME: ensure input is focused once we have added this capability: https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/issues/1595
-  }
-
-  async #resetChat() {
-    await this.#commentThreadService.setLoadingContext(false);
-    this.#commentThreadService.addResetComment();
-    const response = await this.#api.resetChat(this.#threadId);
-    this.#threadId = undefined;
-    return response;
-    // FIXME: ensure input is focused once we have added this capability: https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/issues/1595
   }
 
   #trackChatOpenTelemetry(context?: QuickChatOpenOptions) {
@@ -349,6 +312,28 @@ export class QuickChat {
       }),
     );
   }
+
+  #isCollapseStateSync = (
+    stateCollapsibleState:
+      | QuickChatState.NO_QUICK_CHAT
+      | QuickChatState.THREAD_COLLAPSED
+      | QuickChatState.THREAD_EXPANDED,
+    threadCollapsibleState?: vscode.CommentThreadCollapsibleState,
+  ): boolean => {
+    // If no thread state exists, check if the state is NO_QUICK_CHAT
+    if (!threadCollapsibleState) {
+      return stateCollapsibleState === QuickChatState.NO_QUICK_CHAT;
+    }
+
+    // Map thread collapsible states to corresponding quick chat states
+    const stateMap = new Map([
+      [vscode.CommentThreadCollapsibleState.Expanded, QuickChatState.THREAD_EXPANDED],
+      [vscode.CommentThreadCollapsibleState.Collapsed, QuickChatState.THREAD_COLLAPSED],
+    ]);
+
+    // Check if the current state matches the expected state for the thread's collapsible state
+    return stateCollapsibleState === stateMap.get(threadCollapsibleState);
+  };
 
   dispose() {
     this.#disposables.forEach(disposable => disposable?.dispose());
