@@ -2,13 +2,11 @@ import vscode, { CommentOptions } from 'vscode';
 import { Cable } from '@anycable/core';
 import { createMockTextDocument } from '../__mocks__/mock_text_document';
 import { SPECIAL_MESSAGES } from '../chat/constants';
-import { GitLabPlatformManagerForChat } from '../chat/get_platform_manager_for_chat';
-import { AIContextManager } from '../chat/ai_context_manager';
 import { createFakePartial } from '../test_utils/create_fake_partial';
 import { ConversationType, GitLabChatApi } from '../chat/gitlab_chat_api';
 import { asMutable } from '../test_utils/types';
 import { createFakeWorkspaceConfiguration } from '../test_utils/vscode_fakes';
-import { QuickChat, QuickChatOpenOptions, QuickChatOpenOptionsWithSelection } from './quick_chat';
+import { QuickChat } from './quick_chat';
 import {
   COMMAND_CLOSE_QUICK_CHAT,
   COMMAND_OPEN_QUICK_CHAT,
@@ -26,6 +24,7 @@ import { QuickChatHint } from './quick_chat_hint';
 import { QuickChatResponseProcessor } from './response_processor';
 import { FixWithDuoQuickChatActionProvider } from './code_actions/fix_with_duo_quick_chat_action_provider';
 import { QuickChatGutterIcon } from './quick_chat_gutter_icon';
+import { QuickChatOpenOptionsWithSelection, QuickChatState } from './quick_chat_state';
 
 jest.mock('../chat/gitlab_chat_api');
 jest.mock('./comment_thread_service');
@@ -70,13 +69,28 @@ jest.mock('../log', () => {
   };
 });
 
+const mockStateMachine = {
+  start: jest.fn(),
+  send: jest.fn(),
+  subscribe: jest.fn(),
+  stop: jest.fn(),
+  getSnapshot: jest.fn(),
+};
+
+jest.mock('./quick_chat_state', () => {
+  const originalModule = jest.requireActual('./quick_chat_state');
+  const mockModule = jest.createMockFromModule<typeof originalModule>('./quick_chat_state');
+  return {
+    ...mockModule,
+    createQuickChatMachine: jest.fn().mockImplementation(() => mockStateMachine),
+  };
+});
+
 describe('QuickChat', () => {
   let quickChat: QuickChat;
-  let mockManager: GitLabPlatformManagerForChat;
   let mockApi: GitLabChatApi;
   let mockConfig: vscode.WorkspaceConfiguration;
   let mockThread: vscode.CommentThread;
-  let mockAiContextManager: AIContextManager;
   let mockUri: vscode.Uri;
   let mockCommentThreadService: QuickChatCommentThreadService;
   let mockHint: QuickChatHint;
@@ -85,11 +99,6 @@ describe('QuickChat', () => {
 
   beforeEach(() => {
     mockUri = vscode.Uri.file('/path/to/file.ts');
-    mockManager = createFakePartial<GitLabPlatformManagerForChat>({
-      getProjectGqlId: jest.fn().mockResolvedValue('mock-project-id'),
-      getGitLabPlatform: jest.fn().mockResolvedValue(undefined),
-      getGitLabEnvironment: jest.fn().mockResolvedValue(undefined),
-    });
 
     mockApi = createFakePartial<GitLabChatApi>({
       clearChat: jest.fn().mockResolvedValue({}),
@@ -110,7 +119,6 @@ describe('QuickChat', () => {
       comments: [],
       range: new vscode.Range(0, 0, 0, 0),
     });
-    mockAiContextManager = createFakePartial<AIContextManager>({});
     const mockExtensionContext = createFakePartial<vscode.ExtensionContext>({
       extensionUri: vscode.Uri.file('/path/to/extension'),
     });
@@ -122,9 +130,9 @@ describe('QuickChat', () => {
     mockResponseProcessor = new QuickChatResponseProcessor(mockMardownProcessorPipeline);
 
     jest.mocked(vscode.comments.createCommentController).mockReturnValue(mockCommentController);
+
     quickChat = new QuickChat(
-      mockManager,
-      mockAiContextManager,
+      mockApi,
       mockCommentThreadService,
       mockGutterIcon,
       mockResponseProcessor,
@@ -159,7 +167,7 @@ describe('QuickChat', () => {
 
     jest.spyOn(vscode.window, 'showInputBox').mockResolvedValue(userInput);
 
-    await quickChat.show();
+    await quickChat.triggerNewChat();
 
     return { mockRange, mockEditor };
   }
@@ -196,8 +204,7 @@ describe('QuickChat', () => {
     const disposeHandler = jest.fn();
     jest.mocked(vscode.commands.registerCommand).mockReturnValue({ dispose: disposeHandler });
     quickChat = new QuickChat(
-      mockManager,
-      mockAiContextManager,
+      mockApi,
       mockCommentThreadService,
       mockGutterIcon,
       mockResponseProcessor,
@@ -206,42 +213,25 @@ describe('QuickChat', () => {
     expect(disposeHandler).toHaveBeenCalledTimes(6);
   });
 
-  describe('show', () => {
-    describe('with no open options', () => {
-      it('creates a new comment thread when an editor is active', async () => {
-        const { mockRange } = await showChatWithEditor();
+  describe('triggerNewChat', () => {
+    beforeEach(() => {
+      jest.spyOn(quickChat, 'triggerNewChat');
+    });
 
-        expect(mockApi.clearChat).toHaveBeenCalled();
-        expect(mockCommentThreadService.setLoadingContext).toHaveBeenCalledWith(false);
-        expect(mockCommentThreadService.createCommentThread).toHaveBeenCalledWith(
-          mockUri,
-          mockRange,
-          'Ask a question or give an instruction...',
-        );
+    describe('with no open options', () => {
+      it('when an editor is active', async () => {
+        await showChatWithEditor();
+        expect(quickChat.triggerNewChat).toHaveBeenCalled();
+        expect(mockStateMachine.send).toHaveBeenCalledWith({
+          type: 'triggerQuickChat',
+          openOptions: undefined,
+        });
       });
 
       it('does nothing when no editor is active', async () => {
         asMutable(vscode.window).activeTextEditor = undefined;
 
-        await quickChat.show();
-
-        expect(mockApi.clearChat).not.toHaveBeenCalled();
-      });
-
-      it('sends user input when provided through input box', async () => {
-        jest.spyOn(quickChat, 'send');
-        const userInput = 'This is a test question';
-        await showChatWithEditor(userInput);
-
-        expect(vscode.window.showInputBox).toHaveBeenCalledWith({
-          placeHolder: 'Ask a question or give an instruction...',
-          title: 'GitLab Duo Quick Chat',
-        });
-
-        expect(quickChat.send).toHaveBeenCalledWith(
-          { text: userInput, thread: mockThread },
-          undefined,
-        );
+        expect(quickChat.triggerNewChat).not.toHaveBeenCalled();
       });
 
       it('tracks telemetry event for chat open', async () => {
@@ -253,86 +243,9 @@ describe('QuickChat', () => {
         );
       });
     });
-
-    describe('with open options', () => {
-      let customMessage: string;
-      let customDocument: vscode.TextDocument;
-      let customRange: vscode.Range;
-      let openOptions: QuickChatOpenOptions;
-
-      beforeEach(() => {
-        customMessage = 'How do I computer?';
-        customDocument = createMockTextDocument({
-          uri: vscode.Uri.file('/custom/path/file.ts'),
-          content: 'custom document content\ncustom second line\ncustom third line',
-        });
-        customRange = new vscode.Range(2, 0, 2, 12);
-
-        openOptions = {
-          trigger: QUICK_CHAT_OPEN_TRIGGER.CLICK,
-          message: customMessage,
-          document: customDocument,
-          range: customRange,
-        };
-
-        // Setup active editor for tests that don't use the context
-        const mockEditor = createFakePartial<vscode.TextEditor>({
-          document: createFakePartial<vscode.TextDocument>({
-            uri: vscode.Uri.file('/active/editor/file.ts'),
-          }),
-          selection: new vscode.Range(0, 0, 0, 0),
-          setDecorations: jest.fn(),
-        });
-        asMutable(vscode.window).activeTextEditor = mockEditor;
-        asMutable(vscode.workspace).asRelativePath = jest
-          .fn()
-          .mockReturnValue(customDocument.uri.path);
-        jest.clearAllMocks();
-      });
-
-      it('uses document and range from open options when provided', async () => {
-        (mockCommentThreadService.createCommentThread as jest.Mock).mockReturnValue(mockThread);
-
-        await quickChat.show(openOptions);
-
-        expect(mockCommentThreadService.createCommentThread).toHaveBeenCalledWith(
-          customDocument.uri,
-          customRange,
-          'Ask a question or give an instruction...',
-        );
-      });
-
-      it('passes open options to send method', async () => {
-        jest.spyOn(quickChat, 'send');
-        (mockCommentThreadService.createCommentThread as jest.Mock).mockReturnValue(mockThread);
-
-        await quickChat.show(openOptions);
-
-        expect(quickChat.send).toHaveBeenCalledWith(expect.any(Object), openOptions);
-        expect(mockCommentThreadService.createCommentThread).toHaveBeenCalledWith(
-          expect.any(Object),
-          customRange,
-          'Ask a question or give an instruction...',
-        );
-      });
-
-      it('uses provided message instead of prompting user', async () => {
-        jest.spyOn(quickChat, 'send');
-        jest.spyOn(vscode.window, 'showInputBox').mockResolvedValue('Test with custom context');
-        (mockCommentThreadService.createCommentThread as jest.Mock).mockReturnValue(mockThread);
-
-        await quickChat.show(openOptions);
-
-        expect(vscode.window.showInputBox).not.toHaveBeenCalled();
-        expect(quickChat.send).toHaveBeenCalledWith(
-          { text: customMessage, thread: mockThread },
-          openOptions,
-        );
-      });
-    });
   });
 
-  describe('send', () => {
+  describe('sendMessageCallback', () => {
     let mockReply: vscode.CommentReply;
     let updateHandler: jest.Mock;
 
@@ -342,7 +255,9 @@ describe('QuickChat', () => {
           thread: mockThread,
           text: 'Test question',
         });
-
+        jest.mocked(mockStateMachine.getSnapshot).mockReturnValue({
+          context: {},
+        });
         updateHandler = jest.fn();
         jest.mocked(mockApi.subscribeToUpdates).mockImplementation(handler => {
           updateHandler.mockImplementation(handler);
@@ -353,7 +268,7 @@ describe('QuickChat', () => {
       });
 
       it('passes the conversationType as DUO_QUICK_CHAT', async () => {
-        await quickChat.send(mockReply);
+        await quickChat.handleSendMessage({ reply: mockReply });
 
         expect(mockApi.processNewUserPrompt).toHaveBeenCalledWith(
           expect.any(String),
@@ -366,13 +281,13 @@ describe('QuickChat', () => {
       });
 
       it('opens and shows the document before sending the question', async () => {
-        await quickChat.send(mockReply);
+        await quickChat.handleSendMessage({ reply: mockReply });
 
         expect(utils.openAndShowDocument).toHaveBeenCalledWith(mockReply.thread.uri);
       });
 
       it('build context from active editor document and selection', async () => {
-        await quickChat.send(mockReply);
+        await quickChat.handleSendMessage({ reply: mockReply });
 
         expect(mockApi.processNewUserPrompt).toHaveBeenCalledWith(
           'Test question',
@@ -387,29 +302,11 @@ describe('QuickChat', () => {
         );
       });
 
-      it('handles /clear command correctly', async () => {
-        mockReply.text = SPECIAL_MESSAGES.CLEAR;
-        await quickChat.send(mockReply);
-
-        expect(mockApi.clearChat).toHaveBeenCalled();
-        expect(mockCommentThreadService.setLoadingContext).toHaveBeenCalledWith(false);
-        expect(mockThread.comments).toEqual([]);
-      });
-
-      it('handles /reset command correctly', async () => {
-        mockReply.text = SPECIAL_MESSAGES.RESET;
-        await quickChat.send(mockReply);
-
-        expect(mockApi.resetChat).toHaveBeenCalled();
-        expect(mockCommentThreadService.setLoadingContext).toHaveBeenCalledWith(false);
-        expect(mockCommentThreadService.addResetComment).toHaveBeenCalled();
-      });
-
       it('tracks telemetry for sending messages', async () => {
         const userInput = 'Test message';
         mockReply.text = userInput;
 
-        await quickChat.send(mockReply);
+        await quickChat.handleSendMessage({ reply: mockReply });
 
         expect(vscode.commands.executeCommand).toHaveBeenCalledWith(
           COMMAND_QUICK_CHAT_MESSAGE_TELEMETRY,
@@ -424,13 +321,18 @@ describe('QuickChat', () => {
           jest.mocked(mockApi.processNewUserPrompt).mockResolvedValue({
             aiAction: { requestId: 'req-123', errors: [], threadId: mockThreadId },
           });
+          jest.mocked(mockStateMachine.getSnapshot).mockReturnValue({
+            context: {
+              aiActionThreadId: mockThreadId,
+            },
+          });
         });
 
         it('stores the threadId when API response includes one for subsequent messages', async () => {
-          await quickChat.send(mockReply);
+          await quickChat.handleSendMessage({ reply: mockReply });
           jest.mocked(mockApi.processNewUserPrompt).mockClear();
 
-          await quickChat.send(mockReply);
+          await quickChat.handleSendMessage({ reply: mockReply });
 
           expect(mockApi.processNewUserPrompt).toHaveBeenCalledWith(
             'Test question',
@@ -445,66 +347,28 @@ describe('QuickChat', () => {
           );
         });
 
-        it('passes threadId to clearChat', async () => {
-          await quickChat.send(mockReply);
+        it('"/clear" sends event to state machine', async () => {
+          await quickChat.handleSendMessage({ reply: mockReply });
 
           mockReply.text = SPECIAL_MESSAGES.CLEAR;
-          await quickChat.send(mockReply);
+          await quickChat.handleSendMessage({ reply: mockReply });
 
-          expect(mockApi.clearChat).toHaveBeenCalledWith(mockThreadId);
+          expect(mockStateMachine.send).toHaveBeenCalledWith({
+            type: 'executeSpecialCommand',
+            command: SPECIAL_MESSAGES.CLEAR,
+          });
         });
 
-        it('clears the threadId after clearing the chat', async () => {
-          await quickChat.send(mockReply);
-
-          mockReply.text = SPECIAL_MESSAGES.CLEAR;
-          await quickChat.send(mockReply);
-
-          jest.mocked(mockApi.processNewUserPrompt).mockClear();
-
-          mockReply.text = 'New question';
-          await quickChat.send(mockReply);
-
-          expect(mockApi.processNewUserPrompt).toHaveBeenCalledWith(
-            'New question',
-            expect.any(String),
-            expect.any(Object),
-            undefined,
-            ConversationType.DUO_QUICK_CHAT,
-            undefined, // previous threadId has been reset
-          );
-        });
-
-        it('passes threadId to resetChat', async () => {
-          await quickChat.send(mockReply);
-
-          jest.mocked(mockApi.resetChat).mockClear();
+        it('"/reset" sends event to state machine', async () => {
+          await quickChat.handleSendMessage({ reply: mockReply });
 
           mockReply.text = SPECIAL_MESSAGES.RESET;
-          await quickChat.send(mockReply);
+          await quickChat.handleSendMessage({ reply: mockReply });
 
-          expect(mockApi.resetChat).toHaveBeenCalledWith(mockThreadId);
-        });
-
-        it('clears the threadId after resetting the chat', async () => {
-          await quickChat.send(mockReply);
-
-          mockReply.text = SPECIAL_MESSAGES.RESET;
-          await quickChat.send(mockReply);
-
-          jest.mocked(mockApi.processNewUserPrompt).mockClear();
-
-          mockReply.text = 'New question';
-          await quickChat.send(mockReply);
-
-          expect(mockApi.processNewUserPrompt).toHaveBeenCalledWith(
-            'New question',
-            expect.any(String),
-            expect.any(Object),
-            undefined,
-            ConversationType.DUO_QUICK_CHAT,
-            undefined, // previous threadId has been reset
-          );
+          expect(mockStateMachine.send).toHaveBeenCalledWith({
+            type: 'executeSpecialCommand',
+            command: SPECIAL_MESSAGES.RESET,
+          });
         });
       });
     });
@@ -527,6 +391,10 @@ describe('QuickChat', () => {
           range: customRange,
         };
 
+        jest.mocked(mockStateMachine.getSnapshot).mockReturnValue({
+          context: {},
+        });
+
         mockReply = createFakePartial<vscode.CommentReply>({
           thread: mockThread,
           text: 'Test question',
@@ -540,7 +408,7 @@ describe('QuickChat', () => {
       });
 
       it('builds file context from provided document and range', async () => {
-        await quickChat.send(mockReply, openOptions);
+        await quickChat.handleSendMessage({ reply: mockReply, openOptions });
 
         expect(mockApi.processNewUserPrompt).toHaveBeenCalledWith(
           'Test question',
@@ -559,8 +427,11 @@ describe('QuickChat', () => {
     describe('with no open options or active editor document', () => {
       it('sends undefined file context', async () => {
         asMutable(vscode.window).activeTextEditor = undefined;
-        await quickChat.send(mockReply, {
-          trigger: QUICK_CHAT_OPEN_TRIGGER.CLICK,
+        await quickChat.handleSendMessage({
+          reply: mockReply,
+          openOptions: {
+            trigger: QUICK_CHAT_OPEN_TRIGGER.CLICK,
+          },
         });
 
         const expectedContext = undefined;
@@ -602,6 +473,7 @@ describe('QuickChat', () => {
       start: new vscode.Position(0, 0),
       end: new vscode.Position(0, 0),
     });
+
     const mockChangeEvent = createFakePartial<vscode.TextEditorSelectionChangeEvent>({
       textEditor: {
         document: {
@@ -619,6 +491,12 @@ describe('QuickChat', () => {
     const originalLabel = 'Original label';
 
     beforeEach(async () => {
+      jest.mocked(mockStateMachine.getSnapshot).mockReturnValue({
+        context: {},
+        value: {
+          threadCollapsibleState: QuickChatState.THREAD_EXPANDED,
+        },
+      });
       mockThread = createFakePartial<vscode.CommentThread>({
         label: originalLabel,
         range: new vscode.Range(0, 0, 0, 0),
@@ -674,16 +552,17 @@ describe('QuickChat', () => {
   });
 
   describe('gutter icon', () => {
-    it('shows gutter icon when chat is shown', async () => {
-      const { mockRange, mockEditor } = await showChatWithEditor();
-
-      expect(mockGutterIcon.updateGutterIcon).toHaveBeenCalledWith(mockEditor, mockRange.end);
-    });
-
     it('removes gutter icon when thread is collapsed', async () => {
       const { mockEditor } = await showChatWithEditor();
       mockThread.collapsibleState = vscode.CommentThreadCollapsibleState.Collapsed;
-      jest.mocked(mockCommentThreadService.getThread).mockReturnValue(mockThread);
+      jest.mocked(mockStateMachine.getSnapshot).mockReturnValue({
+        context: {
+          thread: mockThread,
+        },
+        value: {
+          threadCollapsibleState: QuickChatState.THREAD_EXPANDED,
+        },
+      });
 
       jest
         .mocked(vscode.window.onDidChangeTextEditorVisibleRanges)

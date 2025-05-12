@@ -38,6 +38,7 @@ import { AIContextManager } from './ai_context_manager';
 import { ChatStateManager } from './chat_state_manager';
 import { closeGitLabChat, COMMAND_CLOSE_GITLAB_CHAT } from './commands/close_gitlab_chat';
 import { COMMAND_FOCUS_GITLAB_CHAT, focusGitLabChat } from './commands/focus_gitlab_chat';
+import { GitLabChatApi } from './gitlab_chat_api';
 
 let quickChat: QuickChat | undefined;
 let chatActive = false;
@@ -55,13 +56,8 @@ const setQuickChatAvailable = (
     const responseProcessor = new QuickChatResponseProcessor(
       new MarkdownProcessorPipeline([addCopyAndInsertButtonsToCodeBlocks]),
     );
-    quickChat = new QuickChat(
-      platformManagerForChat,
-      aiContextManager,
-      commentThreadService,
-      gutterIcon,
-      responseProcessor,
-    );
+    const api = new GitLabChatApi(platformManagerForChat, [], aiContextManager);
+    quickChat = new QuickChat(api, commentThreadService, gutterIcon, responseProcessor);
   } else {
     quickChat?.dispose();
     quickChat = undefined;
