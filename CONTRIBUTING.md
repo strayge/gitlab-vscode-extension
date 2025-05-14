@@ -48,6 +48,8 @@ If your merge request is large, create an issue first. See [Reporting Issues](#r
 For newcomers to the project, you can take a look at issues labeled as `Accepting merge requests`
 as available [here](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/issues?label_name[]=Accepting%20merge%20requests).
 
+Consider joining our [community fork](https://gitlab.com/gitlab-community/gitlab-org/gitlab-vscode-extension) by following the [request process](https://gitlab.com/gitlab-community/meta#request-access-to-community-forks).
+
 ### Configuring Development Environment
 
 For general information how to develop and debug VS Code Extensions, please see the [official documentation](https://code.visualstudio.com/api).
