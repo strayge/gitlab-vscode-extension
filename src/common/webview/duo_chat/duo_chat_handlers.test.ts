@@ -41,6 +41,7 @@ describe('registerDuoChatHandlers', () => {
     'focusChange',
     'showMessage',
     'openLink',
+    'openUrl',
   ];
 
   it('should register a request handler for `getCurrentFileContext` request', () => {
@@ -60,6 +61,7 @@ describe('registerDuoChatHandlers', () => {
       );
     });
   });
+
   type ShowMessageMethod = 'showInformationMessage' | 'showWarningMessage' | 'showErrorMessage';
 
   describe('showUserMessage', () => {
@@ -96,19 +98,37 @@ describe('registerDuoChatHandlers', () => {
       openExternalUrlSpy = jest.spyOn(vscode.env, 'openExternal');
     });
 
-    it('should call vscode API to parse and open external link', async () => {
-      const href = 'https://google.com';
-      await openLink({ href });
-      expect(uriParseSpy).toHaveBeenCalledWith(href);
-      expect(openExternalUrlSpy).toHaveBeenCalledWith(expect.any(vscode.Uri));
+    describe.each([
+      { paramName: 'href', paramValue: 'https://google.com' },
+      { paramName: 'url', paramValue: 'https://gitlab.com' },
+    ])('with $paramName parameter', ({ paramName, paramValue }) => {
+      it(`should call vscode API to parse and open external link using ${paramName} parameter`, async () => {
+        const params = { [paramName]: paramValue };
+        await openLink(params);
+        expect(uriParseSpy).toHaveBeenCalledWith(paramValue);
+        expect(openExternalUrlSpy).toHaveBeenCalledWith(expect.any(vscode.Uri));
+      });
+
+      it(`should work when called via ${paramName === 'href' ? 'openLink' : 'openUrl'} notification handler`, async () => {
+        const params = { [paramName]: paramValue };
+        await openLink(params);
+        expect(uriParseSpy).toHaveBeenCalledWith(paramValue);
+        expect(openExternalUrlSpy).toHaveBeenCalledWith(expect.any(vscode.Uri));
+      });
+
+      it(`should log a warning when opening ${paramName} fails`, async () => {
+        jest.mocked(openExternalUrlSpy).mockResolvedValueOnce(false);
+        jest.spyOn(log, 'warn');
+        const params = { [paramName]: paramValue };
+        await openLink(params);
+        expect(log.warn).toHaveBeenCalledWith(`Failed to open URL: ${paramValue}`);
+      });
     });
 
-    it('should log a warning when opening link failed', async () => {
-      jest.mocked(openExternalUrlSpy).mockResolvedValueOnce(false);
-      jest.spyOn(log, 'warn');
-      const href = 'https://google.com';
-      await openLink({ href });
-      expect(log.warn).toHaveBeenCalledWith(`Failed to open URL: ${href}`);
+    it('should do nothing when neither href nor url is provided', async () => {
+      await openLink({});
+      expect(uriParseSpy).not.toHaveBeenCalled();
+      expect(openExternalUrlSpy).not.toHaveBeenCalled();
     });
   });
 

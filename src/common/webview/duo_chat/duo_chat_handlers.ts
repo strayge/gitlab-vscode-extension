@@ -71,20 +71,29 @@ export const setChatFocusState = async (params: FocusStateParams | unknown) => {
 };
 
 interface OpenLinkParams {
-  href: string;
+  href?: string;
+  url?: string;
 }
 
+/**
+ * Duo Chat: Uses 'openLink' notification with 'href' parameter
+ * Agentic Chat: Uses 'openUrl' notification with 'url' parameter
+ *
+ * Only `openUrl` will be left eventually but we keep `openLink` with `href`
+ * to be compatible with other extensions that rely on that notification and args naming
+ */
 export const openLink = async (params: OpenLinkParams | unknown) => {
-  const { href } = params as OpenLinkParams;
+  const { href, url } = params as OpenLinkParams;
+  const linkUrl = href || url;
 
   try {
-    if (!href) return;
+    if (!linkUrl) return;
 
-    const uri = vscode.Uri.parse(href);
+    const uri = vscode.Uri.parse(linkUrl);
     const result = await vscode.env.openExternal(uri);
 
     if (!result) {
-      throw new Error(`Failed to open URL: ${href}`);
+      throw new Error(`Failed to open URL: ${linkUrl}`);
     }
   } catch (e) {
     log.warn(e.message);
@@ -105,5 +114,6 @@ export const registerDuoChatHandlers = (
   registry.onNotification(webviewId, 'focusChange', setChatFocusState);
   registry.onNotification(webviewId, 'appReady', () => controller.setChatReady());
   registry.onNotification(webviewId, 'openLink', openLink);
+  registry.onNotification(webviewId, 'openUrl', openLink);
   registry.onNotification(webviewId, 'copyMessage', copyMessage);
 };
