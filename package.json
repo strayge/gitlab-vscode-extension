@@ -611,7 +611,7 @@
     "rimraf": "^5.0.10",
     "semantic-release": "^24.2.3",
     "semantic-release-slack-bot": "^4.0.2",
-    "semantic-release-vsce": "^6.0.7",
+    "semantic-release-vsce": "^6.0.8",
     "simple-git": "^3.27.0",
     "sinon": "^20.0.0",
     "ts-jest": "^29.3.2",
