@@ -41,7 +41,7 @@ default:
       paths:
         - .npm
 
-image: node:20.18.1 # we cannot use slim package as we need git installed for semantic-release
+image: node:20.19.2 # we cannot use slim package as we need git installed for semantic-release
 
 stages:
   - test
