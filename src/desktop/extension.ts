@@ -14,7 +14,7 @@ import { LanguageServerManager } from '../common/language_server/language_server
 import { CodeSuggestions } from '../common/code_suggestions/code_suggestions';
 import { setupWebviews, WebviewMessageRegistry } from '../common/webview';
 import { runExtensionConfigurationMigrations } from '../common/utils/extension_configuration_migrations/migrations';
-import { AIContextManager, DefaultAIContextManager } from '../common/chat/ai_context_manager';
+import { DefaultAIContextManager } from '../common/chat/ai_context_manager';
 import {
   LanguageServerFeatureStateKey,
   LanguageServerFeatureStateProvider,
@@ -33,6 +33,7 @@ import {
   SettingsDetailsStateKey,
   SettingsStateProvider,
 } from '../common/state/settings_state_provider';
+import { UserFriendlyError } from '../common/errors/user_friendly_error';
 import { DesktopSettingsStateDiagnosticsRenderer } from './diagnostics/settings_diagnostics_renderer';
 import { runDuoWorkflowCommand, runDuoWorkflowSearchCommand } from './workflow/commands';
 import * as openers from './commands/openers';
@@ -369,24 +370,28 @@ export const activate = async (context: vscode.ExtensionContext) => {
 
   let languageServerManager: LanguageServerManager | undefined;
   const languageServerFeatureStateProvider = new LanguageServerFeatureStateProvider();
-  let aiContextManager: AIContextManager;
+  // context manager without LS is the default
+  let aiContextManager = new DefaultAIContextManager();
 
   if (getLocalFeatureFlagService().isEnabled(FeatureFlag.LanguageServer)) {
-    const webviewMessageRegistry = new WebviewMessageRegistry();
-    languageServerManager = new LanguageServerManager(
-      context,
-      desktopLanguageClientFactory,
-      dependencyContainer,
-      webviewMessageRegistry,
-      languageServerFeatureStateProvider,
-    );
-    await languageServerManager.startLanguageServer();
-    aiContextManager = new DefaultAIContextManager(languageServerManager);
-    context.subscriptions.push(
-      await setupWebviews(languageServerManager, webviewMessageRegistry, aiContextManager),
-    );
+    try {
+      const webviewMessageRegistry = new WebviewMessageRegistry();
+      languageServerManager = new LanguageServerManager(
+        context,
+        desktopLanguageClientFactory,
+        dependencyContainer,
+        webviewMessageRegistry,
+        languageServerFeatureStateProvider,
+      );
+      await languageServerManager.startLanguageServer();
+      aiContextManager = new DefaultAIContextManager(languageServerManager);
+      context.subscriptions.push(
+        await setupWebviews(languageServerManager, webviewMessageRegistry, aiContextManager),
+      );
+    } catch (e) {
+      handleError(new UserFriendlyError('GitLab Language Server failed to start', e));
+    }
   } else {
-    aiContextManager = new DefaultAIContextManager();
     const codeSuggestions = new CodeSuggestions(context, dependencyContainer.gitLabPlatformManager);
     await codeSuggestions.init();
     context.subscriptions.push(codeSuggestions);
