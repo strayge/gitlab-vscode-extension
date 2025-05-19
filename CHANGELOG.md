@@ -1,3 +1,11 @@
+# **release**  [6.14.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.13.1...v6.14.0) (2025-05-19)
+
+### Features
+
+* add /fix with duo quick chat "source" code action ([6cce648](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/6cce648a0bfdde03b664def34b82313da40005b9))
+* Downstream Pipeline Jobs ([78801ab](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/78801abd027bbf8f741ab07dc54950cde7f48bb1))
+* Handle `openUrl` notification for Agentic Chat ([32deeae](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/32deeaea7c71c97690d68773480b039e3400bc07))
+
 ## **release**  [6.13.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.13.0...v6.13.1) (2025-05-07)
 
 ### Bug Fixes
