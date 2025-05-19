@@ -98,6 +98,9 @@ export const job: RestJob = {
   finished_at: '2021-07-19T11:44:54.928Z',
   allow_failure: false,
   web_url: 'https://example.com/foo/bar/jobs/68',
+  pipeline: {
+    project_id: 5678,
+  },
 };
 
 export const externalStatus: RestJob = {
@@ -110,6 +113,9 @@ export const externalStatus: RestJob = {
   finished_at: '2022-10-08T11:44:54.928Z',
   allow_failure: false,
   target_url: 'https://example.com/builds/100',
+  pipeline: {
+    project_id: 6789,
+  },
 };
 
 export const artifact: RestArtifact = {

@@ -34,3 +34,4 @@
 - Lennard Sprong [@X_Sheep](https://gitlab.com/X_Sheep)
 - Florian Dageförde [@dagefoerde.florian](https://gitlab.com/dagefoerde.florian)
 - Elian Cordoba [@ElianCordoba](https://gitlab.com/ElianCordoba)
+- Tim Ryan [@TimRyanUBS](https://gitlab.com/TimRyanUBS)

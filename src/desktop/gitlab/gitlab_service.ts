@@ -903,7 +903,7 @@ export class GitLabService {
     pipeline: RestPipeline,
   ): Promise<RestPipeline> {
     return this.#apiClient.postFetch(
-      `/projects/${project.restId}/pipelines/${pipeline.id}/${action}`,
+      `/projects/${pipeline.project_id}/pipelines/${pipeline.id}/${action}`,
       'cancel or retry pipeline',
     );
   }
@@ -921,18 +921,19 @@ export class GitLabService {
     job: RestJob,
   ): Promise<RestJob> {
     return this.#apiClient.postFetch(
-      `/projects/${project.restId}/jobs/${job.id}/${action}`,
+      `/projects/${job.pipeline.project_id}/jobs/${job.id}/${action}`,
       'cancel or retry job',
     );
   }
 
   async getJobTrace(
     project: GitLabProject,
+    projectId: number,
     jobId: number,
     eTag: string | null = null,
   ): Promise<{ rawTrace: string; eTag: string } | null> {
     const { instanceUrl } = await this.getCredentials();
-    const url = `${instanceUrl}/api/v4/projects/${project.restId}/jobs/${jobId}/trace`;
+    const url = `${instanceUrl}/api/v4/projects/${projectId}/jobs/${jobId}/trace`;
 
     const headers: HeadersInit = {};
     if (eTag) headers['If-None-Match'] = eTag;

@@ -63,10 +63,10 @@ export class JobLogCache {
     if (exists) this.#onDidChangeEmitter.fire(jobId);
   }
 
-  startRefreshing(jobId: number) {
+  startRefreshing(projectId: number, jobId: number) {
     const item = this.#storage[jobId];
     if (!item || item.eTag === null || item.refresher) return;
-    item.refresher = new JobLogRefresher(this, jobId);
+    item.refresher = new JobLogRefresher(this, projectId, jobId);
   }
 
   stopRefreshing(jobId: number) {

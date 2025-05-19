@@ -44,7 +44,11 @@ const replaceWebviewWithTraceview = async (
   }
   const { job, projectInRepository } = jobItemModel;
 
-  const uri = toJobLogUri(projectInRepository.pointer.repository.rootFsPath, job.id);
+  const uri = toJobLogUri(
+    projectInRepository.pointer.repository.rootFsPath,
+    job.pipeline.project_id,
+    job.id,
+  );
   await openAndShowTextDocument(uri, existingPanel.viewColumn);
   existingPanel.dispose();
 };

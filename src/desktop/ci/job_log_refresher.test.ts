@@ -37,7 +37,7 @@ describe('JobLogRefresher', () => {
 
     jobLogCache.setForRunning('root', 123, 'raw trace', 'eTag');
 
-    jobLogCache.startRefreshing(123);
+    jobLogCache.startRefreshing(123, 123);
 
     jest.advanceTimersToNextTimer();
 
@@ -50,7 +50,7 @@ describe('JobLogRefresher', () => {
 
   it('aborts when cache is missing', async () => {
     // eslint-disable-next-line no-new
-    new JobLogRefresher(jobLogCache, 123);
+    new JobLogRefresher(jobLogCache, 123, 123);
 
     expect(jest.getTimerCount()).toBe(1);
 

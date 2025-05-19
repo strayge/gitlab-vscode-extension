@@ -7,10 +7,13 @@ import type { JobLogCache } from './job_log_cache';
 export class JobLogRefresher {
   readonly #cache: JobLogCache;
 
+  readonly #projectId: number;
+
   readonly #jobId: number;
 
-  constructor(cache: JobLogCache, jobId: number) {
+  constructor(cache: JobLogCache, projectId: number, jobId: number) {
     this.#cache = cache;
+    this.#projectId = projectId;
     this.#jobId = jobId;
     this.#timer = setTimeout(() => this.#onTimer(), 10);
   }
@@ -39,6 +42,7 @@ export class JobLogRefresher {
 
       const newResult = await gitlabService.getJobTrace(
         projectInRepository.project,
+        this.#projectId,
         this.#jobId,
         eTag,
       );
