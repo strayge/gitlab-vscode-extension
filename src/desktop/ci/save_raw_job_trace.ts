@@ -8,7 +8,7 @@ import { jobLogCache } from './job_log_cache';
 
 export async function saveRawJobTrace(jobUri: vscode.Uri): Promise<void> {
   assert(jobUri.scheme === JOB_LOG_URI_SCHEME);
-  const { repositoryRoot, job } = fromJobLogUri(jobUri);
+  const { repositoryRoot, projectId, job } = fromJobLogUri(jobUri);
   const projectInRepository = getProjectRepository().getProjectOrFail(repositoryRoot);
   const gitlabService = getGitLabService(projectInRepository);
 
@@ -20,7 +20,7 @@ export async function saveRawJobTrace(jobUri: vscode.Uri): Promise<void> {
 
   const text =
     jobLogCache.get(job)?.rawTrace ??
-    (await gitlabService.getJobTrace(projectInRepository.project, job))?.rawTrace;
+    (await gitlabService.getJobTrace(projectInRepository.project, projectId, job))?.rawTrace;
   assert(text);
 
   const encoder = new TextEncoder();

@@ -29,7 +29,7 @@ describe('runWithValidProject', () => {
 
     describe('getRepositoryRootForUri', () => {
       it('returns the root for Job Log uri', () => {
-        const uri = toJobLogUri('repository root', 1);
+        const uri = toJobLogUri('repository root', 1, 1);
         const root = getRepositoryRootForUri(uri);
         expect(root).toEqual('repository root');
       });

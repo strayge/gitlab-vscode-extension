@@ -14,7 +14,7 @@ jest.mock('../gitlab/get_gitlab_service');
 jest.mock('../gitlab/gitlab_project_repository');
 
 describe('saveRawJobTrace', () => {
-  const uri = toJobLogUri('/repo', 123);
+  const uri = toJobLogUri('/repo', 123, 123);
 
   beforeEach(async () => {
     jest.mocked(vscode.window.showSaveDialog).mockResolvedValue(vscode.Uri.file('job.log'));

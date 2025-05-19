@@ -75,7 +75,11 @@ export class JobItemModel extends ItemModel implements JobProvider {
     if (job.target_url) {
       item.command = openInBrowserCommand(job.target_url);
     } else if (item.contextValue.indexOf('with-trace') !== -1) {
-      const uri = toJobLogUri(this.projectInRepository.pointer.repository.rootFsPath, job.id);
+      const uri = toJobLogUri(
+        this.projectInRepository.pointer.repository.rootFsPath,
+        job.pipeline.project_id,
+        job.id,
+      );
       const options: vscode.TextDocumentShowOptions = { preview: true };
       item.command = {
         title: 'Display log',

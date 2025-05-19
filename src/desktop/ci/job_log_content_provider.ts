@@ -165,7 +165,10 @@ export class JobLogContentProvider implements vscode.TextDocumentContentProvider
     });
     undecoratedJobLogEditors.forEach(e => {
       doNotAwait(this.#decorateJobTextEditor(e));
-      jobLogCache.startRefreshing(fromJobLogUri(e.document.uri).job);
+      jobLogCache.startRefreshing(
+        fromJobLogUri(e.document.uri).projectId,
+        fromJobLogUri(e.document.uri).job,
+      );
     });
   }
 
@@ -224,13 +227,13 @@ export class JobLogContentProvider implements vscode.TextDocumentContentProvider
   }
 
   async provideTextDocumentContent(uri: vscode.Uri): Promise<string | undefined> {
-    const { repositoryRoot, job: id } = fromJobLogUri(uri);
+    const { repositoryRoot, projectId, job: id } = fromJobLogUri(uri);
 
     if (!jobLogCache.get(id)) {
       const projectInRepository = getProjectRepository().getProjectOrFail(repositoryRoot);
       const gitlabService = getGitLabService(projectInRepository);
 
-      const response = await gitlabService.getJobTrace(projectInRepository.project, id);
+      const response = await gitlabService.getJobTrace(projectInRepository.project, projectId, id);
       assert(response);
       const { rawTrace, eTag } = response;
 

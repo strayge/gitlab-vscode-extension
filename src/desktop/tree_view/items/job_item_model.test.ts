@@ -43,7 +43,11 @@ describe('item created by JobItemModel', () => {
   it('has a default command for opening the job trace', () => {
     expect(jobItem.command?.command).toBe(VS_COMMANDS.OPEN);
     expect(jobItem.command?.arguments).toEqual([
-      toJobLogUri(projectInRepository.pointer.repository.rootFsPath, job.id),
+      toJobLogUri(
+        projectInRepository.pointer.repository.rootFsPath,
+        job.pipeline.project_id,
+        job.id,
+      ),
       { preview: true },
     ]);
   });

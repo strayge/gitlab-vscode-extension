@@ -16,7 +16,7 @@ jest.mock('../gitlab/get_gitlab_service');
 jest.mock('../gitlab/gitlab_project_repository');
 
 describe('JobLogContentProvider', () => {
-  const uri = toJobLogUri('/repo', 123);
+  const uri = toJobLogUri('/repo', 123, 123);
 
   beforeEach(async () => {
     const rawTrace = await fs.readFile(
