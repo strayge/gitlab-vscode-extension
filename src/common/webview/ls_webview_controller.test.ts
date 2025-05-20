@@ -16,6 +16,8 @@ describe('LsWebviewController', () => {
   let mockWebviewView: vscode.WebviewView;
 
   beforeEach(() => {
+    // mocking for isUrlAvailable
+    global.fetch = jest.fn().mockImplementation(() => Promise.resolve({ ok: true }));
     controller = new LsWebviewController({
       viewId: mockViewId,
       url: mockUrl,

@@ -1,4 +1,6 @@
 import * as vscode from 'vscode';
+import { log } from '../log';
+import { doNotAwait } from '../utils/do_not_await';
 import { getWebviewContent } from './get_ls_webview_content';
 import { applyMiddleware, WebviewContainerMiddleware } from './middleware';
 
@@ -36,6 +38,11 @@ export class LsWebviewController implements vscode.WebviewViewProvider {
 
     this.view.title = this.#title;
 
+    doNotAwait(
+      this.#isUrlAvailble(this.#url).then(isAvailable =>
+        log.debug(`${this.viewId} url is ${isAvailable ? '' : 'not '}available`),
+      ),
+    );
     this.view.webview.html = getWebviewContent(this.#url, this.view.title);
 
     if (this.#middlewares.length > 0) {
@@ -50,6 +57,25 @@ export class LsWebviewController implements vscode.WebviewViewProvider {
       }
     } else {
       await vscode.commands.executeCommand(`${this.viewId}.focus`);
+    }
+  }
+
+  async #isUrlAvailble(url: URL, timeout = 5000) {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), timeout);
+    try {
+      const response = await fetch(url, {
+        method: 'HEAD',
+        signal: controller.signal,
+      });
+
+      return response.ok;
+    } catch (error) {
+      log.error(`Error checking ${this.viewId} url: ${url}`);
+      return false;
+    } finally {
+      clearTimeout(timeoutId);
+      controller.abort();
     }
   }
 }
