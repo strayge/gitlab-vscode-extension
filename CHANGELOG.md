@@ -1,3 +1,9 @@
+## **release**  [6.14.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.14.0...v6.14.1) (2025-05-20)
+
+### Bug Fixes
+
+* gracefully degrade when LS fails to start ([f78b7da](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/f78b7dae81d203c8952d03a088f0a3ccec0bd50f))
+
 # **release**  [6.14.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.13.1...v6.14.0) (2025-05-19)
 
 ### Features
