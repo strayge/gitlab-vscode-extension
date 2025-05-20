@@ -26,7 +26,7 @@ const createMockState = (engaged: boolean): AllFeaturesState => {
             createCheck('chat-disabled-by-user', 'Duo Chat manually disabled.'),
             createCheck(
               'chat-no-license',
-              'Duo Chat is now a paid feature, part of Duo Pro. Contact your GitLab administrator to upgrade',
+              'A GitLab Duo license is required to use this feature. Contact your GitLab administrator to request access.',
             ),
             createCheck('duo-disabled-for-project', 'Duo features are disabled for this project'),
           ]
@@ -36,7 +36,7 @@ const createMockState = (engaged: boolean): AllFeaturesState => {
         createCheck('chat-disabled-by-user', 'Duo Chat manually disabled.'),
         createCheck(
           'chat-no-license',
-          'Duo Chat is now a paid feature, part of Duo Pro. Contact your GitLab administrator to upgrade',
+          'A GitLab Duo license is required to use this feature. Contact your GitLab administrator to request access.',
         ),
         createCheck('duo-disabled-for-project', 'Duo features are disabled for this project'),
       ],
@@ -68,7 +68,7 @@ const createMockState = (engaged: boolean): AllFeaturesState => {
             createCheck('code-suggestions-unsupported-gitlab-version'),
             createCheck(
               'code-suggestions-no-license',
-              'Code Suggestions is now a paid feature, part of Duo Pro. Contact your GitLab administrator to upgrade',
+              'A GitLab Duo license is required to use this feature. Contact your GitLab administrator to request access.',
             ),
             createCheck('duo-disabled-for-project', 'Duo features are disabled for this project'),
             createCheck(
@@ -84,7 +84,7 @@ const createMockState = (engaged: boolean): AllFeaturesState => {
         createCheck('code-suggestions-unsupported-gitlab-version'),
         createCheck(
           'code-suggestions-no-license',
-          'Code Suggestions is now a paid feature, part of Duo Pro. Contact your GitLab administrator to upgrade',
+          'A GitLab Duo license is required to use this feature. Contact your GitLab administrator to request access.',
         ),
         createCheck('duo-disabled-for-project', 'Duo features are disabled for this project'),
         createCheck(
