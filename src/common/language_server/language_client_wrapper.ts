@@ -131,7 +131,15 @@ export class LanguageClientWrapper {
       createNotifyFn(this.#client, DEFAULT_WEBVIEW_NOTIFICATION_METHOD),
     );
 
-    await this.#client.start();
+    const timeoutError = new Error(
+      'The GitLab Language Server failed to start in 10 seconds. Try to restart the GitLab extension.',
+    );
+    await Promise.race([
+      this.#client.start(),
+      new Promise((_, reject) => {
+        setTimeout(() => reject(timeoutError), 10000);
+      }),
+    ]);
     this.#subscriptions.push({ dispose: () => this.#client.stop() });
     await this.syncConfig();
     await this.#sendOpenTabs();
