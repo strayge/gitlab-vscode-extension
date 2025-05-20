@@ -23,6 +23,8 @@ describe('LSDuoChatWebviewController', () => {
     .mockResolvedValue(undefined);
 
   beforeEach(() => {
+    // mocking for isUrlAvailable
+    global.fetch = jest.fn().mockImplementation(() => Promise.resolve({ ok: true }));
     controller = new LSDuoChatWebviewController({
       viewId: mockViewId,
       url: mockUrl,
