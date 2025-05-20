@@ -44,7 +44,7 @@ export const CODE_SUGGESTIONS_STATUSES: Record<VisibleCodeSuggestionsState, Stat
   [VisibleCodeSuggestionsState.NO_LICENSE]: {
     iconName: 'gitlab-code-suggestions-disabled',
     tooltip:
-      'Code Suggestions is now a paid feature, part of Duo Pro. Contact your GitLab administrator to upgrade',
+      'A GitLab Duo license is required to use this feature. Contact your GitLab administrator to request access.',
   },
   [VisibleCodeSuggestionsState.DISABLED_BY_PROJECT]: {
     iconName: 'gitlab-code-suggestions-disabled',
