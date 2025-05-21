@@ -49,7 +49,7 @@ export class LanguageServerPolicy implements StatePolicy {
           return;
         }
 
-        const engagedCheck = checks.allChecks?.find(ch => ch.engaged);
+        const engagedCheck = checks.allChecks.find(ch => ch.engaged);
         const newState = engagedCheck?.checkId;
         const changed = newState !== this.state;
         this.state = newState;
