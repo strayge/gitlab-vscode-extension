@@ -21,14 +21,14 @@ const createFeatureStateDiagnosticsSection = (
   checks: FeatureState,
 ): DiagnosticsSection => {
   // UNSUPPORTED_LANGUAGE check returns false by default on markdown files
-  const diagnosticsChecks = checks.allChecks?.filter(
+  const diagnosticsChecks = checks.allChecks.filter(
     ch => STATE_CHECK_USER_READABLE_LABELS[ch.checkId] && ch.checkId !== UNSUPPORTED_LANGUAGE,
   );
-  const onOff = diagnosticsChecks?.find(ch => ch.engaged) ? 'Off' : 'On';
+  const onOff = diagnosticsChecks.find(ch => ch.engaged) ? 'Off' : 'On';
 
   return {
     title: `${title} (${onOff})`,
-    content: diagnosticsChecks?.map(checkEnabledMapper).join('\n') || '',
+    content: diagnosticsChecks.map(checkEnabledMapper).join('\n') || '',
   };
 };
 
@@ -36,7 +36,7 @@ export class FeatureStateDiagnosticsRenderer implements DiagnosticsRenderer<[All
   keys = [LanguageServerFeatureStateKey] as const;
 
   render([state]: [AllFeaturesState]): DiagnosticsSection[] {
-    if (state[CODE_SUGGESTIONS].allChecks?.length === 0 && state[CHAT].allChecks?.length === 0) {
+    if (state[CODE_SUGGESTIONS].allChecks.length === 0 && state[CHAT].allChecks.length === 0) {
       return [];
     }
 
