@@ -28,6 +28,9 @@ describe('JobLogContentProvider', () => {
       async getJobTrace(): Promise<{ rawTrace: string; eTag: string }> {
         return { rawTrace, eTag: '' };
       },
+      async getSingleJob(): Promise<RestJob> {
+        return job;
+      },
     });
     jest.mocked(getGitLabService).mockReturnValue(gitlabService);
     jest.mocked(getProjectRepository).mockReturnValue(

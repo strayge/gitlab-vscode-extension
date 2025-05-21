@@ -11,7 +11,6 @@ import { JOB_LOG_URI_SCHEME } from '../constants';
 import { getGitLabService } from '../gitlab/get_gitlab_service';
 import { getProjectRepository } from '../gitlab/gitlab_project_repository';
 import { doNotAwait } from '../../common/utils/do_not_await';
-import { currentBranchRefresher } from '../current_branch_refresher';
 import { log } from '../../common/log';
 import { AnsiDecorationProvider } from './ansi_decoration_provider';
 import { jobLogCache } from './job_log_cache';
@@ -237,12 +236,10 @@ export class JobLogContentProvider implements vscode.TextDocumentContentProvider
       assert(response);
       const { rawTrace, eTag } = response;
 
-      const branchState = await currentBranchRefresher.getOrRetrieveState();
+      const jobStatus = await gitlabService.getSingleJob(projectId, id);
       let isRunning: boolean;
-
-      if (branchState.type !== 'invalid') {
-        const jobItem = branchState.jobs.find(j => j.id === id);
-        isRunning = jobItem?.status === 'running';
+      if (jobStatus.status === 'running') {
+        isRunning = true;
       } else {
         isRunning = false;
       }
