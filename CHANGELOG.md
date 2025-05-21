@@ -1,3 +1,14 @@
+# **release**  [6.15.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.14.1...v6.15.0) (2025-05-21)
+
+### Bug Fixes
+
+* fix downstream job refreshing ([d19c0ef](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/d19c0efa7bd7ef433becc031c05ad5241f6bfabb))
+
+
+### Features
+
+* agentic chat availability ([8245444](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/824544470220964c771a428aeb18278a9af3eb46))
+
 ## **release**  [6.14.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.14.0...v6.14.1) (2025-05-20)
 
 ### Bug Fixes
