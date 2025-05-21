@@ -54,10 +54,7 @@ export class JobLogRefresher {
       } else if (this.#shouldRefreshStatus) {
         this.#shouldRefreshStatus = false;
 
-        const jobStatus = await gitlabService.getSingleJob(
-          projectInRepository.project,
-          this.#jobId,
-        );
+        const jobStatus = await gitlabService.getSingleJob(this.#projectId, this.#jobId);
         if (jobStatus.status !== 'running') {
           doNotAwait(currentBranchRefresher.refresh(false));
           this.#cache.set(this.#jobId, oldTrace);

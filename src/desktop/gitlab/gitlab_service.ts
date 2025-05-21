@@ -945,8 +945,8 @@ export class GitLabService {
     return { rawTrace: await fileResult.text(), eTag: fileResult.headers.get('ETag') ?? '' };
   }
 
-  async getSingleJob(project: GitLabProject, jobId: number): Promise<RestJob> {
-    return this.#apiClient.fetch(`/projects/${project.restId}/jobs/${jobId}`, {}, 'current job');
+  async getSingleJob(projectId: number, jobId: number): Promise<RestJob> {
+    return this.#apiClient.fetch(`/projects/${projectId}/jobs/${jobId}`, {}, 'current job');
   }
 
   /** This method exchanges code from GitLab OAuth endpoint for an access token. */
