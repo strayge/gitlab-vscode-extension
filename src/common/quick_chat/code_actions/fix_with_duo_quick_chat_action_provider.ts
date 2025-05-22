@@ -87,7 +87,7 @@ export class FixWithDuoQuickChatActionProvider implements vscode.CodeActionProvi
     selectionRange: vscode.Selection,
   ): vscode.CodeAction {
     const quickChatOpenOptions: QuickChatOpenOptions = {
-      trigger: QUICK_CHAT_OPEN_TRIGGER.SHORTCUT,
+      trigger: QUICK_CHAT_OPEN_TRIGGER.CODE_ACTION_FIX_WITH_DUO,
       document,
       range: this.#getCodeActionRange(diagnosticsRange, selectionRange, document),
       message: this.#getFixMessage(diagnostics),
@@ -121,7 +121,7 @@ export class FixWithDuoQuickChatActionProvider implements vscode.CodeActionProvi
     const emptyEditorSelection = new vscode.Selection(0, 0, 0, 0);
 
     const quickChatOpenOptions: QuickChatOpenOptions = {
-      trigger: QUICK_CHAT_OPEN_TRIGGER.SHORTCUT,
+      trigger: QUICK_CHAT_OPEN_TRIGGER.CODE_ACTION_FIX_WITH_DUO,
       document,
       range: this.#getCodeActionRange(diagnosticsRange, emptyEditorSelection, document),
       message: this.#getFixMessage([]),

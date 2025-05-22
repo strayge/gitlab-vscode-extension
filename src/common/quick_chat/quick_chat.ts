@@ -293,12 +293,11 @@ export class QuickChat {
   #trackChatOpenTelemetry(context?: QuickChatOpenOptions) {
     if (!getLocalFeatureFlagService().isEnabled(FeatureFlag.LanguageServer)) return;
 
+    const trigger = context?.trigger || QUICK_CHAT_OPEN_TRIGGER.CLICK;
+
     doNotAwait(
       vscode.commands.executeCommand(COMMAND_QUICK_CHAT_OPEN_TELEMETRY, {
-        trigger:
-          context?.trigger === QUICK_CHAT_OPEN_TRIGGER.SHORTCUT
-            ? QUICK_CHAT_OPEN_TRIGGER.SHORTCUT
-            : QUICK_CHAT_OPEN_TRIGGER.CLICK,
+        trigger,
       }),
     );
   }

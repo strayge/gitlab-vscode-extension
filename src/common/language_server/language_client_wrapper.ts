@@ -250,10 +250,15 @@ export class LanguageClientWrapper {
     });
 
   sendQuickChatOpenEvent = async ({ trigger }: { trigger: QUICK_CHAT_OPEN_TRIGGER }) => {
-    const openTrigger =
-      trigger === QUICK_CHAT_OPEN_TRIGGER.SHORTCUT
-        ? LS_QUICK_CHAT_OPEN_TRIGGER.SHORTCUT
-        : LS_QUICK_CHAT_OPEN_TRIGGER.BTN_CLICK;
+    let openTrigger;
+
+    if (trigger === QUICK_CHAT_OPEN_TRIGGER.SHORTCUT) {
+      openTrigger = LS_QUICK_CHAT_OPEN_TRIGGER.SHORTCUT;
+    } else if (trigger === QUICK_CHAT_OPEN_TRIGGER.CODE_ACTION_FIX_WITH_DUO) {
+      openTrigger = LS_QUICK_CHAT_OPEN_TRIGGER.CODE_ACTION_FIX_WITH_DUO;
+    } else {
+      openTrigger = LS_QUICK_CHAT_OPEN_TRIGGER.BTN_CLICK;
+    }
 
     await this.#client.sendNotification(TelemetryNotificationType.method, {
       category: QUICK_CHAT_CATEGORY,
