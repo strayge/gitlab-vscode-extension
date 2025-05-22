@@ -242,6 +242,21 @@ describe('QuickChat', () => {
           { trigger: QUICK_CHAT_OPEN_TRIGGER.CLICK },
         );
       });
+
+      it('tracks telemetry event for code action chat open', async () => {
+        const openOptions = {
+          trigger: QUICK_CHAT_OPEN_TRIGGER.CODE_ACTION_FIX_WITH_DUO,
+          document: createMockTextDocument(),
+          range: new vscode.Range(0, 0, 1, 0),
+        };
+
+        await quickChat.triggerNewChat(openOptions);
+
+        expect(vscode.commands.executeCommand).toHaveBeenCalledWith(
+          COMMAND_QUICK_CHAT_OPEN_TELEMETRY,
+          { trigger: QUICK_CHAT_OPEN_TRIGGER.CODE_ACTION_FIX_WITH_DUO },
+        );
+      });
     });
   });
 

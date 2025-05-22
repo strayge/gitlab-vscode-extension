@@ -32,6 +32,7 @@ import {
   DEFAULT_WEBVIEW_NOTIFICATION_METHOD,
   DEFAULT_WEBVIEW_REQUEST_METHOD,
 } from '../webview';
+import { QUICK_CHAT_OPEN_TRIGGER } from '../quick_chat/constants';
 import { LanguageClientWrapper } from './language_client_wrapper';
 import { LanguageServerFeatureStateProvider } from './language_server_feature_state_provider';
 
@@ -485,6 +486,47 @@ describe('LanguageClientWrapper', () => {
         category: 'code_suggestions',
         action: TRACKING_EVENTS.ACCEPTED,
         context: { trackingId, optionId },
+      });
+    });
+  });
+
+  describe('sendQuickChatOpenEvent', () => {
+    it('sends quick chat open notification with SHORTCUT trigger', async () => {
+      wrapper = createWrapper();
+      const { sendQuickChatOpenEvent } = wrapper;
+
+      await sendQuickChatOpenEvent({ trigger: QUICK_CHAT_OPEN_TRIGGER.SHORTCUT });
+
+      expect(client.sendNotification).toHaveBeenCalledWith('$/gitlab/telemetry', {
+        category: 'gitlab_quick_chat',
+        action: 'open_quick_chat',
+        context: { trigger: 'shortcut' },
+      });
+    });
+
+    it('sends quick chat open notification with CODE_ACTION_FIX_WITH_DUO trigger', async () => {
+      wrapper = createWrapper();
+      const { sendQuickChatOpenEvent } = wrapper;
+
+      await sendQuickChatOpenEvent({ trigger: QUICK_CHAT_OPEN_TRIGGER.CODE_ACTION_FIX_WITH_DUO });
+
+      expect(client.sendNotification).toHaveBeenCalledWith('$/gitlab/telemetry', {
+        category: 'gitlab_quick_chat',
+        action: 'open_quick_chat',
+        context: { trigger: 'code_action_fix_with_duo' },
+      });
+    });
+
+    it('sends quick chat open notification with CLICK trigger', async () => {
+      wrapper = createWrapper();
+      const { sendQuickChatOpenEvent } = wrapper;
+
+      await sendQuickChatOpenEvent({ trigger: QUICK_CHAT_OPEN_TRIGGER.CLICK });
+
+      expect(client.sendNotification).toHaveBeenCalledWith('$/gitlab/telemetry', {
+        category: 'gitlab_quick_chat',
+        action: 'open_quick_chat',
+        context: { trigger: 'click_button' },
       });
     });
   });

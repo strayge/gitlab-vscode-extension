@@ -18,4 +18,5 @@ export const COMMAND_SHOW_AND_SEND_QUICK_CHAT_WITH_CONTEXT =
 export enum QUICK_CHAT_OPEN_TRIGGER {
   SHORTCUT = 'shortcut',
   CLICK = 'btn_click',
+  CODE_ACTION_FIX_WITH_DUO = 'code_action_fix_with_duo',
 }
