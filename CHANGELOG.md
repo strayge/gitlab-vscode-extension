@@ -1,3 +1,9 @@
+# **release**  [6.16.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.15.0...v6.16.0) (2025-05-22)
+
+### Features
+
+* introduced Agentic Duo Chat setting ([d118655](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/d1186556ab7c6a6696f73e9bb21501590f49b5b2))
+
 # **release**  [6.15.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.14.1...v6.15.0) (2025-05-21)
 
 ### Bug Fixes
