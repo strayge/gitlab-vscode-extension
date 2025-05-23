@@ -946,7 +946,7 @@
             "description": "Use the contents of open tabs as context"
           },
           "gitlab.duoAgenticChat.enabled": {
-            "description": "Enable GitLab Duo Agentic Chat",
+            "markdownDescription": "Enable GitLab Duo Agentic Chat\n\n_This feature is experimental and is not recommended for use in production environments._",
             "type": "boolean",
             "order": 3,
             "default": false,
