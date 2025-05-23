@@ -92,8 +92,8 @@ describe('QuickChatStateMachine', () => {
     jest.spyOn(vscode.window, 'showInputBox').mockResolvedValue(userInput);
   }
 
-  async function mimickRequestComplete() {
-    stateMachine.send({ type: 'triggerQuickChat' });
+  async function mimickRequestComplete(openOptions?: QuickChatOpenOptions) {
+    stateMachine.send({ type: 'triggerQuickChat', openOptions });
     await waitFor(
       stateMachine,
       state => state.value.quickChatFlow === QuickChatState.SENDING_REQUEST,
@@ -374,6 +374,56 @@ describe('QuickChatStateMachine', () => {
             },
           });
         });
+
+        describe('re-triggered with no openOptions clears "context.openOptions"', () => {
+          it(`from ${QuickChatState.SENDING_REQUEST}`, async () => {
+            // call triggerQuickChat with openOptions
+            stateMachine.send({ type: 'triggerQuickChat', openOptions });
+
+            // process until QuickChatState.SENDING_REQUEST
+            await waitFor(
+              stateMachine,
+              state => state.value.quickChatFlow === QuickChatState.SENDING_REQUEST,
+            );
+
+            // re-trigger with no openOptions
+            stateMachine.send({ type: 'triggerQuickChat' });
+            expect(stateMachine.getSnapshot().context.openOptions).toBe(undefined);
+          });
+          it(`from ${QuickChatState.STREAMING_RESPONSE}`, async () => {
+            // call triggerQuickChat with openOptions
+            stateMachine.send({ type: 'triggerQuickChat', openOptions });
+
+            // process until QuickChatState.STREAMING_RESPONSE
+            await waitFor(
+              stateMachine,
+              state => state.value.quickChatFlow === QuickChatState.SENDING_REQUEST,
+            );
+            stateMachine.send({
+              type: 'updateAiActionThreadId',
+              aiActionThreadId: mockAiActionThreadId,
+            });
+            stateMachine.send({ type: 'streamingResponse' });
+
+            await waitFor(
+              stateMachine,
+              state => state.value.quickChatFlow === QuickChatState.STREAMING_RESPONSE,
+            );
+
+            // re-trigger with no openOptions
+            stateMachine.send({ type: 'triggerQuickChat' });
+            expect(stateMachine.getSnapshot().context.openOptions).toBe(undefined);
+          });
+
+          it(`from ${QuickChatState.DISPLAYING_FULL_RESPONSE}`, async () => {
+            // process until QuickChatState.DISPLAYING_FULL_RESPONSE with openOptions
+            await mimickRequestComplete(openOptions);
+
+            // re-trigger with no openOptions
+            stateMachine.send({ type: 'triggerQuickChat' });
+            expect(stateMachine.getSnapshot().context.openOptions).toBe(undefined);
+          });
+        });
       });
 
       describe('with no openOptions', () => {
@@ -445,6 +495,64 @@ describe('QuickChatStateMachine', () => {
               text: 'user message',
               thread: mockThread,
             },
+          });
+        });
+
+        describe('re-triggered with openOptions sets "context.openOptions"', () => {
+          const openOptions = {
+            trigger: QUICK_CHAT_OPEN_TRIGGER.CLICK,
+            message: 'How do I computer?',
+            document: createMockTextDocument({
+              uri: vscode.Uri.file('/custom/path/file.ts'),
+              content: 'custom document content\ncustom second line\ncustom third line',
+            }),
+            range: new vscode.Range(2, 0, 2, 12),
+          };
+
+          it(`from ${QuickChatState.SENDING_REQUEST}`, async () => {
+            // call triggerQuickChat with no openOptions
+            stateMachine.send({ type: 'triggerQuickChat' });
+
+            // process until QuickChatState.SENDING_REQUEST
+            await waitFor(
+              stateMachine,
+              state => state.value.quickChatFlow === QuickChatState.SENDING_REQUEST,
+            );
+
+            // re-trigger with openOptions
+            stateMachine.send({ type: 'triggerQuickChat', openOptions });
+            expect(stateMachine.getSnapshot().context.openOptions).toBe(openOptions);
+          });
+          it(`from ${QuickChatState.STREAMING_RESPONSE}`, async () => {
+            // call triggerQuickChat with no openOptions
+            stateMachine.send({ type: 'triggerQuickChat' });
+
+            // process until QuickChatState.STREAMING_RESPONSE
+            await waitFor(
+              stateMachine,
+              state => state.value.quickChatFlow === QuickChatState.SENDING_REQUEST,
+            );
+            stateMachine.send({
+              type: 'updateAiActionThreadId',
+              aiActionThreadId: mockAiActionThreadId,
+            });
+            stateMachine.send({ type: 'streamingResponse' });
+            await waitFor(
+              stateMachine,
+              state => state.value.quickChatFlow === QuickChatState.STREAMING_RESPONSE,
+            );
+
+            // re-trigger with openOptions
+            stateMachine.send({ type: 'triggerQuickChat', openOptions });
+            expect(stateMachine.getSnapshot().context.openOptions).toBe(openOptions);
+          });
+
+          it(`from ${QuickChatState.DISPLAYING_FULL_RESPONSE}`, async () => {
+            // process until QuickChatState.DISPLAYING_FULL_RESPONSE with no openOptions
+            await mimickRequestComplete();
+            // re-trigger with openOptions
+            stateMachine.send({ type: 'triggerQuickChat', openOptions });
+            expect(stateMachine.getSnapshot().context.openOptions).toBe(openOptions);
           });
         });
       });

@@ -499,7 +499,12 @@ export const QuickChatStateMachine = (
               },
             },
             on: {
-              triggerQuickChat: { target: QuickChatState.PENDING_USER_INPUT },
+              triggerQuickChat: {
+                actions: assign({
+                  openOptions: ({ event }) => event.openOptions,
+                }),
+                target: QuickChatState.PENDING_USER_INPUT,
+              },
               streamingResponse: {
                 target: QuickChatState.STREAMING_RESPONSE,
               },
@@ -532,7 +537,12 @@ export const QuickChatStateMachine = (
           [QuickChatState.STREAMING_RESPONSE]: {
             description: 'response is being received',
             on: {
-              triggerQuickChat: { target: QuickChatState.PENDING_USER_INPUT },
+              triggerQuickChat: {
+                actions: assign({
+                  openOptions: ({ event }) => event.openOptions,
+                }),
+                target: QuickChatState.PENDING_USER_INPUT,
+              },
               requestComplete: {
                 target: QuickChatState.DISPLAYING_FULL_RESPONSE,
               },
@@ -552,7 +562,12 @@ export const QuickChatStateMachine = (
               sendMessage: {
                 target: QuickChatState.SENDING_REQUEST,
               },
-              triggerQuickChat: { target: QuickChatState.PENDING_USER_INPUT },
+              triggerQuickChat: {
+                actions: assign({
+                  openOptions: ({ event }) => event.openOptions,
+                }),
+                target: QuickChatState.PENDING_USER_INPUT,
+              },
               updateAiActionThreadId: {
                 actions: assign({
                   aiActionThreadId: ({ event }) => event.aiActionThreadId,
@@ -586,7 +601,12 @@ export const QuickChatStateMachine = (
             exit: assign({ error: undefined }),
             on: {
               sendMessage: { target: QuickChatState.SENDING_REQUEST },
-              triggerQuickChat: { target: QuickChatState.PENDING_USER_INPUT },
+              triggerQuickChat: {
+                actions: assign({
+                  openOptions: ({ event }) => event.openOptions,
+                }),
+                target: QuickChatState.PENDING_USER_INPUT,
+              },
             },
           },
         },
