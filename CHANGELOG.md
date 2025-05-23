@@ -1,3 +1,15 @@
+# **release**  [6.17.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.16.0...v6.17.0) (2025-05-23)
+
+### Bug Fixes
+
+* assign openOptions ([e40f5f7](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/e40f5f7abf1484de4b3c82e48e6af2b8c381f319))
+
+
+### Features
+
+* add copy text to ls client wrapper ([8516a3b](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/8516a3b4d771aa231a3d6faf36ac80add0e2fbbf))
+* Add quick fix code actions for Duo Quick Chat ([b09bcee](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/b09bcee7fe05be9b7d2d3d93168c6d20450337a4))
+
 # **release**  [6.16.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.15.0...v6.16.0) (2025-05-22)
 
 ### Features
