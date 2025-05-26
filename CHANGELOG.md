@@ -1,3 +1,5 @@
+## **release**  [6.18.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.18.0...v6.18.1) (2025-05-26)
+
 # **pre-release**  [6.18.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.17.0...v6.18.0) (2025-05-26)
 
 ### Features
