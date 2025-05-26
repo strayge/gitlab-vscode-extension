@@ -609,7 +609,7 @@
     "ovsx": "^0.10.2",
     "prettier": "^3.5.3",
     "rimraf": "^5.0.10",
-    "semantic-release": "^24.2.4",
+    "semantic-release": "^24.2.5",
     "semantic-release-slack-bot": "^4.0.2",
     "semantic-release-vsce": "^6.0.8",
     "simple-git": "^3.27.0",
