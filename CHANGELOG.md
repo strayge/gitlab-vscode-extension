@@ -1,3 +1,9 @@
+# **pre-release**  [6.18.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.17.0...v6.18.0) (2025-05-26)
+
+### Features
+
+* emphasize agentic chat is an experiment ([315aed9](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/315aed9add0d4f2abadcb7427ff4c6bd225eefda))
+
 # **release**  [6.17.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.16.0...v6.17.0) (2025-05-23)
 
 ### Bug Fixes
