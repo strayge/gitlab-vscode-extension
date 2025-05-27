@@ -1,4 +1,4 @@
-import vscode, { TabGroup } from 'vscode';
+import vscode from 'vscode';
 import { BaseLanguageClient, TextDocumentPositionParams } from 'vscode-languageclient';
 import {
   CODE_SUGGESTIONS_CATEGORY,
@@ -11,7 +11,6 @@ import { ProvideInlineCompletionItemsSignature } from 'vscode-languageclient/lib
 import { CodeSuggestionsStateManager } from '../code_suggestions/code_suggestions_state_manager';
 import { createFakePartial } from '../test_utils/create_fake_partial';
 import { GitLabPlatformManager } from '../platform/gitlab_platform';
-import { asMutable } from '../test_utils/types';
 import { setFakeWorkspaceConfiguration } from '../test_utils/vscode_fakes';
 import { createExtensionContext } from '../test_utils/entities';
 import { LanguageClientMiddleware } from './language_client_middleware';
@@ -368,103 +367,6 @@ describe('LanguageClientMiddleware', () => {
               },
             });
           });
-        });
-      });
-    });
-  });
-
-  describe('didOpen', () => {
-    let middleware: LanguageClientMiddleware;
-    let next: jest.Mock;
-
-    beforeEach(() => {
-      middleware = new LanguageClientMiddleware(stateManager);
-      next = jest.fn().mockResolvedValue(undefined);
-    });
-
-    describe('when document is not a file', () => {
-      it('should allow the event', async () => {
-        const document = createFakePartial<vscode.TextDocument>({
-          uri: vscode.Uri.parse('untitled:test.ts'), // Non-file scheme
-        });
-
-        await middleware.didOpen(document, next);
-
-        expect(next).toHaveBeenCalledWith(document);
-      });
-    });
-
-    describe('when document is a file', () => {
-      const documentUri = vscode.Uri.file('/test/file.ts');
-      let document: vscode.TextDocument;
-      let mockTabGroups: TabGroup[];
-
-      beforeEach(() => {
-        document = createFakePartial<vscode.TextDocument>({
-          uri: documentUri,
-        });
-
-        mockTabGroups = [
-          createFakePartial<TabGroup>({
-            tabs: [
-              createFakePartial<vscode.Tab>({
-                input: new vscode.TabInputText(vscode.Uri.file('/path/to/file1.ts')),
-              }),
-              createFakePartial<vscode.Tab>({
-                input: new vscode.TabInputText(vscode.Uri.file('/path/to/file2.ts')),
-              }),
-            ],
-          }),
-          createFakePartial<TabGroup>({
-            tabs: [
-              createFakePartial<vscode.Tab>({
-                input: new vscode.TabInputText(vscode.Uri.file('/path/to/file3.ts')),
-              }),
-              createFakePartial<vscode.Tab>({
-                input: createFakePartial<vscode.TabInputTextDiff>({
-                  original: '/path/to/file4.ts',
-                }),
-              }),
-            ],
-          }),
-        ];
-      });
-
-      describe('when the file is open in a tab', () => {
-        beforeEach(() => {
-          asMutable(mockTabGroups.at(0)!).tabs = [
-            ...mockTabGroups.at(0)!.tabs,
-            createFakePartial<vscode.Tab>({
-              input: new vscode.TabInputText(documentUri),
-            }),
-          ];
-          asMutable(vscode.window.tabGroups).all = mockTabGroups;
-        });
-
-        afterEach(() => {
-          asMutable(vscode.window.tabGroups).all = [];
-        });
-
-        it('should allow the event', async () => {
-          await middleware.didOpen(document, next);
-
-          expect(next).toHaveBeenCalledWith(document);
-        });
-      });
-
-      describe('when the file is not open in a tab', () => {
-        beforeEach(() => {
-          asMutable(vscode.window.tabGroups).all = mockTabGroups;
-        });
-
-        afterEach(() => {
-          asMutable(vscode.window.tabGroups).all = [];
-        });
-
-        it('should not allow the event', async () => {
-          await middleware.didOpen(document, next);
-
-          expect(next).not.toHaveBeenCalled();
         });
       });
     });
