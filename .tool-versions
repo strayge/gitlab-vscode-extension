@@ -1,4 +1,4 @@
-nodejs 20.19.2
+nodejs 22.14.0
 python 3.10.0
 
 # For linting documentation
