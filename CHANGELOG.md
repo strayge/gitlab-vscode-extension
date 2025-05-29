@@ -1,3 +1,9 @@
+## **release**  [6.18.2](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.18.1...v6.18.2) (2025-05-29)
+
+### Bug Fixes
+
+* send all didOpen events to the Language Server ([e3044e8](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/e3044e885eb9e764c2773021e17f30fb20e4d740))
+
 ## **release**  [6.18.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.18.0...v6.18.1) (2025-05-26)
 
 # **pre-release**  [6.18.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.17.0...v6.18.0) (2025-05-26)
