@@ -2,7 +2,7 @@
 import { DuoChat, DuoChatContextItemMenu } from '@gitlab/duo-ui';
 import { MESSAGES_WITHOUT_RESPONSES } from './constants';
 import renderGFM from './render_gfm';
-import renderDuoChatMarkdownPreview from './render_markdown';
+import './render_markdown';
 
 const vscode = acquireVsCodeApi();
 const i18n = {
@@ -88,7 +88,6 @@ export default {
   },
   provide: {
     renderGFM, // Provide the renderGFM function to the DuoChat component
-    renderMarkdown: renderDuoChatMarkdownPreview,
   },
   methods: {
     handleExtensionMessageEvent(event) {
