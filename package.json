@@ -569,7 +569,7 @@
   },
   "devDependencies": {
     "@babel/cli": "^7.27.2",
-    "@babel/core": "^7.27.1",
+    "@babel/core": "^7.27.4",
     "@babel/preset-env": "^7.27.2",
     "@gitlab/eslint-plugin": "^20.7.1",
     "@jest/globals": "^29.7.0",
