@@ -638,6 +638,6 @@
     "uuid": "^11.1.0",
     "vscode-languageclient": "^9.0.1",
     "ws": "^8.18.1",
-    "xstate": "^5.19.3"
+    "xstate": "^5.19.4"
   }
 }
