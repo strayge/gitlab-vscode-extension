@@ -1,3 +1,9 @@
+# **release**  [6.19.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.18.4...v6.19.0) (2025-06-02)
+
+### Features
+
+* Make duo workflow panel the default ([cbe0fc0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/cbe0fc055afbf28b1152e4c62c09e9578fb3ee22))
+
 ## **release**  [6.18.4](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.18.3...v6.18.4) (2025-06-02)
 
 ## **pre-release**  [6.18.3](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.18.2...v6.18.3) (2025-06-02)
