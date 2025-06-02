@@ -32,7 +32,7 @@ export const FEATURE_FLAGS_DEFAULT_VALUES = {
   [FeatureFlag.LanguageServerWebviews]: true,
   [FeatureFlag.DuoWorkflowBinary]: false,
   [FeatureFlag.DuoWorkflowSearch]: false,
-  [FeatureFlag.DuoWorkflowPanel]: false,
+  [FeatureFlag.DuoWorkflowPanel]: true,
   [FeatureFlag.FixWithDuoQuickChatCodeActions]: true,
   [FeatureFlag.LsCredentialsSync]: true,
 };
