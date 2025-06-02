@@ -1,3 +1,9 @@
+## **pre-release**  [6.18.3](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.18.2...v6.18.3) (2025-06-02)
+
+### Bug Fixes
+
+* use duo-ui markdown renderer ([a91c522](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/a91c522b2c1fe39b905ead776c65e4c41b4d45b0))
+
 ## **release**  [6.18.2](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.18.1...v6.18.2) (2025-05-29)
 
 ### Bug Fixes
