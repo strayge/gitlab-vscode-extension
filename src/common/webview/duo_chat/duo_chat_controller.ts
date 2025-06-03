@@ -30,6 +30,7 @@ export class LSDuoChatWebviewController extends LsWebviewController {
     try {
       if (!this.view) {
         await vscode.commands.executeCommand(`gl.webview.${DUO_CHAT_WEBVIEW_ID}.focus`);
+        await this.#waitForChatReady();
       } else if (!this.view.visible) {
         this.view.show();
       }

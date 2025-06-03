@@ -106,6 +106,7 @@ describe('LSDuoChatWebviewController', () => {
         const showPromise = controller.show();
         expect(mockExecuteCommand).toHaveBeenCalledWith('gl.webview.duo-chat-v2.focus');
         await setupWebviewAndResolve({ webviewVisible: true, setChatReady: true });
+        jest.advanceTimersByTime(50);
         await showPromise;
         expect(mockExecuteCommand).toHaveBeenCalledWith(USER_COMMANDS.FOCUS_CHAT);
       });
