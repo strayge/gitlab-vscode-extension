@@ -1,3 +1,9 @@
+## **release**  [6.19.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.19.0...v6.19.1) (2025-06-03)
+
+### Bug Fixes
+
+* commands not executing when chat hasn't been opened ([1512c92](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/1512c927890b7160084260a0debf13ff18a599bc))
+
 # **release**  [6.19.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.18.4...v6.19.0) (2025-06-02)
 
 ### Features
