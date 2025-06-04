@@ -300,7 +300,7 @@ describe('CodeSuggestionsProvider', () => {
       });
     });
 
-    it('should not send project id and path unless targeting SaaS', async () => {
+    it('should send project id and path for all instances including self-managed', async () => {
       const fetchFromApiMock = jest.fn();
       const glcp: CodeSuggestionsProvider = new CodeSuggestionsProvider({
         manager: createManager(projectForSelfManaged, fetchFromApiMock),
@@ -313,8 +313,8 @@ describe('CodeSuggestionsProvider', () => {
       const calls = codeSuggestionMonolithCalls(fetchFromApiMock);
       const inputBody = calls[0][0].body as CodeSuggestionPrompt;
 
-      expect(inputBody.project_id).toBe(undefined);
-      expect(inputBody.project_path).toBe(undefined);
+      expect(inputBody.project_id).toBe(projectForSelfManaged.restId);
+      expect(inputBody.project_path).toBe(projectForSelfManaged.namespaceWithPath);
     });
 
     describe('input prompt', () => {

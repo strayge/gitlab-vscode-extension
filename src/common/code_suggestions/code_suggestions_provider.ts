@@ -73,8 +73,6 @@ export interface CodeSuggestionPrompt {
   telemetry: Telemetry[];
 }
 
-const isSaasProject = (project: GitLabProject) => project.webUrl.startsWith(GITLAB_COM_URL);
-
 export class CodeSuggestionsProvider implements vscode.InlineCompletionItemProvider {
   #server: string;
 
@@ -169,11 +167,6 @@ export class CodeSuggestionsProvider implements vscode.InlineCompletionItemProvi
       }
     }
 
-    const projectInfo =
-      project && isSaasProject(project)
-        ? { project_id: project.restId, project_path: project.namespaceWithPath }
-        : {};
-
     // We need only the relative file path for the prompt
     let docFileName = document.fileName;
     if (vscode.workspace.workspaceFolders !== undefined) {
@@ -191,7 +184,10 @@ export class CodeSuggestionsProvider implements vscode.InlineCompletionItemProvi
         content_above_cursor: contentBeforeCursor,
         content_below_cursor: contentAfterCursor,
       },
-      ...projectInfo,
+      ...(project && {
+        project_id: project.restId,
+        project_path: project.namespaceWithPath,
+      }),
       telemetry: codeSuggestionsTelemetry.toArray(),
     };
 
