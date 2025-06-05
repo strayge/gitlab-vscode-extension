@@ -669,6 +669,13 @@ describe('LanguageClientWrapper', () => {
       );
     });
 
+    it('registers get editor selection request handler', () => {
+      expect(client.onRequest).toHaveBeenCalledWith(
+        AiContextEditorRequests.EDITOR_SELECTION,
+        expect.any(Function),
+      );
+    });
+
     describe('when requesting diff with HEAD', () => {
       const repositoryUri = 'file:///path/to/repo';
       const expectedDiff = 'diff --git a/file.txt b/file.txt';
