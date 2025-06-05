@@ -1,3 +1,9 @@
+# **pre-release**  [6.20.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.19.2...v6.20.0) (2025-06-05)
+
+### Features
+
+* Support model selection via Duo namespace ([7a24aab](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/7a24aabf0c5f7ce6518185ef60a1738ddaf6269f))
+
 ## **release**  [6.19.2](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.19.1...v6.19.2) (2025-06-04)
 
 ## **release**  [6.19.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.19.0...v6.19.1) (2025-06-03)
