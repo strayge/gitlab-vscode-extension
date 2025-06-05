@@ -1,3 +1,9 @@
+# **release**  [6.21.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.20.0...v6.21.0) (2025-06-05)
+
+### Features
+
+* save files after Duo workflow edits them ([624c36d](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/624c36d06234f81951a88848fb7ad4540174bfd9))
+
 # **pre-release**  [6.20.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.19.2...v6.20.0) (2025-06-05)
 
 ### Features
