@@ -92,6 +92,7 @@ module.exports = {
     onDidCloseTextDocument: jest.fn(),
     createFileSystemWatcher: jest.fn(),
     getWorkspaceFolder: jest.fn(),
+    textDocuments: [],
     fs: {
       readFile: jest.fn(),
       writeFile: jest.fn(),

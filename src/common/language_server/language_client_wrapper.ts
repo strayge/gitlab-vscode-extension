@@ -44,6 +44,8 @@ import {
 } from '../webview';
 import { extensionConfigurationService } from '../utils/extension_configuration_service';
 import { LanguageServerFeatureStateProvider } from './language_server_feature_state_provider';
+import { ApplyEditClientWrapper } from './apply_edit_client_wrapper';
+import { SaveFileMiddleware } from './save_file_middleware';
 
 const createNotifyFn =
   <T>(client: BaseLanguageClient, method: string) =>
@@ -65,6 +67,8 @@ export class LanguageClientWrapper {
 
   #languageServerFeatureStateProvider: LanguageServerFeatureStateProvider;
 
+  #applyEditClientWrapper: ApplyEditClientWrapper;
+
   constructor(
     client: BaseLanguageClient,
     suggestionsManager: GitLabPlatformManagerForCodeSuggestions,
@@ -79,6 +83,7 @@ export class LanguageClientWrapper {
     this.#lsGitProvider = lsGitProvider;
     this.#webviewMessageRegistry = webviewMessageRegistry;
     this.#languageServerFeatureStateProvider = languageServerFeatureStateProvider;
+    this.#applyEditClientWrapper = new ApplyEditClientWrapper(client);
   }
 
   async initAndStart() {
@@ -135,6 +140,8 @@ export class LanguageClientWrapper {
     this.#webviewMessageRegistry.initNotifier(
       createNotifyFn(this.#client, DEFAULT_WEBVIEW_NOTIFICATION_METHOD),
     );
+
+    this.#applyEditClientWrapper.addApplyEditMiddleware(new SaveFileMiddleware());
 
     const timeoutError = new Error(
       'The GitLab Language Server failed to start in 10 seconds. Try to restart the GitLab extension.',
