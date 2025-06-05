@@ -80,6 +80,9 @@ describe('LanguageClientWrapper', () => {
       mockFeatureStateManager = languageServerFeatureStateProvider,
     } = options;
 
+    // To be able to intercept edit requests, we use the handleApplyWorkspaceEdit client private property
+    Object.defineProperty(mockClient, 'handleApplyWorkspaceEdit', { value: jest.fn() });
+
     return new LanguageClientWrapper(
       mockClient,
       mockSuggestionsManager,
