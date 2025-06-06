@@ -68,7 +68,7 @@ export class LanguageClientWrapper {
 
   #languageServerFeatureStateProvider: LanguageServerFeatureStateProvider;
 
-  #applyEditClientWrapper: ApplyEditClientWrapper;
+  #applyEditClientWrapper = new ApplyEditClientWrapper();
 
   #terminalManager: TerminalManager;
 
@@ -87,7 +87,6 @@ export class LanguageClientWrapper {
     this.#lsGitProvider = lsGitProvider;
     this.#webviewMessageRegistry = webviewMessageRegistry;
     this.#languageServerFeatureStateProvider = languageServerFeatureStateProvider;
-    this.#applyEditClientWrapper = new ApplyEditClientWrapper(client);
     this.#terminalManager = terminalManager;
   }
 
@@ -150,6 +149,10 @@ export class LanguageClientWrapper {
       createNotifyFn(this.#client, DEFAULT_WEBVIEW_NOTIFICATION_METHOD),
     );
 
+    this.#client.onRequest(
+      'workspace/applyEdit',
+      this.#applyEditClientWrapper.handleApplyWorkspaceEdit,
+    );
     this.#applyEditClientWrapper.addApplyEditMiddleware(new SaveFileMiddleware());
 
     const timeoutError = new Error(

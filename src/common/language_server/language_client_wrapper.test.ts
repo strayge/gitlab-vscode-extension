@@ -85,9 +85,6 @@ describe('LanguageClientWrapper', () => {
       mockTerminalManager = terminalManager,
     } = options;
 
-    // To be able to intercept edit requests, we use the handleApplyWorkspaceEdit client private property
-    Object.defineProperty(mockClient, 'handleApplyWorkspaceEdit', { value: jest.fn() });
-
     return new LanguageClientWrapper(
       mockClient,
       mockSuggestionsManager,
@@ -412,6 +409,14 @@ describe('LanguageClientWrapper', () => {
           },
         );
       });
+    });
+
+    it('registers applyEdit handler', async () => {
+      wrapper = createWrapper();
+
+      await wrapper.initAndStart();
+
+      expect(client.onRequest).toHaveBeenCalledWith('workspace/applyEdit', expect.any(Function));
     });
 
     describe('registers webviews-related notifications', () => {

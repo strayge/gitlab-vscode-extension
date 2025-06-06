@@ -96,6 +96,7 @@ module.exports = {
     createFileSystemWatcher: jest.fn(),
     getWorkspaceFolder: jest.fn(),
     textDocuments: [],
+    applyEdit: jest.fn(),
     fs: {
       readFile: jest.fn(),
       writeFile: jest.fn(),
@@ -235,5 +236,13 @@ module.exports = {
   CancellationError: jest.fn(),
   QuickPickItemKind: { Separator: -1 },
   SnippetString: jest.fn(),
+  WorkspaceEdit: function WorkspaceEdit() {
+    this.set = jest.fn();
+    this.get = jest.fn();
+    this.has = jest.fn();
+    this.delete = jest.fn();
+    this.size = 0;
+    this.allEntries = jest.fn().mockReturnValue([]);
+  },
   version: 'vscode-test-version-0.0',
 };
