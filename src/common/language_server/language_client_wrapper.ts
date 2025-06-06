@@ -43,6 +43,7 @@ import {
   WebviewMessageRegistry,
 } from '../webview';
 import { extensionConfigurationService } from '../utils/extension_configuration_service';
+import { TerminalManager } from '../duo_workflow/terminal_manager';
 import { LanguageServerFeatureStateProvider } from './language_server_feature_state_provider';
 import { ApplyEditClientWrapper } from './apply_edit_client_wrapper';
 import { SaveFileMiddleware } from './save_file_middleware';
@@ -69,6 +70,8 @@ export class LanguageClientWrapper {
 
   #applyEditClientWrapper: ApplyEditClientWrapper;
 
+  #terminalManager: TerminalManager;
+
   constructor(
     client: BaseLanguageClient,
     suggestionsManager: GitLabPlatformManagerForCodeSuggestions,
@@ -76,6 +79,7 @@ export class LanguageClientWrapper {
     lsGitProvider: LSGitProvider,
     webviewMessageRegistry: WebviewMessageRegistry,
     languageServerFeatureStateProvider: LanguageServerFeatureStateProvider,
+    terminalManager: TerminalManager,
   ) {
     this.#client = client;
     this.#suggestionsManager = suggestionsManager;
@@ -84,6 +88,7 @@ export class LanguageClientWrapper {
     this.#webviewMessageRegistry = webviewMessageRegistry;
     this.#languageServerFeatureStateProvider = languageServerFeatureStateProvider;
     this.#applyEditClientWrapper = new ApplyEditClientWrapper(client);
+    this.#terminalManager = terminalManager;
   }
 
   async initAndStart() {
@@ -108,6 +113,10 @@ export class LanguageClientWrapper {
         return result;
       }),
     );
+
+    this.#terminalManager.setupRequests(this.#client);
+
+    this.#subscriptions.push(this.#terminalManager);
 
     this.#client.onNotification('$/gitlab/openFile', ({ filePath }) => {
       const joinedPath = path.join(vscode.workspace.rootPath || '', filePath);

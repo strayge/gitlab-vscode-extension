@@ -33,6 +33,7 @@ import {
   DEFAULT_WEBVIEW_REQUEST_METHOD,
 } from '../webview';
 import { QUICK_CHAT_OPEN_TRIGGER } from '../quick_chat/constants';
+import { TerminalManager } from '../duo_workflow/terminal_manager';
 import { LanguageClientWrapper } from './language_client_wrapper';
 import { LanguageServerFeatureStateProvider } from './language_server_feature_state_provider';
 
@@ -59,6 +60,8 @@ describe('LanguageClientWrapper', () => {
 
   let languageServerFeatureStateProvider: LanguageServerFeatureStateProvider;
 
+  let terminalManager: TerminalManager;
+
   let wrapper: LanguageClientWrapper;
 
   const createWrapper = (
@@ -69,6 +72,7 @@ describe('LanguageClientWrapper', () => {
       mockLsGitProvider: LSGitProvider;
       mockWebviewMessageRegistry: WebviewMessageRegistry;
       mockFeatureStateManager: LanguageServerFeatureStateProvider;
+      mockTerminalManager: TerminalManager;
     }> = {},
   ) => {
     const {
@@ -78,6 +82,7 @@ describe('LanguageClientWrapper', () => {
       mockLsGitProvider = lsGitProvider,
       mockWebviewMessageRegistry = webviewMessageRegistry,
       mockFeatureStateManager = languageServerFeatureStateProvider,
+      mockTerminalManager = terminalManager,
     } = options;
 
     // To be able to intercept edit requests, we use the handleApplyWorkspaceEdit client private property
@@ -90,6 +95,7 @@ describe('LanguageClientWrapper', () => {
       mockLsGitProvider,
       mockWebviewMessageRegistry,
       mockFeatureStateManager,
+      mockTerminalManager,
     );
   };
 
@@ -118,6 +124,11 @@ describe('LanguageClientWrapper', () => {
 
     languageServerFeatureStateProvider = createFakePartial<LanguageServerFeatureStateProvider>({
       setStates: jest.fn(),
+    });
+
+    terminalManager = createFakePartial<TerminalManager>({
+      setupRequests: jest.fn(),
+      dispose: jest.fn(),
     });
   });
 
@@ -468,6 +479,15 @@ describe('LanguageClientWrapper', () => {
         expect(languageServerFeatureStateProvider.setStates).toHaveBeenLastCalledWith(
           notificationPayload,
         );
+      });
+    });
+
+    describe('Terminal Manager', () => {
+      it('calls setup on the terminal manager', async () => {
+        wrapper = createWrapper();
+        await wrapper.initAndStart();
+
+        expect(terminalManager.setupRequests).toHaveBeenCalledWith(client);
       });
     });
   });

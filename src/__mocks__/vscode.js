@@ -64,6 +64,9 @@ module.exports = {
     onDidChangeTextEditorVisibleRanges: jest.fn(),
     onDidChangeActiveTextEditor: jest.fn(),
     onDidChangeActiveColorTheme: jest.fn(),
+    onDidChangeTerminalShellIntegration: jest.fn(),
+    onDidEndTerminalShellExecution: jest.fn(),
+    createTerminal: jest.fn(),
     createWebviewPanel: jest.fn(),
     showTextDocument: jest.fn(),
     tabGroups: {

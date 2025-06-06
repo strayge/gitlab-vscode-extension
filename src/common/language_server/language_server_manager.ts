@@ -44,6 +44,7 @@ import { getSecurityScannerConfiguration } from '../utils/extension_configuratio
 import { onDidSaveActiveTextDocument } from '../utils/vscode_event';
 import { VersionProvider } from '../state/version_state_provider';
 import { extensionConfigurationService } from '../utils/extension_configuration_service';
+import { TerminalManager } from '../duo_workflow/terminal_manager';
 import { LanguageClientFactory } from './client_factory';
 import { getClientContext } from './get_client_context';
 import { LanguageClientMiddleware } from './language_client_middleware';
@@ -121,6 +122,7 @@ export class LanguageServerManager implements WebviewManager, VersionProvider {
     middleware.client = this.#client;
     await stateManager.init();
 
+    const terminalManager = new TerminalManager();
     const suggestionsManager = new GitLabPlatformManagerForCodeSuggestions(gitLabPlatformManager);
     this.#wrapper = new LanguageClientWrapper(
       this.#client,
@@ -129,6 +131,7 @@ export class LanguageServerManager implements WebviewManager, VersionProvider {
       this.#dependencyContainer.lsGitProvider,
       this.#webviewMessageRegistry,
       this.#languageServerFeatureStateProvider,
+      terminalManager,
     );
 
     await this.#wrapper.initAndStart();
