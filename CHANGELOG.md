@@ -1,3 +1,14 @@
+# **pre-release**  [6.22.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.21.0...v6.22.0) (2025-06-09)
+
+### Bug Fixes
+
+* update Chat icons to correct dimensions ([b7585ac](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/b7585acc55e3dbfc398ae76d41bca7686115feff))
+
+
+### Features
+
+* listen to runCommand requests from LSP ([f24168d](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/f24168d108b4596da34e98e85bd4dceffb941f2e))
+
 # **release**  [6.21.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.20.0...v6.21.0) (2025-06-05)
 
 ### Features
