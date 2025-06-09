@@ -197,10 +197,6 @@ If you need multiple MRs, then you have to hide the partial functionality behind
 
 WebIDE is a browser version of VS Code that ships with every GitLab instance. If you want the new feature to run in WebIDE, you need to put it in the `src/common` folder. See the ["Environments" section of the architecture documentation](docs/developer/architecture.md#environments).
 
-### Icons
-
-If you work with icons, follow the [documentation for icons](docs/developer/icons.md)
-
 ### Opening Merge Requests
 
 Steps to opening a merge request to contribute code to GitLab Workflow is similar to any other open source project.
