@@ -1,3 +1,9 @@
+# **release**  [6.23.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.22.0...v6.23.0) (2025-06-10)
+
+### Features
+
+* show diff for workflow changes ([8ce8c7e](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/8ce8c7e75e6050d91d579e717b6f4b6e97a01e5f))
+
 # **pre-release**  [6.22.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.21.0...v6.22.0) (2025-06-09)
 
 ### Bug Fixes
