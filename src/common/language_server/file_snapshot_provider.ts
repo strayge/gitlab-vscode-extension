@@ -21,41 +21,94 @@ const toSnapshotUri = (fileUri: vscode.Uri): vscode.Uri => {
   return vscode.Uri.parse(`${FileSnapshotProvider.SCHEME}:${snapshotFileName}`);
 };
 
+interface Snapshot {
+  usedTimes: number;
+  content: string;
+}
+
 export class FileSnapshotProvider implements vscode.TextDocumentContentProvider {
   static readonly SCHEME = 'gitlab-snapshot';
 
-  static readonly CLEANUP_DELAY_MS = 5000;
+  #snapshots = new Map<string, Snapshot>();
 
-  #contents = new Map<string, string>();
+  #snapshotPromises = new Map<string, Promise<void>>();
 
   provideTextDocumentContent(uri: vscode.Uri): string {
-    return this.#contents.get(uri.toString()) || '';
+    return this.#snapshots.get(uri.toString())?.content || '';
   }
 
   /** records the content of the file or throws, it returns a Disposable which, when invoked, deletes the file content from the provider */
   async takeSnapshot(fileUri: vscode.Uri): Promise<vscode.Disposable> {
-    const fileUriString = fileUri.toString();
     const snapshotUriString = toSnapshotUri(fileUri).toString();
+    const existingSnapshot = this.#snapshots.get(snapshotUriString);
 
+    if (existingSnapshot) {
+      this.#snapshots.set(snapshotUriString, {
+        ...existingSnapshot,
+        usedTimes: existingSnapshot.usedTimes + 1,
+      });
+      return { dispose: () => this.#disposeSnapshot(snapshotUriString) };
+    }
+
+    // We need to make sure that only one snapshot creation happens at the same time, we do that with map of Promises
+    let creationPromise = this.#snapshotPromises.get(snapshotUriString);
+    if (!creationPromise) {
+      creationPromise = this.#createSnapshot(fileUri, snapshotUriString);
+      this.#snapshotPromises.set(snapshotUriString, creationPromise);
+    }
+
+    await creationPromise;
+
+    // Increment usage count after creation
+    const snapshot = this.#snapshots.get(snapshotUriString);
+    if (!snapshot) {
+      throw new Error(`Snapshot ${snapshotUriString} was not found after creation`);
+    }
+
+    this.#snapshots.set(snapshotUriString, {
+      ...snapshot,
+      usedTimes: snapshot.usedTimes + 1,
+    });
+
+    return { dispose: () => this.#disposeSnapshot(snapshotUriString) };
+  }
+
+  async #createSnapshot(fileUri: vscode.Uri, snapshotUriString: string): Promise<void> {
     const { content, source } = await getFileContent(fileUri);
 
-    this.#contents.set(snapshotUriString, content);
+    // the takeSnapshot function increments the usedTimes counter so we create it with 0 here
+    this.#snapshots.set(snapshotUriString, { content, usedTimes: 0 });
+    this.#snapshotPromises.delete(snapshotUriString);
 
-    log.debug(`[FileSnapshotProvider] Captured snapshot from ${source}: ${fileUriString}`);
-    return {
-      dispose: () => {
-        log.debug(`[FileSnapshotProvider] Cleared snapshot for: ${fileUriString}`);
-        this.#contents.delete(snapshotUriString);
-      },
-    };
+    log.debug(`[FileSnapshotProvider] Captured snapshot from ${source}: ${fileUri.toString()}`);
+  }
+
+  #disposeSnapshot(stringUri: string) {
+    const existingSnapshot = this.#snapshots.get(stringUri);
+    if (!existingSnapshot) {
+      log.warn(
+        `[FileSnapshotProvider] Trying to dispose snapshot that no longer exists ${stringUri}. This points to a bug in the snapshot tracking logic. No user action is necessary.`,
+      );
+      return;
+    }
+    if (existingSnapshot.usedTimes <= 1) {
+      log.debug(`[FileSnapshotProvider] Cleared snapshot for: ${stringUri}`);
+      this.#snapshots.delete(stringUri);
+      return;
+    }
+
+    this.#snapshots.set(stringUri, {
+      ...existingSnapshot,
+      usedTimes: existingSnapshot.usedTimes - 1,
+    });
   }
 
   hasContent(fileUri: vscode.Uri): boolean {
-    return this.#contents.has(toSnapshotUri(fileUri).toString());
+    return this.#snapshots.has(toSnapshotUri(fileUri).toString());
   }
 
   getContent(fileUri: vscode.Uri): string {
-    return this.#contents.get(toSnapshotUri(fileUri).toString()) || '';
+    return this.#snapshots.get(toSnapshotUri(fileUri).toString())?.content || '';
   }
 
   snapshotUri = toSnapshotUri;
