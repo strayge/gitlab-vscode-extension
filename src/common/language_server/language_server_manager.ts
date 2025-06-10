@@ -50,6 +50,7 @@ import { getClientContext } from './get_client_context';
 import { LanguageClientMiddleware } from './language_client_middleware';
 import { LanguageClientWrapper } from './language_client_wrapper';
 import { LanguageServerFeatureStateProvider } from './language_server_feature_state_provider';
+import { FileSnapshotProvider } from './file_snapshot_provider';
 
 export class LanguageServerManager implements WebviewManager, VersionProvider {
   #client: BaseLanguageClient | undefined;
@@ -124,6 +125,15 @@ export class LanguageServerManager implements WebviewManager, VersionProvider {
 
     const terminalManager = new TerminalManager();
     const suggestionsManager = new GitLabPlatformManagerForCodeSuggestions(gitLabPlatformManager);
+
+    const fileSnapshotProvider = new FileSnapshotProvider();
+    this.#subscriptions.push(
+      vscode.workspace.registerTextDocumentContentProvider(
+        FileSnapshotProvider.SCHEME,
+        fileSnapshotProvider,
+      ),
+    );
+
     this.#wrapper = new LanguageClientWrapper(
       this.#client,
       suggestionsManager,
@@ -132,6 +142,7 @@ export class LanguageServerManager implements WebviewManager, VersionProvider {
       this.#webviewMessageRegistry,
       this.#languageServerFeatureStateProvider,
       terminalManager,
+      fileSnapshotProvider,
     );
 
     await this.#wrapper.initAndStart();

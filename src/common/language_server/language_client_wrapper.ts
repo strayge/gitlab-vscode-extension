@@ -47,6 +47,8 @@ import { TerminalManager } from '../duo_workflow/terminal_manager';
 import { LanguageServerFeatureStateProvider } from './language_server_feature_state_provider';
 import { ApplyEditClientWrapper } from './apply_edit_client_wrapper';
 import { SaveFileMiddleware } from './save_file_middleware';
+import { DiffMiddleware } from './diff_middleware';
+import { FileSnapshotProvider } from './file_snapshot_provider';
 
 const createNotifyFn =
   <T>(client: BaseLanguageClient, method: string) =>
@@ -68,6 +70,8 @@ export class LanguageClientWrapper {
 
   #languageServerFeatureStateProvider: LanguageServerFeatureStateProvider;
 
+  #fileSnapshotProvider: FileSnapshotProvider;
+
   #applyEditClientWrapper = new ApplyEditClientWrapper();
 
   #terminalManager: TerminalManager;
@@ -80,6 +84,7 @@ export class LanguageClientWrapper {
     webviewMessageRegistry: WebviewMessageRegistry,
     languageServerFeatureStateProvider: LanguageServerFeatureStateProvider,
     terminalManager: TerminalManager,
+    fileSnapshotProvider: FileSnapshotProvider,
   ) {
     this.#client = client;
     this.#suggestionsManager = suggestionsManager;
@@ -88,6 +93,7 @@ export class LanguageClientWrapper {
     this.#webviewMessageRegistry = webviewMessageRegistry;
     this.#languageServerFeatureStateProvider = languageServerFeatureStateProvider;
     this.#terminalManager = terminalManager;
+    this.#fileSnapshotProvider = fileSnapshotProvider;
   }
 
   async initAndStart() {
@@ -154,6 +160,9 @@ export class LanguageClientWrapper {
       this.#applyEditClientWrapper.handleApplyWorkspaceEdit,
     );
     this.#applyEditClientWrapper.addApplyEditMiddleware(new SaveFileMiddleware());
+    this.#applyEditClientWrapper.addApplyEditMiddleware(
+      new DiffMiddleware(this.#fileSnapshotProvider),
+    );
 
     const timeoutError = new Error(
       'The GitLab Language Server failed to start in 10 seconds. Try to restart the GitLab extension.',
