@@ -36,6 +36,7 @@ import { QUICK_CHAT_OPEN_TRIGGER } from '../quick_chat/constants';
 import { TerminalManager } from '../duo_workflow/terminal_manager';
 import { LanguageClientWrapper } from './language_client_wrapper';
 import { LanguageServerFeatureStateProvider } from './language_server_feature_state_provider';
+import { FileSnapshotProvider } from './file_snapshot_provider';
 
 jest.mock('../code_suggestions/gitlab_platform_manager_for_code_suggestions');
 jest.mock('../log'); // disable logging in tests
@@ -62,6 +63,8 @@ describe('LanguageClientWrapper', () => {
 
   let terminalManager: TerminalManager;
 
+  let fileSnapshotProvider: FileSnapshotProvider;
+
   let wrapper: LanguageClientWrapper;
 
   const createWrapper = (
@@ -73,6 +76,7 @@ describe('LanguageClientWrapper', () => {
       mockWebviewMessageRegistry: WebviewMessageRegistry;
       mockFeatureStateManager: LanguageServerFeatureStateProvider;
       mockTerminalManager: TerminalManager;
+      mockFileSnapshotProvider: FileSnapshotProvider;
     }> = {},
   ) => {
     const {
@@ -83,6 +87,7 @@ describe('LanguageClientWrapper', () => {
       mockWebviewMessageRegistry = webviewMessageRegistry,
       mockFeatureStateManager = languageServerFeatureStateProvider,
       mockTerminalManager = terminalManager,
+      mockFileSnapshotProvider = fileSnapshotProvider,
     } = options;
 
     return new LanguageClientWrapper(
@@ -93,6 +98,7 @@ describe('LanguageClientWrapper', () => {
       mockWebviewMessageRegistry,
       mockFeatureStateManager,
       mockTerminalManager,
+      mockFileSnapshotProvider,
     );
   };
 
@@ -127,6 +133,8 @@ describe('LanguageClientWrapper', () => {
       setupRequests: jest.fn(),
       dispose: jest.fn(),
     });
+
+    fileSnapshotProvider = createFakePartial<FileSnapshotProvider>({});
   });
 
   afterEach(() => {

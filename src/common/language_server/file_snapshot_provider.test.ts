@@ -1,0 +1,75 @@
+import * as vscode from 'vscode';
+import { createFakePartial } from '../test_utils/create_fake_partial';
+import { FileSnapshotProvider } from './file_snapshot_provider';
+
+jest.mock('../log');
+
+describe('FileSnapshotProvider', () => {
+  let provider: FileSnapshotProvider;
+  const mockFileUri = vscode.Uri.parse('file:///test/file.ts');
+  const mockFileContent = 'const hello = "world";';
+
+  beforeEach(() => {
+    provider = new FileSnapshotProvider();
+
+    // Mock vscode.workspace.textDocuments as empty array (no open documents)
+    Object.defineProperty(vscode.workspace, 'textDocuments', {
+      value: [],
+      writable: true,
+    });
+
+    // Mock vscode.workspace.fs.readFile to return test content
+    vscode.workspace.fs.readFile = jest
+      .fn()
+      .mockResolvedValue(Buffer.from(mockFileContent, 'utf8'));
+  });
+
+  it('should take snapshot, provide content, and return disposable for cleanup', async () => {
+    // Take a snapshot
+    const disposable = await provider.takeSnapshot(mockFileUri);
+
+    // Verify snapshot content is available immediately
+    expect(provider.hasContent(mockFileUri)).toBe(true);
+    expect(provider.getContent(mockFileUri)).toBe(mockFileContent);
+
+    // Verify snapshot URI content is available via provideTextDocumentContent
+    const snapshotUri = provider.snapshotUri(mockFileUri);
+    expect(provider.provideTextDocumentContent(snapshotUri)).toBe(mockFileContent);
+
+    // Dispose the snapshot
+    disposable.dispose();
+
+    // Verify content is cleaned up
+    expect(provider.hasContent(mockFileUri)).toBe(false);
+    expect(provider.getContent(mockFileUri)).toBe('');
+    expect(provider.provideTextDocumentContent(snapshotUri)).toBe('');
+  });
+
+  it('should read from open document when available', async () => {
+    const openDocumentContent = 'const from = "open document";';
+    const mockOpenDocument = createFakePartial<vscode.TextDocument>({
+      uri: mockFileUri,
+      getText: jest.fn().mockReturnValue(openDocumentContent),
+    });
+
+    // Mock an open document
+    Object.defineProperty(vscode.workspace, 'textDocuments', {
+      value: [mockOpenDocument],
+      writable: true,
+    });
+
+    await provider.takeSnapshot(mockFileUri);
+
+    // Verify it used content from open document, not file system
+    expect(provider.getContent(mockFileUri)).toBe(openDocumentContent);
+    expect(vscode.workspace.fs.readFile).not.toHaveBeenCalled();
+    expect(mockOpenDocument.getText).toHaveBeenCalled();
+  });
+
+  it('should create snapshot URI with correct scheme and file extension', () => {
+    const snapshotUri = provider.snapshotUri(mockFileUri);
+
+    expect(snapshotUri.scheme).toBe(FileSnapshotProvider.SCHEME);
+    expect(snapshotUri.path).toBe('file-snapshot.ts');
+  });
+});
