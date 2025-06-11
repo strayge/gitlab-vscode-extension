@@ -47,7 +47,7 @@
         {
           "id": "gitlab-duo-workflow-panel",
           "title": "GitLab Duo Workflow",
-          "icon": "assets/icons/tanuki-ai.svg"
+          "icon": "assets/icons/gitlab-duo-workflow.svg"
         }
       ]
     },
