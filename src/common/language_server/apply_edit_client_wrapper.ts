@@ -53,9 +53,6 @@ export class ApplyEditClientWrapper {
     // Make sure we convert workspace edits one after the other. Otherwise
     // we might execute a workspace edit received first after we received another
     // one since the conversion might race.
-    // const converted = await this.workspaceEditLock.lock(() => {
-    // 	return this._p2c.asWorkspaceEdit(workspaceEdit);
-    // });
     const converted = await this.#workspaceEditLock.lock(() => {
       return this.#p2c.asWorkspaceEdit(workspaceEdit);
     });
