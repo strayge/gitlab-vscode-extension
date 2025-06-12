@@ -1,3 +1,9 @@
+## **release**  [6.24.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.24.0...v6.24.1) (2025-06-12)
+
+### Bug Fixes
+
+* Workflow beta showing up for non beta users ([76d4e50](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/76d4e50c1d9d67a100f67d3a938b6455e701f22f))
+
 # **pre-release**  [6.24.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.23.0...v6.24.0) (2025-06-12)
 
 ### Features
