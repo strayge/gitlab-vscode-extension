@@ -354,20 +354,8 @@
     "menus": {
       "commandPalette": [
         {
-          "command": "gl.webview.duoWorkflow.show",
-          "when": "gitlab.featureFlags.duo_workflow && !gitlab.featureFlags.duoWorkflowPanel"
-        },
-        {
           "command": "gl.webview.duoWorkflowPanel.show",
-          "when": "gitlab.featureFlags.duoWorkflowPanel"
-        },
-        {
-          "command": "gl.duoWorkflow.run",
-          "when": "gitlab.featureFlags.duo_workflow && !gitlab.featureFlags.duoWorkflowPanel"
-        },
-        {
-          "command": "gl.duoWorkflow.runSearch",
-          "when": "gitlab.featureFlags.duo_workflow && gitlab.featureFlags.duoWorkflowSearch && !gitlab.featureFlags.duoWorkflowPanel"
+          "when": "gitlab.featureFlags.duo_workflow"
         },
         {
           "command": "gl.selectWorkspaceAccount",
@@ -904,7 +892,7 @@
           "type": "webview",
           "id": "gl.webview.duo-workflow-panel",
           "name": "",
-          "when": "gitlab.featureFlags.duoWorkflowPanel"
+          "when": "gitlab.featureFlags.duo_workflow"
         }
       ]
     },
