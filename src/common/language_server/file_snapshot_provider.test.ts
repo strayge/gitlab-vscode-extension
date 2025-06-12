@@ -72,4 +72,34 @@ describe('FileSnapshotProvider', () => {
     expect(snapshotUri.scheme).toBe(FileSnapshotProvider.SCHEME);
     expect(snapshotUri.path).toBe('file-snapshot.ts');
   });
+
+  it('should handle concurrent snapshot creations by sharing promise and only calling getFileContent once', async () => {
+    let resolveReadFile: (value: Buffer) => void = jest.fn();
+    const readFilePromise = new Promise<Buffer>(resolve => {
+      resolveReadFile = resolve;
+    });
+
+    jest.mocked(vscode.workspace.fs.readFile).mockReturnValue(readFilePromise);
+
+    const promise1 = provider.takeSnapshot(mockFileUri);
+    const promise2 = provider.takeSnapshot(mockFileUri);
+
+    // only one of the two calls gets to ask for file content
+    // this verifies that the promise caching works, otherwise the readFile would be called twice
+    expect(vscode.workspace.fs.readFile).toHaveBeenCalledTimes(1);
+
+    resolveReadFile(Buffer.from(mockFileContent, 'utf8'));
+
+    const [disposable1, disposable2] = await Promise.all([promise1, promise2]);
+
+    expect(provider.getContent(mockFileUri)).toBe(mockFileContent);
+
+    // here we werify that the two calls successfully set the shapshot counter and diposing one only decrements it
+    disposable1.dispose();
+    expect(provider.getContent(mockFileUri)).toBe(mockFileContent);
+
+    disposable2.dispose();
+    expect(provider.hasContent(mockFileUri)).toBe(false);
+    expect(provider.getContent(mockFileUri)).toBe('');
+  });
 });
