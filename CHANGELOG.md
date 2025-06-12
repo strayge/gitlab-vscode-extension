@@ -1,3 +1,9 @@
+# **pre-release**  [6.24.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.23.0...v6.24.0) (2025-06-12)
+
+### Features
+
+* Update icon for Duo Workflow ([a003aa4](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/a003aa4b9f1cbdb540fc2906ebd41a52d4054f16))
+
 # **release**  [6.23.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.22.0...v6.23.0) (2025-06-10)
 
 ### Features
