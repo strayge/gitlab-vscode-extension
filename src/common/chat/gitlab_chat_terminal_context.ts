@@ -1,6 +1,7 @@
 import { v4 as uuidv4 } from 'uuid';
 import type { AIContextItem } from '@gitlab-org/gitlab-lsp';
 import vscode from 'vscode';
+import { log } from '../log';
 
 export const CLIPBOARD_RESET_PLACEHOLDER =
   'GitLab VSCode Workflow extension has temporarily reset the clipboard to read terminal selection';
@@ -8,59 +9,98 @@ export const CLIPBOARD_RESET_PLACEHOLDER =
 export interface TerminalAIContextItem extends AIContextItem {
   category: 'terminal';
 }
+interface TerminalContentResult {
+  readonly content: string;
+  readonly source: 'selection' | 'lastCommand';
+}
 
-export async function getSelectedTerminalContext(): Promise<TerminalAIContextItem | undefined> {
-  const content = await tryGetTerminalSelection();
-  if (!content) {
-    return undefined;
-  }
-
-  const contentLines = content.split('\n');
-  const title = contentLines.at(0) || 'Selected terminal output';
-  const secondaryText = `${contentLines.length} line${contentLines.length === 1 ? '' : 's'} of terminal output`;
+/**
+ * Creates a standardized terminal AI context item from terminal content.
+ */
+function createTerminalContextItem(result: TerminalContentResult): TerminalAIContextItem {
+  const metadata = getContextMetadata(result);
 
   return {
     id: uuidv4(),
     category: 'terminal',
-    content,
+    content: result.content,
     metadata: {
       enabled: true,
       subType: 'snippet',
-      subTypeLabel: 'Selected terminal output',
       icon: 'terminal',
-      title,
-      secondaryText,
+      ...metadata,
     },
   } satisfies TerminalAIContextItem;
 }
 
 /**
- * Attempts to get the currently selected text in the users terminal.
- *
- * There is currently no API for getting selected terminal text, so we use a workaround:
- * - Execute copy terminal selection, then read the value back from clipboard.
- * - If there is no selection, a warning message is displayed to the user (default VSCode behaviour).
- * There is an open issue to get terminal selection properly: https://github.com/microsoft/vscode/issues/188173
+ * Generates appropriate metadata based on the content source and type.
  */
-async function tryGetTerminalSelection(): Promise<string | undefined> {
-  const existingClipboardValue = await vscode.env.clipboard.readText();
+function getContextMetadata(result: TerminalContentResult) {
+  switch (result.source) {
+    case 'selection':
+      return {
+        subTypeLabel: 'Selected terminal output',
+        title: `Selected command:`,
+        secondaryText: ``,
+      };
+    case 'lastCommand':
+      return {
+        subTypeLabel: 'Last terminal command',
+        title: `Last command:`,
+        secondaryText: ``,
+      };
+    default:
+      // This should never be reached due to TypeScript exhaustiveness checking
+      throw new Error(
+        `Terminal selection failed to grab selected terminal or default to last command`,
+      );
+  }
+}
 
-  // Before applying our workaround copy/read, we first reset the clipboard to a known value. This lets us know if the
-  // command `workbench.action.terminal.copySelection` actually got us a value, or we read some existing/unrelated  clipboard value.
-  // We use a human-readable value in case the user has some clipboard manager which will persist/show all clipboard history.
+export async function getTerminalAIContext(): Promise<TerminalAIContextItem | undefined> {
+  const originalContent = await vscode.env.clipboard.readText();
+  const result = await extractTerminalContent();
+  await restoreClipboard(originalContent);
+  return result ? createTerminalContextItem(result) : undefined;
+}
+
+async function extractTerminalContent(): Promise<TerminalContentResult | undefined> {
   await vscode.env.clipboard.writeText(CLIPBOARD_RESET_PLACEHOLDER);
 
   await vscode.commands.executeCommand('workbench.action.terminal.copySelection');
-  const result = await vscode.env.clipboard.readText();
+  let content = await vscode.env.clipboard.readText();
 
-  // We try to restore the users clipboard after using it for reading the terminal selection
-  // This is best-effort, if the user has non-text content in their clipboard we cannot read/restore it.
-  // See: https://github.com/microsoft/vscode/issues/77790
-  await vscode.env.clipboard.writeText(existingClipboardValue || '');
+  if (isValidClipboardResult(content)) {
+    return { content, source: 'selection' };
+  }
 
-  if (result && result !== CLIPBOARD_RESET_PLACEHOLDER) {
-    return result;
+  await vscode.commands.executeCommand(
+    'workbench.action.terminal.copyLastCommandAndLastCommandOutput',
+  );
+  content = await vscode.env.clipboard.readText();
+  // Checks if the last command is `clear` to avoid providing useless results.
+  if (isValidClipboardResult(content) && !content.startsWith('clear')) {
+    return { content, source: 'lastCommand' };
   }
 
   return undefined;
+}
+
+/**
+ * Restores the original clipboard content with error handling.
+ */
+async function restoreClipboard(originalContent: string): Promise<void> {
+  try {
+    await vscode.env.clipboard.writeText(originalContent);
+  } catch (error) {
+    log.debug('Failed to restore clipboard content:', error);
+  }
+}
+
+/**
+ * Validates clipboard result to ensure it contains actual terminal content.
+ */
+function isValidClipboardResult(content: string): boolean {
+  return Boolean(content && content !== CLIPBOARD_RESET_PLACEHOLDER);
 }

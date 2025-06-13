@@ -3,7 +3,7 @@ import { WebviewMessageRegistry } from '../message_handlers';
 import { DUO_CHAT_WEBVIEW_ID } from '../../constants';
 import { getActiveFileContext, GitLabChatFileContext } from '../../chat/gitlab_chat_file_context';
 import {
-  getSelectedTerminalContext,
+  getTerminalAIContext,
   TerminalAIContextItem,
 } from '../../chat/gitlab_chat_terminal_context';
 import { createFakePartial } from '../../test_utils/create_fake_partial';
@@ -44,7 +44,7 @@ describe('registerDuoChatCommands', () => {
 
     activeFileContext = createFakePartial<GitLabChatFileContext>({ fileName: 'test.js' });
     jest.mocked(getActiveFileContext).mockReturnValue(activeFileContext);
-    jest.mocked(getSelectedTerminalContext).mockResolvedValue(undefined);
+    jest.mocked(getTerminalAIContext).mockResolvedValue(undefined);
   });
 
   it('registers all Duo chat commands', async () => {
@@ -131,8 +131,8 @@ describe('registerDuoChatCommands', () => {
           subType: 'snippet',
           subTypeLabel: 'Selected terminal output',
           icon: 'terminal',
-          title: 'terminal output',
-          secondaryText: '1 line of terminal output',
+          title: 'Selected command:',
+          secondaryText: '',
         },
       });
 
@@ -143,22 +143,25 @@ describe('registerDuoChatCommands', () => {
         ?.at(1);
     });
 
-    it('does nothing when no terminal selection is available', async () => {
-      jest.mocked(getSelectedTerminalContext).mockResolvedValue(undefined);
+    it('does nothing when no terminal context is available', async () => {
+      jest.mocked(getTerminalAIContext).mockResolvedValue(undefined);
 
       await explainTerminalCommand();
 
+      expect(getTerminalAIContext).toHaveBeenCalled();
       expect(chatController.show).not.toHaveBeenCalled();
       expect(sendNotificationMock).not.toHaveBeenCalled();
+      expect(aiContextManager.add).not.toHaveBeenCalled();
     });
 
-    it('sends notification with terminal context when terminal selection is available', async () => {
-      jest.mocked(getSelectedTerminalContext).mockResolvedValue(mockTerminalContext);
+    it('adds context and sends prompt when terminal context is available', async () => {
+      jest.mocked(getTerminalAIContext).mockResolvedValue(mockTerminalContext);
 
       await explainTerminalCommand();
 
-      expect(chatController.show).toHaveBeenCalled();
+      expect(getTerminalAIContext).toHaveBeenCalled();
       expect(aiContextManager.add).toHaveBeenCalledWith(mockTerminalContext);
+      expect(chatController.show).toHaveBeenCalled();
       expect(sendNotificationMock).toHaveBeenCalledWith(DUO_CHAT_WEBVIEW_ID, 'newPrompt', {
         prompt: 'explainTerminalOutput',
         fileContext: activeFileContext,

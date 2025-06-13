@@ -111,6 +111,7 @@ module.exports = {
     uriScheme: 'vscode',
     clipboard: {
       writeText: jest.fn(),
+      readText: jest.fn(),
     },
     onDidChangeTelemetryEnabled: jest.fn(),
     openExternal: jest.fn(),
