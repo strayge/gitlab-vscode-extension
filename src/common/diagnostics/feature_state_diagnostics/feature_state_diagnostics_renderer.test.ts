@@ -131,10 +131,14 @@ describe('FeatureStateDiagnosticsRenderer', () => {
       `${checkStatus} Valid GitLab license\n` +
       `${checkStatus} GitLab Duo is enabled for the open project(s)`;
 
+    const expectedTerminalContext = `${checkStatus} Include terminal context is enabled for user`;
+
     expect(result[0].title).toBe(`GitLab Duo Code Suggestions (${expectedStatus})`);
     expect(result[0].content).toBe(expectedCodeSuggestions);
     expect(result[1].title).toBe(`GitLab Duo Chat (${expectedStatus})`);
     expect(result[1].content).toBe(expectedDuo);
+    expect(result[2].title).toBe(`Terminal Context (${expectedStatus})`);
+    expect(result[2].content).toBe(expectedTerminalContext);
   });
 
   it('should return an empty array when language server is disabled', () => {
