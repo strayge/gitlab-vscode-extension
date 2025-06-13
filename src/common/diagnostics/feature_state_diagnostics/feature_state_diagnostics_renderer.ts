@@ -6,6 +6,7 @@ import {
   StateCheckId,
   STATE_CHECK_USER_READABLE_LABELS,
   UNSUPPORTED_LANGUAGE,
+  CHAT_TERMINAL_CONTEXT,
 } from '@gitlab-org/gitlab-lsp';
 import { DiagnosticsRenderer, DiagnosticsSection } from '../diagnostics_service';
 import {
@@ -43,6 +44,7 @@ export class FeatureStateDiagnosticsRenderer implements DiagnosticsRenderer<[All
     return [
       createFeatureStateDiagnosticsSection('GitLab Duo Code Suggestions', state[CODE_SUGGESTIONS]),
       createFeatureStateDiagnosticsSection('GitLab Duo Chat', state[CHAT]),
+      createFeatureStateDiagnosticsSection('Terminal Context', state[CHAT_TERMINAL_CONTEXT]),
     ];
   }
 }
