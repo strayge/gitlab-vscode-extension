@@ -3,7 +3,7 @@ import { WebviewMessageRegistry } from '../message_handlers';
 import { DUO_CHAT_WEBVIEW_ID } from '../../constants';
 import { getActiveFileContext } from '../../chat/gitlab_chat_file_context';
 import { USER_COMMANDS } from '../../command_names';
-import { getSelectedTerminalContext } from '../../chat/gitlab_chat_terminal_context';
+import { getTerminalAIContext } from '../../chat/gitlab_chat_terminal_context';
 import { AIContextManager } from '../../chat/ai_context_manager';
 import { LSDuoChatWebviewController } from './duo_chat_controller';
 
@@ -34,7 +34,7 @@ export const registerDuoChatCommands = async (
       sendNewPromptWithFileContext('explainCode'),
     ),
     vscode.commands.registerCommand(USER_COMMANDS.EXPLAIN_SELECTED_TERMINAL_OUTPUT, async () => {
-      const contextItem = await getSelectedTerminalContext();
+      const contextItem = await getTerminalAIContext();
       if (!contextItem) {
         return;
       }

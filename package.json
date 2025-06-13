@@ -125,8 +125,9 @@
       },
       {
         "command": "gl.webview.explainSelectedTerminalOutput",
-        "title": "Explain with Duo",
-        "category": "GitLab Duo Chat"
+        "title": "Explain Terminal Output with Duo",
+        "category": "GitLab Duo Chat",
+        "icon": "$(gitlab-duo-chat-enabled)"
       },
       {
         "command": "gl.generateTests",
@@ -206,6 +207,11 @@
           "command": "gl.showDiagnosticsFromSidePanel",
           "when": "view =~ /(gl.chatView|gl.webview.duo-chat-v2)/",
           "group": "navigation"
+        },
+        {
+          "command": "gl.webview.explainSelectedTerminalOutput",
+          "when": "view == terminal && gitlab:chatTerminalContextAvailable && config.gitlab.duoChat.enabled && gitlab:chatAvailable && gitlab:chatAvailableForProject && gitlab.featureFlags.languageServerWebviews",
+          "group": "navigation"
         }
       ],
       "commandPalette": [
@@ -269,6 +275,12 @@
         "command": "gl.closeQuickChat",
         "when": "gitlab:quickChatOpen && editorTextFocus",
         "key": "escape"
+      },
+      {
+        "command": "gl.webview.explainSelectedTerminalOutput",
+        "when": "config.gitlab.duoChat.enabled && gitlab:chatAvailable && gitlab:chatAvailableForProject && gitlab:chatTerminalContextAvailable && terminalFocus",
+        "key": "ctrl+alt+t",
+        "mac": "cmd+alt+t"
       }
     ],
     "configuration": [

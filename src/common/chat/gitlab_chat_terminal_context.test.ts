@@ -1,28 +1,15 @@
 import * as vscode from 'vscode';
-import * as uuid from 'uuid';
-import {
-  CLIPBOARD_RESET_PLACEHOLDER,
-  getSelectedTerminalContext,
-} from './gitlab_chat_terminal_context';
+import { CLIPBOARD_RESET_PLACEHOLDER, getTerminalAIContext } from './gitlab_chat_terminal_context';
 
-jest.mock('uuid');
-jest.mock('vscode', () => ({
-  env: {
-    clipboard: {
-      readText: jest.fn(),
-      writeText: jest.fn(),
-    },
-  },
-  commands: {
-    executeCommand: jest.fn(),
-  },
+jest.mock('uuid', () => ({
+  v4: jest.fn(() => 'mocked-uuid'),
 }));
 
-describe('getSelectedTerminalContext', () => {
-  beforeEach(() => {
-    (uuid.v4 as jest.Mock).mockReturnValue('mocked-uuid');
-  });
+beforeEach(() => {
+  jest.clearAllMocks();
+});
 
+describe('getTerminalAIContext', () => {
   describe('clipboard management', () => {
     beforeEach(() => {
       jest
@@ -32,14 +19,14 @@ describe('getSelectedTerminalContext', () => {
     });
 
     it('executes the terminal copy selection command', async () => {
-      await getSelectedTerminalContext();
+      await getTerminalAIContext();
       expect(vscode.commands.executeCommand).toHaveBeenCalledWith(
         'workbench.action.terminal.copySelection',
       );
     });
 
     it('restores original clipboard content after reading selection', async () => {
-      await getSelectedTerminalContext();
+      await getTerminalAIContext();
       expect(vscode.env.clipboard.writeText).toHaveBeenCalledTimes(2);
       expect(jest.mocked(vscode.env.clipboard.writeText).mock.calls.at(1)).toEqual([
         'existing clipboard content',
@@ -57,18 +44,13 @@ describe('getSelectedTerminalContext', () => {
       });
 
       it('returns a context item with the selected text', async () => {
-        const result = await getSelectedTerminalContext();
+        const result = await getTerminalAIContext();
         expect(result?.content).toEqual('single line');
       });
 
-      it('uses the line as the title', async () => {
-        const result = await getSelectedTerminalContext();
-        expect(result?.metadata.title).toBe('single line');
-      });
-
-      it('formats secondaryText with singular line count', async () => {
-        const result = await getSelectedTerminalContext();
-        expect(result?.metadata.secondaryText).toBe('1 line of terminal output');
+      it('uses "Selected command:" as the title', async () => {
+        const result = await getTerminalAIContext();
+        expect(result?.metadata.title).toBe('Selected command:');
       });
     });
 
@@ -81,18 +63,13 @@ describe('getSelectedTerminalContext', () => {
       });
 
       it('returns a context item with all selected text', async () => {
-        const result = await getSelectedTerminalContext();
+        const result = await getTerminalAIContext();
         expect(result?.content).toEqual('first line\nsecond line\nthird line');
       });
 
-      it('uses the first line as the title', async () => {
-        const result = await getSelectedTerminalContext();
-        expect(result?.metadata.title).toBe('first line');
-      });
-
-      it('formats secondaryText with plural line count', async () => {
-        const result = await getSelectedTerminalContext();
-        expect(result?.metadata.secondaryText).toBe('3 lines of terminal output');
+      it('uses "Selected command:" as the title', async () => {
+        const result = await getTerminalAIContext();
+        expect(result?.metadata.title).toBe('Selected command:');
       });
     });
 
@@ -104,9 +81,9 @@ describe('getSelectedTerminalContext', () => {
           .mockResolvedValueOnce('\nsecond line\nthird line');
       });
 
-      it('uses a default value for the title', async () => {
-        const result = await getSelectedTerminalContext();
-        expect(result?.metadata.title).toBe('Selected terminal output');
+      it('uses "Selected command:" as the title', async () => {
+        const result = await getTerminalAIContext();
+        expect(result?.metadata.title).toBe('Selected command:');
       });
     });
 
@@ -119,7 +96,7 @@ describe('getSelectedTerminalContext', () => {
       });
 
       it('creates an AIContextItem with expected static properties', async () => {
-        const result = await getSelectedTerminalContext();
+        const result = await getTerminalAIContext();
 
         expect(result).toMatchObject({
           id: 'mocked-uuid',
@@ -145,12 +122,12 @@ describe('getSelectedTerminalContext', () => {
       });
 
       it('returns undefined', async () => {
-        const result = await getSelectedTerminalContext();
+        const result = await getTerminalAIContext();
         expect(result).toBeUndefined();
       });
 
       it('still restores the original clipboard content', async () => {
-        await getSelectedTerminalContext();
+        await getTerminalAIContext();
         expect(vscode.env.clipboard.writeText).toHaveBeenCalledTimes(2);
         expect(jest.mocked(vscode.env.clipboard.writeText).mock.calls.at(1)).toEqual([
           'existing clipboard content',
@@ -167,17 +144,69 @@ describe('getSelectedTerminalContext', () => {
       });
 
       it('returns undefined', async () => {
-        const result = await getSelectedTerminalContext();
+        const result = await getTerminalAIContext();
         expect(result).toBeUndefined();
       });
 
       it('still restores the original clipboard content', async () => {
-        await getSelectedTerminalContext();
+        await getTerminalAIContext();
         expect(vscode.env.clipboard.writeText).toHaveBeenCalledTimes(2);
         expect(jest.mocked(vscode.env.clipboard.writeText).mock.calls.at(1)).toEqual([
           'existing clipboard content',
         ]);
       });
     });
+  });
+});
+
+describe('when terminal falls back to last command', () => {
+  beforeEach(() => {
+    jest
+      .mocked(vscode.env.clipboard.readText)
+      .mockResolvedValueOnce('existing clipboard content') // original clipboard
+      .mockResolvedValueOnce(CLIPBOARD_RESET_PLACEHOLDER) // after selection attempt
+      .mockResolvedValueOnce('npm test\nPassed: 5 tests'); // after last command
+  });
+
+  it('executes both terminal commands', async () => {
+    await getTerminalAIContext();
+
+    expect(vscode.commands.executeCommand).toHaveBeenCalledWith(
+      'workbench.action.terminal.copySelection',
+    );
+    expect(vscode.commands.executeCommand).toHaveBeenCalledWith(
+      'workbench.action.terminal.copyLastCommandAndLastCommandOutput',
+    );
+  });
+
+  it('returns context with lastCommand source', async () => {
+    const result = await getTerminalAIContext();
+
+    expect(result?.content).toBe('npm test\nPassed: 5 tests');
+    expect(result?.metadata.subTypeLabel).toBe('Last terminal command');
+    expect(result?.metadata.title).toBe('Last command:');
+  });
+});
+
+describe('when last command starts with clear', () => {
+  beforeEach(() => {
+    jest
+      .mocked(vscode.env.clipboard.readText)
+      .mockResolvedValueOnce('existing clipboard content') // original clipboard
+      .mockResolvedValueOnce(CLIPBOARD_RESET_PLACEHOLDER) // after selection attempt
+      .mockResolvedValueOnce('clear\n'); // after last command
+  });
+
+  it('returns undefined when last command is clear', async () => {
+    const result = await getTerminalAIContext();
+    expect(result).toBeUndefined();
+  });
+
+  it('still restores the original clipboard content', async () => {
+    await getTerminalAIContext();
+    expect(vscode.env.clipboard.writeText).toHaveBeenCalledTimes(2);
+    expect(jest.mocked(vscode.env.clipboard.writeText).mock.calls.at(1)).toEqual([
+      'existing clipboard content',
+    ]);
   });
 });
