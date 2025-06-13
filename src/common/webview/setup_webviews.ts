@@ -20,12 +20,17 @@ import { registerDuoChatHandlers, WebviewId } from './duo_chat/duo_chat_handlers
 import { WebviewManager } from './webview_manager';
 import { WebviewMessageRegistry } from './message_handlers';
 import { registerDuoChatCommands } from './duo_chat/duo_chat_commands';
+import { registerDuoAgenticChatCommands } from './duo_agentic_chat/duo_agentic_chat_commands';
 import { LSDuoChatWebviewController } from './duo_chat/duo_chat_controller';
 
-const CHAT_WEBVIEW_IDS = [DUO_CHAT_WEBVIEW_ID, AGENTIC_CHAT_WEBVIEW_ID];
+const CHAT_WEBVIEW_IDS = [DUO_CHAT_WEBVIEW_ID];
 
 // webviews that show in the VS Code panels, sidebar or other custom views (like activity bar)
-const PANEL_WEBVIEW_IDS = [...CHAT_WEBVIEW_IDS, DUO_WORKFLOW_PANEL_WEBVIEW_ID];
+const PANEL_WEBVIEW_IDS = [
+  ...CHAT_WEBVIEW_IDS,
+  DUO_WORKFLOW_PANEL_WEBVIEW_ID,
+  AGENTIC_CHAT_WEBVIEW_ID,
+];
 
 // webviews in the editor area (i.e. tabs)
 const EDITOR_WEBVIEW_IDS = [SECURITY_VULNS_WEBVIEW_ID, DUO_WORKFLOW_WEBVIEW_ID];
@@ -157,6 +162,15 @@ const setupPanelWebview = async (
         webviewMessageRegistry,
         controller as LSDuoChatWebviewController,
         aiContextManager,
+      ),
+    );
+  }
+
+  if (webviewInfo.id === AGENTIC_CHAT_WEBVIEW_ID) {
+    disposables.push(
+      await registerDuoAgenticChatCommands(
+        webviewMessageRegistry,
+        controller as LsWebviewController,
       ),
     );
   }

@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import {
   DUO_CHAT_WEBVIEW_ID,
+  AGENTIC_CHAT_WEBVIEW_ID,
   DUO_WORKFLOW_PANEL_WEBVIEW_ID,
   DUO_WORKFLOW_WEBVIEW_ID,
   SECURITY_VULNS_WEBVIEW_ID,
@@ -18,6 +19,7 @@ import { WebviewManager } from './webview_manager';
 import { WebviewMessageRegistry } from './message_handlers/webview_message_registry';
 import { registerDuoChatHandlers } from './duo_chat/duo_chat_handlers';
 import { registerDuoChatCommands } from './duo_chat/duo_chat_commands';
+import { registerDuoAgenticChatCommands } from './duo_agentic_chat/duo_agentic_chat_commands';
 import { LSDuoChatWebviewController } from './duo_chat/duo_chat_controller';
 
 jest.mock('./middleware');
@@ -27,6 +29,7 @@ jest.mock('./theme/create_initial_state_middleware');
 jest.mock('./ls_webview_controller');
 jest.mock('./duo_chat/duo_chat_handlers');
 jest.mock('./duo_chat/duo_chat_commands');
+jest.mock('./duo_agentic_chat/duo_agentic_chat_commands');
 
 jest.mock('vscode', () => ({
   window: {
@@ -439,6 +442,27 @@ describe('setupWebviews', () => {
         webviewMessageRegistry,
         expect.any(LSDuoChatWebviewController),
         aiContextManager,
+      );
+    });
+  });
+
+  describe('Duo Agentic Chat commands', () => {
+    beforeEach(() => {
+      jest.mocked(webviewManager.getWebviewInfos).mockResolvedValue([
+        {
+          id: AGENTIC_CHAT_WEBVIEW_ID,
+          title: 'Duo Agentic Chat',
+          uris: ['https://example.com/duo-chat'],
+        },
+      ]);
+    });
+
+    it('should register Duo Agentic Chat commands', async () => {
+      await setupWebviews(webviewManager, webviewMessageRegistry, aiContextManager);
+
+      expect(registerDuoAgenticChatCommands).toHaveBeenCalledWith(
+        webviewMessageRegistry,
+        expect.any(LsWebviewController),
       );
     });
   });
