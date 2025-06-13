@@ -349,6 +349,18 @@
         "command": "gl.publishToGitLab",
         "title": "Publish Workspace to GitLab",
         "category": "GitLab"
+      },
+      {
+        "command": "gl.agenticChat.showHistoryView",
+        "title": "Chat History",
+        "category": "GitLab",
+        "icon": "$(history)"
+      },
+      {
+        "command": "gl.agenticChat.startNewConversation",
+        "title": "Add New Chat",
+        "category": "GitLab",
+        "icon": "$(add)"
       }
     ],
     "menus": {
@@ -645,6 +657,16 @@
         {
           "command": "gl.runSecurityScanViewAction",
           "when": "view == remoteSecurityScanning",
+          "group": "navigation"
+        },
+        {
+          "command": "gl.agenticChat.showHistoryView",
+          "when": "view == gl.webview.agentic-duo-chat && gitlab.featureFlags.duoAgenticChatHistory",
+          "group": "navigation"
+        },
+        {
+          "command": "gl.agenticChat.startNewConversation",
+          "when": "view == gl.webview.agentic-duo-chat && gitlab.featureFlags.duoAgenticChatHistory",
           "group": "navigation"
         }
       ],

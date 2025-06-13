@@ -22,4 +22,6 @@ export const USER_COMMANDS = {
   FOCUS_CHAT: 'gl.webview.focusChat',
   DUO_TUTORIAL: 'gl.duoTutorial',
   SHOW_DIAGNOSTICS_FROM_SIDE_PANEL: 'gl.showDiagnosticsFromSidePanel',
+  AGENTIC_CHAT_NEW_CONVERSATION: 'gl.agenticChat.startNewConversation',
+  AGENTIC_CHAT_HISTORY: 'gl.agenticChat.showHistoryView',
 };
