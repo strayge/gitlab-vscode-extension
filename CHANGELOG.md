@@ -1,3 +1,11 @@
+# **release**  [6.25.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.24.1...v6.25.0) (2025-06-13)
+
+### Features
+
+* Add terminal button for explain terminal context ([b01fc0d](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/b01fc0d005d07dfe22bebe0cb999f159dcd8f1ff))
+* Add terminal context to diagnostics page ([a0d632a](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/a0d632ab32e770d250c2caf34b3a5f8b8a0d3f1a))
+* release Duo Diff - showing diff for Duo-made changes ([244281a](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/244281ab777aaf17ebe07e97664f62fbcb691098))
+
 ## **release**  [6.24.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.24.0...v6.24.1) (2025-06-12)
 
 ### Bug Fixes
