@@ -1,3 +1,9 @@
+# **pre-release**  [6.26.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.25.0...v6.26.0) (2025-06-16)
+
+### Features
+
+* added "new chat" and "history" buttons for the agentic chat ([8ea801d](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/8ea801dcd1275d11bb2bcbb865d991b9ea131987))
+
 # **release**  [6.25.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.24.1...v6.25.0) (2025-06-13)
 
 ### Features
