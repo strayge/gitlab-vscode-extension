@@ -164,6 +164,7 @@ describe('LanguageClientWrapper', () => {
               duoWorkflowBinary: true,
               remoteSecurityScans: true,
               streamCodeGenerations: true,
+              agenticChatSlashCommands: true,
             },
             codeCompletion: {
               enabled: true,
@@ -593,6 +594,7 @@ describe('LanguageClientWrapper', () => {
               duoWorkflowBinary: false,
               remoteSecurityScans: false,
               streamCodeGenerations: false,
+              agenticChatSlashCommands: false,
             },
           }),
         },
