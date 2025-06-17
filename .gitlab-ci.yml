@@ -319,11 +319,13 @@ package-test:
   artifacts:
     paths:
       - 'dist-desktop/*.vsix'
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 
 publish-pre-release::scheduled:
   extends: .publish-pre-release
   rules:
-    - if: '$SCHEDULE_TYPE == "PUBLISH_PRE_RELEASE"' # SCHEDULE_TYPE CI variable is set in the pipeline schedule
+    - if: '$SCHEDULE_TYPE == "PUBLISH_PRE_RELEASE" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH' # SCHEDULE_TYPE CI variable is set in the pipeline schedule
 
 publish-pre-release::manual:
   extends: .publish-pre-release
@@ -340,3 +342,5 @@ publish-release::manual:
     paths:
       - 'dist-desktop/*.vsix'
   when: manual
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
