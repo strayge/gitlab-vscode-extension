@@ -1,3 +1,9 @@
+# **pre-release**  [6.27.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.26.1...v6.27.0) (2025-06-18)
+
+### Features
+
+* Add client FF to guard agentic chat Slash commands ([2fad9bd](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/2fad9bdf10ada1f061c001716b3701a005b8f8c9))
+
 ## **release**  [6.26.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.26.0...v6.26.1) (2025-06-17)
 
 # **pre-release**  [6.26.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.25.0...v6.26.0) (2025-06-16)
