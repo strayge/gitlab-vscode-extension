@@ -27,7 +27,7 @@ describe('GitLab Workflow Extension Duo Chat', async () => {
     await browser.switchToFrame(lsChatIFrames[0]);
   });
 
-  it.skip('sends a Duo chat request and receives a response', async () => {
+  it('sends a Duo chat request and receives a response', async () => {
     await askDuoChat('/clear');
     await verifyDuoChatEmpty();
 
