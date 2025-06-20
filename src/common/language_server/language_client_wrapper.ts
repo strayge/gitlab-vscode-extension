@@ -44,6 +44,7 @@ import {
 } from '../webview';
 import { extensionConfigurationService } from '../utils/extension_configuration_service';
 import { TerminalManager } from '../duo_workflow/terminal_manager';
+import { getActiveFileContext } from '../chat/gitlab_chat_file_context';
 import { LanguageServerFeatureStateProvider } from './language_server_feature_state_provider';
 import { ApplyEditClientWrapper } from './apply_edit_client_wrapper';
 import { SaveFileMiddleware } from './save_file_middleware';
@@ -138,6 +139,8 @@ export class LanguageClientWrapper {
       log.debug(`Received git diff request: ${JSON.stringify(params)}`);
       return this.#handleGitDiffRequest(params);
     });
+    this.#client.onRequest(AiContextEditorRequests.EDITOR_SELECTION, getActiveFileContext);
+
     this.#client.onRequest(
       DEFAULT_WEBVIEW_REQUEST_METHOD,
       handleWebviewRequest(this.#webviewMessageRegistry),
