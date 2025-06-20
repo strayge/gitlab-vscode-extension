@@ -238,6 +238,7 @@ export class LanguageClientWrapper {
         [FeatureFlag.StreamCodeGenerations]: isEnabled(FeatureFlag.StreamCodeGenerations),
         [FeatureFlag.RemoteSecurityScans]: isEnabled(FeatureFlag.RemoteSecurityScans),
         [FeatureFlag.DuoWorkflowBinary]: isEnabled(FeatureFlag.DuoWorkflowBinary),
+        [FeatureFlag.DuoAgenticChatHistory]: isEnabled(FeatureFlag.DuoAgenticChatHistory),
         [FeatureFlag.AgenticChatSlashCommands]: isEnabled(FeatureFlag.AgenticChatSlashCommands),
       },
       openTabsContext: codeSuggestionsConfiguration.openTabsContext,
