@@ -1,3 +1,9 @@
+# **release**  [6.28.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.27.0...v6.28.0) (2025-06-20)
+
+### Features
+
+* Handle get editor selection request ([3090263](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/3090263d1cdb2bff60b5b2cb492b3a10d795eaf7))
+
 # **pre-release**  [6.27.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.26.1...v6.27.0) (2025-06-18)
 
 ### Features
