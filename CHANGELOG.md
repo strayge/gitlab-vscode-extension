@@ -1,3 +1,9 @@
+## **pre-release**  [6.28.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.28.0...v6.28.1) (2025-06-23)
+
+### Bug Fixes
+
+* added missing local flag to LSP communication ([94f7c77](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/94f7c772d5e24de1eefeeaed803926dc4b1a5f1a))
+
 # **release**  [6.28.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.27.0...v6.28.0) (2025-06-20)
 
 ### Features
