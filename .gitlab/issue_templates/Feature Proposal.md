@@ -23,4 +23,4 @@ and verify the issue you're about to submit isn't a duplicate.
 
 ### Links / references
 
-/label ~"type::feature" ~"devops::create" ~"group::editor extensions" ~"Category:Editor Extensions" ~"Editor Extensions::VS Code" ~"section::dev"
+/label ~"type::feature" ~"devops::ai-powered" ~"group::editor extensions" ~"Category:Editor Extensions" ~"Editor Extensions::VS Code" ~"section::dev"
