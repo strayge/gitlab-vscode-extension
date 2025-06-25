@@ -1,3 +1,9 @@
+# **pre-release**  [6.29.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.28.2...v6.29.0) (2025-06-25)
+
+### Features
+
+* enabled duo agentic chat history by default ([a4dddfe](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/a4dddfef0b8d7c5902a81ba5b481847488c3dae7))
+
 ## **release**  [6.28.2](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.28.1...v6.28.2) (2025-06-23)
 
 ## **pre-release**  [6.28.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.28.0...v6.28.1) (2025-06-23)
