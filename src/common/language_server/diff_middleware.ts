@@ -6,8 +6,6 @@ import {
   WorkspaceEdit,
 } from 'vscode-languageclient';
 import { createConverter } from 'vscode-languageclient/lib/common/protocolConverter';
-import { FeatureFlag } from '../feature_flags/constants';
-import { getLocalFeatureFlagService } from '../feature_flags/local_feature_flag_service';
 import { log } from '../log';
 import { VS_COMMANDS } from '../command_names';
 import { ApplyEditMiddleware } from './apply_edit_client_wrapper';
@@ -26,10 +24,6 @@ export class DiffMiddleware implements ApplyEditMiddleware {
     params: ApplyWorkspaceEditParams,
     next: (params: ApplyWorkspaceEditParams) => Promise<ApplyWorkspaceEditResult>,
   ): Promise<ApplyWorkspaceEditResult> {
-    if (!getLocalFeatureFlagService().isEnabled(FeatureFlag.DuoWorkflowDiff)) {
-      return next(params);
-    }
-
     const editedUris = this.#extractEditedUris(params.edit);
     const snapshotDisposables = await this.#takeSnapshots(editedUris);
 

@@ -15,7 +15,6 @@ export enum FeatureFlag {
   DuoWorkflowSearch = 'duoWorkflowSearch',
   FixWithDuoQuickChatCodeActions = 'fixWithDuoQuickChatCodeActions',
   LsCredentialsSync = 'lsCredentialsSync',
-  DuoWorkflowDiff = 'duoWorkflowDiff',
 }
 
 // Set the feature flag default value here
@@ -34,7 +33,6 @@ export const FEATURE_FLAGS_DEFAULT_VALUES = {
   [FeatureFlag.DuoWorkflowSearch]: false,
   [FeatureFlag.FixWithDuoQuickChatCodeActions]: true,
   [FeatureFlag.LsCredentialsSync]: true,
-  [FeatureFlag.DuoWorkflowDiff]: true,
 };
 
 // PLEASE NOTE: We can only query 20 flags at a time so this list shouldn't grow past that.
