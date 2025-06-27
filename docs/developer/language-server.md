@@ -32,6 +32,12 @@ workspace settings (`settings.json`):
 
 ## Link the Language Server node module
 
+### Watch Mode (recommended)
+
+Run the Language Server project in [the watch mode](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp#watch-mode) to get the updates in the extension on every file change.
+
+### Using yalc
+
 Use [`yalc`](https://github.com/wclr/yalc) to link to your local language server project, rather than using the published NPM module.
 Avoid using `npm link` as it causes issues where the language server is using a different version of the npm dependency
 than the extension.
@@ -48,8 +54,6 @@ Prerequisites:
 1. Go to the folder with the Workflow Extension project
 1. Run `yalc add @gitlab-org/gitlab-lsp`
 1. Run `npm install`
-
-Alternatively and faster you can run the Language Server project in [the watch mode](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp#watch-mode) to get the updates in the extension on every file change.
 
 ## Run both projects
 
