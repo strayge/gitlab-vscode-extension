@@ -13,7 +13,6 @@ const { JobItemModel } = require('../../src/desktop/tree_view/items/job_item_mod
 const {
   createAndOpenFile,
   closeAndDeleteFile,
-  simulateQuickPickChoice,
   getRepositoryRoot,
   waitForActiveTabChange,
 } = require('./test_infrastructure/helpers');
@@ -34,7 +33,7 @@ describe('run_with_valid_project', () => {
       });
     });
 
-    describe('multiple repositories', () => {
+    describe('multiple repositories in single-folder workspace', () => {
       beforeEach(() => {
         const originalProjects = getProjectRepository().getDefaultAndSelectedProjects();
         sandbox
@@ -46,16 +45,14 @@ describe('run_with_valid_project', () => {
         sandbox.restore();
       });
 
-      it('getActiveRepository returns undefined', () => {
+      it('getActiveRepository returns root repository', () => {
         const result = getActiveProject();
-        assert.strictEqual(result, undefined);
+        assert.strictEqual(result.pointer.repository.rootFsPath, getRepositoryRoot());
       });
 
-      it('getActiveRepositoryOrSelectOne lets user select a repository', async () => {
-        // simulating user selecting second option
-        simulateQuickPickChoice(sandbox, 1);
+      it('getActiveRepositoryOrSelectOne returns root repository', async () => {
         const result = await getActiveProjectOrSelectOne();
-        assert.strictEqual(result.pointer.repository.rootFsPath, '/path/to/repo');
+        assert.strictEqual(result.pointer.repository.rootFsPath, getRepositoryRoot());
       });
 
       describe('with open editor', () => {

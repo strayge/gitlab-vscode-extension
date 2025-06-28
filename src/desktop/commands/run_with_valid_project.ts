@@ -74,6 +74,15 @@ export const getActiveProject: () => ProjectInRepository | undefined = () => {
   const projects = getProjectRepository().getDefaultAndSelectedProjects();
   if (projects.length === 1) return projects[0];
 
+  // set workspace folder as active project if it's single-folder workspace
+  const { workspaceFolders } = vscode.workspace;
+  if (workspaceFolders && workspaceFolders.length === 1) {
+    const singleWorkspaceFolder = workspaceFolders[0];
+    const repositoryRoot = getRepositoryRootForUri(singleWorkspaceFolder.uri);
+    if (repositoryRoot)
+      return getProjectRepository().getSelectedOrDefaultForRepository(repositoryRoot);
+  }
+
   return undefined;
 };
 
