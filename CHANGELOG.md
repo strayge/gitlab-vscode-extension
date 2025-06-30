@@ -1,3 +1,9 @@
+## **pre-release**  [6.30.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.30.0...v6.30.1) (2025-06-30)
+
+### Bug Fixes
+
+* set projectPath for single folder workspace ([3f41226](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/3f412262c910bac5f70e3eed0e4b9ffc607fbf48))
+
 # **release**  [6.30.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.29.0...v6.30.0) (2025-06-26)
 
 ### Features
