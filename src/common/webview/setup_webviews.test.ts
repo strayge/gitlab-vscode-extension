@@ -304,7 +304,7 @@ describe('setupWebviews', () => {
       },
       {
         id: DUO_WORKFLOW_PANEL_WEBVIEW_ID,
-        title: 'Duo Workflow',
+        title: 'GitLab Duo Agent Platform',
         uris: ['https://example.com/duo-workflow-panel'],
       },
     ]);

@@ -58,7 +58,7 @@ export class TerminalManager implements Disposable {
 
   async #createTerminal(workflowId: string) {
     const terminal = window.createTerminal({
-      name: `Duo Workflow ${workflowId}`,
+      name: `GitLab Duo Agent Platform ${workflowId}`,
       isTransient: true,
     });
 
