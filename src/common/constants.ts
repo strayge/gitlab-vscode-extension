@@ -16,7 +16,9 @@ export const DUO_WORKFLOW_WEBVIEW_ID = 'duo-workflow';
 export const DUO_WORKFLOW_PANEL_WEBVIEW_ID = 'duo-workflow-panel';
 export const DUO_CHAT_WEBVIEW_ID = 'duo-chat-v2';
 export const AGENTIC_CHAT_WEBVIEW_ID = 'agentic-duo-chat';
+
 export const SECURITY_VULNS_WEBVIEW_ID = 'security-vuln-details';
+export const AGENTIC_TABS_WEBVIEW_ID = 'agentic-tabs';
 
 // Environment
 // TODO: Remove process reference in common constants
@@ -28,4 +30,5 @@ export const LS_WEBVIEW_IDS = [
   DUO_WORKFLOW_PANEL_WEBVIEW_ID,
   DUO_CHAT_WEBVIEW_ID,
   AGENTIC_CHAT_WEBVIEW_ID,
+  AGENTIC_TABS_WEBVIEW_ID,
 ];
