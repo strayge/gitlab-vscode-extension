@@ -320,7 +320,7 @@
       },
       {
         "command": "gl.webview.duoWorkflowPanel.show",
-        "title": "GitLab Duo Workflow: Focus on View",
+        "title": "GitLab Duo Agent Platform: Focus on View",
         "category": "GitLab"
       },
       {
@@ -330,7 +330,7 @@
       },
       {
         "command": "gl.duoWorkflow.runSearch",
-        "title": "Run Duo Workflow - Search and Replace",
+        "title": "Run GitLab Duo Agent Platform - Search and Replace",
         "category": "GitLab"
       },
       {

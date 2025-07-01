@@ -174,7 +174,7 @@ describe('Terminal Manager', () => {
       });
 
       expect(window.createTerminal).toHaveBeenCalledWith({
-        name: `Duo Workflow ${workflowId}`,
+        name: `GitLab Duo Agent Platform ${workflowId}`,
         isTransient: true,
       });
 

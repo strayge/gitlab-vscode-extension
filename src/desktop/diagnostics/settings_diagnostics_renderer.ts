@@ -47,7 +47,7 @@ export class DesktopSettingsStateDiagnosticsRenderer
     ];
     return [
       {
-        title: 'Duo workflow settings',
+        title: 'GitLab Duo Agent Platform settings',
         content: sectionRenderers.map(sr => sr(settingsDetails)).join('\n'),
       },
     ];

@@ -6,7 +6,7 @@ import {
 } from '../helpers/index.js';
 
 /**
- * Please note that Duo Workflow feature is controlled by a feature flag and
+ * Please note that GitLab Duo Agent Platform feature is controlled by a feature flag and
  * currently only available for internal GitLab team members for testing.
  * See https://docs.gitlab.com/user/duo_workflow/ for more information.
  *
@@ -24,7 +24,7 @@ import {
  * Optional: append "--spec specs/duo_workflow.e2e.js" to "test:e2e": "wdio run ./wdio.conf.js" in package.json
  * to execute this spec only.
  */
-xdescribe('GitLab Workflow Extension Duo Workflow', async () => {
+xdescribe('GitLab Workflow Extension Duo Agent Platform', async () => {
   const testPrompt = 'Please write a hello world file in javascript';
 
   // Current working folder should be <$homeDir>/gitlab-vscode-extension/test/e2e
@@ -35,7 +35,7 @@ xdescribe('GitLab Workflow Extension Duo Workflow', async () => {
     await completeAuth();
   });
 
-  it('navigates to Duo Workflow tab', async () => {
+  it('navigates to GitLab Duo Agent Platform tab', async () => {
     await openDuoWorkFlowView(path);
     await setTaskPrompt(testPrompt);
     await verifyStartButtonClickable();

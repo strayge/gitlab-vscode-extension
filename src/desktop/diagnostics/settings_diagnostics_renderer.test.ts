@@ -26,7 +26,7 @@ describe('SettingsStateDiagnosticsRenderer', () => {
       const result = renderer.render([mockSettingsDetails]);
 
       expect(result).toHaveLength(1);
-      expect(result[0].title).toBe('Duo workflow settings');
+      expect(result[0].title).toBe('GitLab Duo Agent Platform settings');
       expect(result[0].content).toContain('### Feature flags');
       expect(result[0].content).toContain('### GitLab Duo');
       expect(result[0].content).toContain('### Custom certificates');

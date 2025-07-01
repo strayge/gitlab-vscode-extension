@@ -5,27 +5,27 @@ import { logger } from './logger_helpers.js';
 import { openFolder } from './editor_helpers.js';
 
 /**
- * Invoking "Gitlab: Show Duo Workflow" command
+ * Invoking "Gitlab: Show Duo Agent Platform" command
  *
  * @async
  * @returns {Promise<void>}
  */
 async function invokeGitlabDuoWorkflowCommand() {
-  logger.info(`Invoking "Gitlab: Show Duo Workflow" command...`);
+  logger.info(`Invoking "Gitlab: Show Duo Agent Platform" command...`);
   let webview;
   const workbench = await browser.getWorkbench();
 
   await browser.waitUntil(
     async () => {
-      await workbench.executeCommand('Gitlab: Show Duo Workflow');
+      await workbench.executeCommand('Gitlab: Show Duo Agent Platform');
       await browser.pause(2000);
 
-      webview = await workbench.getWebviewByTitle('GitLab Duo Workflow');
+      webview = await workbench.getWebviewByTitle('GitLab Duo Agent Platform');
       return webview !== null;
     },
     {
       timeout: 15000,
-      timeoutMsg: `Command palette did not have "Gitlab: Show Duo Workflow" after 15 seconds".`,
+      timeoutMsg: `Command palette did not have "Gitlab: Show Duo Agent Platform" after 15 seconds".`,
       interval: 1000,
     },
   );
@@ -34,13 +34,13 @@ async function invokeGitlabDuoWorkflowCommand() {
 }
 
 /**
- * Looking for text 'Gitlab Duo Workflow' in webview
+ * Looking for text 'Gitlab Duo Agent Platform' in webview
  *
  * @async
  * @returns boolean
  */
 async function duoWorkflowViewIsRendered() {
-  logger.info('Verifies webview has content "Gitlab Duo Workflow"...');
+  logger.info('Verifies webview has content "Gitlab Duo Agent Platform"...');
   const iframe = await browser.findElement('css selector', 'iframe');
   await browser.switchToFrame(iframe);
   const getDocumentText = await browser.executeScript(
@@ -48,12 +48,12 @@ async function duoWorkflowViewIsRendered() {
     [],
   );
 
-  return getDocumentText.includes('GitLab Duo Workflow');
+  return getDocumentText.includes('GitLab Duo Agent Platform');
 }
 
 /**
- * Opens Duo Workflow view by
- * Invoking command "Gitlab: Show Duo Workflow"
+ * Opens GitLab Duo Agent Platform view by
+ * Invoking command "Gitlab: Show Duo Agent Platform"
  * Then switch inside the <iframe/> of the webview
  *
  * @async
@@ -64,13 +64,13 @@ const openDuoWorkFlowView = async path => {
     async () => {
       await openFolder(path);
 
-      logger.info('Opening Gitlab Duo Workflow view...');
+      logger.info('Opening Gitlab Duo Agent Platform view...');
       await invokeGitlabDuoWorkflowCommand();
       return duoWorkflowViewIsRendered();
     },
     {
       timeout: 30000,
-      timeoutMsg: `Gitlab Duo Workflow view did not appear within 30 seconds.`,
+      timeoutMsg: `Gitlab Duo Agent Platform view did not appear within 30 seconds.`,
       interval: 1000,
     },
   );
@@ -92,13 +92,13 @@ const setTaskPrompt = async text => {
 };
 
 /**
- * Verifies Duo Workflow start button is clickable
+ * Verifies GitLab Duo Agent Platform start button is clickable
  *
  * @async
  * @returns {Promise<void>}
  */
 const verifyStartButtonClickable = async () => {
-  logger.info('Verifying Gitlab Duo Workflow "Start" button is clickable...');
+  logger.info('Verifying Gitlab Duo Agent Platform "Start" button is clickable...');
   const buttonLocator = '[data-testid="start-workflow-button"]';
 
   expect(await $(buttonLocator).isClickable()).toBe(true);
