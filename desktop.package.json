@@ -361,6 +361,11 @@
         "title": "Add New Chat",
         "category": "GitLab",
         "icon": "$(add)"
+      },
+      {
+        "command": "gl.mcp.openUserConfig",
+        "title": "Open User Settings (JSON)",
+        "category": "GitLab MCP"
       }
     ],
     "menus": {

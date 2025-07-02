@@ -140,6 +140,7 @@ import { createDeselectWorkspaceAccountCommand } from './accounts/deselect_works
 import { AccountPreselectionService } from './accounts/account_preselection_service';
 import { TokenRefreshService } from './accounts/token_refresh_service';
 import { tokenExchangeService } from './gitlab/token_exchange_service';
+import { openMcpUserConfigCommand } from './mcp/open_mcp_config_command';
 
 const registerCommands = (
   context: vscode.ExtensionContext,
@@ -235,6 +236,7 @@ const registerCommands = (
       await languageServerManager.restartLanguageServer();
     },
     [PROGRAMMATIC_COMMANDS.SHOW_ERROR_MESSAGE]: openers.showErrorMessage,
+    [USER_COMMANDS.MCP_OPEN_USER_CONFIG]: openMcpUserConfigCommand,
   };
 
   Object.keys(commands).forEach(cmd => {
