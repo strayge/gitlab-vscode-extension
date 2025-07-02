@@ -1,3 +1,14 @@
+# **release**  [6.31.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.30.1...v6.31.0) (2025-07-02)
+
+### Bug Fixes
+
+* double the api pulling retries ([cffba7f](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/cffba7f0f6b51f91fbc931da7f98896ceeb2deac))
+
+
+### Features
+
+* update content on vse from duo workflow to duo agent platform ([4958a0a](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/4958a0a9fe095e89b34cb2d7e10eb68a1deea210))
+
 ## **pre-release**  [6.30.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.30.0...v6.30.1) (2025-06-30)
 
 ### Bug Fixes
