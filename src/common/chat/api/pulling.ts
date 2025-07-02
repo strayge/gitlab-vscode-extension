@@ -3,7 +3,7 @@ import { waitForMs } from '../../utils/wait_for_ms';
 
 export const API_PULLING = {
   interval: 5000,
-  maxRetries: 10,
+  maxRetries: 20,
 };
 
 export const pullHandler = async <T>(
