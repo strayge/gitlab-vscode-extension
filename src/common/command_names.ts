@@ -24,4 +24,5 @@ export const USER_COMMANDS = {
   SHOW_DIAGNOSTICS_FROM_SIDE_PANEL: 'gl.showDiagnosticsFromSidePanel',
   AGENTIC_CHAT_NEW_CONVERSATION: 'gl.agenticChat.startNewConversation',
   AGENTIC_CHAT_HISTORY: 'gl.agenticChat.showHistoryView',
+  MCP_OPEN_USER_CONFIG: 'gl.mcp.openUserConfig',
 };
