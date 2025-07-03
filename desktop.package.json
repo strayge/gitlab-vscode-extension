@@ -872,6 +872,11 @@
           "id": "gitlab-agentic-duo-chat",
           "title": "GitLab Duo Agentic Chat (Experimental)",
           "icon": "assets/icons/gitlab-agentic-chat.svg"
+        },
+        {
+          "id": "gitlab-agentic-tabs",
+          "title": "GitLab Duo",
+          "icon": "assets/icons/robot.svg"
         }
       ]
     },
@@ -912,6 +917,14 @@
           "id": "gl.webview.agentic-duo-chat",
           "name": "",
           "when": "config.gitlab.duoAgenticChat.enabled && gitlab:agenticDuoChatAvailable"
+        }
+      ],
+      "gitlab-agentic-tabs": [
+        {
+          "type": "webview",
+          "id": "gl.webview.agentic-tabs",
+          "name": "",
+          "when": "gitlab.featureFlags.agenticTabs && (config.gitlab.duoAgenticChat.enabled && gitlab:agenticDuoChatAvailable || gitlab.featureFlags.duo_workflow)"
         }
       ],
       "gitlab-duo-workflow-panel": [

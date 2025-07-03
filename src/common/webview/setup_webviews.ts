@@ -5,6 +5,7 @@ import {
   DUO_WORKFLOW_WEBVIEW_ID,
   DUO_WORKFLOW_PANEL_WEBVIEW_ID,
   SECURITY_VULNS_WEBVIEW_ID,
+  AGENTIC_TABS_WEBVIEW_ID,
   CONFIG_NAMESPACE,
 } from '../constants';
 import { CONFIG_DW_GRAPH_TYPE } from '../utils/extension_configuration';
@@ -30,6 +31,7 @@ const PANEL_WEBVIEW_IDS = [
   ...CHAT_WEBVIEW_IDS,
   DUO_WORKFLOW_PANEL_WEBVIEW_ID,
   AGENTIC_CHAT_WEBVIEW_ID,
+  AGENTIC_TABS_WEBVIEW_ID,
 ];
 
 // webviews in the editor area (i.e. tabs)
