@@ -1,3 +1,10 @@
+# **pre-release**  [6.32.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.31.0...v6.32.0) (2025-07-03)
+
+### Features
+
+* add command to open user level MCP configuration ([4b4841d](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/4b4841dc64761737499167808e783cdc96bae850))
+* Add new sidebar item for the tabbed agentic view ([bd8e1b0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/bd8e1b0baa9518f929b708321db15163799d2575))
+
 # **release**  [6.31.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.30.1...v6.31.0) (2025-07-02)
 
 ### Bug Fixes
