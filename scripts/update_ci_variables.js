@@ -14,7 +14,7 @@ async function fetchDocumentation() {
 
 const headerLineRegex = /^\|\s+Variable/;
 const dividerLineRegex = /^\|-+/;
-const tableLineRegex = /^\|.+\|.+\|.+\|.+\|$/;
+const tableLineRegex = /^\|.+\|.+\|.+\|$/;
 const descriptionLinkRegex = /\]\((?!https?:\/\/)([^)]+)\)/;
 
 function parseDocumentation(variableMarkdown) {
@@ -24,7 +24,7 @@ function parseDocumentation(variableMarkdown) {
     l => !l.match(headerLineRegex) && !l.match(dividerLineRegex),
   );
   const variables = tableLinesWithoutHeaders.map(l => {
-    const [, nameSegment, , , descriptionSegment] = l.split('|');
+    const [, nameSegment, , descriptionSegment] = l.split('|');
 
     if (!nameSegment) return undefined;
 
