@@ -1,12 +1,13 @@
 import {
+  AGENTIC_CHAT,
+  AUTHENTICATION,
   CHAT,
+  CHAT_INCLUDE_TERMINAL_CONTEXT_UNAVAILABLE,
+  CHAT_NO_LICENSE,
+  CHAT_TERMINAL_CONTEXT,
   CODE_SUGGESTIONS,
   FeatureState,
   FeatureStateCheck,
-  CHAT_NO_LICENSE,
-  AUTHENTICATION,
-  CHAT_INCLUDE_TERMINAL_CONTEXT_UNAVAILABLE,
-  CHAT_TERMINAL_CONTEXT,
 } from '@gitlab-org/gitlab-lsp';
 import { createFakePartial } from '../test_utils/create_fake_partial';
 import {
@@ -74,6 +75,11 @@ describe('LanguageServerFeatureStateProvider', () => {
             engaged: true,
           }),
         ],
+        allChecks: [],
+      }),
+      [AGENTIC_CHAT]: createFakePartial<FeatureState>({
+        featureId: AGENTIC_CHAT,
+        engagedChecks: [],
         allChecks: [],
       }),
     });

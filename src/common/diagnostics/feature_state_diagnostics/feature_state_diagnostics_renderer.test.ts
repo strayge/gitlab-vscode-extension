@@ -1,4 +1,5 @@
 import {
+  AGENTIC_CHAT,
   AUTHENTICATION,
   CHAT,
   CHAT_INCLUDE_TERMINAL_CONTEXT_UNAVAILABLE,
@@ -93,6 +94,7 @@ const createMockState = (engaged: boolean): AllFeaturesState => {
         ),
       ],
     },
+    [AGENTIC_CHAT]: { featureId: AGENTIC_CHAT, engagedChecks: [], allChecks: [] },
   };
 };
 
@@ -152,6 +154,7 @@ describe('FeatureStateDiagnosticsRenderer', () => {
         allChecks: [],
       },
       [CODE_SUGGESTIONS]: { featureId: CODE_SUGGESTIONS, engagedChecks: [], allChecks: [] },
+      [AGENTIC_CHAT]: { featureId: AGENTIC_CHAT, engagedChecks: [], allChecks: [] },
     };
     const result = renderer.render([mockEmptyState]);
     expect(result).toEqual([]);

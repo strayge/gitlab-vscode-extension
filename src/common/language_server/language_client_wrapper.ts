@@ -266,6 +266,9 @@ export class LanguageClientWrapper {
           executor: extensionConfiguration.duo.workflow?.executor,
           toolApproval: extensionConfiguration.duo.workflow.toolApproval,
         },
+        agenticChat: {
+          enabled: extensionConfiguration.duo.agenticChat.enabled,
+        },
       },
       duoChat: {
         enabled: duoChatConfiguration.enabled,

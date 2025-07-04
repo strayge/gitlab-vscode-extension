@@ -2,6 +2,7 @@ import * as vscode from 'vscode';
 import { createFakePartial } from '../test_utils/create_fake_partial';
 import { CONFIG_NAMESPACE } from '../constants';
 import { ExtensionConfigurationService } from './extension_configuration_service';
+import * as extensionConfiguration from './extension_configuration';
 
 describe('ExtensionConfigurationService', () => {
   let configService: ExtensionConfigurationService;
@@ -12,6 +13,11 @@ describe('ExtensionConfigurationService', () => {
     jest.mocked(vscode.workspace.onDidChangeConfiguration).mockImplementation(handler => {
       configChangeHandler = handler;
       return { dispose: jest.fn() };
+    });
+
+    // Mock getAgenticChatConfiguration with default value
+    jest.spyOn(extensionConfiguration, 'getAgenticChatConfiguration').mockReturnValue({
+      enabled: true,
     });
 
     configService = new ExtensionConfigurationService();
@@ -57,6 +63,9 @@ describe('ExtensionConfigurationService', () => {
             executor: undefined,
             graph: undefined,
             toolApproval: false,
+          },
+          agenticChat: {
+            enabled: true,
           },
         },
         pipelineGitRemoteName: undefined,
@@ -109,6 +118,9 @@ describe('ExtensionConfigurationService', () => {
             useDocker: false,
             graph: 'foo_bar',
             toolApproval: false,
+          },
+          agenticChat: {
+            enabled: true,
           },
         },
         pipelineGitRemoteName: 'origin',
