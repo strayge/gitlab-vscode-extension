@@ -314,11 +314,6 @@
         "category": "GitLab"
       },
       {
-        "command": "gl.webview.duoWorkflow.show",
-        "title": "Show Duo Workflow",
-        "category": "GitLab"
-      },
-      {
         "command": "gl.webview.duoWorkflowPanel.show",
         "title": "GitLab Duo Agent Platform: Focus on View",
         "category": "GitLab"

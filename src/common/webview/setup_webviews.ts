@@ -2,7 +2,6 @@ import * as vscode from 'vscode';
 import {
   AGENTIC_CHAT_WEBVIEW_ID,
   DUO_CHAT_WEBVIEW_ID,
-  DUO_WORKFLOW_WEBVIEW_ID,
   DUO_WORKFLOW_PANEL_WEBVIEW_ID,
   SECURITY_VULNS_WEBVIEW_ID,
   AGENTIC_TABS_WEBVIEW_ID,
@@ -35,7 +34,7 @@ const PANEL_WEBVIEW_IDS = [
 ];
 
 // webviews in the editor area (i.e. tabs)
-const EDITOR_WEBVIEW_IDS = [SECURITY_VULNS_WEBVIEW_ID, DUO_WORKFLOW_WEBVIEW_ID];
+const EDITOR_WEBVIEW_IDS = [SECURITY_VULNS_WEBVIEW_ID];
 
 // custom settings for webviews in the editor area
 const EDITOR_WEBVIEW_SETTINGS: { [webviewId: string]: { viewColumn: vscode.ViewColumn } } = {
