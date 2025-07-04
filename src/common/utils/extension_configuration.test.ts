@@ -10,6 +10,7 @@ import {
   setDuoCodeSuggestionsConfiguration,
   parseDisabledSupportedLanguages,
   getDuoCodeSuggestionsConfiguration,
+  getAgenticChatConfiguration,
 } from './extension_configuration';
 
 describe('utils/extension_configuration', () => {
@@ -118,6 +119,56 @@ describe('utils/extension_configuration', () => {
     });
   });
 
+  describe('getAgenticChatConfiguration', () => {
+    describe('given valid values', () => {
+      beforeEach(() => {
+        jest.mocked(vscode.workspace.getConfiguration).mockReturnValueOnce(
+          createFakeWorkspaceConfiguration({
+            enabled: false,
+          }),
+        );
+      });
+
+      it('should return the configured value', () => {
+        expect(getAgenticChatConfiguration()).toEqual({
+          enabled: false,
+        });
+      });
+    });
+
+    describe('given invalid values', () => {
+      beforeEach(() => {
+        jest.mocked(vscode.workspace.getConfiguration).mockReturnValueOnce(
+          createFakeWorkspaceConfiguration({
+            enabled: 'false',
+          }),
+        );
+      });
+
+      it('should return default value when configuration is invalid', () => {
+        expect(getAgenticChatConfiguration()).toEqual({
+          enabled: true,
+        });
+      });
+    });
+
+    describe('given undefined values', () => {
+      beforeEach(() => {
+        jest.mocked(vscode.workspace.getConfiguration).mockReturnValueOnce(
+          createFakeWorkspaceConfiguration({
+            enabled: undefined,
+          }),
+        );
+      });
+
+      it('should return default value when configuration is undefined', () => {
+        expect(getAgenticChatConfiguration()).toEqual({
+          enabled: true,
+        });
+      });
+    });
+  });
+
   describe('getDuoCodeSuggestionsLanguages', () => {
     it('should return DUO_CODE_SUGGESTIONS_LANGUAGES with user-configured languages', () => {
       const userConfiguredLanguages = ['foo', 'bar'];
@@ -145,7 +196,7 @@ describe('utils/extension_configuration', () => {
       expect(getDuoCodeSuggestionsLanguages()).toEqual(DUO_CODE_SUGGESTIONS_LANGUAGES);
     });
 
-    it('should not return disabled lanuages', () => {
+    it('should not return disabled languages', () => {
       jest.mocked(vscode.workspace.getConfiguration).mockReturnValueOnce(
         createFakeWorkspaceConfiguration({
           enabledSupportedLanguages: {
