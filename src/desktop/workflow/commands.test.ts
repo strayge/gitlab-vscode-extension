@@ -38,10 +38,13 @@ describe('runDuoWorkflowCommand', () => {
 
       await runDuoWorkflowCommand();
 
-      expect(vscode.commands.executeCommand).toHaveBeenCalledWith('gl.webview.duoWorkflow.show', {
-        goal: mockGoal,
-        type: workflowType || 'software_development',
-      });
+      expect(vscode.commands.executeCommand).toHaveBeenCalledWith(
+        'gl.webview.duoWorkflowPanel.show',
+        {
+          goal: mockGoal,
+          type: workflowType || 'software_development',
+        },
+      );
       expect(vscode.window.showInformationMessage).toHaveBeenCalledWith(
         'Running workflow for: Test workflow',
       );
@@ -100,10 +103,13 @@ describe('runDuoWorkflowSearchCommand', () => {
 
     await runDuoWorkflowSearchCommand();
 
-    expect(vscode.commands.executeCommand).toHaveBeenCalledWith('gl.webview.duoWorkflow.show', {
-      goal: mockPath,
-      type: 'search_and_replace',
-    });
+    expect(vscode.commands.executeCommand).toHaveBeenCalledWith(
+      'gl.webview.duoWorkflowPanel.show',
+      {
+        goal: mockPath,
+        type: 'search_and_replace',
+      },
+    );
 
     expect(vscode.window.showInformationMessage).toHaveBeenCalledWith(
       'Running workflow to search and replace in src/app/code',

@@ -12,7 +12,6 @@ export const MINIMUM_VERSION = '16.1.0';
 export const REQUEST_TIMEOUT_MILLISECONDS = 25000;
 
 // Webview IDs
-export const DUO_WORKFLOW_WEBVIEW_ID = 'duo-workflow';
 export const DUO_WORKFLOW_PANEL_WEBVIEW_ID = 'duo-workflow-panel';
 export const DUO_CHAT_WEBVIEW_ID = 'duo-chat-v2';
 export const AGENTIC_CHAT_WEBVIEW_ID = 'agentic-duo-chat';
@@ -26,7 +25,6 @@ export const AGENTIC_TABS_WEBVIEW_ID = 'agentic-tabs';
 export const IS_OSX = typeof process !== 'undefined' && process.platform === 'darwin';
 
 export const LS_WEBVIEW_IDS = [
-  DUO_WORKFLOW_WEBVIEW_ID,
   DUO_WORKFLOW_PANEL_WEBVIEW_ID,
   DUO_CHAT_WEBVIEW_ID,
   AGENTIC_CHAT_WEBVIEW_ID,

@@ -3,7 +3,6 @@ import {
   DUO_CHAT_WEBVIEW_ID,
   AGENTIC_CHAT_WEBVIEW_ID,
   DUO_WORKFLOW_PANEL_WEBVIEW_ID,
-  DUO_WORKFLOW_WEBVIEW_ID,
   SECURITY_VULNS_WEBVIEW_ID,
 } from '../constants';
 import { CONFIG_DW_GRAPH_TYPE } from '../utils/extension_configuration';
@@ -298,11 +297,6 @@ describe('setupWebviews', () => {
         uris: ['https://example.com/security-vulns'],
       },
       {
-        id: DUO_WORKFLOW_WEBVIEW_ID,
-        title: 'Duo Workflow',
-        uris: ['https://example.com/duo-workflow'],
-      },
-      {
         id: DUO_WORKFLOW_PANEL_WEBVIEW_ID,
         title: 'GitLab Duo Agent Platform',
         uris: ['https://example.com/duo-workflow-panel'],
@@ -315,12 +309,11 @@ describe('setupWebviews', () => {
       aiContextManager,
     );
 
-    expect(vscode.commands.registerCommand).toHaveBeenCalledTimes(4);
+    expect(vscode.commands.registerCommand).toHaveBeenCalledTimes(3);
     expect(jest.mocked(vscode.commands.registerCommand).mock.calls).toEqual([
       [`gl.webview.duoChatV2.show`, expect.any(Function)],
       [`gl.webview.duoWorkflowPanel.show`, expect.any(Function)],
       [`gl.webview.securityVulnDetails.show`, expect.any(Function)],
-      [`gl.webview.duoWorkflow.show`, expect.any(Function)],
     ]);
     expect(vscode.window.registerWebviewViewProvider).toHaveBeenCalledTimes(2);
     expect(vscode.window.registerWebviewViewProvider).toHaveBeenCalledWith(

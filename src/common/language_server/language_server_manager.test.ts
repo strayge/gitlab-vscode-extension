@@ -15,7 +15,7 @@ import { CODE_SUGGESTION_STREAM_ACCEPTED_COMMAND } from '../code_suggestions/com
 import { GitLabPlatformManagerForCodeSuggestions } from '../code_suggestions/gitlab_platform_manager_for_code_suggestions';
 import { DependencyContainer } from '../dependency_container';
 import { Theme } from '../webview/theme/types';
-import { DUO_WORKFLOW_WEBVIEW_ID } from '../constants';
+import { DUO_WORKFLOW_PANEL_WEBVIEW_ID } from '../constants';
 import {
   COMMAND_QUICK_CHAT_MESSAGE_TELEMETRY,
   COMMAND_QUICK_CHAT_OPEN_TELEMETRY,
@@ -280,7 +280,7 @@ describe('LanguageServerManager', () => {
       await languageServerManager.setDuoWorkflowInitialState(initialState);
 
       expect(client.sendNotification).toHaveBeenCalledWith('$/gitlab/plugin/notification', {
-        pluginId: DUO_WORKFLOW_WEBVIEW_ID,
+        pluginId: DUO_WORKFLOW_PANEL_WEBVIEW_ID,
         type: 'setInitialState',
         payload: initialState,
       });

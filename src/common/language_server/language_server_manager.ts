@@ -21,7 +21,7 @@ import {
   runSecurityScan,
 } from '../security_scans/run_security_scan';
 import { GitLabPlatformManagerForCodeSuggestions } from '../code_suggestions/gitlab_platform_manager_for_code_suggestions';
-import { DUO_WORKFLOW_WEBVIEW_ID } from '../constants';
+import { DUO_WORKFLOW_PANEL_WEBVIEW_ID } from '../constants';
 import { DependencyContainer } from '../dependency_container';
 import { log } from '../log';
 import {
@@ -230,7 +230,7 @@ export class LanguageServerManager implements WebviewManager, VersionProvider {
     log.info(`Sending initial state: ${JSON.stringify(initialState)}`);
     // TODO: integrate this into new JSON-RPC pattern https://gitlab.com/groups/gitlab-org/editor-extensions/-/epics/137
     await this.sendNotification('$/gitlab/plugin/notification', {
-      pluginId: DUO_WORKFLOW_WEBVIEW_ID,
+      pluginId: DUO_WORKFLOW_PANEL_WEBVIEW_ID,
       type: 'setInitialState',
       payload: initialState,
     });
