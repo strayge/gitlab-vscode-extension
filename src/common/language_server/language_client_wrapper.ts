@@ -50,6 +50,7 @@ import { ApplyEditClientWrapper } from './apply_edit_client_wrapper';
 import { SaveFileMiddleware } from './save_file_middleware';
 import { DiffMiddleware } from './diff_middleware';
 import { FileSnapshotProvider } from './file_snapshot_provider';
+import { FormatEditsMiddleware } from './format_edits_middleware';
 
 const createNotifyFn =
   <T>(client: BaseLanguageClient, method: string) =>
@@ -166,6 +167,7 @@ export class LanguageClientWrapper {
     this.#applyEditClientWrapper.addApplyEditMiddleware(
       new DiffMiddleware(this.#fileSnapshotProvider),
     );
+    this.#applyEditClientWrapper.addApplyEditMiddleware(new FormatEditsMiddleware());
 
     const timeoutError = new Error(
       'The GitLab Language Server failed to start in 10 seconds. Try to restart the GitLab extension.',

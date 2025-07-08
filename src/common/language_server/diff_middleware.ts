@@ -80,12 +80,10 @@ export class DiffMiddleware implements ApplyEditMiddleware {
   async #openDiffView(fileUri: vscode.Uri): Promise<void> {
     const fileName = fileUri.path.split('/').pop() || 'untitled';
     const snapshotUri = this.#fileSnapshotProvider.snapshotUri(fileUri);
+    const diffTitle = `${fileName}: Original ↔ Edited`;
 
-    await vscode.commands.executeCommand(
-      VS_COMMANDS.DIFF,
-      snapshotUri,
-      fileUri,
-      `${fileName}: Original ↔ Edited`,
-    );
+    await vscode.commands.executeCommand(VS_COMMANDS.DIFF, snapshotUri, fileUri, diffTitle);
+
+    log.debug(`[DiffMiddleware] Opened diff view: "${diffTitle}"`);
   }
 }

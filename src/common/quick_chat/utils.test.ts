@@ -39,7 +39,6 @@ describe('Quick Chat Utils', () => {
   describe('generatePlaceholderPrompt', () => {
     it('returns correct prompt for empty range', () => {
       const emptyRange = new vscode.Range(0, 0, 0, 0);
-      emptyRange.isEmpty = true;
 
       expect(generateThreadLabel(emptyRange)).toBe(
         'Duo Quick Chat (select some code to add context)',
