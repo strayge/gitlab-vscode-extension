@@ -50,7 +50,7 @@ const mockDocument = createFakePartial<vscode.TextDocument>({
 
 describe('QuickChatCommentThreadService', () => {
   let commentThreadService: QuickChatCommentThreadService;
-  const range = new vscode.Range(0, 0, 0, 0);
+  const range = new vscode.Range(0, 0, 0, 10);
 
   beforeEach(() => {
     (vscode.comments.createCommentController as jest.Mock).mockReturnValue(mockCommentController);
@@ -125,7 +125,7 @@ describe('QuickChatCommentThreadService', () => {
       const mockSelection = createFakePartial<vscode.Selection>({
         active: new vscode.Position(0, 0),
         start: new vscode.Position(0, 0),
-        end: new vscode.Position(0, 0),
+        end: new vscode.Position(0, 10),
       });
       // select the same set of selection in editor
       mockEditor.selection = mockSelection;

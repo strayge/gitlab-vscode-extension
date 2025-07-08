@@ -3,6 +3,8 @@ const { EventEmitter } = require('../desktop/test_utils/event_emitter');
 const { FileType } = require('../desktop/test_utils/file_type');
 const { FileSystemError } = require('../desktop/test_utils/file_system_error');
 const { Position } = require('../common/test_utils/position');
+const { Selection } = require('../common/test_utils/selection');
+const { Range } = require('../common/test_utils/range');
 const { TabInputText } = require('../common/test_utils/tab_input_text');
 
 const returnsDisposable = () => jest.fn().mockReturnValue({ dispose: jest.fn() });
@@ -122,41 +124,8 @@ module.exports = {
   CommentThreadCollapsibleState: { Collapsed: 0, Expanded: 1 },
   CommentThreadState: { Unresolved: 0, Resolved: 1 },
   Position,
-  // eslint-disable-next-line max-params
-  Selection: function Selection(anchorLine, anchorCharacter, activeLine, activeCharacter) {
-    const anchor = new Position(anchorLine, anchorCharacter);
-    const active = new Position(activeLine, activeCharacter);
-
-    return {
-      anchor,
-      active,
-      start: anchor.isBefore(active) ? anchor : active,
-      end: anchor.isBefore(active) ? active : anchor,
-      get isEmpty() {
-        return this.start.isEqual(this.end);
-      },
-    };
-  },
-  Range: function Range(...args) {
-    let range;
-    if (typeof args[0] === 'number') {
-      const start = new Position(args[0], args[1]);
-      const end = new Position(args[2], args[3]);
-      range = { start, end };
-    } else {
-      range = { start: args[0], end: args[1] };
-    }
-
-    Object.defineProperty(range, 'isEqual', {
-      value(other) {
-        return this.start.isEqual(other.start) && this.end.isEqual(other.end);
-      },
-      // Add the isEqual method as non-enumerable so it doesn't mess up `expect(range1).isEqual(range2)` comparisons
-      enumerable: false,
-    });
-
-    return range;
-  },
+  Selection,
+  Range,
   CancellationTokenSource: function CancellationTokenSource() {
     const controller = new AbortController();
 

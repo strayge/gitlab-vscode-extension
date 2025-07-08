@@ -6,6 +6,7 @@ import {
 } from 'vscode-languageclient';
 import { createConverter } from 'vscode-languageclient/lib/common/protocolConverter';
 import { Semaphore } from '../utils/semaphore';
+import { log } from '../log';
 
 export interface ApplyEditMiddleware {
   process(
@@ -22,6 +23,7 @@ export class ApplyEditClientWrapper {
   #workspaceEditLock: Semaphore<vscode.WorkspaceEdit> = new Semaphore(1);
 
   handleApplyWorkspaceEdit = async (params: ApplyWorkspaceEditParams) => {
+    log.debug(`[ApplyEditClientWrapper] Running middlewares`);
     return this.#processWithMiddlewares(params, 0);
   };
 
@@ -34,6 +36,7 @@ export class ApplyEditClientWrapper {
     index: number,
   ): Promise<ApplyWorkspaceEditResult> {
     if (index >= this.#middlewares.length) {
+      log.debug(`[ApplyEditClientWrapper] Applying edit`);
       return this.#applyEdit(params);
     }
 
