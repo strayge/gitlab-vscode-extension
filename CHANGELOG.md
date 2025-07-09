@@ -1,3 +1,14 @@
+# **pre-release**  [6.33.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.32.2...v6.33.0) (2025-07-09)
+
+### Bug Fixes
+
+* Send `sourceFrameId` to correctly target clipboard events ([e106098](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/e10609843a69823c0c2e1f453399dd5b0970dd4b))
+
+
+### Features
+
+* add format middleware when applying workflow edits ([4701cca](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/4701cca04ca3c4476a2dc2b5284064cf26112506))
+
 ## **release**  [6.32.2](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.32.1...v6.32.2) (2025-07-04)
 
 ## **release**  [6.32.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.32.0...v6.32.1) (2025-07-04)
