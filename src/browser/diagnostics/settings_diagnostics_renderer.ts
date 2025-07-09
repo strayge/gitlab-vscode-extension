@@ -4,8 +4,7 @@ import {
 } from '../../common/diagnostics/diagnostics_service';
 import {
   renderFeatureFlags,
-  renderGitLabDuoPro,
-  renderOther,
+  renderJSONSettings,
 } from '../../common/diagnostics/settings_state_diagnostics/base_settings_diagnostics_renderer';
 import {
   SettingsDetails,
@@ -16,7 +15,7 @@ export class SettingsStateDiagnosticsRenderer implements DiagnosticsRenderer<[Se
   keys = [SettingsDetailsStateKey] as const;
 
   render([settingsDetails]: [SettingsDetails]): DiagnosticsSection[] {
-    const sectionRenderers = [renderFeatureFlags, renderGitLabDuoPro, renderOther];
+    const sectionRenderers = [renderFeatureFlags, renderJSONSettings];
     return [
       {
         title: 'GitLab Duo Agent Platform settings',

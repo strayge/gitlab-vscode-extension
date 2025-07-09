@@ -135,4 +135,88 @@ describe('ExtensionConfigurationService', () => {
       });
     });
   });
+
+  describe('getChangedConfigurationJSON', () => {
+    beforeEach(() => {
+      // Mock the extension
+      jest.mocked(vscode.extensions.getExtension).mockReturnValue(
+        createFakePartial<vscode.Extension<unknown>>({
+          packageJSON: {
+            contributes: {
+              configuration: [
+                {
+                  properties: {
+                    'gitlab.debug': { type: 'boolean', default: false },
+                    'gitlab.featureFlags': { type: 'object', default: {} },
+                    'gitlab.customQueries': { type: 'array', default: [] },
+                  },
+                },
+              ],
+            },
+          },
+        }),
+      );
+    });
+
+    it('should return only changed configuration values', () => {
+      const mockConfigValues: Record<string, { current: unknown; default: unknown }> = {
+        'gitlab.debug': { current: true, default: false },
+        'gitlab.featureFlags': { current: {}, default: {} },
+        'gitlab.customQueries': { current: ['query1'], default: [] },
+      };
+
+      const mockConfig = createFakePartial<vscode.WorkspaceConfiguration>({
+        get: jest.fn().mockImplementation(key => mockConfigValues[key]?.current),
+        inspect: jest.fn().mockImplementation(key => ({
+          defaultValue: mockConfigValues[key]?.default,
+        })),
+      });
+
+      jest.mocked(vscode.workspace.getConfiguration).mockReturnValue(mockConfig);
+
+      const result = configService.getChangedConfigurationJSON();
+
+      expect(result).toEqual({
+        'gitlab.debug': true,
+        'gitlab.customQueries': ['query1'],
+      });
+    });
+
+    it('should return empty object when no configuration values have changed', () => {
+      const mockConfig = createFakePartial<vscode.WorkspaceConfiguration>({
+        get: jest.fn().mockImplementation(key => {
+          if (key === 'gitlab.debug') return false; // Same as default
+          if (key === 'gitlab.featureFlags') return {}; // Same as default
+          if (key === 'gitlab.customQueries') return []; // Same as default
+          return undefined;
+        }),
+        inspect: jest.fn().mockImplementation(key => {
+          if (key === 'gitlab.debug') {
+            return { defaultValue: false };
+          }
+          if (key === 'gitlab.featureFlags') {
+            return { defaultValue: {} };
+          }
+          if (key === 'gitlab.customQueries') {
+            return { defaultValue: [] };
+          }
+          return undefined;
+        }),
+      });
+
+      jest.mocked(vscode.workspace.getConfiguration).mockReturnValue(mockConfig);
+
+      const result = configService.getChangedConfigurationJSON();
+
+      expect(result).toEqual({});
+    });
+
+    it('should handle missing extension gracefully', () => {
+      jest.mocked(vscode.extensions.getExtension).mockReturnValue(undefined);
+
+      const result = configService.getChangedConfigurationJSON();
+
+      expect(result).toEqual({});
+    });
+  });
 });
