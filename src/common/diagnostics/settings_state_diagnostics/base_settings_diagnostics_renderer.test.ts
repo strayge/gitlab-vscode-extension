@@ -2,11 +2,8 @@ import * as vscode from 'vscode';
 import { createFakePartial } from '../../test_utils/create_fake_partial';
 import { SettingsDetails } from '../../state/settings_state_provider';
 import { createMockSettingsDetails } from '../../test_utils/diagnostics_configuration';
-import {
-  renderFeatureFlags,
-  renderGitLabDuoPro,
-  renderOther,
-} from './base_settings_diagnostics_renderer';
+import { extensionConfigurationService } from '../../utils/extension_configuration_service';
+import { renderFeatureFlags, renderJSONSettings } from './base_settings_diagnostics_renderer';
 
 describe('Base Settings Diagnostics Renderer', () => {
   let mockSettingsDetails: SettingsDetails;
@@ -26,23 +23,7 @@ describe('Base Settings Diagnostics Renderer', () => {
     const result = renderFeatureFlags(mockSettingsDetails);
 
     expect(result).toContain('### Feature flags');
-    expect(result).toContain('- [enabled] languageServer');
-  });
-
-  it('should render GitLab Duo Pro section correctly', () => {
-    const result = renderGitLabDuoPro(mockSettingsDetails);
-
-    expect(result).toContain('- Additional enabled languages: go, rust');
-    expect(result).toContain('- [disabled] Enabled without GitLab project');
-    expect(result).toContain('- [enabled] Open files as context');
-    expect(result).toContain('- [enabled] Use Docker');
-    expect(result).toContain('- Docker socket: /var/run/docker.sock');
-  });
-
-  it('should render Other section correctly', () => {
-    const result = renderOther(mockSettingsDetails);
-
-    expect(result).toContain('- [disabled] Debug');
+    expect(result).toContain('- [x] languageServer (enabled)');
   });
 
   describe('edge cases', () => {
@@ -51,27 +32,46 @@ describe('Base Settings Diagnostics Renderer', () => {
       const result = renderFeatureFlags(mockSettingsDetails);
       expect(result).not.toContain('### Feature Flags');
     });
+  });
 
-    it('should handle empty additional languages', () => {
-      mockSettingsDetails.duoCodeSuggestionsConfiguration.additionalLanguages = [];
-      const result = renderGitLabDuoPro(mockSettingsDetails);
-      expect(result).toContain('- Additional enabled languages: None');
+  describe('renderJSONSettings', () => {
+    it('should render JSON settings when configuration values exist', () => {
+      jest.spyOn(extensionConfigurationService, 'getChangedConfigurationJSON').mockReturnValue({
+        'gitlab.debug': true,
+        'gitlab.featureFlags': { testFlag: true },
+      });
+
+      const result = renderJSONSettings();
+
+      expect(result).toContain('### JSON Settings');
+      expect(result).toContain(
+        'These are settings combined from your global `settings.json` and project-specific `settings.json`:',
+      );
+      expect(result).toContain('```json');
+      expect(result).toContain('"gitlab.debug": true');
+      expect(result).toContain('"gitlab.featureFlags"');
+      expect(result).toContain('```');
     });
 
-    it('should handle no disabled languages', () => {
-      mockSettingsDetails.duoCodeSuggestionsConfiguration.enabledSupportedLanguages = {
-        javascript: true,
-        python: true,
-        ruby: true,
-      };
-      const result = renderGitLabDuoPro(mockSettingsDetails);
-      expect(result).toContain('- Disabled supported languages: None');
+    it('should return empty string when no configuration values exist', () => {
+      jest.spyOn(extensionConfigurationService, 'getChangedConfigurationJSON').mockReturnValue({});
+
+      const result = renderJSONSettings();
+
+      expect(result).toBe('');
     });
 
-    it('should handle missing Docker socket when Docker is disabled', () => {
-      mockSettingsDetails.extensionConfiguration.duo.workflow.useDocker = false;
-      const result = renderGitLabDuoPro(mockSettingsDetails);
-      expect(result).not.toContain('Docker socket:');
+    it('should format JSON properly with indentation', () => {
+      jest.spyOn(extensionConfigurationService, 'getChangedConfigurationJSON').mockReturnValue({
+        'gitlab.debug': true,
+        'gitlab.customQueries': ['query1', 'query2'],
+      });
+
+      const result = renderJSONSettings();
+
+      expect(result).toContain(
+        '{\n  "gitlab.debug": true,\n  "gitlab.customQueries": [\n    "query1",\n    "query2"\n  ]\n}',
+      );
     });
   });
 });

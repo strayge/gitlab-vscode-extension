@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { isEqual } from 'lodash';
 import { CONFIG_NAMESPACE } from '../constants';
 import { CustomQuery } from '../gitlab/custom_query';
 import { FeatureFlag } from '../feature_flags/constants';
@@ -68,6 +69,39 @@ export class ExtensionConfigurationService {
       customQueries: workspaceConfig?.customQueries || [],
       trackingUrl: turnNullToUndefined(workspaceConfig?.trackingUrl),
     };
+  }
+
+  getChangedConfigurationJSON(): Record<string, unknown> {
+    const workspaceConfig = vscode.workspace.getConfiguration();
+    const jsonConfig = vscode.extensions.getExtension('Gitlab.gitlab-workflow')?.packageJSON;
+
+    const configurationKeys: string[] = [];
+    if (
+      jsonConfig?.contributes?.configuration &&
+      Array.isArray(jsonConfig.contributes.configuration)
+    ) {
+      for (const config of jsonConfig.contributes.configuration) {
+        if (config.properties) {
+          configurationKeys.push(...Object.keys(config.properties));
+        }
+      }
+    }
+
+    const changedValues: Record<string, unknown> = {};
+
+    for (const fullKey of configurationKeys) {
+      const inspection = workspaceConfig.inspect(fullKey);
+      if (inspection) {
+        const currentValue = workspaceConfig.get(fullKey);
+        const { defaultValue } = inspection;
+
+        if (!isEqual(currentValue, defaultValue)) {
+          changedValues[fullKey] = currentValue;
+        }
+      }
+    }
+
+    return changedValues;
   }
 
   dispose(): void {

@@ -104,44 +104,49 @@ describe('FeatureStateDiagnosticsRenderer', () => {
       name: 'when checks are not engaged',
       engaged: false,
       expectedStatus: 'On',
-      checkStatus: '✅ [true]',
+      checkStatusPre: '[x]',
+      checkStatusAppend: '(true)',
     },
     {
       name: 'when checks are engaged',
       engaged: true,
       expectedStatus: 'Off',
-      checkStatus: '❌ [false]',
+      checkStatusPre: '[ ]',
+      checkStatusAppend: '(false)',
     },
   ];
 
-  test.each(testCases)('$name', ({ engaged, expectedStatus, checkStatus }) => {
-    const renderer = new FeatureStateDiagnosticsRenderer();
-    const mockState = createMockState(engaged);
-    const result = renderer.render([mockState]);
+  test.each(testCases)(
+    '$name',
+    ({ engaged, expectedStatus, checkStatusPre, checkStatusAppend }) => {
+      const renderer = new FeatureStateDiagnosticsRenderer();
+      const mockState = createMockState(engaged);
+      const result = renderer.render([mockState]);
 
-    const expectedCodeSuggestions =
-      `${checkStatus} User is authenticated\n` +
-      `${checkStatus} Code Suggestions are enabled in settings\n` +
-      `${checkStatus} Code Suggestions API connection is working\n` +
-      `${checkStatus} The GitLab instance version supports Code Suggestions\n` +
-      `${checkStatus} Valid GitLab license\n` +
-      `${checkStatus} GitLab Duo is enabled for the open project(s)`;
+      const expectedCodeSuggestions =
+        `- ${checkStatusPre} User is authenticated ${checkStatusAppend}\n` +
+        `- ${checkStatusPre} Code Suggestions are enabled in settings ${checkStatusAppend}\n` +
+        `- ${checkStatusPre} Code Suggestions API connection is working ${checkStatusAppend}\n` +
+        `- ${checkStatusPre} The GitLab instance version supports Code Suggestions ${checkStatusAppend}\n` +
+        `- ${checkStatusPre} Valid GitLab license ${checkStatusAppend}\n` +
+        `- ${checkStatusPre} GitLab Duo is enabled for the open project(s) ${checkStatusAppend}`;
 
-    const expectedDuo =
-      `${checkStatus} User is authenticated\n` +
-      `${checkStatus} Chat is enabled in settings\n` +
-      `${checkStatus} Valid GitLab license\n` +
-      `${checkStatus} GitLab Duo is enabled for the open project(s)`;
+      const expectedDuo =
+        `- ${checkStatusPre} User is authenticated ${checkStatusAppend}\n` +
+        `- ${checkStatusPre} Chat is enabled in settings ${checkStatusAppend}\n` +
+        `- ${checkStatusPre} Valid GitLab license ${checkStatusAppend}\n` +
+        `- ${checkStatusPre} GitLab Duo is enabled for the open project(s) ${checkStatusAppend}`;
 
-    const expectedTerminalContext = `${checkStatus} Include terminal context is enabled for user`;
+      const expectedTerminalContext = `- ${checkStatusPre} Include terminal context is enabled for user ${checkStatusAppend}`;
 
-    expect(result[0].title).toBe(`GitLab Duo Code Suggestions (${expectedStatus})`);
-    expect(result[0].content).toBe(expectedCodeSuggestions);
-    expect(result[1].title).toBe(`GitLab Duo Chat (${expectedStatus})`);
-    expect(result[1].content).toBe(expectedDuo);
-    expect(result[2].title).toBe(`Terminal Context (${expectedStatus})`);
-    expect(result[2].content).toBe(expectedTerminalContext);
-  });
+      expect(result[0].title).toBe(`GitLab Duo Code Suggestions (${expectedStatus})`);
+      expect(result[0].content).toBe(expectedCodeSuggestions);
+      expect(result[1].title).toBe(`GitLab Duo Chat (${expectedStatus})`);
+      expect(result[1].content).toBe(expectedDuo);
+      expect(result[2].title).toBe(`Terminal Context (${expectedStatus})`);
+      expect(result[2].content).toBe(expectedTerminalContext);
+    },
+  );
 
   it('should return an empty array when language server is disabled', () => {
     const renderer = new FeatureStateDiagnosticsRenderer();

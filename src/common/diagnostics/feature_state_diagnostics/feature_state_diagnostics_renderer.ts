@@ -15,7 +15,7 @@ import {
 } from '../../language_server/language_server_feature_state_provider';
 
 const checkEnabledMapper = ({ engaged, checkId }: FeatureStateCheck<StateCheckId>) =>
-  `${engaged ? '❌ [false]' : '✅ [true]'} ${STATE_CHECK_USER_READABLE_LABELS[checkId]}`;
+  `- [${engaged ? ' ' : 'x'}] ${STATE_CHECK_USER_READABLE_LABELS[checkId]} (${engaged ? 'false' : 'true'})`;
 
 const createFeatureStateDiagnosticsSection = (
   title: string,
