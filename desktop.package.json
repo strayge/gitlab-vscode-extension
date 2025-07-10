@@ -865,12 +865,12 @@
         },
         {
           "id": "gitlab-agentic-duo-chat",
-          "title": "GitLab Duo Agentic Chat (Experiment)",
+          "title": "GitLab Duo Agentic Chat (Beta)",
           "icon": "assets/icons/gitlab-agentic-chat.svg"
         },
         {
           "id": "gitlab-agentic-tabs",
-          "title": "GitLab Duo Agent Platform (Experiment)",
+          "title": "GitLab Duo Agent Platform (Beta)",
           "icon": "assets/icons/gitlab-agentic-chat.svg"
         }
       ]
@@ -969,11 +969,11 @@
             "description": "Use the contents of open tabs as context"
           },
           "gitlab.duoAgentPlatform.enabled": {
-            "markdownDescription": "Enable GitLab Duo Agent Platform\n\n_This feature is experimental and is not recommended for use in production environments._",
+            "markdownDescription": "Enable GitLab Duo Agent Platform\n\n_This feature is in beta._",
             "type": "boolean",
             "order": 3,
             "default": true,
-            "tags": ["experimental"]
+            "tags": ["beta"]
           }
         }
       },
