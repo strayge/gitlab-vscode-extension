@@ -1,3 +1,9 @@
+## **pre-release**  [6.33.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.33.0...v6.33.1) (2025-07-10)
+
+### Bug Fixes
+
+* re-register handlers for the agentic chat ([57c4e41](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/57c4e411e306576bb7ae12119022f00ea305a397))
+
 # **pre-release**  [6.33.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.32.2...v6.33.0) (2025-07-09)
 
 ### Bug Fixes
