@@ -865,12 +865,12 @@
         },
         {
           "id": "gitlab-agentic-duo-chat",
-          "title": "GitLab Duo Agentic Chat (Experimental)",
+          "title": "GitLab Duo Agentic Chat (Experiment)",
           "icon": "assets/icons/gitlab-agentic-chat.svg"
         },
         {
           "id": "gitlab-agentic-tabs",
-          "title": "GitLab Duo",
+          "title": "GitLab Duo Agent Platform (Experiment)",
           "icon": "assets/icons/robot.svg"
         }
       ]

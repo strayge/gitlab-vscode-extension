@@ -46,7 +46,7 @@
         },
         {
           "id": "gitlab-duo-workflow-panel",
-          "title": "GitLab Duo Agent Platform",
+          "title": "GitLab Duo Agent Platform (Experiment)",
           "icon": "assets/icons/gitlab-duo-workflow.svg"
         }
       ]
