@@ -23,13 +23,12 @@ import { registerDuoChatCommands } from './duo_chat/duo_chat_commands';
 import { registerDuoAgenticChatCommands } from './duo_agentic_chat/duo_agentic_chat_commands';
 import { LSDuoChatWebviewController } from './duo_chat/duo_chat_controller';
 
-const CHAT_WEBVIEW_IDS = [DUO_CHAT_WEBVIEW_ID];
+const CHAT_WEBVIEW_IDS = [DUO_CHAT_WEBVIEW_ID, AGENTIC_CHAT_WEBVIEW_ID];
 
 // webviews that show in the VS Code panels, sidebar or other custom views (like activity bar)
 const PANEL_WEBVIEW_IDS = [
   ...CHAT_WEBVIEW_IDS,
   DUO_WORKFLOW_PANEL_WEBVIEW_ID,
-  AGENTIC_CHAT_WEBVIEW_ID,
   AGENTIC_TABS_WEBVIEW_ID,
 ];
 
@@ -171,7 +170,7 @@ const setupPanelWebview = async (
     disposables.push(
       await registerDuoAgenticChatCommands(
         webviewMessageRegistry,
-        controller as LsWebviewController,
+        controller as LSDuoChatWebviewController,
       ),
     );
   }

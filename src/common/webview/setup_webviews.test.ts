@@ -416,16 +416,20 @@ describe('setupWebviews', () => {
           title: 'Duo Chat',
           uris: ['https://example.com/duo-chat'],
         },
+        {
+          id: AGENTIC_CHAT_WEBVIEW_ID,
+          title: 'GitLab Duo Agentic Chat',
+          uris: ['https://example.com/agentic-duo-chat'],
+        },
       ]);
     });
 
     it('should register Duo chat messages in the registry', async () => {
       await setupWebviews(webviewManager, webviewMessageRegistry, aiContextManager);
-      expect(registerDuoChatHandlers).toHaveBeenCalledWith(
-        webviewMessageRegistry,
-        expect.any(LSDuoChatWebviewController),
-        DUO_CHAT_WEBVIEW_ID,
-      );
+      expect(jest.mocked(registerDuoChatHandlers).mock.calls).toEqual([
+        [webviewMessageRegistry, expect.any(LSDuoChatWebviewController), DUO_CHAT_WEBVIEW_ID],
+        [webviewMessageRegistry, expect.any(LSDuoChatWebviewController), AGENTIC_CHAT_WEBVIEW_ID],
+      ]);
     });
 
     it('should register Duo chat commands', async () => {
@@ -437,25 +441,13 @@ describe('setupWebviews', () => {
         aiContextManager,
       );
     });
-  });
-
-  describe('Duo Agentic Chat commands', () => {
-    beforeEach(() => {
-      jest.mocked(webviewManager.getWebviewInfos).mockResolvedValue([
-        {
-          id: AGENTIC_CHAT_WEBVIEW_ID,
-          title: 'Duo Agentic Chat',
-          uris: ['https://example.com/duo-chat'],
-        },
-      ]);
-    });
 
     it('should register Duo Agentic Chat commands', async () => {
       await setupWebviews(webviewManager, webviewMessageRegistry, aiContextManager);
 
       expect(registerDuoAgenticChatCommands).toHaveBeenCalledWith(
         webviewMessageRegistry,
-        expect.any(LsWebviewController),
+        expect.any(LSDuoChatWebviewController),
       );
     });
   });

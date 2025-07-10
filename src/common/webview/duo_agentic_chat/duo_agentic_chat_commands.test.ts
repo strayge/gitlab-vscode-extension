@@ -3,13 +3,13 @@ import { WebviewMessageRegistry } from '../message_handlers';
 import { AGENTIC_CHAT_WEBVIEW_ID } from '../../constants';
 import { createFakePartial } from '../../test_utils/create_fake_partial';
 import { USER_COMMANDS } from '../../command_names';
-import { LsWebviewController } from '../ls_webview_controller';
+import { LSDuoChatWebviewController } from '../duo_chat/duo_chat_controller';
 import { registerDuoAgenticChatCommands } from './duo_agentic_chat_commands';
 
 describe('registerDuoAgenticChatCommands', () => {
   let webviewMessageRegistry: WebviewMessageRegistry;
   let sendNotificationMock: jest.Mock;
-  let chatController: LsWebviewController;
+  let chatController: LSDuoChatWebviewController;
 
   const testCases = [
     {
@@ -31,7 +31,7 @@ describe('registerDuoAgenticChatCommands', () => {
       sendNotification: sendNotificationMock,
     });
 
-    chatController = createFakePartial<LsWebviewController>({
+    chatController = createFakePartial<LSDuoChatWebviewController>({
       show: jest.fn(),
     });
 

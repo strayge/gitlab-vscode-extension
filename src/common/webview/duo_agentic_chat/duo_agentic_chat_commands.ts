@@ -2,11 +2,11 @@ import vscode from 'vscode';
 import { WebviewMessageRegistry } from '../message_handlers';
 import { AGENTIC_CHAT_WEBVIEW_ID } from '../../constants';
 import { USER_COMMANDS } from '../../command_names';
-import { LsWebviewController } from '../ls_webview_controller';
+import { LSDuoChatWebviewController } from '../duo_chat/duo_chat_controller';
 
 export const registerDuoAgenticChatCommands = async (
   webviewMessageRegistry: WebviewMessageRegistry,
-  chatController: LsWebviewController,
+  chatController: LSDuoChatWebviewController,
 ) => {
   const sendNewViewPrompt = async (view: string) => {
     await chatController.show();
