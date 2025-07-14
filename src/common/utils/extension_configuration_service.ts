@@ -6,7 +6,6 @@ import { FeatureFlag } from '../feature_flags/constants';
 import {
   CONFIG_DW_DOCKER_SOCKET,
   CONFIG_DW_EXECUTOR,
-  CONFIG_DW_TOOL_APPROVAL,
   CONFIG_DW_USE_DOCKER,
   CONFIG_DW_GRAPH_TYPE,
   DuoConfiguration,
@@ -56,7 +55,6 @@ export class ExtensionConfigurationService {
           useDocker: workspaceConfig?.get(CONFIG_DW_USE_DOCKER) || false,
           graph: workspaceConfig?.get(CONFIG_DW_GRAPH_TYPE),
           executor: workspaceConfig?.get(CONFIG_DW_EXECUTOR),
-          toolApproval: workspaceConfig.get(CONFIG_DW_TOOL_APPROVAL) || false,
         },
         agenticChat: {
           enabled: workspaceConfig.duoAgenticChat?.enabled ?? true,

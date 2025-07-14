@@ -266,7 +266,6 @@ export class LanguageClientWrapper {
           useDocker: extensionConfiguration.duo.workflow.useDocker,
           graph: extensionConfiguration.duo.workflow.graph,
           executor: extensionConfiguration.duo.workflow?.executor,
-          toolApproval: extensionConfiguration.duo.workflow.toolApproval,
         },
         agenticChat: {
           enabled: extensionConfiguration.duo.agenticChat.enabled,
