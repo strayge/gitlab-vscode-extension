@@ -56,8 +56,8 @@ export class ExtensionConfigurationService {
           graph: workspaceConfig?.get(CONFIG_DW_GRAPH_TYPE),
           executor: workspaceConfig?.get(CONFIG_DW_EXECUTOR),
         },
-        agenticChat: {
-          enabled: workspaceConfig.duoAgenticChat?.enabled ?? true,
+        agentPlatform: {
+          enabled: workspaceConfig.duoAgentPlatform?.enabled ?? true,
         },
       },
       pipelineGitRemoteName: turnNullToUndefined(workspaceConfig?.pipelineGitRemoteName),

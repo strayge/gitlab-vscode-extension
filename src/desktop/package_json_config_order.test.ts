@@ -26,7 +26,7 @@ describe('config properties', () => {
     const expectedFirstProperties = [
       'gitlab.duoCodeSuggestions.enabled',
       'gitlab.duoChat.enabled',
-      'gitlab.duoAgenticChat.enabled',
+      'gitlab.duoAgentPlatform.enabled',
       'gitlab.duoCodeSuggestions.enabledSupportedLanguages',
       'gitlab.duoCodeSuggestions.additionalLanguages',
       'gitlab.duo.enabledWithoutGitlabProject',
