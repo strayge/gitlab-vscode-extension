@@ -1,3 +1,9 @@
+# **release**  [6.34.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.33.2...v6.34.0) (2025-07-15)
+
+### Features
+
+* Update Agentic features guards ([8733bc8](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/8733bc8e829b91e452165a226c10df19ed0f736f))
+
 ## **release**  [6.33.2](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.33.1...v6.33.2) (2025-07-11)
 
 ## **pre-release**  [6.33.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.33.0...v6.33.1) (2025-07-10)
