@@ -189,7 +189,6 @@ describe('LanguageClientWrapper', () => {
                 useDocker: false,
                 executor: undefined,
                 graph: undefined,
-                toolApproval: false,
               },
               agenticChat: {
                 enabled: true,
@@ -632,7 +631,7 @@ describe('LanguageClientWrapper', () => {
       ${{ ca: 'test-ca' }}                      | ${{ httpAgentOptions: { ca: 'test-ca' } }}
       ${{ cert: 'test-cert' }}                  | ${{ httpAgentOptions: { cert: 'test-cert' } }}
       ${{ certKey: 'test-certKey' }}            | ${{ httpAgentOptions: { certKey: 'test-certKey' } }}
-      ${{ 'duo.workflow.graph': 'foo_bar' }}    | ${{ duo: { enabledWithoutGitlabProject: undefined, workflow: { dockerSocket: '/var/run/docker.sock', useDocker: false, graph: 'foo_bar', toolApproval: false }, agenticChat: { enabled: true } } }}
+      ${{ 'duo.workflow.graph': 'foo_bar' }}    | ${{ duo: { enabledWithoutGitlabProject: undefined, workflow: { dockerSocket: '/var/run/docker.sock', useDocker: false, graph: 'foo_bar' }, agenticChat: { enabled: true } } }}
     `('$expected when workspace included $configured', ({ configured, expected }) => {
       it('should send a configuration changed notification', async () => {
         setFakeWorkspaceConfiguration(configured);
