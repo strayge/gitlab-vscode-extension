@@ -10,7 +10,7 @@ import {
   setDuoCodeSuggestionsConfiguration,
   parseDisabledSupportedLanguages,
   getDuoCodeSuggestionsConfiguration,
-  getAgenticChatConfiguration,
+  getAgentPlatformConfiguration,
 } from './extension_configuration';
 
 describe('utils/extension_configuration', () => {
@@ -119,7 +119,7 @@ describe('utils/extension_configuration', () => {
     });
   });
 
-  describe('getAgenticChatConfiguration', () => {
+  describe('getAgentPlatformConfiguration', () => {
     describe('given valid values', () => {
       beforeEach(() => {
         jest.mocked(vscode.workspace.getConfiguration).mockReturnValueOnce(
@@ -130,7 +130,7 @@ describe('utils/extension_configuration', () => {
       });
 
       it('should return the configured value', () => {
-        expect(getAgenticChatConfiguration()).toEqual({
+        expect(getAgentPlatformConfiguration()).toEqual({
           enabled: false,
         });
       });
@@ -146,7 +146,7 @@ describe('utils/extension_configuration', () => {
       });
 
       it('should return default value when configuration is invalid', () => {
-        expect(getAgenticChatConfiguration()).toEqual({
+        expect(getAgentPlatformConfiguration()).toEqual({
           enabled: true,
         });
       });
@@ -162,7 +162,7 @@ describe('utils/extension_configuration', () => {
       });
 
       it('should return default value when configuration is undefined', () => {
-        expect(getAgenticChatConfiguration()).toEqual({
+        expect(getAgentPlatformConfiguration()).toEqual({
           enabled: true,
         });
       });

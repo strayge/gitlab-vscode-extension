@@ -1,4 +1,5 @@
 import {
+  AGENT_PLATFORM,
   AGENTIC_CHAT,
   AUTHENTICATION,
   CHAT,
@@ -79,6 +80,11 @@ describe('LanguageServerFeatureStateProvider', () => {
       }),
       [AGENTIC_CHAT]: createFakePartial<FeatureState>({
         featureId: AGENTIC_CHAT,
+        engagedChecks: [],
+        allChecks: [],
+      }),
+      [AGENT_PLATFORM]: createFakePartial<FeatureState>({
+        featureId: AGENT_PLATFORM,
         engagedChecks: [],
         allChecks: [],
       }),

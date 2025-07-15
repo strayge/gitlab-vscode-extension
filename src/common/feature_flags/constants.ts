@@ -35,7 +35,7 @@ export const FEATURE_FLAGS_DEFAULT_VALUES = {
   [FeatureFlag.DuoWorkflowSearch]: false,
   [FeatureFlag.FixWithDuoQuickChatCodeActions]: true,
   [FeatureFlag.LsCredentialsSync]: true,
-  [FeatureFlag.AgenticTabs]: false,
+  [FeatureFlag.AgenticTabs]: true,
   [FeatureFlag.FormatEdits]: false,
 };
 

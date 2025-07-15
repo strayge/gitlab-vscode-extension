@@ -15,8 +15,8 @@ describe('ExtensionConfigurationService', () => {
       return { dispose: jest.fn() };
     });
 
-    // Mock getAgenticChatConfiguration with default value
-    jest.spyOn(extensionConfiguration, 'getAgenticChatConfiguration').mockReturnValue({
+    // Mock getAgentPlatformConfiguration with default value
+    jest.spyOn(extensionConfiguration, 'getAgentPlatformConfiguration').mockReturnValue({
       enabled: true,
     });
 
@@ -63,7 +63,7 @@ describe('ExtensionConfigurationService', () => {
             executor: undefined,
             graph: undefined,
           },
-          agenticChat: {
+          agentPlatform: {
             enabled: true,
           },
         },
@@ -116,7 +116,7 @@ describe('ExtensionConfigurationService', () => {
             useDocker: false,
             graph: 'foo_bar',
           },
-          agenticChat: {
+          agentPlatform: {
             enabled: true,
           },
         },

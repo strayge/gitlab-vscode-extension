@@ -21,7 +21,7 @@ export const CONFIG_DW_EXECUTOR = 'duo.workflow.executor';
 export const DUO_ENABLE_WITHOUT_GITLAB_PROJECT = 'gitlab.duo.enabledWithoutGitlabProject';
 export const GITLAB_BRANCH_PROTECTION = 'gitlab.branchProtection';
 export const DUO_CHAT_CONFIG_NAMESPACE = 'gitlab.duoChat';
-export const DUO_AGENTIC_CHAT_CONFIG_NAMESPACE = 'gitlab.duoAgenticChat';
+export const DUO_AGENT_PLATFORM_CONFIG_NAMESPACE = 'gitlab.duoAgentPlatform';
 
 export interface DuoWorkflowConfiguration {
   useDocker: boolean;
@@ -31,14 +31,14 @@ export interface DuoWorkflowConfiguration {
   executor?: string;
 }
 
-export interface DuoAgenticChatConfiguration {
+export interface DuoAgentPlatformConfiguration {
   enabled: boolean;
 }
 
 export interface DuoConfiguration {
   enabledWithoutGitLabProject: boolean;
   workflow: DuoWorkflowConfiguration;
-  agenticChat: DuoAgenticChatConfiguration;
+  agentPlatform: DuoAgentPlatformConfiguration;
 }
 
 export interface DuoChatConfiguration {
@@ -100,11 +100,13 @@ export function getDuoCodeSuggestionsConfiguration(): DuoCodeSuggestionsConfigur
   };
 }
 
-export function getAgenticChatConfiguration(): DuoAgenticChatConfiguration {
-  const duoAgenticChatConfig = vscode.workspace.getConfiguration(DUO_AGENTIC_CHAT_CONFIG_NAMESPACE);
+export function getAgentPlatformConfiguration(): DuoAgentPlatformConfiguration {
+  const duoAgentPlatformConfig = vscode.workspace.getConfiguration(
+    DUO_AGENT_PLATFORM_CONFIG_NAMESPACE,
+  );
 
   return {
-    enabled: booleanOrDefault(duoAgenticChatConfig.enabled, true),
+    enabled: booleanOrDefault(duoAgentPlatformConfig.enabled, true),
   };
 }
 

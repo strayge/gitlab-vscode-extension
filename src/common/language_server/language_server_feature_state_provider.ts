@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import {
+  AGENT_PLATFORM,
   AGENTIC_CHAT,
   AUTHENTICATION,
   CHAT,
@@ -53,6 +54,7 @@ export class LanguageServerFeatureStateProvider {
         allChecks: [],
       },
       [AGENTIC_CHAT]: { featureId: AGENTIC_CHAT, engagedChecks: [], allChecks: [] },
+      [AGENT_PLATFORM]: { featureId: AGENT_PLATFORM, engagedChecks: [], allChecks: [] },
     } as AllFeaturesState;
 
     this.#states.forEach(state => {

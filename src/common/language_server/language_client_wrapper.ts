@@ -267,8 +267,8 @@ export class LanguageClientWrapper {
           graph: extensionConfiguration.duo.workflow.graph,
           executor: extensionConfiguration.duo.workflow?.executor,
         },
-        agenticChat: {
-          enabled: extensionConfiguration.duo.agenticChat.enabled,
+        agentPlatform: {
+          enabled: extensionConfiguration.duo.agentPlatform.enabled,
         },
       },
       duoChat: {

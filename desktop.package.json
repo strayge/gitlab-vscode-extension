@@ -871,7 +871,7 @@
         {
           "id": "gitlab-agentic-tabs",
           "title": "GitLab Duo Agent Platform (Experiment)",
-          "icon": "assets/icons/robot.svg"
+          "icon": "assets/icons/gitlab-agentic-chat.svg"
         }
       ]
     },
@@ -911,7 +911,7 @@
           "type": "webview",
           "id": "gl.webview.agentic-duo-chat",
           "name": "",
-          "when": "config.gitlab.duoAgenticChat.enabled && gitlab:agenticDuoChatAvailable"
+          "when": "!gitlab.featureFlags.agenticTabs && config.gitlab.duoAgentPlatform.enabled && gitlab:agenticDuoChatAvailable"
         }
       ],
       "gitlab-agentic-tabs": [
@@ -919,7 +919,7 @@
           "type": "webview",
           "id": "gl.webview.agentic-tabs",
           "name": "",
-          "when": "gitlab.featureFlags.agenticTabs && (config.gitlab.duoAgenticChat.enabled && gitlab:agenticDuoChatAvailable || gitlab.featureFlags.duo_workflow)"
+          "when": "gitlab.featureFlags.agenticTabs && config.gitlab.duoAgentPlatform.enabled"
         }
       ],
       "gitlab-duo-workflow-panel": [
@@ -927,7 +927,7 @@
           "type": "webview",
           "id": "gl.webview.duo-workflow-panel",
           "name": "",
-          "when": "gitlab.featureFlags.duo_workflow"
+          "when": "!gitlab.featureFlags.agenticTabs && config.gitlab.duoAgentPlatform.enabled"
         }
       ]
     },
@@ -968,11 +968,11 @@
             "order": 100,
             "description": "Use the contents of open tabs as context"
           },
-          "gitlab.duoAgenticChat.enabled": {
-            "markdownDescription": "Enable GitLab Duo Agentic Chat\n\n_This feature is experimental and is not recommended for use in production environments._",
+          "gitlab.duoAgentPlatform.enabled": {
+            "markdownDescription": "Enable GitLab Duo Agent Platform\n\n_This feature is experimental and is not recommended for use in production environments._",
             "type": "boolean",
             "order": 3,
-            "default": false,
+            "default": true,
             "tags": ["experimental"]
           }
         }

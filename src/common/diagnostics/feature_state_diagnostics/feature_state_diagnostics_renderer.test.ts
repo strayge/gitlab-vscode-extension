@@ -1,4 +1,5 @@
 import {
+  AGENT_PLATFORM,
   AGENTIC_CHAT,
   AUTHENTICATION,
   CHAT,
@@ -19,6 +20,7 @@ const createMockState = (engaged: boolean): AllFeaturesState => {
 
   return {
     [AUTHENTICATION]: { featureId: AUTHENTICATION, engagedChecks: [], allChecks: [] },
+    [AGENT_PLATFORM]: { featureId: AGENT_PLATFORM, engagedChecks: [], allChecks: [] },
     [CHAT]: {
       featureId: CHAT,
       engagedChecks: engaged
@@ -151,6 +153,7 @@ describe('FeatureStateDiagnosticsRenderer', () => {
   it('should return an empty array when language server is disabled', () => {
     const renderer = new FeatureStateDiagnosticsRenderer();
     const mockEmptyState: AllFeaturesState = {
+      [AGENT_PLATFORM]: { featureId: AGENT_PLATFORM, engagedChecks: [], allChecks: [] },
       [AUTHENTICATION]: { featureId: AUTHENTICATION, engagedChecks: [], allChecks: [] },
       [CHAT]: { featureId: CHAT, engagedChecks: [], allChecks: [] },
       [CHAT_TERMINAL_CONTEXT]: {
