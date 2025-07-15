@@ -661,12 +661,12 @@
         },
         {
           "command": "gl.agenticChat.showHistoryView",
-          "when": "view == gl.webview.agentic-duo-chat",
+          "when": "false",
           "group": "navigation"
         },
         {
           "command": "gl.agenticChat.startNewConversation",
-          "when": "view == gl.webview.agentic-duo-chat",
+          "when": "false",
           "group": "navigation"
         }
       ],
