@@ -167,4 +167,45 @@ describe('WebviewMessageRegistry', () => {
       );
     });
   });
+
+  describe('sendRequest', () => {
+    it('calls the request function with the correct parameters and returns its result', async () => {
+      const mockRequest = jest.fn().mockResolvedValue('response');
+      registry.initRequester(mockRequest);
+
+      const webviewId = 'testWebview';
+      const type = 'testType';
+      const payload = { data: 'testData' };
+
+      const result = await registry.sendRequest(webviewId, type, payload);
+
+      expect(mockRequest).toHaveBeenCalledWith({
+        pluginId: webviewId,
+        type,
+        payload,
+      });
+      expect(result).toBe('response');
+    });
+
+    it('should not send the request if request function is not registered', async () => {
+      const webviewId = 'testWebview';
+      const type = 'testType';
+      const payload = { data: 'testData' };
+
+      const result = await registry.sendRequest(webviewId, type, payload);
+
+      expect(result).toBeUndefined();
+    });
+
+    it('rethrows exceptions if the request fails', async () => {
+      const mockRequest = jest.fn().mockRejectedValue(new Error('Request error'));
+      registry.initRequester(mockRequest);
+
+      const webviewId = 'testWebview';
+      const type = 'testType';
+      const payload = { data: 'testData' };
+
+      await expect(registry.sendRequest(webviewId, type, payload)).rejects.toThrow();
+    });
+  });
 });

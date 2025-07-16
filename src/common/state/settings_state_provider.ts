@@ -6,8 +6,10 @@ import {
 import {
   DuoChatConfiguration,
   DuoCodeSuggestionsConfiguration,
+  DistributedBinariesConfiguration,
   getDuoChatConfiguration,
   getDuoCodeSuggestionsConfiguration,
+  getDistributedBinariesConfiguration,
   getHttpAgentConfiguration,
   getSecurityScannerConfiguration,
   httpAgentConfiguration,
@@ -21,6 +23,7 @@ export interface SettingsDetails {
   duoChatConfiguration: DuoChatConfiguration;
   httpProxyConfiguration: httpAgentConfiguration;
   securityScannerConfiguration: SecurityScannerConfiguration;
+  distributedBinariesConfiguration: DistributedBinariesConfiguration;
 }
 
 export const SettingsDetailsStateKey = 'SettingsDetailsState' as StateKey<SettingsDetails>;
@@ -46,6 +49,7 @@ export class SettingsStateProvider implements ExtensionStateProvider<SettingsDet
       duoChatConfiguration: getDuoChatConfiguration(),
       httpProxyConfiguration: getHttpAgentConfiguration(),
       securityScannerConfiguration: getSecurityScannerConfiguration(),
+      distributedBinariesConfiguration: getDistributedBinariesConfiguration(),
     };
   }
 }

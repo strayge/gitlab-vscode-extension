@@ -111,6 +111,7 @@ describe('LanguageClientWrapper', () => {
       registerProposedFeatures: jest.fn(),
       onNotification: jest.fn(),
       sendNotification: jest.fn(),
+      sendRequest: jest.fn(),
       onRequest: jest.fn(),
     });
     lsGitProvider = createFakePartial<LSGitProvider>({
@@ -123,6 +124,7 @@ describe('LanguageClientWrapper', () => {
 
     webviewMessageRegistry = createFakePartial<WebviewMessageRegistry>({
       initNotifier: jest.fn(),
+      initRequester: jest.fn(),
     });
 
     languageServerFeatureStateProvider = createFakePartial<LanguageServerFeatureStateProvider>({
@@ -196,6 +198,9 @@ describe('LanguageClientWrapper', () => {
             },
             duoChat: {
               enabled: true,
+            },
+            knowledgeGraph: {
+              skipBinaryIntegrityChecks: false,
             },
           },
         },
@@ -467,6 +472,24 @@ describe('LanguageClientWrapper', () => {
           testMessage,
         );
       });
+
+      it('initializes the webview message registry requester', async () => {
+        wrapper = createWrapper();
+
+        await wrapper.initAndStart();
+
+        expect(webviewMessageRegistry.initRequester).toHaveBeenCalledWith(expect.any(Function));
+
+        const requesterFunction = jest.mocked(webviewMessageRegistry.initRequester).mock
+          .calls[0][0];
+        const testMessage = { type: 'test', payload: 'data' };
+        await requesterFunction(testMessage);
+
+        expect(client.sendRequest).toHaveBeenCalledWith(
+          DEFAULT_WEBVIEW_REQUEST_METHOD,
+          testMessage,
+        );
+      });
     });
 
     describe('Feature State Manager notification', () => {
@@ -632,6 +655,7 @@ describe('LanguageClientWrapper', () => {
       ${{ cert: 'test-cert' }}                  | ${{ httpAgentOptions: { cert: 'test-cert' } }}
       ${{ certKey: 'test-certKey' }}            | ${{ httpAgentOptions: { certKey: 'test-certKey' } }}
       ${{ 'duo.workflow.graph': 'foo_bar' }}    | ${{ duo: { enabledWithoutGitlabProject: undefined, workflow: { dockerSocket: '/var/run/docker.sock', useDocker: false, graph: 'foo_bar', executor: undefined }, agentPlatform: { enabled: true } } }}
+      ${{ skipIntegrityChecks: true }}          | ${{ knowledgeGraph: { skipBinaryIntegrityChecks: true } }}
     `('$expected when workspace included $configured', ({ configured, expected }) => {
       it('should send a configuration changed notification', async () => {
         setFakeWorkspaceConfiguration(configured);

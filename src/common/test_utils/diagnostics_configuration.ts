@@ -1,6 +1,7 @@
 import { FeatureFlag } from '../feature_flags/constants';
 import { SettingsDetails } from '../state/settings_state_provider';
 import {
+  DistributedBinariesConfiguration,
   DuoChatConfiguration,
   DuoCodeSuggestionsConfiguration,
   httpAgentConfiguration,
@@ -46,5 +47,8 @@ export const createMockSettingsDetails = (): SettingsDetails => ({
   securityScannerConfiguration: createFakePartial<SecurityScannerConfiguration>({
     enabled: true,
     scanFileOnSave: true,
+  }),
+  distributedBinariesConfiguration: createFakePartial<DistributedBinariesConfiguration>({
+    skipIntegrityChecks: false,
   }),
 });

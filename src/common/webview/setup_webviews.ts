@@ -22,6 +22,8 @@ import { WebviewMessageRegistry } from './message_handlers';
 import { registerDuoChatCommands } from './duo_chat/duo_chat_commands';
 import { registerDuoAgenticChatCommands } from './duo_agentic_chat/duo_agentic_chat_commands';
 import { LSDuoChatWebviewController } from './duo_chat/duo_chat_controller';
+import { registerKnowledgeGraphHandlers } from './knowldege_graph/knowledge_graph_handler';
+import { KnowledgeGraphWebview } from './knowldege_graph/knowledge_graph_webview';
 
 const CHAT_WEBVIEW_IDS = [DUO_CHAT_WEBVIEW_ID, AGENTIC_CHAT_WEBVIEW_ID];
 
@@ -45,6 +47,14 @@ const EDITOR_WEBVIEW_SETTINGS: { [webviewId: string]: { viewColumn: vscode.ViewC
 // converts webview kebab-case strings to camelCase for commands
 const kebabToCamelCase = (str: string) =>
   str.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase());
+
+const setupKnowledgeGraphWebview = async (
+  webviewMessageRegistry: WebviewMessageRegistry,
+): Promise<vscode.Disposable> => {
+  const webview = new KnowledgeGraphWebview();
+  await registerKnowledgeGraphHandlers(webviewMessageRegistry, webview);
+  return new vscode.Disposable(() => webview.dispose());
+};
 
 const setupEditorWebview = async (
   webviewInfo: WebviewInfo,
@@ -191,6 +201,7 @@ export const setupWebviews = async (
       setupPanelWebview(webviewInfo, webviewManager, webviewMessageRegistry, aiContextManager),
     ),
     ...editorWebviewInfos.map(webviewInfo => setupEditorWebview(webviewInfo, webviewManager)),
+    setupKnowledgeGraphWebview(webviewMessageRegistry),
   ]);
 
   return new vscode.Disposable(() => disposables.forEach(x => x.dispose()));

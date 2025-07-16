@@ -1,18 +1,25 @@
 import { log } from '../../log';
 import { Notifier, NotifyFn } from '../../language_server/notifier';
+import { Requester, RequestFn } from '../../language_server/requester';
 
 type NotificationHandler = (payload: unknown) => Promise<void> | void;
 type RequestHandler = (payload: unknown) => Promise<unknown> | unknown;
 
-export class WebviewMessageRegistry implements Notifier<unknown> {
+export class WebviewMessageRegistry implements Notifier<unknown>, Requester<unknown> {
   #requestHandlers: Map<string, Map<string, RequestHandler>> = new Map();
 
   #notificationHandlers: Map<string, Map<string, NotificationHandler>> = new Map();
 
   #notify: NotifyFn<unknown> | undefined;
 
+  #request: RequestFn<unknown> | undefined;
+
   initNotifier(notify: NotifyFn<unknown>) {
     this.#notify = notify;
+  }
+
+  initRequester(request: RequestFn<unknown>) {
+    this.#request = request;
   }
 
   onRequest(webviewId: string, messageId: string, handler: RequestHandler) {
@@ -100,5 +107,20 @@ export class WebviewMessageRegistry implements Notifier<unknown> {
     } catch (error) {
       log.error(`Error sending notification '${type}' for webview '${webviewId}':`, error);
     }
+  }
+
+  async sendRequest(webviewId: string, type: string, payload: unknown): Promise<unknown> {
+    if (!this.#request) {
+      log.error(
+        `No request function was registered. Message '${type}' won't be sent to  webview '${webviewId}'`,
+      );
+      return undefined;
+    }
+
+    return this.#request({
+      pluginId: webviewId,
+      type,
+      payload,
+    });
   }
 }

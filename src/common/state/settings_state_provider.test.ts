@@ -3,8 +3,10 @@ import {
   ExtensionConfigurationService,
 } from '../utils/extension_configuration_service';
 import {
+  DistributedBinariesConfiguration,
   DuoChatConfiguration,
   DuoCodeSuggestionsConfiguration,
+  getDistributedBinariesConfiguration,
   getDuoChatConfiguration,
   getDuoCodeSuggestionsConfiguration,
   getHttpAgentConfiguration,
@@ -20,6 +22,7 @@ jest.mock('../utils/extension_configuration', () => ({
   getDuoChatConfiguration: jest.fn(),
   getHttpAgentConfiguration: jest.fn(),
   getSecurityScannerConfiguration: jest.fn(),
+  getDistributedBinariesConfiguration: jest.fn(),
 }));
 
 describe('SettingsStateProvider', () => {
@@ -51,6 +54,9 @@ describe('SettingsStateProvider', () => {
       enabled: true,
       scanFileOnSave: true,
     }),
+    distributedBinaries: createFakePartial<DistributedBinariesConfiguration>({
+      skipIntegrityChecks: false,
+    }),
   };
 
   const expectedState = {
@@ -59,6 +65,7 @@ describe('SettingsStateProvider', () => {
     duoChatConfiguration: mockConfigs.duoChat,
     httpProxyConfiguration: mockConfigs.http,
     securityScannerConfiguration: mockConfigs.security,
+    distributedBinariesConfiguration: mockConfigs.distributedBinaries,
   };
 
   const configService = createFakePartial<ExtensionConfigurationService>({
@@ -72,6 +79,9 @@ describe('SettingsStateProvider', () => {
     jest.mocked(getDuoChatConfiguration).mockReturnValue(mockConfigs.duoChat);
     jest.mocked(getHttpAgentConfiguration).mockReturnValue(mockConfigs.http);
     jest.mocked(getSecurityScannerConfiguration).mockReturnValue(mockConfigs.security);
+    jest
+      .mocked(getDistributedBinariesConfiguration)
+      .mockReturnValue(mockConfigs.distributedBinaries);
   });
 
   beforeEach(() => {
