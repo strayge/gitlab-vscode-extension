@@ -22,6 +22,7 @@ export const DUO_ENABLE_WITHOUT_GITLAB_PROJECT = 'gitlab.duo.enabledWithoutGitla
 export const GITLAB_BRANCH_PROTECTION = 'gitlab.branchProtection';
 export const DUO_CHAT_CONFIG_NAMESPACE = 'gitlab.duoChat';
 export const DUO_AGENT_PLATFORM_CONFIG_NAMESPACE = 'gitlab.duoAgentPlatform';
+export const DISTRIBUTED_BINARIES_CONFIG_NAMESPACE = 'gitlab.distributedBinaries';
 
 export interface DuoWorkflowConfiguration {
   useDocker: boolean;
@@ -62,6 +63,10 @@ export interface httpAgentConfiguration {
 export interface SecurityScannerConfiguration {
   enabled: boolean;
   scanFileOnSave: boolean;
+}
+
+export interface DistributedBinariesConfiguration {
+  skipIntegrityChecks: boolean;
 }
 
 // VS Code returns a value or `null` but undefined is better for using default function arguments
@@ -131,6 +136,15 @@ export function getHttpAgentConfiguration(): httpAgentConfiguration {
     ca: workspaceConfig.ca,
     cert: workspaceConfig.cert,
     certKey: workspaceConfig.certKey,
+  };
+}
+
+export function getDistributedBinariesConfiguration(): DistributedBinariesConfiguration {
+  const distributedBinariesConfig = vscode.workspace.getConfiguration(
+    DISTRIBUTED_BINARIES_CONFIG_NAMESPACE,
+  );
+  return {
+    skipIntegrityChecks: booleanOrDefault(distributedBinariesConfig.skipIntegrityChecks, false),
   };
 }
 

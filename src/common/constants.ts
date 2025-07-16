@@ -15,7 +15,7 @@ export const REQUEST_TIMEOUT_MILLISECONDS = 25000;
 export const DUO_WORKFLOW_PANEL_WEBVIEW_ID = 'duo-workflow-panel';
 export const DUO_CHAT_WEBVIEW_ID = 'duo-chat-v2';
 export const AGENTIC_CHAT_WEBVIEW_ID = 'agentic-duo-chat';
-
+export const KNOWLEDGE_GRAPH_WEBVIEW_ID = 'knowledge-graph';
 export const SECURITY_VULNS_WEBVIEW_ID = 'security-vuln-details';
 export const AGENTIC_TABS_WEBVIEW_ID = 'agentic-tabs';
 

@@ -22,6 +22,7 @@ import {
 } from 'vscode-languageclient';
 import { GitLabPlatformManagerForCodeSuggestions } from '../code_suggestions/gitlab_platform_manager_for_code_suggestions';
 import {
+  getDistributedBinariesConfiguration,
   getDuoCodeSuggestionsConfiguration,
   getDuoChatConfiguration,
   getHttpAgentConfiguration,
@@ -56,6 +57,11 @@ const createNotifyFn =
   <T>(client: BaseLanguageClient, method: string) =>
   (param: T) =>
     client.sendNotification(method, param);
+
+const createRequestFn =
+  <T>(client: BaseLanguageClient, method: string) =>
+  (param: T) =>
+    client.sendRequest(method, param);
 
 export class LanguageClientWrapper {
   #client: BaseLanguageClient;
@@ -159,6 +165,10 @@ export class LanguageClientWrapper {
       createNotifyFn(this.#client, DEFAULT_WEBVIEW_NOTIFICATION_METHOD),
     );
 
+    this.#webviewMessageRegistry.initRequester(
+      createRequestFn(this.#client, DEFAULT_WEBVIEW_REQUEST_METHOD),
+    );
+
     this.#client.onRequest(
       'workspace/applyEdit',
       this.#applyEditClientWrapper.handleApplyWorkspaceEdit,
@@ -224,6 +234,7 @@ export class LanguageClientWrapper {
     const codeSuggestionsConfiguration = getDuoCodeSuggestionsConfiguration();
     const duoChatConfiguration = getDuoChatConfiguration();
     const securityScannerConfiguration = getSecurityScannerConfiguration();
+    const distributedBinariesConfiguration = getDistributedBinariesConfiguration();
     const isEnabled = (flag: FeatureFlag) => getLocalFeatureFlagService().isEnabled(flag);
     const settings: ClientConfig = {
       baseUrl: platform.account.instanceUrl,
@@ -273,6 +284,9 @@ export class LanguageClientWrapper {
       },
       duoChat: {
         enabled: duoChatConfiguration.enabled,
+      },
+      knowledgeGraph: {
+        skipBinaryIntegrityChecks: distributedBinariesConfiguration.skipIntegrityChecks,
       },
     };
 

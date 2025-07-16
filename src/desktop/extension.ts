@@ -34,6 +34,7 @@ import {
   SettingsStateProvider,
 } from '../common/state/settings_state_provider';
 import { UserFriendlyError } from '../common/errors/user_friendly_error';
+import { SHOW_KNOWLEDGE_GRAPH_WEBVIEW_COMMAND } from '../common/webview/knowldege_graph/knowledge_graph_webview';
 import { DesktopSettingsStateDiagnosticsRenderer } from './diagnostics/settings_diagnostics_renderer';
 import { runDuoWorkflowCommand, runDuoWorkflowSearchCommand } from './workflow/commands';
 import * as openers from './commands/openers';
@@ -237,6 +238,9 @@ const registerCommands = (
     },
     [PROGRAMMATIC_COMMANDS.SHOW_ERROR_MESSAGE]: openers.showErrorMessage,
     [USER_COMMANDS.MCP_OPEN_USER_CONFIG]: openMcpUserConfigCommand,
+    [USER_COMMANDS.SHOW_KNOWLEDGE_GRAPH]: async () => {
+      await vscode.commands.executeCommand(SHOW_KNOWLEDGE_GRAPH_WEBVIEW_COMMAND);
+    },
   };
 
   Object.keys(commands).forEach(cmd => {

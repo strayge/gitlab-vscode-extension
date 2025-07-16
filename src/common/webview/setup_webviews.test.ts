@@ -20,6 +20,8 @@ import { registerDuoChatHandlers } from './duo_chat/duo_chat_handlers';
 import { registerDuoChatCommands } from './duo_chat/duo_chat_commands';
 import { registerDuoAgenticChatCommands } from './duo_agentic_chat/duo_agentic_chat_commands';
 import { LSDuoChatWebviewController } from './duo_chat/duo_chat_controller';
+import { registerKnowledgeGraphHandlers } from './knowldege_graph/knowledge_graph_handler';
+import { KnowledgeGraphWebview } from './knowldege_graph/knowledge_graph_webview';
 
 jest.mock('./middleware');
 jest.mock('./get_ls_webview_content');
@@ -29,6 +31,8 @@ jest.mock('./ls_webview_controller');
 jest.mock('./duo_chat/duo_chat_handlers');
 jest.mock('./duo_chat/duo_chat_commands');
 jest.mock('./duo_agentic_chat/duo_agentic_chat_commands');
+jest.mock('./knowldege_graph/knowledge_graph_handler');
+jest.mock('./knowldege_graph/knowledge_graph_webview');
 
 jest.mock('vscode', () => ({
   window: {
@@ -70,7 +74,12 @@ describe('setupWebviews', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    webviewMessageRegistry = createFakePartial<WebviewMessageRegistry>({});
+    webviewMessageRegistry = createFakePartial<WebviewMessageRegistry>({
+      onNotification: jest.fn(),
+      onRequest: jest.fn(),
+      initNotifier: jest.fn(),
+      initRequester: jest.fn(),
+    });
 
     webviewManager = {
       getWebviewInfos: jest.fn().mockResolvedValue([]),
@@ -448,6 +457,20 @@ describe('setupWebviews', () => {
       expect(registerDuoAgenticChatCommands).toHaveBeenCalledWith(
         webviewMessageRegistry,
         expect.any(LSDuoChatWebviewController),
+      );
+    });
+  });
+
+  describe('for the knowledge graph webview', () => {
+    it('should setup knowledge graph webview', async () => {
+      webviewManager.getWebviewInfos = jest.fn().mockResolvedValue([]);
+
+      await setupWebviews(webviewManager, webviewMessageRegistry, aiContextManager);
+
+      expect(KnowledgeGraphWebview).toHaveBeenCalledTimes(1);
+      expect(registerKnowledgeGraphHandlers).toHaveBeenCalledWith(
+        webviewMessageRegistry,
+        expect.any(KnowledgeGraphWebview),
       );
     });
   });
