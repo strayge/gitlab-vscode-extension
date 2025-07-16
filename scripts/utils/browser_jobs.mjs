@@ -58,7 +58,8 @@ async function buildExtension(args = [], signal) {
       'graceful-fs',
     ],
     format: 'cjs',
-    sourcemap: true,
+    sourcemap: 'linked',
+    sourceRoot: '../gitlab-vscode-extension/src',
     loader: { '.html': 'text' },
     plugins: [pathImportPlugin],
     ...args.reduce((acc, arg) => {
@@ -84,7 +85,7 @@ export async function buildBrowser() {
   await Promise.all([
     prepareWebviews(browserWebviews, ENVIRONMENTS.BROWSER),
     writePackageJson(packageJson, ENVIRONMENTS.BROWSER),
-    buildExtension(['--minify']),
+    buildExtension(process.env.CI ? ['--minify'] : []),
     generateAssets(packageJson, ENVIRONMENTS.BROWSER),
   ]);
 }
