@@ -1,3 +1,10 @@
+# **release**  [6.35.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.34.0...v6.35.0) (2025-07-17)
+
+### Features
+
+* **diag:** Add Agentic Chat to diagnostics page ([61a6ff7](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/61a6ff7b8d4c3c9be26e28c7405f8b5749027b22))
+* **kg:** add Knowledge Graph view ([674cedf](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/674cedf83cada61aa86a349465aa87411f23a4c2))
+
 # **release**  [6.34.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.33.2...v6.34.0) (2025-07-15)
 
 ### Features
