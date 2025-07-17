@@ -20,7 +20,6 @@ const createMockState = (engaged: boolean): AllFeaturesState => {
 
   return {
     [AUTHENTICATION]: { featureId: AUTHENTICATION, engagedChecks: [], allChecks: [] },
-    [AGENT_PLATFORM]: { featureId: AGENT_PLATFORM, engagedChecks: [], allChecks: [] },
     [CHAT]: {
       featureId: CHAT,
       engagedChecks: engaged
@@ -96,7 +95,32 @@ const createMockState = (engaged: boolean): AllFeaturesState => {
         ),
       ],
     },
-    [AGENTIC_CHAT]: { featureId: AGENTIC_CHAT, engagedChecks: [], allChecks: [] },
+    [AGENTIC_CHAT]: {
+      featureId: AGENTIC_CHAT,
+      engagedChecks: engaged
+        ? [
+            createCheck('authentication-required', 'Authentication required.'),
+            createCheck('agentic-chat-no-support', 'Not supported'),
+          ]
+        : [],
+      allChecks: [
+        createCheck('authentication-required', 'Authentication required.'),
+        createCheck('agentic-chat-no-support', 'Not supported'),
+      ],
+    },
+    [AGENT_PLATFORM]: {
+      featureId: AGENT_PLATFORM,
+      engagedChecks: engaged
+        ? [
+            createCheck('authentication-required', 'Authentication required.'),
+            createCheck('agentic-chat-no-support', 'Not supported'),
+          ]
+        : [],
+      allChecks: [
+        createCheck('authentication-required', 'Authentication required.'),
+        createCheck('agentic-chat-no-support', 'Not supported'),
+      ],
+    },
   };
 };
 
@@ -141,12 +165,17 @@ describe('FeatureStateDiagnosticsRenderer', () => {
 
       const expectedTerminalContext = `- ${checkStatusPre} Include terminal context is enabled for user ${checkStatusAppend}`;
 
+      const expectedAgenticChat = `- ${checkStatusPre} User is authenticated ${checkStatusAppend}
+- ${checkStatusPre} Agentic Chat is supported for the current project ${checkStatusAppend}`;
+
       expect(result[0].title).toBe(`GitLab Duo Code Suggestions (${expectedStatus})`);
       expect(result[0].content).toBe(expectedCodeSuggestions);
       expect(result[1].title).toBe(`GitLab Duo Chat (${expectedStatus})`);
       expect(result[1].content).toBe(expectedDuo);
       expect(result[2].title).toBe(`Terminal Context (${expectedStatus})`);
       expect(result[2].content).toBe(expectedTerminalContext);
+      expect(result[3].title).toBe(`GitLab Agentic Chat (${expectedStatus})`);
+      expect(result[3].content).toBe(expectedAgenticChat);
     },
   );
 
