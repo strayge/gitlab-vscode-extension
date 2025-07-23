@@ -58,6 +58,7 @@ export class ExtensionConfigurationService {
         },
         agentPlatform: {
           enabled: workspaceConfig.duoAgentPlatform?.enabled ?? true,
+          connectionType: workspaceConfig.duoAgentPlatform?.connectionType ?? 'grpc',
         },
       },
       pipelineGitRemoteName: turnNullToUndefined(workspaceConfig?.pipelineGitRemoteName),

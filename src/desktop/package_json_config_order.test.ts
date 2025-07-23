@@ -28,6 +28,7 @@ describe('config properties', () => {
       'gitlab.duoChat.enabled',
       'gitlab.duoAgentPlatform.enabled',
       'gitlab.duoCodeSuggestions.enabledSupportedLanguages',
+      'gitlab.duoAgentPlatform.connectionType',
       'gitlab.duoCodeSuggestions.additionalLanguages',
       'gitlab.duo.enabledWithoutGitlabProject',
       'gitlab.keybindingHints.enabled',

@@ -18,6 +18,7 @@ describe('ExtensionConfigurationService', () => {
     // Mock getAgentPlatformConfiguration with default value
     jest.spyOn(extensionConfiguration, 'getAgentPlatformConfiguration').mockReturnValue({
       enabled: true,
+      connectionType: 'grpc',
     });
 
     configService = new ExtensionConfigurationService();
@@ -65,6 +66,7 @@ describe('ExtensionConfigurationService', () => {
           },
           agentPlatform: {
             enabled: true,
+            connectionType: 'grpc',
           },
         },
         pipelineGitRemoteName: undefined,
@@ -118,6 +120,7 @@ describe('ExtensionConfigurationService', () => {
           },
           agentPlatform: {
             enabled: true,
+            connectionType: 'grpc',
           },
         },
         pipelineGitRemoteName: 'origin',

@@ -983,6 +983,13 @@
             "order": 3,
             "default": true,
             "tags": ["beta"]
+          },
+          "gitlab.duoAgentPlatform.connectionType": {
+            "type": "string",
+            "enum": ["grpc", "websocket"],
+            "enumItemLabels": ["gRPC", "WebSocket"],
+            "default": "grpc",
+            "order": 4
           }
         }
       },

@@ -131,9 +131,11 @@ describe('utils/extension_configuration', () => {
       });
 
       it('should return the configured value', () => {
-        expect(getAgentPlatformConfiguration()).toEqual({
-          enabled: false,
-        });
+        expect(getAgentPlatformConfiguration()).toEqual(
+          expect.objectContaining({
+            enabled: false,
+          }),
+        );
       });
     });
 
@@ -147,9 +149,11 @@ describe('utils/extension_configuration', () => {
       });
 
       it('should return default value when configuration is invalid', () => {
-        expect(getAgentPlatformConfiguration()).toEqual({
-          enabled: true,
-        });
+        expect(getAgentPlatformConfiguration()).toEqual(
+          expect.objectContaining({
+            enabled: true,
+          }),
+        );
       });
     });
 
@@ -163,8 +167,31 @@ describe('utils/extension_configuration', () => {
       });
 
       it('should return default value when configuration is undefined', () => {
+        expect(getAgentPlatformConfiguration()).toEqual(
+          expect.objectContaining({
+            enabled: true,
+          }),
+        );
+      });
+    });
+
+    describe.each([
+      { connectionType: undefined, expected: 'grpc' },
+      { connectionType: 'grpc', expected: 'grpc' },
+      { connectionType: 'websocket', expected: 'websocket' },
+      { connectionType: 'invalid', expected: 'invalid' },
+    ])('given connectionType: $connectionType', ({ connectionType, expected }) => {
+      it('should return the configured connectionType', () => {
+        jest.mocked(vscode.workspace.getConfiguration).mockReturnValueOnce(
+          createFakeWorkspaceConfiguration({
+            enabled: true,
+            connectionType,
+          }),
+        );
+
         expect(getAgentPlatformConfiguration()).toEqual({
           enabled: true,
+          connectionType: expected,
         });
       });
     });
