@@ -280,6 +280,7 @@ export class LanguageClientWrapper {
         },
         agentPlatform: {
           enabled: extensionConfiguration.duo.agentPlatform.enabled,
+          connectionType: extensionConfiguration.duo.agentPlatform.connectionType,
         },
       },
       duoChat: {
