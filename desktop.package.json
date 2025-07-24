@@ -314,8 +314,8 @@
         "category": "GitLab"
       },
       {
-        "command": "gl.webview.duoWorkflowPanel.show",
-        "title": "GitLab Duo Agent Platform: Focus on View",
+        "command": "gl.webview.agenticTabs.show",
+        "title": "GitLab Duo Agent Platform (Beta): Focus on View",
         "category": "GitLab"
       },
       {
@@ -371,8 +371,8 @@
     "menus": {
       "commandPalette": [
         {
-          "command": "gl.webview.duoWorkflowPanel.show",
-          "when": "gitlab.featureFlags.duo_workflow"
+          "command": "gl.webview.agenticTabs.show",
+          "when": "config.gitlab.duoAgentPlatform.enabled"
         },
         {
           "command": "gl.selectWorkspaceAccount",
@@ -873,14 +873,9 @@
           "icon": "$(gitlab-logo)"
         },
         {
-          "id": "gitlab-agentic-duo-chat",
-          "title": "GitLab Duo Agentic Chat (Beta)",
-          "icon": "assets/icons/gitlab-agentic-chat.svg"
-        },
-        {
-          "id": "gitlab-agentic-tabs",
+          "id": "gitlab-agent-platform",
           "title": "GitLab Duo Agent Platform (Beta)",
-          "icon": "assets/icons/gitlab-agentic-chat.svg"
+          "icon": "assets/icons/gitlab-agent-platform.svg"
         }
       ]
     },
@@ -915,28 +910,12 @@
           "when": "(gitlab.featureFlags.languageServerWebviews && !gitlab:isRemoteEnvironment) && config.gitlab.duoChat.enabled && gitlab:chatAvailable && gitlab:chatAvailableForProject"
         }
       ],
-      "gitlab-agentic-duo-chat": [
-        {
-          "type": "webview",
-          "id": "gl.webview.agentic-duo-chat",
-          "name": "",
-          "when": "!gitlab.featureFlags.agenticTabs && config.gitlab.duoAgentPlatform.enabled && gitlab:agenticDuoChatAvailable"
-        }
-      ],
-      "gitlab-agentic-tabs": [
+      "gitlab-agent-platform": [
         {
           "type": "webview",
           "id": "gl.webview.agentic-tabs",
           "name": "",
-          "when": "gitlab.featureFlags.agenticTabs && config.gitlab.duoAgentPlatform.enabled"
-        }
-      ],
-      "gitlab-duo-workflow-panel": [
-        {
-          "type": "webview",
-          "id": "gl.webview.duo-workflow-panel",
-          "name": "",
-          "when": "!gitlab.featureFlags.agenticTabs && config.gitlab.duoAgentPlatform.enabled"
+          "when": "config.gitlab.duoAgentPlatform.enabled"
         }
       ]
     },

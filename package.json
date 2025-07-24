@@ -43,11 +43,6 @@
           "id": "gitlab-duo",
           "title": "GitLab Duo Chat",
           "icon": "assets/icons/gitlab-duo-chat-enabled.svg"
-        },
-        {
-          "id": "gitlab-duo-workflow-panel",
-          "title": "GitLab Duo Agent Platform (Beta)",
-          "icon": "assets/icons/gitlab-duo-workflow.svg"
         }
       ]
     },

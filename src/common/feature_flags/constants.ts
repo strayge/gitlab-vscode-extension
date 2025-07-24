@@ -15,7 +15,6 @@ export enum FeatureFlag {
   DuoWorkflowSearch = 'duoWorkflowSearch',
   FixWithDuoQuickChatCodeActions = 'fixWithDuoQuickChatCodeActions',
   LsCredentialsSync = 'lsCredentialsSync',
-  AgenticTabs = 'agenticTabs',
   FormatEdits = 'formatEdits',
 }
 
@@ -35,7 +34,6 @@ export const FEATURE_FLAGS_DEFAULT_VALUES = {
   [FeatureFlag.DuoWorkflowSearch]: false,
   [FeatureFlag.FixWithDuoQuickChatCodeActions]: true,
   [FeatureFlag.LsCredentialsSync]: true,
-  [FeatureFlag.AgenticTabs]: true,
   [FeatureFlag.FormatEdits]: false,
 };
 

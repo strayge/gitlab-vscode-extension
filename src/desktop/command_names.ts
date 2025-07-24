@@ -62,7 +62,7 @@ export const USER_COMMANDS = {
   AUTHENTICATE: COMMON_USER_COMMANDS.AUTHENTICATE,
   VIEW_SECURITY_FINDING: 'gl.viewSecurityFinding',
   RESTART_LANGUAGE_SERVER: 'gl.restartLanguageServer',
-  DUO_WORKFLOW_SHOW_WEBVIEW: 'gl.webview.duoWorkflowPanel.show',
+  DUO_AGENT_PLATFORM_SHOW_WEBVIEW: 'gl.webview.agenticTabs.show',
   RUN_DUO_WORKFLOW: 'gl.duoWorkflow.run',
   RUN_DUO_WORKFLOW_SEARCH: 'gl.duoWorkflow.runSearch',
   RUN_SECURITY_SCAN: 'gl.runSecurityScan',

@@ -20,7 +20,7 @@ export const runDuoWorkflowCommand = async () => {
       config.get<string>('duo.workflow.graph') || WorkflowType.SOFTWARE_DEVELOPMENT;
 
     doNotAwait(vscode.window.showInformationMessage(`Running workflow for: ${goal}`));
-    await vscode.commands.executeCommand(USER_COMMANDS.DUO_WORKFLOW_SHOW_WEBVIEW, {
+    await vscode.commands.executeCommand(USER_COMMANDS.DUO_AGENT_PLATFORM_SHOW_WEBVIEW, {
       goal,
       type: workflowType,
     });
@@ -37,7 +37,7 @@ export const runDuoWorkflowSearchCommand = async () => {
     doNotAwait(
       vscode.window.showInformationMessage(`Running workflow to search and replace in ${path}`),
     );
-    await vscode.commands.executeCommand(USER_COMMANDS.DUO_WORKFLOW_SHOW_WEBVIEW, {
+    await vscode.commands.executeCommand(USER_COMMANDS.DUO_AGENT_PLATFORM_SHOW_WEBVIEW, {
       goal: path,
       type: WorkflowType.SEARCH_AND_REPLACE,
     });
