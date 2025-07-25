@@ -19,6 +19,7 @@ describe('ExtensionConfigurationService', () => {
     jest.spyOn(extensionConfiguration, 'getAgentPlatformConfiguration').mockReturnValue({
       enabled: true,
       connectionType: 'grpc',
+      defaultNamespace: 'gitlab-org',
     });
 
     configService = new ExtensionConfigurationService();
@@ -66,6 +67,7 @@ describe('ExtensionConfigurationService', () => {
           },
           agentPlatform: {
             enabled: true,
+            defaultNamespace: undefined,
             connectionType: 'grpc',
           },
         },
@@ -120,6 +122,7 @@ describe('ExtensionConfigurationService', () => {
           },
           agentPlatform: {
             enabled: true,
+            defaultNamespace: undefined,
             connectionType: 'grpc',
           },
         },

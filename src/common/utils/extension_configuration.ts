@@ -35,6 +35,7 @@ export interface DuoWorkflowConfiguration {
 export interface DuoAgentPlatformConfiguration {
   enabled: boolean;
   connectionType: 'grpc' | 'websocket';
+  defaultNamespace: string;
 }
 
 export interface DuoConfiguration {
@@ -114,6 +115,7 @@ export function getAgentPlatformConfiguration(): DuoAgentPlatformConfiguration {
   return {
     enabled: booleanOrDefault(duoAgentPlatformConfig.enabled, true),
     connectionType: duoAgentPlatformConfig.connectionType ?? 'grpc',
+    defaultNamespace: duoAgentPlatformConfig.defaultNamespace,
   };
 }
 

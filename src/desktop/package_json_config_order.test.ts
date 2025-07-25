@@ -29,6 +29,7 @@ describe('config properties', () => {
       'gitlab.duoAgentPlatform.enabled',
       'gitlab.duoCodeSuggestions.enabledSupportedLanguages',
       'gitlab.duoAgentPlatform.connectionType',
+      'gitlab.duoAgentPlatform.defaultNamespace',
       'gitlab.duoCodeSuggestions.additionalLanguages',
       'gitlab.duo.enabledWithoutGitlabProject',
       'gitlab.keybindingHints.enabled',

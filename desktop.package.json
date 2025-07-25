@@ -950,6 +950,11 @@
             "enumItemLabels": ["gRPC", "WebSocket"],
             "default": "grpc",
             "order": 4
+          },
+          "gitlab.duoAgentPlatform.defaultNamespace": {
+            "description": "The default group or namespace path for GitLab Agentic Platform when the extension can't get GitLab project details. Example: gitlab-org",
+            "type": "string",
+            "order": 4
           }
         }
       },
