@@ -18,7 +18,6 @@ import { LanguageServerFeatureStateProvider } from '../language_server/language_
 import { QuickChatCommentThreadService } from '../quick_chat/comment_thread_service';
 import { QuickChatResponseProcessor } from '../quick_chat/response_processor';
 import { QuickChatGutterIcon } from '../quick_chat/quick_chat_gutter_icon';
-import { getAgenticChatSupport } from '../api/graphql/ai_get_agentic_chat_support';
 import { GitLabChatController } from './gitlab_chat_controller';
 import { COMMAND_OPEN_GITLAB_CHAT, openGitLabChat } from './commands/open_gitlab_chat';
 import {
@@ -65,23 +64,6 @@ const setQuickChatAvailable = (
   }
 };
 
-const setDuoAgenticChatAvailable = async (
-  platformManager: GitLabPlatformManager,
-): Promise<void> => {
-  const activeProjectPlatform = await platformManager.getForActiveProject(false);
-  const projectPath = activeProjectPlatform?.project.namespaceWithPath;
-
-  const { hasAgenticChatSupport } = (await getAgenticChatSupport(
-    activeProjectPlatform,
-    projectPath,
-  )) || { hasAgenticChatSupport: false };
-  await vscode.commands.executeCommand(
-    'setContext',
-    'gitlab:agenticDuoChatAvailable',
-    hasAgenticChatSupport,
-  );
-};
-
 const setChatAvailable = async (
   context: vscode.ExtensionContext,
   manager: GitLabPlatformManager,
@@ -105,10 +87,6 @@ export const activateChat = async (
     getLocalFeatureFlagService().isEnabled(FeatureFlag.LanguageServer) &&
     languageServerFeatureStateProvider
   ) {
-    await setDuoAgenticChatAvailable(manager);
-    manager.onAccountChange(async () => {
-      await setDuoAgenticChatAvailable(manager);
-    });
     const chatStateManager = new ChatStateManager(languageServerFeatureStateProvider);
     context.subscriptions.push(
       chatStateManager,
@@ -118,11 +96,9 @@ export const activateChat = async (
     );
   } else {
     await setChatAvailable(context, manager, aiContextManager);
-    await setDuoAgenticChatAvailable(manager);
 
     manager.onAccountChange(async () => {
       await setChatAvailable(context, manager, aiContextManager);
-      await setDuoAgenticChatAvailable(manager);
     });
   }
 

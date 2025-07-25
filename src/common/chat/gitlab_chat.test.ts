@@ -8,7 +8,6 @@ import {
   LocalFeatureFlagService,
 } from '../feature_flags/local_feature_flag_service';
 import { LanguageServerFeatureStateProvider } from '../language_server/language_server_feature_state_provider';
-import { getAgenticChatSupport } from '../api/graphql/ai_get_agentic_chat_support';
 import { activateChat } from './gitlab_chat';
 import { GitLabChatController } from './gitlab_chat_controller';
 import { isDuoChatAvailable } from './utils/chat_availability_utils';
@@ -20,9 +19,6 @@ jest.mock('./utils/chat_availability_utils');
 jest.mock('../quick_chat/quick_chat');
 jest.mock('../feature_flags/local_feature_flag_service');
 jest.mock('./chat_state_manager');
-jest.mock('../api/graphql/ai_get_agentic_chat_support', () => ({
-  getAgenticChatSupport: jest.fn(),
-}));
 
 describe('activateChat', () => {
   let context: vscode.ExtensionContext;
@@ -300,63 +296,6 @@ describe('activateChat', () => {
         'setContext',
         'gitlab:chatAvailable',
         expected,
-      );
-    });
-  });
-
-  describe('gitlab:agenticDuoChatAvailable', () => {
-    let languageServerFeatureStateProvider: LanguageServerFeatureStateProvider;
-    const bootstrapActivation = async (hasAgenticChatSupport = true) => {
-      jest.mocked(getAgenticChatSupport).mockResolvedValue({ hasAgenticChatSupport });
-
-      await activateChat(
-        context,
-        gitlabPlatformManager,
-        aiContextManager,
-        languageServerFeatureStateProvider,
-      );
-    };
-
-    beforeEach(() => {
-      languageServerFeatureStateProvider = createFakePartial<LanguageServerFeatureStateProvider>(
-        {},
-      );
-    });
-
-    it.each`
-      description        | hasAgenticChatSupport
-      ${'supported'}     | ${true}
-      ${'not supported'} | ${false}
-    `(
-      'sets gitlab:agenticDuoChatAvailable context to $description when agentic chat is $description',
-      async ({ hasAgenticChatSupport }) => {
-        await bootstrapActivation(hasAgenticChatSupport);
-
-        expect(getAgenticChatSupport).toHaveBeenCalledWith(mockProjectPlatform, 'group/project');
-        expect(vscode.commands.executeCommand).toHaveBeenCalledWith(
-          'setContext',
-          'gitlab:agenticDuoChatAvailable',
-          hasAgenticChatSupport,
-        );
-      },
-    );
-
-    it('updates agenticDuoChatAvailable context when account changes', async () => {
-      await bootstrapActivation();
-
-      // Simulate account change
-      const accountChangeCallback = jest.mocked(gitlabPlatformManager.onAccountChange).mock
-        .calls[0][0];
-      jest.mocked(vscode.commands.executeCommand).mockReset();
-      jest.mocked(getAgenticChatSupport).mockReset();
-      jest.mocked(getAgenticChatSupport).mockResolvedValue({ hasAgenticChatSupport: false });
-      await accountChangeCallback();
-
-      expect(getAgenticChatSupport).toHaveBeenCalledWith(mockProjectPlatform, 'group/project');
-      expect(vscode.commands.executeCommand).toHaveBeenCalledWith(
-        'setContext',
-        'gitlab:agenticDuoChatAvailable',
-        false,
       );
     });
   });
