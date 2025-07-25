@@ -25,6 +25,7 @@ describe('LSDuoChatWebviewController', () => {
   beforeEach(() => {
     // mocking for isUrlAvailable
     global.fetch = jest.fn().mockImplementation(() => Promise.resolve({ ok: true }));
+    jest.mocked(vscode.env.asExternalUri).mockResolvedValue(vscode.Uri.parse(mockUrl.toString()));
     controller = new LSDuoChatWebviewController({
       viewId: mockViewId,
       url: mockUrl,
@@ -60,12 +61,11 @@ describe('LSDuoChatWebviewController', () => {
 
     const resolveWebviewPromise = controller.resolveWebviewView(mockWebviewView);
     await jest.runAllTicks();
-
     if (setChatReady) {
       controller.setChatReady();
     }
 
-    jest.advanceTimersByTime(advanceTimersBy);
+    await jest.advanceTimersByTimeAsync(advanceTimersBy);
     await resolveWebviewPromise;
 
     return resolveWebviewPromise;
