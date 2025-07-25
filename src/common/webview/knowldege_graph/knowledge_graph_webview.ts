@@ -45,7 +45,7 @@ export class KnowledgeGraphWebview implements vscode.Disposable {
           },
         );
 
-        panel.webview.html = getWebviewContent(knowledgeGraphUrl, 'Knowledge Graph');
+        panel.webview.html = await getWebviewContent(knowledgeGraphUrl, 'Knowledge Graph');
 
         panel.onDidDispose(() => {
           panel = undefined;

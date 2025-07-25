@@ -43,7 +43,8 @@ export class LsWebviewController implements vscode.WebviewViewProvider {
         log.debug(`${this.viewId} url is ${isAvailable ? '' : 'not '}available`),
       ),
     );
-    this.view.webview.html = getWebviewContent(this.#url, this.view.title);
+
+    this.view.webview.html = await getWebviewContent(this.#url, this.view.title);
 
     if (this.#middlewares.length > 0) {
       applyMiddleware(this.view, this.#middlewares);

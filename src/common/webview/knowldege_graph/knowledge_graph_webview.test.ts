@@ -53,7 +53,7 @@ describe('KnowledgeGraphWebview', () => {
     } as unknown as vscode.WebviewPanel;
 
     jest.mocked(vscode.window.createWebviewPanel).mockReturnValue(panel);
-    jest.mocked(getWebviewContent).mockReturnValue('<html>Mock Content</html>');
+    jest.mocked(getWebviewContent).mockResolvedValue('<html>Mock Content</html>');
     jest.mocked(vscode.commands.executeCommand).mockResolvedValue(undefined);
     jest.mocked(vscode.commands.registerCommand).mockReturnValue({
       dispose: jest.fn(),

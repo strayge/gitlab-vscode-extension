@@ -100,7 +100,11 @@ const setupEditorWebview = async (
               retainContextWhenHidden: true,
             },
           );
-          panel.webview.html = getWebviewContent(new URL(webviewInfo.uris[0]), webviewInfo.title); // FIXME this is not the right way to pick the uri, this should be platform dependent
+
+          panel.webview.html = await getWebviewContent(
+            new URL(webviewInfo.uris[0]), // FIXME this is not the right way to pick the uri, this should be platform dependent
+            webviewInfo.title,
+          );
 
           const middlewares = [
             createThemeHandlerMiddleware(themePublisher),

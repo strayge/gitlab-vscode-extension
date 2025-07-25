@@ -58,6 +58,12 @@ jest.mock('vscode', () => ({
       get: jest.fn(),
     }),
   },
+  env: {
+    asExternalUri: jest.fn(),
+  },
+  Uri: {
+    parse: jest.fn(),
+  },
   Disposable: jest.fn(),
 }));
 
@@ -151,7 +157,9 @@ describe('setupWebviews', () => {
 
     beforeEach(async () => {
       webviewManager.getWebviewInfos = jest.fn().mockResolvedValue([editorWebviewInfo]);
-
+      vscode.env.asExternalUri = jest.fn().mockResolvedValue({
+        toString: () => editorWebviewInfo.uris[0],
+      } as vscode.Uri);
       await setupWebviews(webviewManager, webviewMessageRegistry, aiContextManager);
 
       const [, handler] = jest.mocked(vscode.commands.registerCommand).mock.calls[0];
@@ -175,6 +183,7 @@ describe('setupWebviews', () => {
     });
 
     it('should create webview panel with correct parameters when show command is executed', async () => {
+      jest.mocked(getWebviewContent).mockResolvedValue('<html>Mock Content</html>');
       await showCommandHandler();
       expect(vscode.window.createWebviewPanel).toHaveBeenCalledWith(
         editorWebviewInfo.id,
@@ -191,8 +200,7 @@ describe('setupWebviews', () => {
     });
 
     it('should set correct HTML content for the webview', async () => {
-      jest.mocked(getWebviewContent).mockReturnValue('<html>Mock Content</html>');
-
+      jest.mocked(getWebviewContent).mockResolvedValue('<html>Mock Content</html>');
       await showCommandHandler();
 
       expect(getWebviewContent).toHaveBeenCalledWith(
@@ -390,7 +398,7 @@ describe('setupWebviews', () => {
 
   it('should create webview panel when show command is executed for editor webviews', async () => {
     const htmlContent = '<h1>Foo Bar</h1>';
-    jest.mocked(getWebviewContent).mockReturnValue(htmlContent);
+    jest.mocked(getWebviewContent).mockResolvedValue(htmlContent);
 
     webviewManager.getWebviewInfos = jest.fn().mockResolvedValue([
       {

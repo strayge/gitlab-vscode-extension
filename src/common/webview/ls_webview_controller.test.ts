@@ -18,6 +18,8 @@ describe('LsWebviewController', () => {
   beforeEach(() => {
     // mocking for isUrlAvailable
     global.fetch = jest.fn().mockImplementation(() => Promise.resolve({ ok: true }));
+    jest.mocked(vscode.env.asExternalUri).mockResolvedValue(vscode.Uri.parse(mockUrl.toString()));
+
     controller = new LsWebviewController({
       viewId: mockViewId,
       url: mockUrl,
