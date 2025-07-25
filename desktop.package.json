@@ -314,21 +314,6 @@
         "category": "GitLab"
       },
       {
-        "command": "gl.webview.agenticTabs.show",
-        "title": "GitLab Duo Agent Platform (Beta): Focus on View",
-        "category": "GitLab"
-      },
-      {
-        "command": "gl.duoWorkflow.run",
-        "title": "Run Duo Workflow",
-        "category": "GitLab"
-      },
-      {
-        "command": "gl.duoWorkflow.runSearch",
-        "title": "Run GitLab Duo Agent Platform - Search and Replace",
-        "category": "GitLab"
-      },
-      {
         "command": "gl.runSecurityScan",
         "title": "Run Remote Scan (SAST)",
         "category": "GitLab",
@@ -370,10 +355,6 @@
     ],
     "menus": {
       "commandPalette": [
-        {
-          "command": "gl.webview.agenticTabs.show",
-          "when": "config.gitlab.duoAgentPlatform.enabled"
-        },
         {
           "command": "gl.selectWorkspaceAccount",
           "when": "!gitlab:noAccount"
