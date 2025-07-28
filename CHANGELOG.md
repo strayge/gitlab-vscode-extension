@@ -1,3 +1,9 @@
+## **pre-release**  [6.35.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.35.0...v6.35.1) (2025-07-28)
+
+### Bug Fixes
+
+* Fix Language Server web views in Remote dev environments ([703d29a](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/703d29a38ae95772f809ad3c191b6d656cc1cdff))
+
 # **release**  [6.35.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.34.0...v6.35.0) (2025-07-17)
 
 ### Features
