@@ -366,7 +366,6 @@ export class GitLabChatController implements vscode.WebviewViewProvider {
         workspaceFolders,
         query,
         category,
-        featureType: 'duo_chat',
       });
       log.info(`ContextItems: found ${results.length} results`);
       await this.#view.setContextItemSearchResults(results);
