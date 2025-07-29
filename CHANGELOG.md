@@ -1,3 +1,10 @@
+## **pre-release**  [6.35.2](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.35.1...v6.35.2) (2025-07-29)
+
+### Bug Fixes
+
+* do not escape external webview URI ([c850efd](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/c850efd7bf090c9f4550ec17c20def5fc02afd65))
+* **security:** Upgrade to GitLab Language Server 8.0.1 ([e435ac7](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/e435ac7b94d34220ecf534f8054c160404c3600a))
+
 ## **pre-release**  [6.35.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.35.0...v6.35.1) (2025-07-28)
 
 ### Bug Fixes
