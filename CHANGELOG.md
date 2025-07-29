@@ -1,3 +1,5 @@
+## **release**  [6.35.3](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.35.2...v6.35.3) (2025-07-29)
+
 ## **pre-release**  [6.35.2](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.35.1...v6.35.2) (2025-07-29)
 
 ### Bug Fixes
