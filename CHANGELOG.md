@@ -1,3 +1,9 @@
+## **pre-release**  [6.35.4](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.35.3...v6.35.4) (2025-07-31)
+
+### Bug Fixes
+
+* Re-create workflow terminal when closed ([2651071](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/2651071d3e61356365e63bc2e26a02c8c2e891f1))
+
 ## **release**  [6.35.3](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.35.2...v6.35.3) (2025-07-29)
 
 ## **pre-release**  [6.35.2](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.35.1...v6.35.2) (2025-07-29)
