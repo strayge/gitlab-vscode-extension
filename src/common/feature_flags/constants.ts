@@ -40,7 +40,29 @@ export const FEATURE_FLAGS_DEFAULT_VALUES = {
 // PLEASE NOTE: We can only query 20 flags at a time so this list shouldn't grow past that.
 // https://gitlab.com/gitlab-org/gitlab/-/blob/933b5643feebe1feb471be2652d98497c17bc65b/app/graphql/resolvers/app_config/gitlab_instance_feature_flags_resolver.rb#L7
 export enum InstanceFeatureFlag {
+  DuoAgenticChat = 'duo_agentic_chat',
   DuoWorkflow = 'duo_workflow',
 }
+
+// The milestone where a feature flag was added. Early versions
+// most likely did not have the feature at all so we can default
+// to hiding it from the user.
+export const InstanceFeatureFlagIntroduced = {
+  // https://gitlab.com/gitlab-org/gitlab/-/issues/542441
+  [InstanceFeatureFlag.DuoAgenticChat]: '18.0.0',
+  // https://gitlab.com/gitlab-org/gitlab/-/issues/468627
+  [InstanceFeatureFlag.DuoWorkflow]: '17.2.0',
+};
+
+// The milestone where a feature flag was enabled by default. Later
+// instance versions should use a application setting, group setting,
+// project setting, user preference etc. to disable the functionality
+// which we should prefer to a feature flag when available.
+export const InstanceFeatureFlagRollout = {
+  // https://gitlab.com/gitlab-org/gitlab/-/issues/542441
+  [InstanceFeatureFlag.DuoAgenticChat]: '18.2.0',
+  // https://gitlab.com/gitlab-org/gitlab/-/issues/468627
+  [InstanceFeatureFlag.DuoWorkflow]: '18.2.0',
+};
 
 export const INSTANCE_FEATURE_FLAGS = Object.values(InstanceFeatureFlag);

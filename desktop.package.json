@@ -896,7 +896,7 @@
           "type": "webview",
           "id": "gl.webview.agentic-tabs",
           "name": "",
-          "when": "config.gitlab.duoAgentPlatform.enabled"
+          "when": "config.gitlab.duoAgentPlatform.enabled && (gitlab.featureFlags.duo_agentic_chat || gitlab.featureFlags.duo_workflow)"
         }
       ]
     },

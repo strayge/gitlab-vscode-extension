@@ -5,7 +5,12 @@ import { GraphQLRequest } from '../platform/web_ide';
 import { GitLabPlatformManager } from '../platform/gitlab_platform';
 import { versionRequest } from '../gitlab/check_version';
 import { ifVersionGte } from '../utils/if_version_gte';
-import { INSTANCE_FEATURE_FLAGS, InstanceFeatureFlag } from './constants';
+import {
+  INSTANCE_FEATURE_FLAGS,
+  InstanceFeatureFlag,
+  InstanceFeatureFlagIntroduced,
+  InstanceFeatureFlagRollout,
+} from './constants';
 import { setFeatureFlagContext } from './utils';
 
 export { InstanceFeatureFlag } from './constants';
@@ -78,7 +83,7 @@ export class InstanceFeatureFlagService implements vscode.Disposable {
 
     try {
       const { version } = await platform.fetchFromApi(versionRequest);
-      return await ifVersionGte<Promise<Record<string, boolean>>>(
+      return await ifVersionGte(
         version,
         '17.4.0',
         async () => {
@@ -89,7 +94,37 @@ export class InstanceFeatureFlagService implements vscode.Disposable {
           }
 
           return Object.fromEntries(
-            response.metadata.featureFlags.map(({ name, enabled }) => [name, enabled]),
+            INSTANCE_FEATURE_FLAGS.map(flag => {
+              // If the response contained the specified feature flag use the configured value.
+              const instanceFlag = response.metadata?.featureFlags.find(
+                ({ name }) => name === flag,
+              );
+              if (instanceFlag?.enabled !== undefined) {
+                return [flag, instanceFlag.enabled];
+              }
+
+              // Otherwise the feature flag either:
+              // 1. Is not defined for this instance yet.
+              // 2. Was removed from the codebase (after being enabled by default for a period).
+              return ifVersionGte(
+                version,
+                InstanceFeatureFlagIntroduced[flag],
+                () => {
+                  const defaultEnabled = InstanceFeatureFlagRollout[flag];
+                  return [
+                    flag,
+                    defaultEnabled &&
+                      ifVersionGte(
+                        version,
+                        defaultEnabled,
+                        () => true,
+                        () => false,
+                      ),
+                  ];
+                },
+                () => [flag, false],
+              );
+            }),
           );
         },
         async () => ({}),
