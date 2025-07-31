@@ -3,22 +3,32 @@ import { BaseLanguageClient } from 'vscode-languageclient';
 import { log } from '../log';
 
 export class TerminalManager implements Disposable {
-  #terminals: Record<string, Terminal>;
+  #terminals: Map<string, Terminal>;
 
-  #listener: Disposable | undefined;
+  #disposables: Disposable[] = [];
 
   constructor() {
-    this.#terminals = {};
+    this.#terminals = new Map();
   }
 
   setupRequests(client: BaseLanguageClient) {
-    this.#listener = client.onRequest(
-      '$/gitlab/runCommand',
-      async ({ workflowId, command, args }) => {
+    this.#disposables.push(
+      client.onRequest('$/gitlab/runCommand', async ({ workflowId, command, args }) => {
         log.debug(`Running command: ${command} ${args.join(' ')}`);
 
         return this.#executeCommand(workflowId, command, args);
-      },
+      }),
+    );
+
+    this.#disposables.push(
+      window.onDidCloseTerminal(closedTerminal => {
+        for (const [workflowId, terminal] of this.#terminals.entries()) {
+          if (terminal === closedTerminal) {
+            this.#terminals.delete(workflowId);
+            break;
+          }
+        }
+      }),
     );
   }
 
@@ -53,7 +63,7 @@ export class TerminalManager implements Disposable {
   }
 
   async #getOrCreateTerminal(workflowId: string) {
-    return this.#terminals[workflowId] ?? this.#createTerminal(workflowId);
+    return this.#terminals.get(workflowId) ?? this.#createTerminal(workflowId);
   }
 
   async #createTerminal(workflowId: string) {
@@ -62,11 +72,11 @@ export class TerminalManager implements Disposable {
       isTransient: true,
     });
 
-    this.#terminals[workflowId] = terminal;
+    this.#terminals.set(workflowId, terminal);
 
     await this.#listenForShellIntegration(terminal);
 
-    return this.#terminals[workflowId];
+    return terminal;
   }
 
   #listenForShellIntegration(term: Terminal) {
@@ -91,7 +101,12 @@ export class TerminalManager implements Disposable {
   }
 
   dispose() {
-    Object.values(this.#terminals).forEach(term => term.dispose());
-    this.#listener?.dispose();
+    this.#terminals.forEach(term => {
+      term.dispose();
+    });
+
+    this.#disposables.forEach(disposable => {
+      disposable.dispose();
+    });
   }
 }

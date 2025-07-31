@@ -68,6 +68,7 @@ module.exports = {
     onDidChangeActiveColorTheme: jest.fn(),
     onDidChangeTerminalShellIntegration: jest.fn(),
     onDidEndTerminalShellExecution: jest.fn(),
+    onDidCloseTerminal: jest.fn(),
     createTerminal: jest.fn(),
     createWebviewPanel: jest.fn(),
     showTextDocument: jest.fn(),
