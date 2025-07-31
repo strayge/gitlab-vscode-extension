@@ -58,15 +58,23 @@ describe('Terminal Manager', () => {
         expect.any(Function),
       );
     });
+
+    it('listens to onDidCloseTerminal event', () => {
+      terminalManager.setupRequests(mockClient);
+
+      expect(window.onDidCloseTerminal).toHaveBeenCalledWith(expect.any(Function));
+    });
   });
 
   describe('dispose', () => {
     let eventFn: RunCommandEventHandler;
     let shellExecutionFn: (e: TerminalShellExecutionEndEvent) => Disposable;
     let listenerDispose: jest.Mock;
+    let closeTerminalDispose: jest.Mock;
 
     beforeEach(async () => {
       listenerDispose = jest.fn();
+      closeTerminalDispose = jest.fn();
       jest.mocked(mockClient.onRequest).mockImplementation((event: string, fn) => {
         if (event === '$/gitlab/runCommand') {
           eventFn = fn as RunCommandEventHandler;
@@ -76,6 +84,9 @@ describe('Terminal Manager', () => {
       jest.mocked(window.onDidEndTerminalShellExecution).mockImplementation(fn => {
         shellExecutionFn = fn;
         return { dispose() {} };
+      });
+      jest.mocked(window.onDidCloseTerminal).mockImplementationOnce(() => {
+        return { dispose: closeTerminalDispose };
       });
       jest.mocked(mockShellIntegration.executeCommand).mockReturnValue(mockExecution);
 
@@ -108,11 +119,15 @@ describe('Terminal Manager', () => {
       terminalManager.dispose();
 
       expect(listenerDispose).toHaveBeenCalled();
+      expect(closeTerminalDispose).toHaveBeenCalled();
       expect(mockTerminal.dispose).toHaveBeenCalled();
     });
   });
 
   describe('$/gitlab/runCommand', () => {
+    const workflowId = '1234';
+    const command = 'npm';
+    const args = ['run', 'test:unit'];
     let eventFn: RunCommandEventHandler;
     let shellIntegrationFn: (
       e: TerminalShellIntegrationChangeEvent,
@@ -120,12 +135,15 @@ describe('Terminal Manager', () => {
       // disposables?: Disposable[],
     ) => Disposable;
     let shellExecutionFn: (e: TerminalShellExecutionEndEvent) => Disposable;
+    let onDidCloseTerminalListener: (terminal: Terminal) => void;
     let shellExecDispose: jest.Mock;
     let shellIntDispose: jest.Mock;
 
     beforeEach(() => {
       shellExecDispose = jest.fn();
       shellIntDispose = jest.fn();
+      onDidCloseTerminalListener = jest.fn();
+
       jest.mocked(mockClient.onRequest).mockImplementation((event: string, fn) => {
         if (event === '$/gitlab/runCommand') {
           eventFn = fn as RunCommandEventHandler;
@@ -141,14 +159,16 @@ describe('Terminal Manager', () => {
         return { dispose: shellExecDispose };
       });
       jest.mocked(mockShellIntegration.executeCommand).mockReturnValue(mockExecution);
+      jest.mocked(window.onDidCloseTerminal).mockImplementationOnce(listener => {
+        onDidCloseTerminalListener = listener;
+
+        return { dispose() {} };
+      });
 
       terminalManager.setupRequests(mockClient);
     });
 
     it('executes a command when the shell integration is available', async () => {
-      const workflowId = '1234';
-      const command = 'npm';
-      const args = ['run', 'test:unit'];
       const processOutput = ['running tests...\n', 'all tests passed!'];
       mockShellIntegrationGetter.mockReturnValue(undefined);
 
@@ -193,9 +213,6 @@ describe('Terminal Manager', () => {
     });
 
     it('reuses a terminal when the same workflow ID is used', async () => {
-      const workflowId = '1234';
-      const command = 'npm';
-      const args = ['run', 'test:unit'];
       mockShellIntegrationGetter.mockReturnValue(mockShellIntegration);
 
       jest.mocked(mockExecution.read).mockImplementation(async function* read() {
@@ -231,10 +248,47 @@ describe('Terminal Manager', () => {
       expect(window.createTerminal).toHaveBeenCalledTimes(1);
     });
 
+    it('re-creates terminal if the terminal is closed', async () => {
+      mockShellIntegrationGetter.mockReturnValue(mockShellIntegration);
+
+      jest.mocked(mockExecution.read).mockImplementation(async function* read() {
+        yield '';
+      });
+
+      let result = eventFn({ workflowId, command, args });
+
+      await jest.advanceTimersToNextTimerAsync();
+
+      shellExecutionFn({
+        execution: mockExecution,
+        exitCode: 0,
+        terminal: mockTerminal,
+        shellIntegration: mockShellIntegration,
+      });
+
+      await result;
+
+      expect(window.createTerminal).toHaveBeenCalledTimes(1);
+
+      onDidCloseTerminalListener(mockTerminal);
+
+      result = eventFn({ workflowId, command, args });
+
+      await jest.advanceTimersToNextTimerAsync();
+
+      shellExecutionFn({
+        execution: mockExecution,
+        exitCode: 0,
+        terminal: mockTerminal,
+        shellIntegration: mockShellIntegration,
+      });
+
+      await jest.advanceTimersToNextTimerAsync();
+
+      expect(window.createTerminal).toHaveBeenCalledTimes(2);
+    });
+
     it('throws when shell integration is not available', async () => {
-      const workflowId = '1234';
-      const command = 'npm';
-      const args = ['run', 'test:unit'];
       mockShellIntegrationGetter.mockReturnValue(undefined);
 
       const result = eventFn({ workflowId, command, args });
