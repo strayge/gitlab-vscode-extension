@@ -1,3 +1,9 @@
+## **pre-release**  [6.35.5](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.35.4...v6.35.5) (2025-08-01)
+
+### Bug Fixes
+
+* Hide Duo Agent Platform panel when feature flags are disabled ([d2e2134](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/d2e2134c47c18bf4a0a331f482d23ecf8bde09a8))
+
 ## **pre-release**  [6.35.4](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.35.3...v6.35.4) (2025-07-31)
 
 ### Bug Fixes
