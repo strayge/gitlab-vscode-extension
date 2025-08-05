@@ -8,6 +8,7 @@ import {
   UNSUPPORTED_LANGUAGE,
   CHAT_TERMINAL_CONTEXT,
   AGENTIC_CHAT,
+  FLOWS,
 } from '@gitlab-org/gitlab-lsp';
 import { DiagnosticsRenderer, DiagnosticsSection } from '../diagnostics_service';
 import {
@@ -47,6 +48,7 @@ export class FeatureStateDiagnosticsRenderer implements DiagnosticsRenderer<[All
       createFeatureStateDiagnosticsSection('GitLab Duo Chat', state[CHAT]),
       createFeatureStateDiagnosticsSection('Terminal Context', state[CHAT_TERMINAL_CONTEXT]),
       createFeatureStateDiagnosticsSection('GitLab Agentic Chat', state[AGENTIC_CHAT]),
+      createFeatureStateDiagnosticsSection('GitLab Flows', state[FLOWS]),
     ];
   }
 }

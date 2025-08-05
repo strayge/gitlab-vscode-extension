@@ -6,6 +6,7 @@ import {
   CHAT_INCLUDE_TERMINAL_CONTEXT_UNAVAILABLE,
   CHAT_TERMINAL_CONTEXT,
   CODE_SUGGESTIONS,
+  FLOWS,
   StateCheckId,
 } from '@gitlab-org/gitlab-lsp';
 import { AllFeaturesState } from '../../language_server/language_server_feature_state_provider';
@@ -121,6 +122,13 @@ const createMockState = (engaged: boolean): AllFeaturesState => {
         createCheck('agentic-chat-no-support', 'Not supported'),
       ],
     },
+    [FLOWS]: {
+      featureId: FLOWS,
+      engagedChecks: engaged
+        ? [createCheck('authentication-required', 'Authentication required.')]
+        : [],
+      allChecks: [createCheck('authentication-required', 'Authentication required.')],
+    },
   };
 };
 
@@ -192,6 +200,7 @@ describe('FeatureStateDiagnosticsRenderer', () => {
       },
       [CODE_SUGGESTIONS]: { featureId: CODE_SUGGESTIONS, engagedChecks: [], allChecks: [] },
       [AGENTIC_CHAT]: { featureId: AGENTIC_CHAT, engagedChecks: [], allChecks: [] },
+      [FLOWS]: { featureId: FLOWS, engagedChecks: [], allChecks: [] },
     };
     const result = renderer.render([mockEmptyState]);
     expect(result).toEqual([]);

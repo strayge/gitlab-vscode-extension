@@ -8,6 +8,7 @@ import {
   CODE_SUGGESTIONS,
   Feature,
   FeatureState,
+  FLOWS,
 } from '@gitlab-org/gitlab-lsp';
 import { diffEmitter } from '../utils/diff_emitter';
 import { StateKey } from '../state/extension_state_service';
@@ -54,6 +55,7 @@ export class LanguageServerFeatureStateProvider {
         allChecks: [],
       },
       [AGENTIC_CHAT]: { featureId: AGENTIC_CHAT, engagedChecks: [], allChecks: [] },
+      [FLOWS]: { featureId: FLOWS, engagedChecks: [], allChecks: [] },
       [AGENT_PLATFORM]: { featureId: AGENT_PLATFORM, engagedChecks: [], allChecks: [] },
     } as AllFeaturesState;
 
