@@ -1,3 +1,9 @@
+## **pre-release**  [6.35.6](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.35.5...v6.35.6) (2025-08-05)
+
+### Bug Fixes
+
+* Pass proxy settings to Duo Agent Platform WebSocket ([a9edb07](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/a9edb07a90b32da2552cb0b97e836382cba966d4))
+
 ## **pre-release**  [6.35.5](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.35.4...v6.35.5) (2025-08-01)
 
 ### Bug Fixes
