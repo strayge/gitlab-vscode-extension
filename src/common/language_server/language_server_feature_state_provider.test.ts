@@ -7,6 +7,7 @@ import {
   CHAT_NO_LICENSE,
   CHAT_TERMINAL_CONTEXT,
   CODE_SUGGESTIONS,
+  FLOWS,
   FeatureState,
   FeatureStateCheck,
 } from '@gitlab-org/gitlab-lsp';
@@ -85,6 +86,11 @@ describe('LanguageServerFeatureStateProvider', () => {
       }),
       [AGENT_PLATFORM]: createFakePartial<FeatureState>({
         featureId: AGENT_PLATFORM,
+        engagedChecks: [],
+        allChecks: [],
+      }),
+      [FLOWS]: createFakePartial<FeatureState>({
+        featureId: FLOWS,
         engagedChecks: [],
         allChecks: [],
       }),
