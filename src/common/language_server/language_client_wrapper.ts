@@ -48,6 +48,8 @@ import { TerminalManager } from '../duo_workflow/terminal_manager';
 import { getActiveFileContext } from '../chat/gitlab_chat_file_context';
 import { LanguageServerFeatureStateProvider } from './language_server_feature_state_provider';
 import { ApplyEditClientWrapper } from './apply_edit_client_wrapper';
+import { DocumentQualityHandler, GET_DIAGNOSTICS_REQUEST_METHOD } from './document_quality_handler';
+import { DiagnosticsDelayMiddleware } from './diagnostics_delay_middleware';
 import { SaveFileMiddleware } from './save_file_middleware';
 import { DiffMiddleware } from './diff_middleware';
 import { FileSnapshotProvider } from './file_snapshot_provider';
@@ -82,6 +84,8 @@ export class LanguageClientWrapper {
 
   #applyEditClientWrapper = new ApplyEditClientWrapper();
 
+  #documentQualityHandler: DocumentQualityHandler;
+
   #terminalManager: TerminalManager;
 
   constructor(
@@ -102,6 +106,8 @@ export class LanguageClientWrapper {
     this.#languageServerFeatureStateProvider = languageServerFeatureStateProvider;
     this.#terminalManager = terminalManager;
     this.#fileSnapshotProvider = fileSnapshotProvider;
+    this.#documentQualityHandler = new DocumentQualityHandler();
+    this.#subscriptions.push(this.#documentQualityHandler);
   }
 
   async initAndStart() {
@@ -173,11 +179,17 @@ export class LanguageClientWrapper {
       'workspace/applyEdit',
       this.#applyEditClientWrapper.handleApplyWorkspaceEdit,
     );
+    this.#applyEditClientWrapper.addApplyEditMiddleware(new DiagnosticsDelayMiddleware());
     this.#applyEditClientWrapper.addApplyEditMiddleware(new SaveFileMiddleware());
     this.#applyEditClientWrapper.addApplyEditMiddleware(
       new DiffMiddleware(this.#fileSnapshotProvider),
     );
     this.#applyEditClientWrapper.addApplyEditMiddleware(new FormatEditsMiddleware());
+
+    this.#client.onRequest(
+      GET_DIAGNOSTICS_REQUEST_METHOD,
+      this.#documentQualityHandler.getDiagnostics,
+    );
 
     const timeoutError = new Error(
       'The GitLab Language Server failed to start in 10 seconds. Try to restart the GitLab extension.',
@@ -250,6 +262,9 @@ export class LanguageClientWrapper {
         ),
         [FeatureFlag.StreamCodeGenerations]: isEnabled(FeatureFlag.StreamCodeGenerations),
         [FeatureFlag.RemoteSecurityScans]: isEnabled(FeatureFlag.RemoteSecurityScans),
+        [FeatureFlag.EditFileDiagnosticsResponse]: isEnabled(
+          FeatureFlag.EditFileDiagnosticsResponse,
+        ),
         [FeatureFlag.DuoWorkflowBinary]: isEnabled(FeatureFlag.DuoWorkflowBinary),
       },
       openTabsContext: codeSuggestionsConfiguration.openTabsContext,

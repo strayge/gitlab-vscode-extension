@@ -87,6 +87,8 @@ module.exports = {
     registerInlineCompletionItemProvider: returnsDisposable(),
     registerCompletionItemProvider: jest.fn(),
     registerCodeActionsProvider: jest.fn(),
+    getDiagnostics: jest.fn(),
+    onDidChangeDiagnostics: jest.fn(),
   },
   workspace: {
     openTextDocument: jest.fn(),
@@ -202,6 +204,12 @@ module.exports = {
     Source: 'source',
   },
   Diagnostic: jest.fn(),
+  DiagnosticSeverity: {
+    Error: 0,
+    Warning: 1,
+    Information: 2,
+    Hint: 3,
+  },
   CallHierarchyItem: jest.fn(),
   TypeHierarchyItem: jest.fn(),
   SymbolInformation: jest.fn(),

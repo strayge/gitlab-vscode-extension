@@ -37,6 +37,7 @@ import { TerminalManager } from '../duo_workflow/terminal_manager';
 import { LanguageClientWrapper } from './language_client_wrapper';
 import { LanguageServerFeatureStateProvider } from './language_server_feature_state_provider';
 import { FileSnapshotProvider } from './file_snapshot_provider';
+import { GET_DIAGNOSTICS_REQUEST_METHOD } from './document_quality_handler';
 
 jest.mock('../code_suggestions/gitlab_platform_manager_for_code_suggestions');
 jest.mock('../log'); // disable logging in tests
@@ -164,6 +165,7 @@ describe('LanguageClientWrapper', () => {
             featureFlags: {
               codeSuggestionsClientDirectToGateway: true,
               duoWorkflowBinary: true,
+              editFileDiagnosticsResponse: true,
               remoteSecurityScans: true,
               streamCodeGenerations: true,
             },
@@ -435,6 +437,17 @@ describe('LanguageClientWrapper', () => {
       expect(client.onRequest).toHaveBeenCalledWith('workspace/applyEdit', expect.any(Function));
     });
 
+    it('registers GET_DIAGNOSTICS_REQUEST_METHOD handler', async () => {
+      wrapper = createWrapper();
+
+      await wrapper.initAndStart();
+
+      expect(client.onRequest).toHaveBeenCalledWith(
+        GET_DIAGNOSTICS_REQUEST_METHOD,
+        expect.any(Function),
+      );
+    });
+
     describe('registers webviews-related notifications', () => {
       it('registers handlers for DEFAULT_WEBVIEW_REQUEST_METHOD and DEFAULT_WEBVIEW_NOTIFICATION_METHOD', async () => {
         const mockRequestHandler = jest.fn();
@@ -617,6 +630,7 @@ describe('LanguageClientWrapper', () => {
             featureFlags: {
               codeSuggestionsClientDirectToGateway: false,
               duoWorkflowBinary: false,
+              editFileDiagnosticsResponse: false,
               remoteSecurityScans: false,
               streamCodeGenerations: false,
             },
