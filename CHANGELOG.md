@@ -1,3 +1,11 @@
+# **release**  [6.36.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.35.6...v6.36.0) (2025-08-06)
+
+### Features
+
+* add 'get diagnostics' RPC request handler ([6dccbee](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/6dccbee3a5de5324ccdb6141e46a478194484f80))
+* Add diagnistics section for Flows ([3237b58](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/3237b587d22be2f6dced19ccf73fba5be1803e4d))
+* **chat:** support namespace in agentic chat ([136a63d](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/136a63de11cc28f152e57b9eaf471c8981b5395d))
+
 ## **pre-release**  [6.35.6](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.35.5...v6.35.6) (2025-08-05)
 
 ### Bug Fixes
