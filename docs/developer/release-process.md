@@ -66,12 +66,7 @@ The Release DRI is a rotating position. The position exists to ensure the regula
 
 ### How should we choose the DRI?
 
-The pool of Release DRIs will rotate around a pool of **permanent** and **volunteer** members. Due to the requirement to perform a release, the Release DRI must be a maintainer of the project.
-
-- **Permanent members:** Current members of the extension's custodian group (`group::editor extensions`) who are also maintainers of the project.
-- **Volunteer members:** Any project maintainers outside of the custodian group may opt-in to be in the rotation if they wish to.
-  - To opt-in, please let one of the permanent members know.
-  - Volunteer members may opt-out at any time.
+The Release DRI position will rotate through members of the extension's custodian group (`group::editor extensions`). Due to the requirement to perform a release, the Release DRI must be a [maintainer of the project](https://gitlab-org.gitlab.io/gitlab-roulette/?currentProject=gitlab-vscode-extension&mode=show&hidden=reviewer).
 
 ### Milestone release schedule
 
