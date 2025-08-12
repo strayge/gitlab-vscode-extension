@@ -2,20 +2,6 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "type": "shell",
-      "command": "${workspaceFolder}/scripts/initialize-workspaces.sh",
-      "isBackground": false,
-      "group": "none",
-      "problemMatcher": [],
-      "label": "Workspaces: Set up workspaces",
-      "runOptions": {
-        "runOn": "folderOpen"
-      },
-      "presentation": {
-        "close": true
-      }
-    },
-    {
       "type": "npm",
       "script": "watch:desktop",
       "isBackground": true,
