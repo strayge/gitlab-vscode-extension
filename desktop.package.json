@@ -248,7 +248,8 @@
       {
         "command": "gl.clearSelectedProject",
         "title": "Clear Selected Project",
-        "category": "GitLab"
+        "category": "GitLab",
+        "icon": "$(close)"
       },
       {
         "command": "gl.downloadArtifacts",
@@ -691,7 +692,8 @@
         },
         {
           "command": "gl.clearSelectedProject",
-          "when": "view =~ /issuesAndMrs/ && viewItem == selected-project"
+          "when": "view =~ /issuesAndMrs/ && viewItem == selected-project",
+          "group": "inline"
         },
         {
           "command": "gl.cancelJob",
