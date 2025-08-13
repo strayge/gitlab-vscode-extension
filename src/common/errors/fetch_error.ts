@@ -62,6 +62,23 @@ export class FetchError extends Error implements ResponseError, DetailedError {
   }
 }
 
+export const isMissingDefaultDuoGroupError = (error: unknown) => {
+  const isFetchError = error instanceof FetchError;
+
+  if (!isFetchError) return false;
+
+  const errorBody = error.details.response.body;
+  if (!errorBody) return false;
+
+  try {
+    const body = JSON.parse(errorBody);
+
+    return body.error === 'missing_default_duo_group';
+  } catch {
+    return false;
+  }
+};
+
 export class TimeoutError extends Error {
   constructor(url: URL | RequestInfo) {
     const timeoutInSeconds = Math.round(REQUEST_TIMEOUT_MILLISECONDS / 1000);

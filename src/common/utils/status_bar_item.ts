@@ -3,6 +3,7 @@ import * as vscode from 'vscode';
 export interface StatusBarItemUI {
   iconName: string;
   tooltip: string;
+  backgroundColor?: vscode.ThemeColor;
 }
 
 export const createStatusBarItem = ({

@@ -79,16 +79,26 @@ describe('code suggestions status bar item', () => {
     },
   );
 
+  it.each([
+    VisibleCodeSuggestionsState.NO_LICENSE,
+    VisibleCodeSuggestionsState.ERROR,
+    VisibleCodeSuggestionsState.SUGGESTIONS_API_ERROR,
+  ])('should render error color for state %s', (state: VisibleCodeSuggestionsState) => {
+    visibleState = state;
+    notifyStateChange();
+
+    expect(fakeStatusBarItem.backgroundColor).toStrictEqual(
+      new vscode.ThemeColor('statusBarItem.errorBackground'),
+    );
+  });
+
   it.each([VisibleCodeSuggestionsState.NO_LICENSE])(
-    'should render error color for state %s',
+    'should render expected tooltip text for state %s',
     (state: VisibleCodeSuggestionsState) => {
       visibleState = state;
       notifyStateChange();
 
       expect(fakeStatusBarItem.tooltip).toBe('GitLab Duo failed diagnostic checks.');
-      expect(fakeStatusBarItem.backgroundColor).toStrictEqual(
-        new vscode.ThemeColor('statusBarItem.errorBackground'),
-      );
     },
   );
 

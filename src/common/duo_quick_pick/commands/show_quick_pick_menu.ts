@@ -1,6 +1,6 @@
 import vscode from 'vscode';
 import { CONFIG_NAMESPACE } from '../../constants';
-import { VS_COMMANDS } from '../../command_names';
+import { USER_COMMANDS, VS_COMMANDS } from '../../command_names';
 import { COMMAND_OPEN_GITLAB_CHAT } from '../../chat/commands/open_gitlab_chat';
 import {
   generateCodeSuggestionsStatusItem,
@@ -54,6 +54,7 @@ const openDuoSettings = () =>
   vscode.commands.executeCommand(VS_COMMANDS.OPEN_SETTINGS, GITLAB_WORKFLOW_SETTINGS_ANCHOR);
 const openDocumentation = () => vscode.env.openExternal(vscode.Uri.parse(DOCUMENTATION_URL));
 const openGitLabForum = () => vscode.env.openExternal(vscode.Uri.parse(GITLAB_FORUM_URL));
+const showExtensionLogs = () => vscode.commands.executeCommand(USER_COMMANDS.SHOW_LOGS);
 
 export const showDuoQuickPickMenu = async ({
   stateManager,
@@ -105,6 +106,9 @@ export const showDuoQuickPickMenu = async ({
 
   quickPick.onDidChangeSelection(async selection => {
     switch (selection[0]) {
+      case duoDiagnosticsStatusItem:
+        await showExtensionLogs();
+        break;
       case codeSuggestionsStatusItem:
         await focusActiveEditor(codeSuggestionsEnabled);
         break;

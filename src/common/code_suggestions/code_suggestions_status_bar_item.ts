@@ -8,6 +8,7 @@ import {
 } from './code_suggestions_state_manager';
 
 export const CODE_SUGGESTION_LABEL = 'Duo';
+const errorBackgroundColor = new vscode.ThemeColor('statusBarItem.errorBackground');
 export const CODE_SUGGESTIONS_STATUSES: Record<VisibleCodeSuggestionsState, StatusBarItemUI> = {
   [VisibleCodeSuggestionsState.DISABLED_VIA_SETTINGS]: {
     iconName: 'gitlab-code-suggestions-disabled',
@@ -36,15 +37,18 @@ export const CODE_SUGGESTIONS_STATUSES: Record<VisibleCodeSuggestionsState, Stat
   [VisibleCodeSuggestionsState.SUGGESTIONS_API_ERROR]: {
     iconName: 'gitlab-code-suggestions-error',
     tooltip: 'Code Suggestion requests to API are failing',
+    backgroundColor: errorBackgroundColor,
   },
   [VisibleCodeSuggestionsState.ERROR]: {
     iconName: 'gitlab-code-suggestions-error',
     tooltip: 'Code Suggestion requests to API are failing',
+    backgroundColor: errorBackgroundColor,
   },
   [VisibleCodeSuggestionsState.NO_LICENSE]: {
     iconName: 'gitlab-code-suggestions-disabled',
     tooltip:
       'A GitLab Duo license is required to use this feature. Contact your GitLab administrator to request access.',
+    backgroundColor: errorBackgroundColor,
   },
   [VisibleCodeSuggestionsState.DISABLED_BY_PROJECT]: {
     iconName: 'gitlab-code-suggestions-disabled',
@@ -82,6 +86,8 @@ export class CodeSuggestionsStatusBarItem {
 
     this.codeSuggestionsStatusBarItem.text = `$(${newUiState.iconName}) ${CODE_SUGGESTION_LABEL}`;
     this.codeSuggestionsStatusBarItem.tooltip = newUiState.tooltip;
+    this.codeSuggestionsStatusBarItem.backgroundColor = newUiState.backgroundColor;
+
     this.#updateItemForDiagnosticStatus(state);
   }
 
@@ -89,12 +95,7 @@ export class CodeSuggestionsStatusBarItem {
     if (!this.codeSuggestionsStatusBarItem) return;
 
     if (state === VisibleCodeSuggestionsState.NO_LICENSE) {
-      this.codeSuggestionsStatusBarItem.backgroundColor = new vscode.ThemeColor(
-        'statusBarItem.errorBackground',
-      );
       this.codeSuggestionsStatusBarItem.tooltip = 'GitLab Duo failed diagnostic checks.';
-    } else {
-      this.codeSuggestionsStatusBarItem.backgroundColor = undefined;
     }
   }
 

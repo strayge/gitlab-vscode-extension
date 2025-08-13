@@ -21,6 +21,8 @@ import {
   ExtensionConfiguration,
   extensionConfigurationService,
 } from '../utils/extension_configuration_service';
+import { FetchError } from '../errors/fetch_error';
+import { createFakeResponse } from '../test_utils/create_fake_response';
 import { codeSuggestionsTelemetry, Experiment } from './code_suggestions_telemetry';
 
 import {
@@ -297,6 +299,63 @@ describe('CodeSuggestionsProvider', () => {
         expect(inputBody.prompt_version).toBe(1);
         expect(inputBody.project_id).toBe(project.restId);
         expect(inputBody.project_path).toBe(project.namespaceWithPath);
+      });
+    });
+
+    describe('Missing default Duo namespace error', () => {
+      let fetchFromApiMock = jest.fn();
+      let glcp: CodeSuggestionsProvider;
+      const cta = 'View documentation';
+
+      beforeEach(() => {
+        fetchFromApiMock = jest.fn();
+        glcp = new CodeSuggestionsProvider({
+          manager: createManager(project, fetchFromApiMock),
+          legacyApiFallbackConfig: createLegacyApiFallbackConfig(false),
+          stateManager,
+        });
+      });
+
+      const createMockFetchError = (body?: string) => {
+        const response = createFakeResponse({
+          url: 'https://example.com/api/v4/code_suggestions/completions',
+          status: 422,
+          text: Promise.resolve('Missing default Duo namespace'),
+        });
+
+        fetchFromApiMock.mockRejectedValue(new FetchError(response, 'completions', body));
+      };
+
+      const createMockMissingDefaultDuoNamespaceError = () =>
+        createMockFetchError(`{ "error": "missing_default_duo_group" }`);
+
+      it('should display error message on `missing_default_duo_group` error', async () => {
+        const message =
+          'Multiple GitLab Duo namespaces detected. In your user preferences, select a default GitLab Duo namespace.';
+
+        createMockMissingDefaultDuoNamespaceError();
+
+        await glcp.getCompletions({ document: testDocument, position, cancellationToken });
+        expect(vscode.window.showErrorMessage).toHaveBeenCalledTimes(1);
+        expect(vscode.window.showErrorMessage).toHaveBeenCalledWith(message, cta);
+        expect(log.error).toHaveBeenLastCalledWith(
+          'Multiple GitLab Duo namespaces detected. In your user preferences, select a default GitLab Duo namespace. You can find more information in https://docs.gitlab.com/user/gitlab_duo/model_selection/#assign-a-default-gitlab-duo-namespace.',
+        );
+      });
+
+      it('does not repeatedly show error message when one is already shown', async () => {
+        createMockMissingDefaultDuoNamespaceError();
+        jest
+          .spyOn(vscode.window, 'showErrorMessage')
+          .mockImplementationOnce(() => new Promise(() => {}))
+          .mockResolvedValue(undefined);
+
+        glcp
+          .getCompletions({ document: testDocument, position, cancellationToken })
+          .catch(() => {});
+        await glcp.getCompletions({ document: testDocument, position, cancellationToken });
+
+        expect(vscode.window.showErrorMessage).toHaveBeenCalledTimes(1);
       });
     });
 
