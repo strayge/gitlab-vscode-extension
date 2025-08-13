@@ -1,3 +1,10 @@
+# **pre-release**  [6.37.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.36.0...v6.37.0) (2025-08-13)
+
+### Features
+
+* handle missing default Duo group in Code Suggestions ([b64b95d](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/b64b95da390b881bb2c64aa8e1cdf32916869b2f))
+* show clear selected project button ([5d5eaaa](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/5d5eaaabb1201b4deb6e448128c23c08f8ced8ae))
+
 # **release**  [6.36.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.35.6...v6.36.0) (2025-08-06)
 
 ### Features
