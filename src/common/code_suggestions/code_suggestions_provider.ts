@@ -12,7 +12,7 @@ import { prettyJson } from '../utils/json';
 import { PostRequest } from '../platform/web_ide';
 import { GitLabPlatformBase } from '../platform/gitlab_platform';
 import { getDuoCodeSuggestionsLanguages } from '../utils/extension_configuration';
-import { TimeoutError } from '../errors/fetch_error';
+import { isMissingDefaultDuoGroupError, TimeoutError } from '../errors/fetch_error';
 import { CodeSuggestionsTokenManager, CompletionToken } from './code_suggestions_token_manager';
 import {
   Experiment,
@@ -100,6 +100,8 @@ export class CodeSuggestionsProvider implements vscode.InlineCompletionItemProvi
   #subscriptions: vscode.Disposable[] = [];
 
   #languages = getDuoCodeSuggestionsLanguages();
+
+  #isErrorMessageShown = false;
 
   constructor({
     manager,
@@ -300,6 +302,11 @@ export class CodeSuggestionsProvider implements vscode.InlineCompletionItemProvi
       }
     } catch (e) {
       log.error(`AI Assist: Error fetching completions: ${e.toString()}`);
+
+      if (isMissingDefaultDuoGroupError(e)) {
+        await this.#showMissingDefaultDuoNamespaceErrorMessage();
+      }
+
       this.#stateManager.setError(true);
       this.#circuitBreaker.error();
 
@@ -468,6 +475,27 @@ export class CodeSuggestionsProvider implements vscode.InlineCompletionItemProvi
       throw new Error(
         `Fetching code suggestions from ${response.url} failed for server ${this.#server}. Body: ${body}`,
       );
+    }
+  }
+
+  async #showMissingDefaultDuoNamespaceErrorMessage() {
+    const message =
+      'Multiple GitLab Duo namespaces detected. In your user preferences, select a default GitLab Duo namespace.';
+    const cta = 'View documentation';
+    const ctaUrl =
+      'https://docs.gitlab.com/user/gitlab_duo/model_selection/#assign-a-default-gitlab-duo-namespace';
+
+    log.error(`${message} You can find more information in ${ctaUrl}.`);
+
+    // Return early to ensure only one error message is shown at a time.
+    if (this.#isErrorMessageShown) return;
+
+    this.#isErrorMessageShown = true;
+    const action = await vscode.window.showErrorMessage(message, cta);
+
+    if (action === cta) {
+      const uri = vscode.Uri.parse(ctaUrl);
+      await vscode.env.openExternal(uri);
     }
   }
 

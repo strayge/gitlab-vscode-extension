@@ -14,6 +14,7 @@ import {
   generateCodeSuggestionsLangToggleItem,
   generateQuickPickItem,
   generateDuoUnavailableStatusItem,
+  generateDuoDiagnosticsStatusItem,
 } from './utils';
 import {
   CODE_SUGGESTIONS_ENABLED,
@@ -206,4 +207,20 @@ describe('Quick Pick Utils', () => {
       });
     });
   });
+});
+
+describe('generateDuoDiagnosticsStatusItem', () => {
+  it.each`
+    state                                                | label                                                               | description
+    ${VisibleCodeSuggestionsState.NO_LICENSE}            | ${'Status: 1 problem detected, contact your GitLab administrator.'} | ${'Duo license not assigned.'}
+    ${VisibleCodeSuggestionsState.ERROR}                 | ${'Status: Code Suggestion requests to API are failing.'}           | ${'See logs for more details.'}
+    ${VisibleCodeSuggestionsState.SUGGESTIONS_API_ERROR} | ${'Status: Code Suggestion requests to API are failing.'}           | ${'See logs for more details.'}
+  `(
+    'calls quick pick item with correct payload for state: $state',
+    ({ state, label, description }) => {
+      const result = generateDuoDiagnosticsStatusItem(state);
+      expect(result.label).toEqual(`$(error) ${label}`);
+      expect(result.description).toEqual(description);
+    },
+  );
 });

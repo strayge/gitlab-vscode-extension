@@ -93,5 +93,15 @@ export const generateDuoDiagnosticsStatusItem = (state: string): vscode.QuickPic
     return generateQuickPickItem(label, description);
   }
 
+  if (
+    state === VisibleCodeSuggestionsState.ERROR ||
+    state === VisibleCodeSuggestionsState.SUGGESTIONS_API_ERROR
+  ) {
+    const label = '$(error) Status: Code Suggestion requests to API are failing.';
+    const description = 'See logs for more details.';
+
+    return generateQuickPickItem(label, description);
+  }
+
   return generateQuickPickItem(DUO_STATUS_ZERO_PROBLEMS_DETECTED);
 };
