@@ -14,23 +14,14 @@ export const DUO_CODE_SUGGESTIONS_MODE = 'gitlab.duoCodeSuggestions.enabled';
 export const DUO_CODE_SUGGESTIONS_SUPPORTED_LANGUAGES =
   'gitlab.duoCodeSuggestions.enabledSupportedLanguages';
 export const DUO_CODE_SUGGESTIONS_USER_LANGUAGES = 'gitlab.duoCodeSuggestions.additionalLanguages';
-export const CONFIG_DW_USE_DOCKER = 'duo.workflow.useDocker';
-export const CONFIG_DW_DOCKER_SOCKET = 'duo.workflow.dockerSocket';
-export const CONFIG_DW_GRAPH_TYPE = 'duo.workflow.graph';
-export const CONFIG_DW_EXECUTOR = 'duo.workflow.executor';
+
 export const DUO_ENABLE_WITHOUT_GITLAB_PROJECT = 'gitlab.duo.enabledWithoutGitlabProject';
 export const GITLAB_BRANCH_PROTECTION = 'gitlab.branchProtection';
 export const DUO_CHAT_CONFIG_NAMESPACE = 'gitlab.duoChat';
 export const DUO_AGENT_PLATFORM_CONFIG_NAMESPACE = 'gitlab.duoAgentPlatform';
 export const DISTRIBUTED_BINARIES_CONFIG_NAMESPACE = 'gitlab.distributedBinaries';
 
-export interface DuoWorkflowConfiguration {
-  useDocker: boolean;
-  dockerSocket?: string;
-  graph: string | undefined;
-  // FIXME: use the  DuoWorkflowExecutorType here and also **validate it** when parsing the config
-  executor?: string;
-}
+export interface DuoWorkflowConfiguration {}
 
 export interface DuoAgentPlatformConfiguration {
   enabled: boolean;

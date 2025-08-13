@@ -59,12 +59,7 @@ describe('ExtensionConfigurationService', () => {
       expect(config).toStrictEqual({
         duo: {
           enabledWithoutGitLabProject: undefined,
-          workflow: {
-            dockerSocket: '/var/run/docker.sock',
-            useDocker: false,
-            executor: undefined,
-            graph: undefined,
-          },
+          workflow: {},
           agentPlatform: {
             enabled: true,
             defaultNamespace: undefined,
@@ -83,19 +78,10 @@ describe('ExtensionConfigurationService', () => {
     it('should return configured values when workspace config exists', () => {
       jest.mocked(vscode.workspace.getConfiguration).mockReturnValue(
         createFakePartial<vscode.WorkspaceConfiguration>({
-          get: jest.fn().mockImplementation(key => {
-            if (key === 'duo.workflow.dockerSocket') return '/var/run/docker.sock';
-            if (key === 'duo.workflow.useDocker') return false;
-            if (key === 'duo.workflow.graph') return 'foo_bar';
-            return undefined;
-          }),
+          get: jest.fn().mockReturnValue(undefined),
           duo: {
             enabledWithoutGitlabProject: true,
-            workflow: {
-              dockerSocket: '/var/run/docker.sock',
-              useDocker: false,
-              graph: 'foo_bar',
-            },
+            workflow: {},
           },
           featureFlags: {
             'feature-flag-1': true,
@@ -114,12 +100,7 @@ describe('ExtensionConfigurationService', () => {
       expect(config).toStrictEqual({
         duo: {
           enabledWithoutGitLabProject: true,
-          workflow: {
-            dockerSocket: '/var/run/docker.sock',
-            executor: undefined,
-            useDocker: false,
-            graph: 'foo_bar',
-          },
+          workflow: {},
           agentPlatform: {
             enabled: true,
             defaultNamespace: undefined,
