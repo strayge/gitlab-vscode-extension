@@ -3,14 +3,7 @@ import { isEqual } from 'lodash';
 import { CONFIG_NAMESPACE } from '../constants';
 import { CustomQuery } from '../gitlab/custom_query';
 import { FeatureFlag } from '../feature_flags/constants';
-import {
-  CONFIG_DW_DOCKER_SOCKET,
-  CONFIG_DW_EXECUTOR,
-  CONFIG_DW_USE_DOCKER,
-  CONFIG_DW_GRAPH_TYPE,
-  DuoConfiguration,
-  turnNullToUndefined,
-} from './extension_configuration';
+import { DuoConfiguration, turnNullToUndefined } from './extension_configuration';
 
 export interface ExtensionConfiguration {
   pipelineGitRemoteName?: string;
@@ -45,17 +38,11 @@ export class ExtensionConfigurationService {
 
   getConfiguration(): ExtensionConfiguration {
     const workspaceConfig = vscode.workspace.getConfiguration(CONFIG_NAMESPACE);
-    const defaultDockerSocket = '/var/run/docker.sock';
 
     return {
       duo: {
         enabledWithoutGitLabProject: workspaceConfig?.duo?.enabledWithoutGitlabProject,
-        workflow: {
-          dockerSocket: workspaceConfig?.get(CONFIG_DW_DOCKER_SOCKET) || defaultDockerSocket,
-          useDocker: workspaceConfig?.get(CONFIG_DW_USE_DOCKER) || false,
-          graph: workspaceConfig?.get(CONFIG_DW_GRAPH_TYPE),
-          executor: workspaceConfig?.get(CONFIG_DW_EXECUTOR),
-        },
+        workflow: {},
         agentPlatform: {
           enabled: workspaceConfig.duoAgentPlatform?.enabled ?? true,
           connectionType: workspaceConfig.duoAgentPlatform?.connectionType ?? 'grpc',

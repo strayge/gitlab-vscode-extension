@@ -5,7 +5,7 @@ import {
   DUO_WORKFLOW_PANEL_WEBVIEW_ID,
   SECURITY_VULNS_WEBVIEW_ID,
 } from '../constants';
-import { CONFIG_DW_GRAPH_TYPE } from '../utils/extension_configuration';
+
 import { createFakePartial } from '../test_utils/create_fake_partial';
 import { AIContextManager } from '../chat/ai_context_manager';
 import { setupWebviews } from './setup_webviews';
@@ -219,30 +219,6 @@ describe('setupWebviews', () => {
       });
       expect(applyMiddleware).toHaveBeenCalledWith(panel, expect.any(Array));
     });
-
-    it.each`
-      initialState      | mockGraphType         | expectedState
-      ${undefined}      | ${'dependency-graph'} | ${{ type: 'dependency-graph' }}
-      ${undefined}      | ${undefined}          | ${{ type: undefined }}
-      ${{ foo: 'bar' }} | ${'dependency-graph'} | ${{ foo: 'bar', type: 'dependency-graph' }}
-      ${{ foo: 'bar' }} | ${undefined}          | ${{ foo: 'bar', type: undefined }}
-    `(
-      'should correctly merge initial state "$initialState" with graph type "$mockGraphType"',
-      async ({ initialState, mockGraphType, expectedState }) => {
-        jest.mocked(vscode.workspace.getConfiguration).mockReturnValue(
-          createFakePartial<vscode.WorkspaceConfiguration>({
-            get: jest.fn().mockImplementation(key => {
-              if (key === CONFIG_DW_GRAPH_TYPE) return mockGraphType;
-              return undefined;
-            }),
-          }),
-        );
-
-        await showCommandHandler(initialState); // No initial state passed
-
-        expect(createInitialStateMiddleware).toHaveBeenCalledWith(webviewManager, expectedState);
-      },
-    );
 
     it('should return a disposable', async () => {
       const result = await setupWebviews(webviewManager, webviewMessageRegistry, aiContextManager);

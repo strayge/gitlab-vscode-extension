@@ -287,12 +287,7 @@ export class LanguageClientWrapper {
       },
       duo: {
         enabledWithoutGitlabProject: extensionConfiguration.duo.enabledWithoutGitLabProject,
-        workflow: {
-          dockerSocket: extensionConfiguration.duo.workflow.dockerSocket,
-          useDocker: extensionConfiguration.duo.workflow.useDocker,
-          graph: extensionConfiguration.duo.workflow.graph,
-          executor: extensionConfiguration.duo.workflow?.executor,
-        },
+        workflow: {},
         agentPlatform: {
           enabled: extensionConfiguration.duo.agentPlatform.enabled,
           connectionType: extensionConfiguration.duo.agentPlatform.connectionType,

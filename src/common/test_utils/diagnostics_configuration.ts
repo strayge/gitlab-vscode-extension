@@ -14,10 +14,7 @@ export const createMockSettingsDetails = (): SettingsDetails => ({
   extensionConfiguration: createFakePartial<ExtensionConfiguration>({
     duo: {
       enabledWithoutGitLabProject: false,
-      workflow: {
-        useDocker: true,
-        dockerSocket: '/var/run/docker.sock',
-      },
+      workflow: {},
     },
     featureFlags: createFakePartial<Record<FeatureFlag, boolean>>({
       languageServer: true,

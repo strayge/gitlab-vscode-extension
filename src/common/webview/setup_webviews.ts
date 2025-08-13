@@ -5,9 +5,8 @@ import {
   DUO_WORKFLOW_PANEL_WEBVIEW_ID,
   SECURITY_VULNS_WEBVIEW_ID,
   AGENTIC_TABS_WEBVIEW_ID,
-  CONFIG_NAMESPACE,
 } from '../constants';
-import { CONFIG_DW_GRAPH_TYPE } from '../utils/extension_configuration';
+
 import { AIContextManager } from '../chat/ai_context_manager';
 import { LsWebviewController } from './ls_webview_controller';
 import { WebviewInfo } from './webview_info_provider';
@@ -71,10 +70,7 @@ const setupEditorWebview = async (
       async (initState: Record<string, unknown> = {}) => {
         const viewColumn =
           EDITOR_WEBVIEW_SETTINGS?.[webviewInfo.id]?.viewColumn ?? vscode.ViewColumn.One;
-        const workspaceConfig = vscode.workspace.getConfiguration(CONFIG_NAMESPACE);
-        const initialWorkspaceConfig = {
-          type: workspaceConfig?.get(CONFIG_DW_GRAPH_TYPE),
-        };
+        const initialWorkspaceConfig = {};
 
         if (panel && Object.keys(initState).length === 0) {
           panel.reveal(viewColumn);

@@ -470,16 +470,6 @@
               "vue": true
             },
             "additionalProperties": false
-          },
-          "gitlab.duo.workflow.useDocker": {
-            "description": "Use a Docker container execution engine for running GitLab Duo Agent Platform",
-            "type": "boolean",
-            "default": false
-          },
-          "gitlab.duo.workflow.dockerSocket": {
-            "description": "Docker socket path used for running GitLab Duo Agent Platform",
-            "type": "string",
-            "default": "/var/run/docker.sock"
           }
         }
       },

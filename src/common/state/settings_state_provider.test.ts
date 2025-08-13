@@ -30,10 +30,7 @@ describe('SettingsStateProvider', () => {
     extension: createFakePartial<ExtensionConfiguration>({
       duo: {
         enabledWithoutGitLabProject: false,
-        workflow: {
-          useDocker: true,
-          dockerSocket: '/var/run/docker.sock',
-        },
+        workflow: {},
       },
     }),
     duo: createFakePartial<DuoCodeSuggestionsConfiguration>({
