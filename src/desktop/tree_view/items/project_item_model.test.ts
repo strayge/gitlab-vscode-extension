@@ -1,13 +1,31 @@
 import * as vscode from 'vscode';
 import { customQuery, projectInRepository } from '../../test_utils/entities';
+import { ProjectInRepository } from '../../gitlab/new_project';
+import { createFakePartial } from '../../../common/test_utils/create_fake_partial';
 import { CustomQueryItemModel } from './custom_query_item_model';
 import { ProjectItemModel } from './project_item_model';
 
 describe('RepositoryItemModel', () => {
   let item: ProjectItemModel;
+  let selectedProjectInRepository: ProjectInRepository;
+  let nonSelectedProjectInRepository: ProjectInRepository;
 
   beforeEach(() => {
     item = new ProjectItemModel(projectInRepository, [customQuery]);
+
+    selectedProjectInRepository = createFakePartial<ProjectInRepository>({
+      ...projectInRepository,
+      initializationType: 'selected',
+      pointer: {
+        ...projectInRepository.pointer,
+        remote: { name: 'upstream' },
+      },
+    });
+
+    nonSelectedProjectInRepository = createFakePartial<ProjectInRepository>({
+      ...projectInRepository,
+      initializationType: undefined,
+    });
   });
 
   it('should use project name to create collapsed item', async () => {
@@ -23,8 +41,15 @@ describe('RepositoryItemModel', () => {
   });
 
   describe('item labeled as a project', () => {
-    it('should have project name as a label', () => {
-      expect(item.getTreeItem().label).toBe(projectInRepository.project.name);
+    it('should have project name as a label for non-selected projects', () => {
+      const itemModel = new ProjectItemModel(nonSelectedProjectInRepository, [customQuery]);
+      expect(itemModel.getTreeItem().label).toBe(nonSelectedProjectInRepository.project.name);
+    });
+
+    it('should have project name with remote info as label for selected projects', () => {
+      const itemModel = new ProjectItemModel(selectedProjectInRepository, [customQuery]);
+      const expectedLabel = `${selectedProjectInRepository.project.name} (using ${selectedProjectInRepository.pointer.remote.name} remote)`;
+      expect(itemModel.getTreeItem().label).toBe(expectedLabel);
     });
 
     it('should have project icon', () => {
@@ -35,6 +60,16 @@ describe('RepositoryItemModel', () => {
       expect(item.getTreeItem().tooltip).toBe(
         projectInRepository.pointer.repository.rawRepository.rootUri.path,
       );
+    });
+
+    it('should have selected-project context value for selected projects', () => {
+      const itemModel = new ProjectItemModel(selectedProjectInRepository, [customQuery]);
+      expect(itemModel.getTreeItem().contextValue).toBe('selected-project');
+    });
+
+    it('should have empty context value for non-selected projects', () => {
+      const itemModel = new ProjectItemModel(nonSelectedProjectInRepository, [customQuery]);
+      expect(itemModel.getTreeItem().contextValue).toBe('');
     });
   });
 });

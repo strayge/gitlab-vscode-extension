@@ -23,10 +23,11 @@ export class ProjectItemModel extends ItemModel {
   }
 
   getTreeItem(): vscode.TreeItem {
-    const item = new vscode.TreeItem(
-      this.projectInRepository.project.name,
-      vscode.TreeItemCollapsibleState.Collapsed,
-    );
+    const label =
+      this.projectInRepository.initializationType === 'selected'
+        ? `${this.projectInRepository.project.name} (using ${this.projectInRepository.pointer.remote.name} remote)`
+        : this.projectInRepository.project.name;
+    const item = new vscode.TreeItem(label, vscode.TreeItemCollapsibleState.Collapsed);
     item.iconPath = new vscode.ThemeIcon('project');
     item.contextValue =
       this.projectInRepository.initializationType === 'selected' ? 'selected-project' : '';
