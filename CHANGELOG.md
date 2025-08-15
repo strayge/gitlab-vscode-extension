@@ -1,3 +1,9 @@
+# **pre-release**  [6.38.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.37.0...v6.38.0) (2025-08-15)
+
+### Features
+
+* indicate selected remote in the project item ([d12b863](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/d12b863c75e5ec30986fc1258ca0f1db4ff5a721))
+
 # **pre-release**  [6.37.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.36.0...v6.37.0) (2025-08-13)
 
 ### Features
