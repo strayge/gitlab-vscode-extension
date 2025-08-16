@@ -540,6 +540,7 @@
   },
   "scripts": {
     "watch:desktop": "node scripts/watch_desktop.mjs",
+    "watch:browser": "node scripts/watch_browser.mjs",
     "build:desktop": "node scripts/build_desktop.mjs",
     "build:browser": "node scripts/build_browser.mjs",
     "build:transpile-es-to-cjs-for-integration-tests": "node scripts/transpile_es_to_cjs_for_integration_tests.mjs",
