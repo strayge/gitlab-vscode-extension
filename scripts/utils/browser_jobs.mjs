@@ -1,5 +1,6 @@
 import path from 'node:path';
-import fs from 'node:fs';
+import { copy } from 'fs-extra';
+import { subscribe } from '@parcel/watcher';
 import { ENVIRONMENTS } from '../constants.mjs';
 import { root, run } from './run_utils.mjs';
 import { createBrowserPackageJson } from './packages.mjs';
@@ -16,21 +17,139 @@ const browserWebviews = {
   vue2: ['gitlab_duo_chat', 'security_finding'],
 };
 
-export function watchWebviews(signal) {
-  const targets = Object.keys(browserWebviews);
-  targets.forEach(async target => {
-    browserWebviews[target].forEach(webview => {
-      const dirpath = path.join(root, `webviews/${target}/dist/${webview}`);
-      if (!fs.existsSync(dirpath)) fs.mkdirSync(dirpath, { recursive: true });
-      fs.symlinkSync(dirpath, path.join(root, `dist-browser/webviews/${webview}`));
-    });
+function debounce(func, wait) {
+  let timeout;
+  return function executedFunction(...args) {
+    const later = () => {
+      clearTimeout(timeout);
+      func(...args);
+    };
+    clearTimeout(timeout);
+    timeout = setTimeout(later, wait);
+  };
+}
 
-    if (browserWebviews[target].length) {
-      await run('npm', ['run', '--prefix', path.join(root, `webviews/${target}`), 'watch'], {
-        cancelSignal: signal,
+/**
+ * Copy files with a debounce to avoid rapid copy operations.
+ * @param {*} srcPath copy source directory path
+ * @param {*} destPath copy destination directory path
+ * @param {*} watcherName name of the watcher for logging
+ * @returns
+ */
+const debouncedCopy = (srcPath, destPath, watcherName) =>
+  debounce(async () => {
+    try {
+      console.log(`[${watcherName}] copy to ${destPath} started`);
+      await copy(srcPath, destPath, {
+        recursive: true,
       });
+      console.log(`[${watcherName}] copy to ${destPath} completed`);
+    } catch (error) {
+      console.log(`[${watcherName}] copy failed: ${error.message}`);
     }
+  }, 500);
+
+/**
+ * Helper function to watch changes from source and copy to the destionation
+ * @param { watchPath, watcherName, copyFn } watchDetails
+ * @param {*} signal
+ */
+async function watchChanges(watchDetails, signal) {
+  const { watchPath, watcherName, copyFn } = watchDetails;
+  try {
+    await subscribe(watchPath, async (err, events) => {
+      if (signal.aborted) {
+        return;
+      }
+      if (err) {
+        console.log(err);
+        return;
+      }
+
+      for (const event of events) {
+        const { type, path: eventPath } = event;
+        const relativePath = path.relative(root, eventPath);
+        switch (type) {
+          case 'create':
+            console.log(`[${watcherName}] File ${relativePath} has been added`);
+            break;
+          case 'update':
+            console.log(`[${watcherName}] File ${relativePath} has been changed`);
+            break;
+          case 'delete':
+            console.log(`[${watcherName}] File ${relativePath} has been removed`);
+            break;
+          default:
+            console.log(`[${watcherName}] File ${relativePath} has been ${type}`);
+            break;
+        }
+      }
+
+      copyFn();
+    });
+  } catch (err) {
+    console.log(`[${watcherName}] failed to subscribe to changes: ${err.message}`);
+  }
+}
+
+/**
+ * Watch browser webviews changes, build and copy to the dist-browser/webviews
+ * @param {*} signal
+ */
+export async function watchWebviews(signal) {
+  console.log('watchWebviews started');
+
+  const targets = Object.keys(browserWebviews);
+
+  const npmWatchPromises = targets
+    .filter(target => browserWebviews[target].length)
+    .map(target =>
+      run('npm', ['run', '--prefix', path.join(root, `webviews/${target}`), 'watch'], {
+        cancelSignal: signal,
+      }),
+    );
+
+  targets.forEach(async target => {
+    browserWebviews[target].forEach(async webview => {
+      const watchPath = path.resolve(root, `webviews/${target}/dist/${webview}`);
+      const watcherName = 'watchWebviews';
+      await watchChanges(
+        {
+          watchPath,
+          watcherName,
+          copyFn: debouncedCopy(watchPath, `dist-browser/webviews/${webview}`, watcherName),
+        },
+        signal,
+      );
+    });
   });
+
+  // Wait for npm watch processes (indefinitely)
+  await Promise.all(npmWatchPromises);
+}
+
+/**
+ * Watch browser vscode extension changes, build and copy to the local gitlab-web-ide
+ * @param {*} signal
+ */
+export async function watchBuild(webIdePath, signal) {
+  console.log('watchBuild started');
+  const watchPath = path.resolve(root, 'dist-browser/');
+  const watcherName = 'watchBuild';
+
+  await watchChanges(
+    {
+      watchPath,
+      watcherName,
+      copyFn: debouncedCopy(
+        watchPath,
+        webIdePath ??
+          '../gitlab-web-ide/packages/vscode-extension-gitlab-vscode-extension/dist/gitlab-vscode-extension/dist-browser',
+        watcherName,
+      ),
+    },
+    signal,
+  );
 }
 
 function typecheck(signal) {
