@@ -50,6 +50,7 @@ export const VisibleCodeSuggestionsState = {
   UNSUPPORTED_GITLAB_VERSION,
   SUGGESTIONS_API_ERROR,
   AUTHENTICATION_REQUIRED: 'authentication-required',
+  SUGGESTIONS_FILE_EXCLUDED: 'code-suggestions-file-excluded',
 } as const;
 
 export class CodeSuggestionsStateManager {

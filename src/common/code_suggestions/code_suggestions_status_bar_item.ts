@@ -58,6 +58,10 @@ export const CODE_SUGGESTIONS_STATUSES: Record<VisibleCodeSuggestionsState, Stat
     iconName: 'gitlab-code-suggestions-disabled',
     tooltip: 'Authentication required for Code Suggestions',
   },
+  [VisibleCodeSuggestionsState.SUGGESTIONS_FILE_EXCLUDED]: {
+    iconName: 'gitlab-code-suggestions-disabled',
+    tooltip: 'File excluded from GitLab Duo context by project settings',
+  },
 };
 
 export class CodeSuggestionsStatusBarItem {
