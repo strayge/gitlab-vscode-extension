@@ -1,3 +1,9 @@
+# **pre-release**  [6.39.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.38.1...v6.39.0) (2025-08-26)
+
+### Features
+
+* disable code suggestions when file is excluded ([024d075](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/024d0754138507f2bdb9862f2d6b37026e344535))
+
 ## **release**  [6.38.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.38.0...v6.38.1) (2025-08-18)
 
 ### Bug Fixes
