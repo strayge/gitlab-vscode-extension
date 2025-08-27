@@ -22,7 +22,7 @@ export enum FeatureFlag {
 // Set the feature flag default value here
 export const FEATURE_FLAGS_DEFAULT_VALUES = {
   [FeatureFlag.RemoteSecurityScans]: true,
-  [FeatureFlag.EditFileDiagnosticsResponse]: false,
+  [FeatureFlag.EditFileDiagnosticsResponse]: true,
   [FeatureFlag.SecurityScans]: true,
   [FeatureFlag.ForceCodeSuggestionsViaMonolith]: false,
   [FeatureFlag.TestFlag]: false,
