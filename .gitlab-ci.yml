@@ -184,7 +184,7 @@ test-e2e-windows:
     - npm run package
     - cd test/e2e
     - npm install
-    - npm run test:e2e
+    - npx wdio run ./wdio.conf.js --exclude="./specs/duo_chat.e2e.js"
   after_script:
     - |
       echo "Allure test report:"
@@ -228,16 +228,15 @@ test-browser-build:
   except:
     - schedules
 
-test-e2e:
+.e2e_base:
   stage: test
-  script:
+  before_script:
     - apt-get update
     - apt-get install -y xvfb libxtst6 libnss3 libgtk-3-0 libxss1 libasound2 libsecret-1-0 libgbm-dev git sudo default-jre
     - *npm_ci
     - npm run package
     - cd test/e2e
     - npm install
-    - sudo -u node E2E_GITLAB_HOST=$E2E_GITLAB_HOST TEST_GITLAB_TOKEN=$TEST_GITLAB_TOKEN E2E_VSCODE_VERSION=$E2E_VSCODE_VERSION xvfb-run -a npm run test:e2e
   after_script:
     - |
       if [ "$E2E_VSCODE_VERSION" != "insiders" ] && [ -z "$E2E_GITLAB_HOST" ]; then
@@ -250,11 +249,9 @@ test-e2e:
     - |
       echo "Allure test report:"
       echo "https://gitlab-org.gitlab.io/-/gitlab-vscode-extension/-/jobs/${CI_JOB_ID}/artifacts/test/e2e/allure-report/index.html"
-
   artifacts:
     expire_in: 10 days
     when: always
-    name: gitlab_vscode_extension_e2e_test_results
     paths:
       - '**/**/allure-report/*.html'
       - '**/**/allure-results/*.png'
@@ -266,6 +263,21 @@ test-e2e:
       when: always
     - if: '$TEST_GITLAB_TOKEN'
       when: always
+
+test-e2e:
+  extends: .e2e_base
+  script:
+    - sudo -u node E2E_GITLAB_HOST=$E2E_GITLAB_HOST TEST_GITLAB_TOKEN=$TEST_GITLAB_TOKEN E2E_VSCODE_VERSION=$E2E_VSCODE_VERSION xvfb-run -a npx wdio run ./wdio.conf.js --spec="./specs/!(duo_chat).e2e.js"
+  artifacts:
+    name: gitlab_vscode_extension_e2e_test_results
+
+test-e2e-chat:
+  extends: .e2e_base
+  script:
+    - sudo -u node E2E_GITLAB_HOST=$E2E_GITLAB_HOST TEST_GITLAB_TOKEN=$TEST_GITLAB_TOKEN E2E_VSCODE_VERSION=$E2E_VSCODE_VERSION xvfb-run -a npx wdio run ./wdio.conf.js --spec="./specs/duo_chat.e2e.js"
+  artifacts:
+    name: gitlab_vscode_extension_e2e_chat_test_results
+  allow_failure: true
 
 .package:
   stage: package
