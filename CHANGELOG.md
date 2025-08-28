@@ -1,3 +1,9 @@
+# **release**  [6.40.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.39.1...v6.40.0) (2025-08-28)
+
+### Features
+
+* enable Duo edit file diagnostics by default ([085675d](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/085675d06f94b1472eb842127e6ba399c00ce34c))
+
 ## **release**  [6.39.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.39.0...v6.39.1) (2025-08-27)
 
 # **pre-release**  [6.39.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.38.1...v6.39.0) (2025-08-26)
