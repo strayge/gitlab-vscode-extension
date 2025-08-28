@@ -1,3 +1,9 @@
+## **release**  [6.40.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.40.0...v6.40.1) (2025-08-28)
+
+### Bug Fixes
+
+* race condtion in Language Server authentication logic (update LS) ([9bb191d](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/9bb191d114512af8ce42746f8ad1dba073e99921))
+
 # **release**  [6.40.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.39.1...v6.40.0) (2025-08-28)
 
 ### Features
