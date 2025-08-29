@@ -2,6 +2,20 @@
 
 The VS Code extensions supports older versions of GitLab. It's common to want to test such a scenario when making local changes. This page shows you how to do so.
 
+## Using Release Environments (recommended - internal only)
+
+GitLab Duo is available on [Release Environments](https://gitlab.com/gitlab-com/gl-infra/release-environments). Release Environments provide a number of maintained GitLab instances for certain older GitLab versions, intended for testing backports and other configurations where an older GitLab version is required.
+
+Follow the instructions below to connect your local extension to a Release Environment with Duo enabled:
+
+1. [Determine the version of GitLab to test](https://gitlab.com/gitlab-com/gl-infra/release-environments#how-to-determine-what-environments-are-available-and-how-to-access-them).
+1. Log in to the desired instance [by following these instructions](https://gitlab.com/gitlab-org/release/docs/-/blob/master/runbooks/release-environment/get/connect-to-instance.md?ref_type=heads#connect-to-the-web-ui). You may need to [promote your user to an admin](https://gitlab.com/gitlab-org/release/docs/-/blob/master/runbooks/release-environment/get/connect-to-instance.md?ref_type=heads#gaining-admin-access) first.
+1. Release Environments have the [Duo Enterprise Add-On](https://gitlab.com/gitlab-org/release/docs/-/blob/master/runbooks/release-environment/get/gitlab-duo.md?ref_type=heads) and by default have no Duo seats, groups or projects configured. [These instructions](https://docs.gitlab.com/subscriptions/subscription-add-ons/#for-gitlab-self-managed) explain how to assign seats to users.
+   - **Tip:** If you require admin access, for example to assign a Duo seat or to enable Experimental features, drop a message internally on the `#g_delivery` Slack channel. This may not be needed once [this issue](https://gitlab.com/gitlab-com/gl-infra/delivery/-/issues/21478) is resolved.
+1. Generate a PAT for your user on this environment by navigating to `<the_instance_url>/-/user_settings/personal_access_tokens`.
+1. Authenticate the VS Code extension to the instance as normal:
+   - **Command Palette -> GitLab: Authenticate -> Manually enter instance URL**.
+
 ## Using the local GitLab Development Kit
 
 The GitLab Development Kit (GDK) does not support reverting an existing installation to previous versions without resetting the database. For this reason, create separate installations for the versions you want to test. This enables settings and test data to persist.
