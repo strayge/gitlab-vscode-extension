@@ -1,3 +1,9 @@
+## **pre-release**  [6.40.2](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.40.1...v6.40.2) (2025-09-01)
+
+### Bug Fixes
+
+* update CODEOWNERS for docs ([72651cf](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/72651cf35ecdad589ce1def7d07cb3083a7499c0))
+
 ## **release**  [6.40.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.40.0...v6.40.1) (2025-08-28)
 
 ### Bug Fixes
