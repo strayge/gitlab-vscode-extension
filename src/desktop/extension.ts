@@ -140,7 +140,10 @@ import { createDeselectWorkspaceAccountCommand } from './accounts/deselect_works
 import { AccountPreselectionService } from './accounts/account_preselection_service';
 import { TokenRefreshService } from './accounts/token_refresh_service';
 import { tokenExchangeService } from './gitlab/token_exchange_service';
-import { openMcpUserConfigCommand } from './mcp/open_mcp_config_command';
+import {
+  openMcpUserConfigCommand,
+  openMcpWorkspaceConfigCommand,
+} from './mcp/open_mcp_config_command';
 
 const registerCommands = (
   context: vscode.ExtensionContext,
@@ -235,6 +238,7 @@ const registerCommands = (
     },
     [PROGRAMMATIC_COMMANDS.SHOW_ERROR_MESSAGE]: openers.showErrorMessage,
     [USER_COMMANDS.MCP_OPEN_USER_CONFIG]: openMcpUserConfigCommand,
+    [USER_COMMANDS.MCP_OPEN_WORKSPACE_CONFIG]: openMcpWorkspaceConfigCommand,
     [USER_COMMANDS.SHOW_KNOWLEDGE_GRAPH]: async () => {
       await vscode.commands.executeCommand(SHOW_KNOWLEDGE_GRAPH_WEBVIEW_COMMAND);
     },

@@ -349,6 +349,11 @@
         "category": "GitLab MCP"
       },
       {
+        "command": "gl.mcp.openWorkspaceConfig",
+        "title": "Open Workspace Settings (JSON)",
+        "category": "GitLab MCP"
+      },
+      {
         "command": "gl.knowledgeGraph.show",
         "title": "Show GitLab Knowledge Graph",
         "category": "GitLab"
