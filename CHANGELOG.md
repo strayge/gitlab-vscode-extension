@@ -1,3 +1,10 @@
+# **pre-release**  [6.41.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.40.2...v6.41.0) (2025-09-03)
+
+### Features
+
+* **MCP:** Add command palette command to open Workspace MCP settings ([cce8861](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/cce88610076063b8aad2723aca6fd2deb0173693))
+* Use WebSocket client for Duo Agent Platform by default ([da94775](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/da94775d0151d50af0b4f67c1e1bc053a89790d7))
+
 ## **pre-release**  [6.40.2](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.40.1...v6.40.2) (2025-09-01)
 
 ### Bug Fixes
