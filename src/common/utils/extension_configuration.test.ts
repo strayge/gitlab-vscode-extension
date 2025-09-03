@@ -176,7 +176,7 @@ describe('utils/extension_configuration', () => {
     });
 
     describe.each([
-      { connectionType: undefined, expected: 'grpc' },
+      { connectionType: undefined, expected: 'websocket' },
       { connectionType: 'grpc', expected: 'grpc' },
       { connectionType: 'websocket', expected: 'websocket' },
       { connectionType: 'invalid', expected: 'invalid' },

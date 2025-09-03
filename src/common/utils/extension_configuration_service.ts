@@ -45,7 +45,7 @@ export class ExtensionConfigurationService {
         workflow: {},
         agentPlatform: {
           enabled: workspaceConfig.duoAgentPlatform?.enabled ?? true,
-          connectionType: workspaceConfig.duoAgentPlatform?.connectionType ?? 'grpc',
+          connectionType: workspaceConfig.duoAgentPlatform?.connectionType ?? 'websocket',
           defaultNamespace: workspaceConfig?.duoAgentPlatform?.defaultNamespace,
         },
       },
