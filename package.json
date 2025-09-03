@@ -583,7 +583,7 @@
     "@types/lodash": "^4.17.20",
     "@types/node": "^20.14.8",
     "@types/request-promise": "^4.1.51",
-    "@types/semver": "^7.7.0",
+    "@types/semver": "^7.7.1",
     "@types/sinon": "^17.0.4",
     "@types/source-map-support": "^0.5.10",
     "@types/temp": "^0.9.4",
