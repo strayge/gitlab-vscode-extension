@@ -105,7 +105,7 @@ export function getAgentPlatformConfiguration(): DuoAgentPlatformConfiguration {
 
   return {
     enabled: booleanOrDefault(duoAgentPlatformConfig.enabled, true),
-    connectionType: duoAgentPlatformConfig.connectionType ?? 'grpc',
+    connectionType: duoAgentPlatformConfig.connectionType ?? 'websocket',
     defaultNamespace: duoAgentPlatformConfig.defaultNamespace,
   };
 }
