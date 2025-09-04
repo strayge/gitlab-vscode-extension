@@ -20,6 +20,7 @@ import {
   DidChangeConfigurationNotification,
   DidOpenTextDocumentNotification,
 } from 'vscode-languageclient';
+import { createInterfaceId, Injectable } from '@gitlab/needle';
 import { GitLabPlatformManagerForCodeSuggestions } from '../code_suggestions/gitlab_platform_manager_for_code_suggestions';
 import {
   getDistributedBinariesConfiguration,
@@ -30,9 +31,12 @@ import {
   parseDisabledSupportedLanguages,
 } from '../utils/extension_configuration';
 import { log } from '../log';
-import { GitLabTelemetryEnvironment } from '../platform/gitlab_telemetry_environment';
+import {
+  GitLabTelemetryEnvironment,
+  GitLabTelemetryEnvironmentId,
+} from '../platform/gitlab_telemetry_environment';
 import { QUICK_CHAT_OPEN_TRIGGER } from '../quick_chat/constants';
-import { LSGitProvider } from '../git/ls_git_provider';
+import { LSGitProvider, LSGitProviderId } from '../git/ls_git_provider';
 import { FeatureFlag } from '../feature_flags/constants';
 import { getLocalFeatureFlagService } from '../feature_flags/local_feature_flag_service';
 import { serializeAccountSafe } from '../platform/gitlab_account';
@@ -41,8 +45,8 @@ import {
   DEFAULT_WEBVIEW_REQUEST_METHOD,
   handleWebviewNotification,
   handleWebviewRequest,
-  WebviewMessageRegistry,
 } from '../webview';
+import { WebviewMessageRegistry } from '../webview/message_handlers/webview_message_registry';
 import { extensionConfigurationService } from '../utils/extension_configuration_service';
 import { TerminalManager } from '../duo_workflow/terminal_manager';
 import { getActiveFileContext } from '../chat/gitlab_chat_file_context';
@@ -55,6 +59,9 @@ import { DiffMiddleware } from './diff_middleware';
 import { FileSnapshotProvider } from './file_snapshot_provider';
 import { FormatEditsMiddleware } from './format_edits_middleware';
 
+// Interface IDs for dependency injection
+export const BaseLanguageClientId = createInterfaceId<BaseLanguageClient>('BaseLanguageClient');
+
 const createNotifyFn =
   <T>(client: BaseLanguageClient, method: string) =>
   (param: T) =>
@@ -65,7 +72,30 @@ const createRequestFn =
   (param: T) =>
     client.sendRequest(method, param);
 
-export class LanguageClientWrapper {
+export interface LanguageClientWrapper {
+  initAndStart(): Promise<void>;
+  syncConfig(): Promise<void>;
+  pingWithCredentials(): Promise<void>;
+  sendSuggestionAcceptedEvent(trackingId: string, optionId?: number): Promise<void>;
+  sendQuickChatOpenEvent(params: { trigger: QUICK_CHAT_OPEN_TRIGGER }): Promise<void>;
+  sendQuickChatMessageEvent(params: { message: string }): Promise<void>;
+  dispose(): void;
+}
+
+export const LanguageClientWrapper =
+  createInterfaceId<LanguageClientWrapper>('LanguageClientWrapper');
+
+@Injectable(LanguageClientWrapper, [
+  BaseLanguageClientId,
+  GitLabPlatformManagerForCodeSuggestions,
+  GitLabTelemetryEnvironmentId,
+  LSGitProviderId,
+  WebviewMessageRegistry,
+  LanguageServerFeatureStateProvider,
+  TerminalManager,
+  FileSnapshotProvider,
+])
+export class LanguageClientWrapperImpl implements LanguageClientWrapper {
   #client: BaseLanguageClient;
 
   #suggestionsManager: GitLabPlatformManagerForCodeSuggestions;

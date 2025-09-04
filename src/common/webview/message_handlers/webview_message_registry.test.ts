@@ -1,13 +1,13 @@
 import { log } from '../../log';
-import { WebviewMessageRegistry } from './webview_message_registry';
+import { WebviewMessageRegistryImpl } from './webview_message_registry';
 
 jest.mock('../../log');
 
 describe('WebviewMessageRegistry', () => {
-  let registry: WebviewMessageRegistry;
+  let registry: WebviewMessageRegistryImpl;
 
   beforeEach(() => {
-    registry = new WebviewMessageRegistry();
+    registry = new WebviewMessageRegistryImpl();
     jest.clearAllMocks();
   });
 

@@ -1,5 +1,7 @@
 import vscode from 'vscode';
 import { install as installSourceMapSupport } from 'source-map-support';
+import { ServiceCollection, createInstanceDescriptor } from '@gitlab/needle';
+import { BaseLanguageClient } from 'vscode-languageclient';
 import { initializeLogging } from '../common/log';
 import { handleError } from '../common/errors/handle_error';
 import { doNotAwait } from '../common/utils/do_not_await';
@@ -12,12 +14,17 @@ import { activateCommon } from '../common/main';
 import { wrapCommandWithCatch } from '../common/utils/wrap_command_with_catch';
 import { LanguageServerManager } from '../common/language_server/language_server_manager';
 import { CodeSuggestions } from '../common/code_suggestions/code_suggestions';
-import { setupWebviews, WebviewMessageRegistry } from '../common/webview';
+import { setupWebviews } from '../common/webview';
+import {
+  WebviewMessageRegistry,
+  WebviewMessageRegistryImpl,
+} from '../common/webview/message_handlers/webview_message_registry';
 import { runExtensionConfigurationMigrations } from '../common/utils/extension_configuration_migrations/migrations';
 import { DefaultAIContextManager } from '../common/chat/ai_context_manager';
 import {
   LanguageServerFeatureStateKey,
   LanguageServerFeatureStateProvider,
+  LanguageServerFeatureStateProviderImpl,
 } from '../common/language_server/language_server_feature_state_provider';
 import { DefaultDiagnosticsService } from '../common/diagnostics/diagnostics_service';
 import { DefaultExtensionStateService } from '../common/state/extension_state_service';
@@ -35,6 +42,22 @@ import {
 } from '../common/state/settings_state_provider';
 import { UserFriendlyError } from '../common/errors/user_friendly_error';
 import { SHOW_KNOWLEDGE_GRAPH_WEBVIEW_COMMAND } from '../common/webview/knowldege_graph/knowledge_graph_webview';
+import {
+  LanguageClientWrapper,
+  LanguageClientWrapperImpl,
+  BaseLanguageClientId,
+} from '../common/language_server/language_client_wrapper';
+import {
+  GitLabPlatformManagerForCodeSuggestions,
+  GitLabPlatformManagerForCodeSuggestionsImpl,
+} from '../common/code_suggestions/gitlab_platform_manager_for_code_suggestions';
+import { GitLabTelemetryEnvironmentId } from '../common/platform/gitlab_telemetry_environment';
+import { LSGitProviderId } from '../common/git/ls_git_provider';
+import { TerminalManager, TerminalManagerImpl } from '../common/duo_workflow/terminal_manager';
+import {
+  FileSnapshotProvider,
+  FileSnapshotProviderImpl,
+} from '../common/language_server/file_snapshot_provider';
 import { DesktopSettingsStateDiagnosticsRenderer } from './diagnostics/settings_diagnostics_renderer';
 import * as openers from './commands/openers';
 import * as tokenInput from './accounts/remove_account';
@@ -376,13 +399,81 @@ export const activate = async (context: vscode.ExtensionContext) => {
   }
 
   let languageServerManager: LanguageServerManager | undefined;
-  const languageServerFeatureStateProvider = new LanguageServerFeatureStateProvider();
+  const languageServerFeatureStateProvider = new LanguageServerFeatureStateProviderImpl();
   // context manager without LS is the default
   let aiContextManager = new DefaultAIContextManager();
 
   if (getLocalFeatureFlagService().isEnabled(FeatureFlag.LanguageServer)) {
     try {
-      const webviewMessageRegistry = new WebviewMessageRegistry();
+      const webviewMessageRegistry = new WebviewMessageRegistryImpl();
+
+      // Create DI container factory function for LanguageServerManager
+      const createLanguageClientWrapper = (client: BaseLanguageClient) => {
+        const terminalManager = new TerminalManagerImpl();
+        const suggestionsManager = new GitLabPlatformManagerForCodeSuggestionsImpl(
+          dependencyContainer.gitLabPlatformManager,
+        );
+        const fileSnapshotProvider = new FileSnapshotProviderImpl();
+
+        context.subscriptions.push(
+          vscode.workspace.registerTextDocumentContentProvider(
+            FileSnapshotProviderImpl.SCHEME,
+            fileSnapshotProvider,
+          ),
+        );
+
+        // Create DI container for LanguageClientWrapper
+        const diServiceCollection = new ServiceCollection();
+
+        // Register all dependencies as instances
+        diServiceCollection.add(
+          createInstanceDescriptor({
+            instance: client,
+            aliases: [BaseLanguageClientId],
+          }),
+          createInstanceDescriptor({
+            instance: suggestionsManager,
+            aliases: [GitLabPlatformManagerForCodeSuggestions],
+          }),
+          createInstanceDescriptor({
+            instance: dependencyContainer.gitLabTelemetryEnvironment,
+            aliases: [GitLabTelemetryEnvironmentId],
+          }),
+          createInstanceDescriptor({
+            instance: dependencyContainer.lsGitProvider,
+            aliases: [LSGitProviderId],
+          }),
+          createInstanceDescriptor({
+            instance: webviewMessageRegistry,
+            aliases: [WebviewMessageRegistry],
+          }),
+          createInstanceDescriptor({
+            instance: languageServerFeatureStateProvider,
+            aliases: [LanguageServerFeatureStateProvider],
+          }),
+          createInstanceDescriptor({
+            instance: terminalManager,
+            aliases: [TerminalManager],
+          }),
+          createInstanceDescriptor({
+            instance: fileSnapshotProvider,
+            aliases: [FileSnapshotProvider],
+          }),
+        );
+
+        // Register the LanguageClientWrapper class
+        diServiceCollection.addClass(LanguageClientWrapperImpl);
+
+        // Build the container and get the wrapper instance
+        const diContainer = diServiceCollection.build();
+        const wrapper = diContainer.getRequiredService(LanguageClientWrapper);
+
+        // Add suggestionsManager to subscriptions since it's no longer handled by the manager
+        context.subscriptions.push(suggestionsManager);
+
+        return wrapper;
+      };
+
       languageServerManager = new LanguageServerManager(
         context,
         desktopLanguageClientFactory,
@@ -390,6 +481,10 @@ export const activate = async (context: vscode.ExtensionContext) => {
         webviewMessageRegistry,
         languageServerFeatureStateProvider,
       );
+
+      // Set the wrapper factory function
+      languageServerManager.createLanguageClientWrapper = createLanguageClientWrapper;
+
       await languageServerManager.startLanguageServer();
       aiContextManager = new DefaultAIContextManager(languageServerManager);
       context.subscriptions.push(

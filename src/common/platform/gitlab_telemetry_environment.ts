@@ -1,4 +1,5 @@
 import vscode from 'vscode';
+import { createInterfaceId } from '@gitlab/needle';
 import { IdeExtensionContext } from '../snowplow/snowplow_options';
 
 export interface GitLabTelemetryEnvironment {
@@ -7,3 +8,7 @@ export interface GitLabTelemetryEnvironment {
   dispose?: () => void;
   buildIdeExtensionContext: (extVersion: string) => IdeExtensionContext;
 }
+
+export const GitLabTelemetryEnvironmentId = createInterfaceId<GitLabTelemetryEnvironment>(
+  'GitLabTelemetryEnvironment',
+);

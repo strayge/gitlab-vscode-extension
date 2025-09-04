@@ -12,7 +12,7 @@ import { SHOW_QUICK_PICK_MENU } from '../duo_quick_pick/commands/show_quick_pick
 import { CodeSuggestionsStateManager } from '../code_suggestions/code_suggestions_state_manager';
 import { CodeSuggestionsGutterIcon } from '../code_suggestions/code_suggestions_gutter_icon';
 import { CODE_SUGGESTION_STREAM_ACCEPTED_COMMAND } from '../code_suggestions/commands/code_suggestion_stream_accepted';
-import { GitLabPlatformManagerForCodeSuggestions } from '../code_suggestions/gitlab_platform_manager_for_code_suggestions';
+import { GitLabPlatformManagerForCodeSuggestionsImpl } from '../code_suggestions/gitlab_platform_manager_for_code_suggestions';
 import { DependencyContainer } from '../dependency_container';
 import { Theme } from '../webview/theme/types';
 import { DUO_WORKFLOW_PANEL_WEBVIEW_ID } from '../constants';
@@ -25,7 +25,7 @@ import {
   ExtensionConfiguration,
   ExtensionConfigurationService,
 } from '../utils/extension_configuration_service';
-import { LanguageClientWrapper } from './language_client_wrapper';
+import { LanguageClientWrapperImpl } from './language_client_wrapper';
 import { LanguageServerManager } from './language_server_manager';
 import { LanguageClientFactory } from './client_factory';
 import { LanguageServerFeatureStateProvider } from './language_server_feature_state_provider';
@@ -39,8 +39,8 @@ jest.mock('../webview/setup_webviews');
 
 describe('LanguageServerManager', () => {
   let triggerTelemetryChange: (enabled: boolean) => void;
-  let clientWrapper: LanguageClientWrapper;
-  let platformManager: GitLabPlatformManagerForCodeSuggestions;
+  let clientWrapper: LanguageClientWrapperImpl;
+  let platformManager: GitLabPlatformManagerForCodeSuggestionsImpl;
   let client: BaseLanguageClient;
   let languageClientFactory: LanguageClientFactory;
   let dependencyContainer: DependencyContainer;
@@ -53,7 +53,7 @@ describe('LanguageServerManager', () => {
   let uninitializedLanguageServerManager: LanguageServerManager;
   let mockExtensionConfigurationService: ExtensionConfigurationService;
   beforeEach(async () => {
-    clientWrapper = createFakePartial<LanguageClientWrapper>({
+    clientWrapper = createFakePartial<LanguageClientWrapperImpl>({
       initAndStart: jest.fn(),
       sendSuggestionAcceptedEvent: jest.fn(),
       sendQuickChatOpenEvent: jest.fn(),
@@ -70,13 +70,13 @@ describe('LanguageServerManager', () => {
       dispose: jest.fn(),
     });
 
-    platformManager = createFakePartial<GitLabPlatformManagerForCodeSuggestions>({
+    platformManager = createFakePartial<GitLabPlatformManagerForCodeSuggestionsImpl>({
       getGitLabPlatform: jest.fn(),
       onAccountChange: jest.fn(),
       dispose: jest.fn(),
     });
-    jest.mocked(LanguageClientWrapper).mockReturnValue(clientWrapper);
-    jest.mocked(GitLabPlatformManagerForCodeSuggestions).mockReturnValue(platformManager);
+    jest.mocked(LanguageClientWrapperImpl).mockReturnValue(clientWrapper);
+    jest.mocked(GitLabPlatformManagerForCodeSuggestionsImpl).mockReturnValue(platformManager);
 
     client = createFakePartial<BaseLanguageClient>({
       stop: jest.fn(),
@@ -127,6 +127,10 @@ describe('LanguageServerManager', () => {
       webviewMessageRegistry,
       languageServerFeatureStateProvider,
     );
+
+    // Set up the language client wrapper using the mocked version
+    languageServerManager.setLanguageClientWrapper(clientWrapper);
+
     await languageServerManager.startLanguageServer();
   });
 

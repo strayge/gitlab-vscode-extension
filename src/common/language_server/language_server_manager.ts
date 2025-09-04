@@ -20,7 +20,6 @@ import {
   COMMAND_RUN_SECURITY_SCAN_VIEW_TITLE,
   runSecurityScan,
 } from '../security_scans/run_security_scan';
-import { GitLabPlatformManagerForCodeSuggestions } from '../code_suggestions/gitlab_platform_manager_for_code_suggestions';
 import { DUO_WORKFLOW_PANEL_WEBVIEW_ID } from '../constants';
 import { DependencyContainer } from '../dependency_container';
 import { log } from '../log';
@@ -38,19 +37,17 @@ import {
   COMMAND_SHOW_VULNS_DETAILS,
   openRemoteSecurityVulnsDetails,
 } from '../security_scans/open_vulns_details';
-import { WebviewMessageRegistry } from '../webview';
+import { WebviewMessageRegistry } from '../webview/message_handlers/webview_message_registry';
 import { WebviewManager } from '../webview/webview_manager';
 import { getSecurityScannerConfiguration } from '../utils/extension_configuration';
 import { onDidSaveActiveTextDocument } from '../utils/vscode_event';
 import { VersionProvider } from '../state/version_state_provider';
 import { extensionConfigurationService } from '../utils/extension_configuration_service';
-import { TerminalManager } from '../duo_workflow/terminal_manager';
 import { LanguageClientFactory } from './client_factory';
 import { getClientContext } from './get_client_context';
 import { LanguageClientMiddleware } from './language_client_middleware';
 import { LanguageClientWrapper } from './language_client_wrapper';
 import { LanguageServerFeatureStateProvider } from './language_server_feature_state_provider';
-import { FileSnapshotProvider } from './file_snapshot_provider';
 
 export class LanguageServerManager implements WebviewManager, VersionProvider {
   #client: BaseLanguageClient | undefined;
@@ -71,6 +68,8 @@ export class LanguageServerManager implements WebviewManager, VersionProvider {
 
   #versionChangeEmitter = new vscode.EventEmitter<{ version: string | undefined }>();
 
+  createLanguageClientWrapper: ((client: BaseLanguageClient) => LanguageClientWrapper) | undefined;
+
   constructor(
     context: vscode.ExtensionContext,
     clientFactory: LanguageClientFactory,
@@ -87,11 +86,16 @@ export class LanguageServerManager implements WebviewManager, VersionProvider {
 
   onChange = this.#versionChangeEmitter.event;
 
+  setLanguageClientWrapper(wrapper: LanguageClientWrapper) {
+    this.#wrapper = wrapper;
+  }
+
   async startLanguageServer() {
     if (this.#client) {
       log.warn('Language server already started');
       return;
     }
+
     const { gitLabPlatformManager, gitLabTelemetryEnvironment } = this.#dependencyContainer;
     const stateManager = new CodeSuggestionsStateManager(
       gitLabPlatformManager,
@@ -123,31 +127,17 @@ export class LanguageServerManager implements WebviewManager, VersionProvider {
     middleware.client = this.#client;
     await stateManager.init();
 
-    const terminalManager = new TerminalManager();
-    const suggestionsManager = new GitLabPlatformManagerForCodeSuggestions(gitLabPlatformManager);
-
-    const fileSnapshotProvider = new FileSnapshotProvider();
-    this.#subscriptions.push(
-      vscode.workspace.registerTextDocumentContentProvider(
-        FileSnapshotProvider.SCHEME,
-        fileSnapshotProvider,
-      ),
-    );
-
-    this.#wrapper = new LanguageClientWrapper(
-      this.#client,
-      suggestionsManager,
-      gitLabTelemetryEnvironment,
-      this.#dependencyContainer.lsGitProvider,
-      this.#webviewMessageRegistry,
-      this.#languageServerFeatureStateProvider,
-      terminalManager,
-      fileSnapshotProvider,
-    );
+    // Create the wrapper using DI if factory is available, otherwise use setLanguageClientWrapper
+    if (this.createLanguageClientWrapper) {
+      this.#wrapper = this.createLanguageClientWrapper(this.#client);
+    } else if (!this.#wrapper) {
+      throw new Error(
+        'Language client wrapper must be set before starting the language server. Call setLanguageClientWrapper() first or provide createLanguageClientWrapper.',
+      );
+    }
 
     await this.#wrapper.initAndStart();
     const subscriptions = [
-      suggestionsManager,
       this.#wrapper,
       vscode.commands.registerCommand(
         SUGGESTION_ACCEPTED_COMMAND,

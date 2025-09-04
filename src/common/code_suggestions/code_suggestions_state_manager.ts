@@ -8,7 +8,10 @@ import {
   getLocalFeatureFlagService,
 } from '../feature_flags/local_feature_flag_service';
 import { diffEmitter } from '../utils/diff_emitter';
-import { GitLabPlatformManagerForCodeSuggestions } from './gitlab_platform_manager_for_code_suggestions';
+import {
+  GitLabPlatformManagerForCodeSuggestions,
+  GitLabPlatformManagerForCodeSuggestionsImpl,
+} from './gitlab_platform_manager_for_code_suggestions';
 import { DISABLED_BY_PROJECT, ProjectDisabledPolicy } from './state_policy/project_disabled_policy';
 import { StatePolicy } from './state_policy/state_policy';
 import {
@@ -90,7 +93,7 @@ export class CodeSuggestionsStateManager {
     languageServerFeatureStateProvider?: LanguageServerFeatureStateProvider,
   ) {
     this.#gitlabPlatformManager = gitlabPlatformManager;
-    this.#manager = new GitLabPlatformManagerForCodeSuggestions(this.#gitlabPlatformManager);
+    this.#manager = new GitLabPlatformManagerForCodeSuggestionsImpl(this.#gitlabPlatformManager);
     this.#extensionContext = context;
     const disabledInSettingsPolicy = new DisabledInSettingsPolicy();
     this.#userDisabledPolicy = new CombinedPolicy(

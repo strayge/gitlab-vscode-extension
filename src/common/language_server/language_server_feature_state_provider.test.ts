@@ -14,16 +14,16 @@ import {
 import { createFakePartial } from '../test_utils/create_fake_partial';
 import {
   AllFeaturesState,
-  LanguageServerFeatureStateProvider,
+  LanguageServerFeatureStateProviderImpl,
 } from './language_server_feature_state_provider';
 
 describe('LanguageServerFeatureStateProvider', () => {
-  let languageServerFeatureStateProvider: LanguageServerFeatureStateProvider;
+  let languageServerFeatureStateProvider: LanguageServerFeatureStateProviderImpl;
   let mockStates: FeatureState[];
   let mockStateProviderResponse: AllFeaturesState;
 
   beforeEach(() => {
-    languageServerFeatureStateProvider = new LanguageServerFeatureStateProvider();
+    languageServerFeatureStateProvider = new LanguageServerFeatureStateProviderImpl();
 
     mockStates = [
       {

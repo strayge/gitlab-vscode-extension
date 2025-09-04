@@ -1,16 +1,16 @@
 import * as vscode from 'vscode';
 import { createFakePartial } from '../test_utils/create_fake_partial';
-import { FileSnapshotProvider } from './file_snapshot_provider';
+import { FileSnapshotProviderImpl } from './file_snapshot_provider';
 
 jest.mock('../log');
 
 describe('FileSnapshotProvider', () => {
-  let provider: FileSnapshotProvider;
+  let provider: FileSnapshotProviderImpl;
   const mockFileUri = vscode.Uri.parse('file:///test/file.ts');
   const mockFileContent = 'const hello = "world";';
 
   beforeEach(() => {
-    provider = new FileSnapshotProvider();
+    provider = new FileSnapshotProviderImpl();
 
     // Mock vscode.workspace.textDocuments as empty array (no open documents)
     Object.defineProperty(vscode.workspace, 'textDocuments', {
@@ -69,7 +69,7 @@ describe('FileSnapshotProvider', () => {
   it('should create snapshot URI with correct scheme and file extension', () => {
     const snapshotUri = provider.snapshotUri(mockFileUri);
 
-    expect(snapshotUri.scheme).toBe(FileSnapshotProvider.SCHEME);
+    expect(snapshotUri.scheme).toBe(FileSnapshotProviderImpl.SCHEME);
     expect(snapshotUri.path).toBe('file-snapshot.ts');
   });
 
