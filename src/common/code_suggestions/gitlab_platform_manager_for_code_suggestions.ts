@@ -1,4 +1,5 @@
 import vscode from 'vscode';
+import { createInterfaceId } from '@gitlab/needle';
 import { GitLabPlatformManager, GitLabPlatform } from '../platform/gitlab_platform';
 import { diffEmitter } from '../utils/diff_emitter';
 
@@ -8,7 +9,19 @@ const arePlatformsEqual = (p1: GitLabPlatform | undefined, p2: GitLabPlatform | 
   return true;
 };
 
-export class GitLabPlatformManagerForCodeSuggestions {
+export interface GitLabPlatformManagerForCodeSuggestions extends vscode.Disposable {
+  getGitLabPlatform(): Promise<GitLabPlatform | undefined>;
+  onAccountChange: vscode.Event<GitLabPlatform | undefined>;
+}
+
+export const GitLabPlatformManagerForCodeSuggestions =
+  createInterfaceId<GitLabPlatformManagerForCodeSuggestions>(
+    'GitLabPlatformManagerForCodeSuggestions',
+  );
+
+export class GitLabPlatformManagerForCodeSuggestionsImpl
+  implements GitLabPlatformManagerForCodeSuggestions
+{
   readonly #platformManager: GitLabPlatformManager;
 
   #subscriptions: vscode.Disposable[] = [];

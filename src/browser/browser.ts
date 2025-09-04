@@ -7,13 +7,14 @@ import {
 } from '../common/feature_flags/local_feature_flag_service';
 import { LanguageServerManager } from '../common/language_server/language_server_manager';
 import { CodeSuggestions } from '../common/code_suggestions/code_suggestions';
-import { setupWebviews, WebviewMessageRegistry } from '../common/webview';
+import { setupWebviews } from '../common/webview';
+import { WebviewMessageRegistryImpl } from '../common/webview/message_handlers/webview_message_registry';
 import { WEB_IDE_EXTENSION_ID, WebIDEExtension } from '../common/platform/web_ide';
 import { runExtensionConfigurationMigrations } from '../common/utils/extension_configuration_migrations/migrations';
 import { AIContextManagerWebIde } from '../common/chat/ai_context_manager_web_ide';
 import {
   LanguageServerFeatureStateKey,
-  LanguageServerFeatureStateProvider,
+  LanguageServerFeatureStateProviderImpl,
 } from '../common/language_server/language_server_feature_state_provider';
 import { DefaultDiagnosticsService } from '../common/diagnostics/diagnostics_service';
 import { DefaultExtensionStateService } from '../common/state/extension_state_service';
@@ -53,14 +54,14 @@ export const activate = async (context: vscode.ExtensionContext) => {
 
   // TODO: integrate language server into web IDE duo chat
   const aiContextManager = new AIContextManagerWebIde();
-  const languageServerFeatureStateProvider = new LanguageServerFeatureStateProvider();
+  const languageServerFeatureStateProvider = new LanguageServerFeatureStateProviderImpl();
   const extensionStateService = new DefaultExtensionStateService();
   const diagnosticsService = new DefaultDiagnosticsService(extensionStateService);
 
   let languageServerManager: LanguageServerManager | undefined;
 
   if (getLocalFeatureFlagService().isEnabled(FeatureFlag.LanguageServerWebIDE)) {
-    const webviewMessageRegistry = new WebviewMessageRegistry();
+    const webviewMessageRegistry = new WebviewMessageRegistryImpl();
     languageServerManager = new LanguageServerManager(
       context,
       browserLanguageClientFactory,

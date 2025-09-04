@@ -1,8 +1,15 @@
 import { Terminal, window, Disposable } from 'vscode';
 import { BaseLanguageClient } from 'vscode-languageclient';
+import { createInterfaceId } from '@gitlab/needle';
 import { log } from '../log';
 
-export class TerminalManager implements Disposable {
+export interface TerminalManager extends Disposable {
+  setupRequests(client: BaseLanguageClient): void;
+}
+
+export const TerminalManager = createInterfaceId<TerminalManager>('TerminalManager');
+
+export class TerminalManagerImpl implements TerminalManager {
   #terminals: Map<string, Terminal>;
 
   #disposables: Disposable[] = [];

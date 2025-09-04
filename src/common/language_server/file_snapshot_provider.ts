@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { createInterfaceId } from '@gitlab/needle';
 import { log } from '../log';
 
 const getFileContent = async (uri: vscode.Uri): Promise<{ content: string; source: string }> => {
@@ -18,7 +19,7 @@ const toSnapshotUri = (fileUri: vscode.Uri): vscode.Uri => {
 
   // Create URI for snapshot content with same file extension for syntax highlighting
   const snapshotFileName = `${fileName.replace(fileExtension, '')}-snapshot${fileExtension}`;
-  return vscode.Uri.parse(`${FileSnapshotProvider.SCHEME}:${snapshotFileName}`);
+  return vscode.Uri.parse(`${FileSnapshotProviderImpl.SCHEME}:${snapshotFileName}`);
 };
 
 interface Snapshot {
@@ -26,7 +27,16 @@ interface Snapshot {
   content: string;
 }
 
-export class FileSnapshotProvider implements vscode.TextDocumentContentProvider {
+export interface FileSnapshotProvider extends vscode.TextDocumentContentProvider {
+  takeSnapshot(fileUri: vscode.Uri): Promise<vscode.Disposable>;
+  hasContent(fileUri: vscode.Uri): boolean;
+  getContent(fileUri: vscode.Uri): string;
+  snapshotUri(fileUri: vscode.Uri): vscode.Uri;
+}
+
+export const FileSnapshotProvider = createInterfaceId<FileSnapshotProvider>('FileSnapshotProvider');
+
+export class FileSnapshotProviderImpl implements FileSnapshotProvider {
   static readonly SCHEME = 'gitlab-snapshot';
 
   #snapshots = new Map<string, Snapshot>();

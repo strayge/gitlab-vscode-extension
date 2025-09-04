@@ -1,3 +1,4 @@
+import { createInterfaceId } from '@gitlab/needle';
 import { log } from '../../log';
 import { Notifier, NotifyFn } from '../../language_server/notifier';
 import { Requester, RequestFn } from '../../language_server/requester';
@@ -5,7 +6,21 @@ import { Requester, RequestFn } from '../../language_server/requester';
 type NotificationHandler = (payload: unknown) => Promise<void> | void;
 type RequestHandler = (payload: unknown) => Promise<unknown> | unknown;
 
-export class WebviewMessageRegistry implements Notifier<unknown>, Requester<unknown> {
+export interface WebviewMessageRegistry extends Notifier<unknown>, Requester<unknown> {
+  onRequest(webviewId: string, messageId: string, handler: RequestHandler): void;
+  onNotification(webviewId: string, messageId: string, handler: NotificationHandler): void;
+  getRequestHandler(webviewId: string, messageId: string): RequestHandler | undefined;
+  getNotificationHandler(webviewId: string, messageId: string): NotificationHandler | undefined;
+  handleRequest(webviewId: string, message: { type: string; payload: unknown }): Promise<unknown>;
+  handleNotification(webviewId: string, message: { type: string; payload: unknown }): Promise<void>;
+  sendNotification(webviewId: string, type: string, payload: unknown): Promise<void>;
+  sendRequest(webviewId: string, type: string, payload: unknown): Promise<unknown>;
+}
+
+export const WebviewMessageRegistry =
+  createInterfaceId<WebviewMessageRegistry>('WebviewMessageRegistry');
+
+export class WebviewMessageRegistryImpl implements WebviewMessageRegistry {
   #requestHandlers: Map<string, Map<string, RequestHandler>> = new Map();
 
   #notificationHandlers: Map<string, Map<string, NotificationHandler>> = new Map();

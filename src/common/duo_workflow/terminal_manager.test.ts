@@ -8,7 +8,7 @@ import {
 } from 'vscode';
 import { BaseLanguageClient, GenericRequestHandler } from 'vscode-languageclient';
 import { createFakePartial } from '../test_utils/create_fake_partial';
-import { TerminalManager } from './terminal_manager';
+import { TerminalManager, TerminalManagerImpl } from './terminal_manager';
 
 type RunCommandResult = {
   output: string;
@@ -45,7 +45,7 @@ describe('Terminal Manager', () => {
 
     jest.mocked(window.createTerminal).mockReturnValue(mockTerminal);
 
-    terminalManager = new TerminalManager();
+    terminalManager = new TerminalManagerImpl();
     jest.useFakeTimers();
   });
 

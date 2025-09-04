@@ -12,7 +12,7 @@ import {
   CodeSuggestionsStateManager,
   VisibleCodeSuggestionsState,
 } from './code_suggestions_state_manager';
-import { GitLabPlatformManagerForCodeSuggestions } from './gitlab_platform_manager_for_code_suggestions';
+import { GitLabPlatformManagerForCodeSuggestionsImpl } from './gitlab_platform_manager_for_code_suggestions';
 import { disabledForSessionPolicy } from './state_policy/disabled_for_session_policy';
 import { MinimumGitLabVersionPolicy } from './state_policy/minimal_gitlab_version_policy';
 import { StatePolicy } from './state_policy/state_policy';
@@ -23,7 +23,9 @@ import { MissingAccountPolicy } from './state_policy/missing_account_policy';
 import { LanguagePolicy } from './state_policy/language_policy';
 import { LanguageServerPolicy } from './state_policy/language_server_policy';
 
-jest.mock('./gitlab_platform_manager_for_code_suggestions');
+jest.mock('./gitlab_platform_manager_for_code_suggestions', () => ({
+  GitLabPlatformManagerForCodeSuggestionsImpl: jest.fn(),
+}));
 jest.mock('./state_policy/license_status_policy');
 jest.mock('./state_policy/project_disabled_policy.ts');
 jest.mock('./state_policy/minimal_gitlab_version_policy.ts');
@@ -36,7 +38,7 @@ describe('Code suggestions state manager', () => {
   let triggerSettingsRefresh: () => void;
   let stateManager: CodeSuggestionsStateManager;
   let platformManager: GitLabPlatformManager;
-  let suggestionsPlatformManager: GitLabPlatformManagerForCodeSuggestions;
+  let suggestionsPlatformManager: GitLabPlatformManagerForCodeSuggestionsImpl;
   let licensePolicyMock: StatePolicy;
   let projectDisabledPolicyMock: StatePolicy;
   let minimalGitLabVersionPolicyMock: StatePolicy;
@@ -99,12 +101,12 @@ describe('Code suggestions state manager', () => {
       .mockReturnValue(createFakeWorkspaceConfiguration({ enabled: true }));
 
     // pretend there is a GitLab account
-    suggestionsPlatformManager = createFakePartial<GitLabPlatformManagerForCodeSuggestions>({
+    suggestionsPlatformManager = createFakePartial<GitLabPlatformManagerForCodeSuggestionsImpl>({
       getGitLabPlatform: jest.fn().mockResolvedValue(gitlabPlatformForProject),
       dispose: () => {},
     });
     jest
-      .mocked(GitLabPlatformManagerForCodeSuggestions)
+      .mocked(GitLabPlatformManagerForCodeSuggestionsImpl)
       .mockReturnValue(suggestionsPlatformManager);
 
     mockedPolicies = [

@@ -37,7 +37,10 @@ import {
 import { COMMAND_CODE_SUGGESTION_ACCEPTED } from './commands/code_suggestion_accepted';
 import { GITLAB_DUO_CODE_SUGGESTIONS_API_PATH } from './constants';
 import { LegacyApiFallbackConfig } from './legacy_api_fallback_config';
-import { GitLabPlatformManagerForCodeSuggestions } from './gitlab_platform_manager_for_code_suggestions';
+import {
+  GitLabPlatformManagerForCodeSuggestions,
+  GitLabPlatformManagerForCodeSuggestionsImpl,
+} from './gitlab_platform_manager_for_code_suggestions';
 import {
   CodeSuggestionsTelemetryManager,
   CodeSuggestionTelemetryState,
@@ -154,7 +157,7 @@ function createManager(
   platformProject?: GitLabProject,
   fetchFromApiMock = jest.fn().mockResolvedValue(token),
 ): GitLabPlatformManagerForCodeSuggestions {
-  const manager = new GitLabPlatformManagerForCodeSuggestions(
+  const manager = new GitLabPlatformManagerForCodeSuggestionsImpl(
     createFakePartial<GitLabPlatformManager>({
       onAccountChange: jest.fn(),
     }),

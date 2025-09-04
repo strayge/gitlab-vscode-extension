@@ -2,7 +2,10 @@ import { GitLabPlatformManager } from '../platform/gitlab_platform';
 import { createFakePartial } from '../test_utils/create_fake_partial';
 import { gitlabPlatformForAccount } from '../test_utils/entities';
 import { CodeSuggestionsTokenManager, CompletionToken } from './code_suggestions_token_manager';
-import { GitLabPlatformManagerForCodeSuggestions } from './gitlab_platform_manager_for_code_suggestions';
+import {
+  GitLabPlatformManagerForCodeSuggestions,
+  GitLabPlatformManagerForCodeSuggestionsImpl,
+} from './gitlab_platform_manager_for_code_suggestions';
 
 describe('CodeSuggestionsTokenManager', () => {
   describe('getToken', () => {
@@ -12,7 +15,7 @@ describe('CodeSuggestionsTokenManager', () => {
       response: CompletionToken,
     ): GitLabPlatformManagerForCodeSuggestions => {
       makeApiRequest = jest.fn(async <T>(): Promise<T> => response as unknown as T);
-      const manager = new GitLabPlatformManagerForCodeSuggestions(
+      const manager = new GitLabPlatformManagerForCodeSuggestionsImpl(
         createFakePartial<GitLabPlatformManager>({
           onAccountChange: jest.fn().mockReturnValue({ dispose: () => {} }),
         }),

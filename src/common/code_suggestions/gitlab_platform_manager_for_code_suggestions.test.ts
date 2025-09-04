@@ -1,7 +1,10 @@
 import { GitLabPlatformManager } from '../platform/gitlab_platform';
 import { gitlabPlatformForAccount, gitlabPlatformForProject } from '../test_utils/entities';
 import { createFakePartial } from '../test_utils/create_fake_partial';
-import { GitLabPlatformManagerForCodeSuggestions } from './gitlab_platform_manager_for_code_suggestions';
+import {
+  GitLabPlatformManagerForCodeSuggestions,
+  GitLabPlatformManagerForCodeSuggestionsImpl,
+} from './gitlab_platform_manager_for_code_suggestions';
 
 describe('code_suggestions/GitLabPlatformForCodeSuggestions', () => {
   let platformManagerForCodeSuggestions: GitLabPlatformManagerForCodeSuggestions;
@@ -14,7 +17,7 @@ describe('code_suggestions/GitLabPlatformForCodeSuggestions', () => {
       onAccountChange: jest.fn().mockReturnValue({ dispose: () => {} }),
     });
 
-    platformManagerForCodeSuggestions = new GitLabPlatformManagerForCodeSuggestions(
+    platformManagerForCodeSuggestions = new GitLabPlatformManagerForCodeSuggestionsImpl(
       gitlabPlatformManager,
     );
   });

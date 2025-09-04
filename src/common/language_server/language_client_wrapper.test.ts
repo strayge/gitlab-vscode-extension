@@ -34,7 +34,7 @@ import {
 } from '../webview';
 import { QUICK_CHAT_OPEN_TRIGGER } from '../quick_chat/constants';
 import { TerminalManager } from '../duo_workflow/terminal_manager';
-import { LanguageClientWrapper } from './language_client_wrapper';
+import { LanguageClientWrapper, LanguageClientWrapperImpl } from './language_client_wrapper';
 import { LanguageServerFeatureStateProvider } from './language_server_feature_state_provider';
 import { FileSnapshotProvider } from './file_snapshot_provider';
 import { GET_DIAGNOSTICS_REQUEST_METHOD } from './document_quality_handler';
@@ -91,7 +91,7 @@ describe('LanguageClientWrapper', () => {
       mockFileSnapshotProvider = fileSnapshotProvider,
     } = options;
 
-    return new LanguageClientWrapper(
+    return new LanguageClientWrapperImpl(
       mockClient,
       mockSuggestionsManager,
       mockTelemetryEnvironment,

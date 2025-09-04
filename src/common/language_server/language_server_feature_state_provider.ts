@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { createInterfaceId } from '@gitlab/needle';
 import {
   AGENT_PLATFORM,
   AGENTIC_CHAT,
@@ -20,7 +21,20 @@ export type AllFeaturesState = {
 export const LanguageServerFeatureStateKey =
   'LanguageServerFeatureState' as StateKey<AllFeaturesState>;
 
-export class LanguageServerFeatureStateProvider {
+export interface LanguageServerFeatureStateProvider {
+  onChange(
+    listener: (e: AllFeaturesState) => void,
+    thisArgs?: unknown,
+    disposables?: vscode.Disposable[],
+  ): vscode.Disposable;
+  setStates(states: FeatureState[]): void;
+  readonly state: AllFeaturesState;
+}
+
+export const LanguageServerFeatureStateProvider =
+  createInterfaceId<LanguageServerFeatureStateProvider>('LanguageServerFeatureStateProvider');
+
+export class LanguageServerFeatureStateProviderImpl implements LanguageServerFeatureStateProvider {
   #eventEmitter = diffEmitter(new vscode.EventEmitter<AllFeaturesState>());
 
   #states: FeatureState[] = [];

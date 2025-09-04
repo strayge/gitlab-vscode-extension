@@ -10,7 +10,7 @@ import { CodeSuggestionsStateManager } from './code_suggestions_state_manager';
 import { CodeSuggestionsStatusBarItem } from './code_suggestions_status_bar_item';
 import { COMMAND_TOGGLE_CODE_SUGGESTIONS, toggleCodeSuggestions } from './commands/toggle';
 import { LegacyApiFallbackConfig } from './legacy_api_fallback_config';
-import { GitLabPlatformManagerForCodeSuggestions } from './gitlab_platform_manager_for_code_suggestions';
+import { GitLabPlatformManagerForCodeSuggestionsImpl } from './gitlab_platform_manager_for_code_suggestions';
 import { CodeSuggestionsGutterIcon } from './code_suggestions_gutter_icon';
 
 export class CodeSuggestions {
@@ -31,7 +31,9 @@ export class CodeSuggestions {
   constructor(context: vscode.ExtensionContext, manager: GitLabPlatformManager) {
     this.stateManager = new CodeSuggestionsStateManager(manager, context);
 
-    const platformManagerForCodeSuggestions = new GitLabPlatformManagerForCodeSuggestions(manager);
+    const platformManagerForCodeSuggestions = new GitLabPlatformManagerForCodeSuggestionsImpl(
+      manager,
+    );
 
     this.#subscriptions.push(
       platformManagerForCodeSuggestions,
