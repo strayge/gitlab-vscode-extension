@@ -955,7 +955,7 @@
             "type": "string",
             "enum": ["grpc", "websocket"],
             "enumItemLabels": ["gRPC", "WebSocket"],
-            "default": "websocket",
+            "default": "grpc",
             "order": 4
           },
           "gitlab.duoAgentPlatform.defaultNamespace": {

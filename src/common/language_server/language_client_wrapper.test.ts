@@ -193,7 +193,7 @@ describe('LanguageClientWrapper', () => {
               },
               agentPlatform: {
                 enabled: true,
-                connectionType: 'websocket',
+                connectionType: 'grpc',
               },
             },
             duoChat: {
