@@ -15,7 +15,7 @@ This document provides technical details about our automated tests. Read the [Te
 
 _We choose JavaScript for integration tests because `@types/jest` and `@types/mocha` are not compatible and often cause conflicts. The integration tests are written against much more stable VS Code Extension API and so some of the TS benefits are not as pronounced._
 
-## Unit tests `npm run test-unit`
+## Unit tests `npm run test:unit`
 
 Place unit tests for a module in the same folder as the production code. The name of the test file has `.test.ts` suffix.
 
