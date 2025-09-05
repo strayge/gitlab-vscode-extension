@@ -1,3 +1,9 @@
+# **pre-release**  [6.42.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.41.0...v6.42.0) (2025-09-05)
+
+### Features
+
+* introduce Dependency Injection to VS Code Extension ([43da39a](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/43da39a932267cc521fbfe3cd08a87cc2079b6b6))
+
 # **pre-release**  [6.41.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.40.2...v6.41.0) (2025-09-03)
 
 ### Features
