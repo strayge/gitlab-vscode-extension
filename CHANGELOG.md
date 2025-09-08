@@ -1,3 +1,10 @@
+## **pre-release**  [6.42.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.42.0...v6.42.1) (2025-09-08)
+
+### Bug Fixes
+
+* Revert default connection agent platform type ([b91bc88](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/b91bc88b46602de3695456e4e14b3dadc3fe4410))
+* support ee suffix in version check ([768b142](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/768b142e4851a674ee36665a6bb3fee5fa2aaaaa))
+
 # **pre-release**  [6.42.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.41.0...v6.42.0) (2025-09-05)
 
 ### Features
