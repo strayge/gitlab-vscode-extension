@@ -1,6 +1,6 @@
 import { v4 as uuidv4 } from 'uuid';
 import { AIContextItem } from '@gitlab-org/gitlab-lsp';
-import { gte } from 'semver';
+import { coerce, gte } from 'semver';
 import { log } from '../log';
 import { buildCurrentContext, GitLabChatRecordContext } from './gitlab_chat_record_context';
 import { SPECIAL_MESSAGES } from './constants';
@@ -33,10 +33,13 @@ type GitLabChatRecordAttributes = {
 };
 
 export function detectType(content: string, version: string): ChatRecordType {
+  const parsedVersion = coerce(version);
+  const usesGeneralTypeForCleanMessage = Boolean(parsedVersion && gte(parsedVersion, '17.5.0'));
+
   if (content === SPECIAL_MESSAGES.RESET) {
     return 'newConversation';
   }
-  if (content === SPECIAL_MESSAGES.CLEAN && gte(version, '17.5.0')) {
+  if (content === SPECIAL_MESSAGES.CLEAN && usesGeneralTypeForCleanMessage) {
     return 'general';
   }
   if (content === SPECIAL_MESSAGES.CLEAN || content === SPECIAL_MESSAGES.CLEAR) {

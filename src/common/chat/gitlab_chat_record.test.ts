@@ -61,15 +61,21 @@ describe('GitLabChatRecord', () => {
 
 describe('detectType', () => {
   it.each`
-    message           | version     | expectedType
-    ${'/reset'}       | ${'17.5.0'} | ${'newConversation'}
-    ${'/reset'}       | ${'17.4.0'} | ${'newConversation'}
-    ${'/clear'}       | ${'17.5.0'} | ${'clearChat'}
-    ${'/clear'}       | ${'17.4.0'} | ${'clearChat'}
-    ${'/clean'}       | ${'17.5.0'} | ${'general'}
-    ${'/clean'}       | ${'17.4.0'} | ${'clearChat'}
-    ${'test message'} | ${'17.5.0'} | ${'general'}
-    ${'test message'} | ${'17.4.0'} | ${'general'}
+    message           | version        | expectedType
+    ${'/reset'}       | ${'17.5.0-ee'} | ${'newConversation'}
+    ${'/reset'}       | ${'17.5.0'}    | ${'newConversation'}
+    ${'/reset'}       | ${'17.4.0'}    | ${'newConversation'}
+    ${'/clear'}       | ${'17.5.0-ee'} | ${'clearChat'}
+    ${'/clear'}       | ${'17.5.0'}    | ${'clearChat'}
+    ${'/clear'}       | ${'17.4.0'}    | ${'clearChat'}
+    ${'/clean'}       | ${'17.6.0-ee'} | ${'general'}
+    ${'/clean'}       | ${'17.5.0-ee'} | ${'general'}
+    ${'/clean'}       | ${'17.5.0'}    | ${'general'}
+    ${'/clean'}       | ${'17.4.0-ee'} | ${'clearChat'}
+    ${'/clean'}       | ${'17.4.0'}    | ${'clearChat'}
+    ${'test message'} | ${'17.5.0-ee'} | ${'general'}
+    ${'test message'} | ${'17.5.0'}    | ${'general'}
+    ${'test message'} | ${'17.4.0'}    | ${'general'}
   `('returns $expectedType for $message on $version', ({ message, version, expectedType }) => {
     expect(detectType(message, version)).toBe(expectedType);
   });
