@@ -1,3 +1,9 @@
+# **pre-release**  [6.43.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.42.2...v6.43.0) (2025-09-11)
+
+### Features
+
+* **MCP:** MCP configs open with documentation links and examples ([0db4009](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/0db4009c35a1e8b4ecd224d9c31ff7d7f14d51da))
+
 ## **release**  [6.42.2](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.42.1...v6.42.2) (2025-09-10)
 
 ## **pre-release**  [6.42.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.42.0...v6.42.1) (2025-09-08)
