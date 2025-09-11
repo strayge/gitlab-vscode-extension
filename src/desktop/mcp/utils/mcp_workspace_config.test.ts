@@ -7,6 +7,7 @@ import {
   ensureMcpWorkspaceConfigFile,
   openMcpWorkspaceConfigFile,
 } from './mcp_workspace_config';
+import { DEFAULT_CONFIG_TEMPLATE } from './mcp_config';
 
 jest.mock('fs/promises');
 jest.mock('vscode', () => ({
@@ -23,10 +24,6 @@ jest.mock('vscode', () => ({
 
 const mockFs = fs as jest.Mocked<typeof fs>;
 const mockVscode = vscode as jest.Mocked<typeof vscode>;
-
-const DEFAULT_CONFIG = {
-  mcpServers: {},
-};
 
 describe('mcp_workspace_config', () => {
   beforeEach(() => {
@@ -113,11 +110,10 @@ describe('mcp_workspace_config', () => {
       await ensureMcpWorkspaceConfigFile();
 
       expect(mockFs.mkdir).toHaveBeenCalledWith(configDir, { recursive: true });
-      expect(mockFs.writeFile).toHaveBeenCalledWith(
-        configPath,
-        JSON.stringify(DEFAULT_CONFIG, null, 2),
-        { flag: 'wx', encoding: 'utf8' },
-      );
+      expect(mockFs.writeFile).toHaveBeenCalledWith(configPath, DEFAULT_CONFIG_TEMPLATE, {
+        flag: 'wx',
+        encoding: 'utf8',
+      });
     });
 
     describe('when file already exists', () => {
