@@ -108,6 +108,10 @@ module.exports = {
       writeFile: jest.fn(),
     },
   },
+  UIKind: {
+    Desktop: 1,
+    Web: 2,
+  },
   extensions: {
     getExtension: jest.fn(),
   },
@@ -122,6 +126,9 @@ module.exports = {
     openExternal: jest.fn(),
     appName: 'test-app-name',
     asExternalUri: jest.fn(),
+    env: {
+      UIKind: 'desktop',
+    },
   },
   CommentMode: { Editing: 0, Preview: 1 },
   StatusBarAlignment: { Left: 0 },
