@@ -237,6 +237,43 @@ describe('activateChat', () => {
       });
     });
 
+    describe('When editor is WebIDE', () => {
+      const isLanguageServerWebIdeEnabledMock = jest.fn().mockReturnValue(false);
+
+      beforeEach(async () => {
+        jest.mocked(vscode.env).uiKind = vscode.UIKind.Web;
+
+        jest.mocked(getLocalFeatureFlagService).mockReturnValue(
+          createFakePartial<LocalFeatureFlagService>({
+            isEnabled: isLanguageServerWebIdeEnabledMock,
+          }),
+        );
+      });
+
+      it('should use ChatStateManager when LanguageServerWebIDE flag is enabled', async () => {
+        isLanguageServerWebIdeEnabledMock.mockReturnValue(true);
+        const languageServerFeatureStateProvider =
+          createFakePartial<LanguageServerFeatureStateProvider>({});
+        await activateChat(
+          context,
+          gitlabPlatformManager,
+          aiContextManager,
+          languageServerFeatureStateProvider,
+        );
+        expect(ChatStateManager).toHaveBeenCalled();
+      });
+
+      it('should bypass ChatStateManager and use direct approach when LanguageServerWebIDE flag is disabled', async () => {
+        await activateChat(context, gitlabPlatformManager, aiContextManager);
+        expect(ChatStateManager).not.toHaveBeenCalled();
+      });
+
+      it('should use direct chat availability checking when LanguageServerWebIDE feature flag is disabled', async () => {
+        await activateChat(context, gitlabPlatformManager, aiContextManager);
+        expect(gitlabPlatformManager.onAccountChange).toHaveBeenCalled();
+      });
+    });
+
     describe('Quick chat', () => {
       it('creates quick chat when chat is available', async () => {
         jest.mocked(isDuoChatAvailable).mockResolvedValueOnce(true);
