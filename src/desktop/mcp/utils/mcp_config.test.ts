@@ -3,7 +3,12 @@ import { Stats } from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import * as vscode from 'vscode';
-import { getMcpUserConfigPath, ensureMcpUserConfigFile, openMcpUserConfigFile } from './mcp_config';
+import {
+  getMcpUserConfigPath,
+  ensureMcpUserConfigFile,
+  openMcpUserConfigFile,
+  DEFAULT_CONFIG_TEMPLATE,
+} from './mcp_config';
 
 jest.mock('fs/promises');
 jest.mock('os');
@@ -15,10 +20,6 @@ jest.mock('vscode', () => ({
     file: jest.fn(),
   },
 }));
-
-const DEFAULT_CONFIG = {
-  mcpServers: {},
-};
 
 describe('MCP Config Utils', () => {
   beforeEach(() => {
@@ -68,11 +69,10 @@ describe('MCP Config Utils', () => {
     it('creates directory and file on first run', async () => {
       await ensureMcpUserConfigFile();
       expect(fs.mkdir).toHaveBeenCalledWith(configDir, { recursive: true });
-      expect(fs.writeFile).toHaveBeenCalledWith(
-        configPath,
-        JSON.stringify(DEFAULT_CONFIG, null, 2),
-        { flag: 'wx', encoding: 'utf8' },
-      );
+      expect(fs.writeFile).toHaveBeenCalledWith(configPath, DEFAULT_CONFIG_TEMPLATE, {
+        flag: 'wx',
+        encoding: 'utf8',
+      });
     });
 
     describe('when file already exists', () => {

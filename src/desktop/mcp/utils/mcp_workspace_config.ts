@@ -1,10 +1,7 @@
 import * as path from 'path';
 import * as fs from 'fs/promises';
 import * as vscode from 'vscode';
-
-const DEFAULT_CONFIG = {
-  mcpServers: {},
-};
+import { DEFAULT_CONFIG_TEMPLATE } from './mcp_config';
 
 /**
  * Gets the path to the workspace MCP config file
@@ -31,7 +28,7 @@ export function getMcpWorkspaceConfigPath(): string {
 export async function ensureMcpWorkspaceConfigFile(): Promise<void> {
   const configPath = getMcpWorkspaceConfigPath();
   const configDir = path.dirname(configPath);
-  const defaultConfigJson = JSON.stringify(DEFAULT_CONFIG, null, 2);
+  const defaultConfigJson = DEFAULT_CONFIG_TEMPLATE;
 
   await fs.mkdir(configDir, { recursive: true });
 
