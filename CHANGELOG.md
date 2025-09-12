@@ -1,3 +1,9 @@
+## **pre-release**  [6.43.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.43.0...v6.43.1) (2025-09-12)
+
+### Bug Fixes
+
+* prevent [secure] chat availability in Web IDE without duo seat ([327976e](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/327976e7b0f0541acfdaf579585e87059da62f55))
+
 # **pre-release**  [6.43.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.42.2...v6.43.0) (2025-09-11)
 
 ### Features
