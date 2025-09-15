@@ -1,6 +1,5 @@
 import * as vscode from 'vscode';
 import { CONFIG_NAMESPACE } from '../constants';
-import { DISTRIBUTED_BINARIES_CONFIG_NAMESPACE } from '../utils/extension_configuration';
 import { createFakePartial } from './create_fake_partial';
 
 export const createFakeWorkspaceConfiguration = (
@@ -20,12 +19,6 @@ export const setFakeWorkspaceConfiguration = (config: Record<string, unknown>) =
   jest.mocked(vscode.workspace.getConfiguration).mockImplementation(section => {
     if (section === CONFIG_NAMESPACE) {
       return configuration;
-    }
-
-    if (section === DISTRIBUTED_BINARIES_CONFIG_NAMESPACE) {
-      return createFakeWorkspaceConfiguration({
-        skipIntegrityChecks: config.skipIntegrityChecks,
-      });
     }
 
     return createFakeWorkspaceConfiguration({});

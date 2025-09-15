@@ -1298,18 +1298,6 @@
             "description": "Custom views in the GitLab panel"
           }
         }
-      },
-      {
-        "id": "distributed-binaries",
-        "order": 4,
-        "title": "GitLab Distributed Binaries",
-        "properties": {
-          "gitlab.distributedBinaries.skipIntegrityChecks": {
-            "type": "boolean",
-            "default": false,
-            "description": "Skip integrity checks"
-          }
-        }
       }
     ],
     "walkthroughs": [
