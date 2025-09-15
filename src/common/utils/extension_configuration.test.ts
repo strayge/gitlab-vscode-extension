@@ -11,7 +11,6 @@ import {
   parseDisabledSupportedLanguages,
   getDuoCodeSuggestionsConfiguration,
   getAgentPlatformConfiguration,
-  getDistributedBinariesConfiguration,
 } from './extension_configuration';
 
 describe('utils/extension_configuration', () => {
@@ -252,31 +251,6 @@ describe('utils/extension_configuration', () => {
       );
 
       expect(getDuoCodeSuggestionsLanguages()).not.toContain('python');
-    });
-  });
-
-  describe('getDistributedBinariesConfiguration', () => {
-    it.each([
-      [true, { skipIntegrityChecks: true }],
-      [false, { skipIntegrityChecks: false }],
-    ])('should return skipIntegrityChecks as %s when configured', (configValue, expected) => {
-      jest.mocked(vscode.workspace.getConfiguration).mockReturnValueOnce(
-        createFakeWorkspaceConfiguration({
-          skipIntegrityChecks: configValue,
-        }),
-      );
-
-      expect(getDistributedBinariesConfiguration()).toEqual(expected);
-    });
-
-    it('should default skipIntegrityChecks to false when configuration is undefined', () => {
-      jest
-        .mocked(vscode.workspace.getConfiguration)
-        .mockReturnValueOnce(createFakeWorkspaceConfiguration({}));
-
-      expect(getDistributedBinariesConfiguration()).toEqual({
-        skipIntegrityChecks: false,
-      });
     });
   });
 });

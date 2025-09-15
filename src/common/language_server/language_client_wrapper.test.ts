@@ -199,9 +199,6 @@ describe('LanguageClientWrapper', () => {
             duoChat: {
               enabled: true,
             },
-            knowledgeGraph: {
-              skipBinaryIntegrityChecks: false,
-            },
           },
         },
       );
@@ -666,7 +663,6 @@ describe('LanguageClientWrapper', () => {
       ${{ ca: 'test-ca' }}                      | ${{ httpAgentOptions: { ca: 'test-ca' } }}
       ${{ cert: 'test-cert' }}                  | ${{ httpAgentOptions: { cert: 'test-cert' } }}
       ${{ certKey: 'test-certKey' }}            | ${{ httpAgentOptions: { certKey: 'test-certKey' } }}
-      ${{ skipIntegrityChecks: true }}          | ${{ knowledgeGraph: { skipBinaryIntegrityChecks: true } }}
     `('$expected when workspace included $configured', ({ configured, expected }) => {
       it('should send a configuration changed notification', async () => {
         setFakeWorkspaceConfiguration(configured);

@@ -23,7 +23,6 @@ import {
 import { createInterfaceId, Injectable } from '@gitlab/needle';
 import { GitLabPlatformManagerForCodeSuggestions } from '../code_suggestions/gitlab_platform_manager_for_code_suggestions';
 import {
-  getDistributedBinariesConfiguration,
   getDuoCodeSuggestionsConfiguration,
   getDuoChatConfiguration,
   getHttpAgentConfiguration,
@@ -276,7 +275,6 @@ export class LanguageClientWrapperImpl implements LanguageClientWrapper {
     const codeSuggestionsConfiguration = getDuoCodeSuggestionsConfiguration();
     const duoChatConfiguration = getDuoChatConfiguration();
     const securityScannerConfiguration = getSecurityScannerConfiguration();
-    const distributedBinariesConfiguration = getDistributedBinariesConfiguration();
     const isEnabled = (flag: FeatureFlag) => getLocalFeatureFlagService().isEnabled(flag);
     const settings: ClientConfig = {
       baseUrl: platform.account.instanceUrl,
@@ -326,9 +324,6 @@ export class LanguageClientWrapperImpl implements LanguageClientWrapper {
       },
       duoChat: {
         enabled: duoChatConfiguration.enabled,
-      },
-      knowledgeGraph: {
-        skipBinaryIntegrityChecks: distributedBinariesConfiguration.skipIntegrityChecks,
       },
     };
 
