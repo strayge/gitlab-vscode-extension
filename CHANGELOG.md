@@ -1,3 +1,9 @@
+# **release**  [6.44.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.43.2...v6.44.0) (2025-09-17)
+
+### Features
+
+* Update gitlab-org/gitlab-lsp dep to v8.11.0 ([dde896c](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/dde896cfd76f2ed4cf7ed845b1ceb025867cb384))
+
 ## **release**  [6.43.2](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.43.1...v6.43.2) (2025-09-15)
 
 ## **pre-release**  [6.43.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.43.0...v6.43.1) (2025-09-12)
