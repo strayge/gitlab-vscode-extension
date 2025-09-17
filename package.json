@@ -281,7 +281,7 @@
     "configuration": [
       {
         "id": "duo",
-        "title": "GitLab Duo Pro",
+        "title": "GitLab Duo",
         "order": 1,
         "properties": {
           "gitlab.duoCodeSuggestions.enabled": {
