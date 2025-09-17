@@ -1103,7 +1103,7 @@
                 },
                 "type": {
                   "type": "string",
-                  "description": "The type of GitLab items to return. If 'snippets' is selected, no other filters work. Epics available only on GitLab Ultimate or GitLab Gold.",
+                  "description": "The type of GitLab items to return. If 'snippets' is selected, no other filters work. Epics available only on GitLab Premium or GitLab Ultimate.",
                   "enum": ["issues", "merge_requests", "epics", "snippets", "vulnerabilities"],
                   "default": "merge_requests"
                 },
