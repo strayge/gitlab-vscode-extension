@@ -587,7 +587,7 @@
     "@types/sinon": "^17.0.4",
     "@types/source-map-support": "^0.5.10",
     "@types/temp": "^0.9.4",
-    "@types/uuid": "^10.0.0",
+    "@types/uuid": "^11.0.0",
     "@types/vscode": "^1.92.1",
     "@types/ws": "^8.5.14",
     "@typescript-eslint/eslint-plugin": "^7.18.0",
