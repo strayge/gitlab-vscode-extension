@@ -115,7 +115,7 @@ describe('Terminal Manager', () => {
       return result;
     });
 
-    it('disposes all terminals and request lisener', async () => {
+    it('disposes all terminals and request listener', async () => {
       terminalManager.dispose();
 
       expect(listenerDispose).toHaveBeenCalled();
@@ -127,6 +127,7 @@ describe('Terminal Manager', () => {
   describe('$/gitlab/runCommand', () => {
     const workflowId = '1234';
     const command = 'npm';
+    const silent = false;
     const args = ['run', 'test:unit'];
     let eventFn: RunCommandEventHandler;
     let shellIntegrationFn: (
@@ -178,7 +179,7 @@ describe('Terminal Manager', () => {
         }
       });
 
-      const result = eventFn({ workflowId, command, args });
+      const result = eventFn({ workflowId, command, args, silent });
 
       shellIntegrationFn({ terminal: mockTerminal, shellIntegration: mockShellIntegration });
 
@@ -196,6 +197,7 @@ describe('Terminal Manager', () => {
       expect(window.createTerminal).toHaveBeenCalledWith({
         name: `GitLab Duo Agent Platform ${workflowId}`,
         isTransient: true,
+        hideFromUser: silent,
       });
 
       expect(window.onDidChangeTerminalShellIntegration).toHaveBeenCalled();
@@ -212,14 +214,14 @@ describe('Terminal Manager', () => {
       expect(exitCode).toBe(0);
     });
 
-    it('reuses a terminal when the same workflow ID is used', async () => {
+    it('reuses a terminal when the same workflow ID and silent flag are used', async () => {
       mockShellIntegrationGetter.mockReturnValue(mockShellIntegration);
 
       jest.mocked(mockExecution.read).mockImplementation(async function* read() {
         yield '';
       });
 
-      const firstResult = eventFn({ workflowId, command, args });
+      const firstResult = eventFn({ workflowId, command, args, silent });
 
       await jest.advanceTimersToNextTimerAsync();
 
@@ -232,7 +234,7 @@ describe('Terminal Manager', () => {
 
       await firstResult;
 
-      const secondResult = eventFn({ workflowId, command, args });
+      const secondResult = eventFn({ workflowId, command, args, silent });
 
       await jest.advanceTimersToNextTimerAsync();
 
@@ -246,6 +248,71 @@ describe('Terminal Manager', () => {
       await secondResult;
 
       expect(window.createTerminal).toHaveBeenCalledTimes(1);
+    });
+
+    it('creates separate terminals for same workflow ID but different silent flags', async () => {
+      const mockTerminalSilent = createFakePartial<Terminal>({
+        get shellIntegration() {
+          return mockShellIntegrationGetter();
+        },
+        show: jest.fn(),
+        dispose: jest.fn(),
+      });
+
+      jest
+        .mocked(window.createTerminal)
+        .mockReturnValueOnce(mockTerminal) // First call returns regular terminal
+        .mockReturnValueOnce(mockTerminalSilent); // Second call returns silent terminal
+
+      mockShellIntegrationGetter.mockReturnValue(mockShellIntegration);
+
+      jest.mocked(mockExecution.read).mockImplementation(async function* read() {
+        yield '';
+      });
+
+      // First request with silent = false
+      const firstResult = eventFn({ workflowId, command, args, silent: false });
+
+      await jest.advanceTimersToNextTimerAsync();
+
+      shellExecutionFn({
+        execution: mockExecution,
+        exitCode: 0,
+        terminal: mockTerminal,
+        shellIntegration: mockShellIntegration,
+      });
+
+      await firstResult;
+
+      // Second request with same workflowId but silent = true
+      const secondResult = eventFn({ workflowId, command, args, silent: true });
+
+      await jest.advanceTimersToNextTimerAsync();
+
+      shellExecutionFn({
+        execution: mockExecution,
+        exitCode: 0,
+        terminal: mockTerminalSilent,
+        shellIntegration: mockShellIntegration,
+      });
+
+      await secondResult;
+
+      // Should create two terminals because silent flag is different
+      expect(window.createTerminal).toHaveBeenCalledTimes(2);
+      expect(window.createTerminal).toHaveBeenNthCalledWith(1, {
+        name: `GitLab Duo Agent Platform ${workflowId}`,
+        isTransient: true,
+        hideFromUser: false,
+      });
+      expect(window.createTerminal).toHaveBeenNthCalledWith(2, {
+        name: `GitLab Duo Agent Platform ${workflowId}`,
+        isTransient: true,
+        hideFromUser: true,
+      });
+
+      expect(mockTerminal.show).toHaveBeenCalled();
+      expect(mockTerminalSilent.show).not.toHaveBeenCalled();
     });
 
     it('re-creates terminal if the terminal is closed', async () => {
