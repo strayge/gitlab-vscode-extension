@@ -3,6 +3,10 @@ import { BaseLanguageClient } from 'vscode-languageclient';
 import { createInterfaceId } from '@gitlab/needle';
 import { log } from '../log';
 
+const lookupKey = (workflowId: string, silent: boolean) => {
+  return `${workflowId}-${silent}`;
+};
+
 export interface TerminalManager extends Disposable {
   setupRequests(client: BaseLanguageClient): void;
 }
@@ -20,10 +24,10 @@ export class TerminalManagerImpl implements TerminalManager {
 
   setupRequests(client: BaseLanguageClient) {
     this.#disposables.push(
-      client.onRequest('$/gitlab/runCommand', async ({ workflowId, command, args }) => {
+      client.onRequest('$/gitlab/runCommand', async ({ workflowId, command, args, silent }) => {
         log.debug(`Running command: ${command} ${args.join(' ')}`);
 
-        return this.#executeCommand(workflowId, command, args);
+        return this.#executeCommand(workflowId, command, args, silent);
       }),
     );
 
@@ -39,14 +43,16 @@ export class TerminalManagerImpl implements TerminalManager {
     );
   }
 
-  async #executeCommand(workflowId: string, command: string, args: string[]) {
-    const terminal = await this.#getOrCreateTerminal(workflowId);
+  async #executeCommand(workflowId: string, command: string, args: string[], silent: boolean) {
+    const terminal = await this.#getOrCreateTerminal(workflowId, silent);
 
     if (!terminal.shellIntegration) {
       throw new Error('User does not have shell integration configured');
     }
 
-    terminal.show(true);
+    if (!silent) {
+      terminal.show(true);
+    }
 
     const exec = terminal.shellIntegration.executeCommand(command, args);
     const executionEnd = new Promise(resolve => {
@@ -69,17 +75,20 @@ export class TerminalManagerImpl implements TerminalManager {
     return { exitCode, output: output.join('') };
   }
 
-  async #getOrCreateTerminal(workflowId: string) {
-    return this.#terminals.get(workflowId) ?? this.#createTerminal(workflowId);
+  async #getOrCreateTerminal(workflowId: string, silent: boolean) {
+    return (
+      this.#terminals.get(lookupKey(workflowId, silent)) ?? this.#createTerminal(workflowId, silent)
+    );
   }
 
-  async #createTerminal(workflowId: string) {
+  async #createTerminal(workflowId: string, silent: boolean) {
     const terminal = window.createTerminal({
       name: `GitLab Duo Agent Platform ${workflowId}`,
       isTransient: true,
+      hideFromUser: silent,
     });
 
-    this.#terminals.set(workflowId, terminal);
+    this.#terminals.set(lookupKey(workflowId, silent), terminal);
 
     await this.#listenForShellIntegration(terminal);
 
