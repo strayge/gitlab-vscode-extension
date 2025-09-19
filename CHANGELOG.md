@@ -1,3 +1,9 @@
+## **pre-release**  [6.44.2](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.44.1...v6.44.2) (2025-09-19)
+
+### Bug Fixes
+
+* Run terminal command in the background ([f698582](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/f698582627cf8228f950285f5e2caaeb2f32a9be))
+
 ## **release**  [6.44.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.44.0...v6.44.1) (2025-09-18)
 
 # **release**  [6.44.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.43.2...v6.44.0) (2025-09-17)
