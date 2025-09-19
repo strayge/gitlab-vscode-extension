@@ -1,3 +1,4 @@
+import * as fs from 'fs';
 import * as vscode from 'vscode';
 import { NodeModule, LanguageClient, TransportKind } from 'vscode-languageclient/node';
 import {
@@ -35,8 +36,18 @@ function proxyEnv():
 
 export const desktopLanguageClientFactory: LanguageClientFactory = {
   createLanguageClient(context, clientOptions) {
+    // We handle two main bundle locations here for transition period
+    // see https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/issues/1461 for status.
+    // Once the LS main desktop bundle output path is changed, we can remove the fallback path
+    const nodeBundlePath = context.asAbsolutePath('./assets/language-server/main-bundle-node.js');
+    const fallbackBundlePath = context.asAbsolutePath(
+      './assets/language-server/node/main-bundle.js',
+    );
+
+    const bundlePath = fs.existsSync(nodeBundlePath) ? nodeBundlePath : fallbackBundlePath;
+
     const exec: NodeModule = {
-      module: context.asAbsolutePath('./assets/language-server/node/main-bundle.js'),
+      module: bundlePath,
       transport: TransportKind.stdio,
     };
 
