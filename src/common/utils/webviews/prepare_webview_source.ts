@@ -7,8 +7,6 @@ const webviewResourcePaths = {
   styleUri: 'assets/index.css',
 } as const;
 
-type WebviewResources = Record<keyof typeof webviewResourcePaths, vscode.Uri>;
-
 const getWebviewUri = (
   path: string,
   webview: vscode.Webview,
@@ -29,13 +27,29 @@ const getWebviewResources = (
   return mapValues(webviewResourcePaths, path => getWebviewUri(path, webview, context, webviewKey));
 };
 
+/**
+ * Generates HTTP protocol part for CSP based on GitLab instance protocol
+ * @param gitlabInstanceUrl The GitLab instance URL to check protocol for
+ * @returns ' http:' if HTTP instance, empty string otherwise
+ */
+const generateHttpProtocol = (gitlabInstanceUrl?: string): string => {
+  try {
+    const url = new URL(gitlabInstanceUrl || '');
+    return url.protocol === 'http:' ? ' http:' : '';
+  } catch {
+    return '';
+  }
+};
+
 export const prepareWebviewSource = async (
   webview: vscode.Webview,
   context: vscode.ExtensionContext,
   webviewKey: string,
+  instanceUrl: string | undefined,
   initialState?: object,
 ): Promise<string> => {
   const nonce = generateSecret();
+  const httpProtocol = generateHttpProtocol(instanceUrl);
 
   const { appScriptUri, styleUri } = getWebviewResources(webview, context, webviewKey);
   const fileUri = vscode.Uri.joinPath(context.extensionUri, 'webviews', webviewKey, 'index.html');
@@ -45,6 +59,7 @@ export const prepareWebviewSource = async (
 
   return fileContent
     .replace(/{{nonce}}/gm, nonce)
+    .replace(/{{httpProtocol}}/gm, httpProtocol)
     .replace(/<script /g, `<script nonce="${nonce}" `)
     .replace(`/${webviewKey}/${webviewResourcePaths.styleUri}`, styleUri.toString())
     .replace(`/${webviewKey}/${webviewResourcePaths.appScriptUri}`, appScriptUri.toString())

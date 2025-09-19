@@ -56,6 +56,7 @@ describe('GitLabChatView', () => {
         webview.webview,
         context,
         'gitlab_duo_chat',
+        undefined,
         {
           slashCommands: defaultSlashCommands,
         },

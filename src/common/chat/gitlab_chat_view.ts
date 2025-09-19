@@ -173,6 +173,7 @@ export class GitLabChatView {
       this.#chatView.webview,
       this.#context,
       'gitlab_duo_chat',
+      undefined,
       initialState,
     );
 
