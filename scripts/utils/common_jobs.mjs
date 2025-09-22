@@ -20,7 +20,9 @@ const copyLanguageServerAssets = env => {
   const basePath = path.join(root, 'node_modules/@gitlab-org/gitlab-lsp/out');
   const platformAssets = glob.sync(
     [
-      path.join(basePath, platformDirectory, '**', 'main-bundle.*'),
+      path.join(basePath, platformDirectory, '**', 'main-bundle*.*'),
+      path.join(basePath, 'main-bundle-node.*'),
+      path.join(basePath, '*.wasm'),
       path.join(basePath, '**', '*.wasm'),
       path.join(basePath, 'webviews', '**', '*.*'),
     ],
