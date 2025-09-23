@@ -151,7 +151,12 @@ class IssuableController implements RepositoryRootWebviewProvider {
     const projectInRepository = getProjectRepository().getProjectOrFail(repositoryRoot);
 
     const panel = this.#createPanel(issuable);
-    panel.webview.html = await prepareWebviewSource(panel.webview, this.context, 'issuable');
+    panel.webview.html = await prepareWebviewSource(
+      panel.webview,
+      this.context,
+      'issuable',
+      projectInRepository.account.instanceUrl,
+    );
     panel.iconPath = this.#getIconPathForIssuable(issuable);
     panel.repositoryRoot = repositoryRoot;
 

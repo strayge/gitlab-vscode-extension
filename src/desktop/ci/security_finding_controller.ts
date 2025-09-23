@@ -77,6 +77,7 @@ export class SecurityFindingWebviewController implements RepositoryRootWebviewPr
       panel.webview,
       this.#context,
       'security_finding',
+      projectInRepository.account.instanceUrl,
     );
 
     panel.repositoryRoot = projectInRepository.pointer.repository.rootFsPath;
