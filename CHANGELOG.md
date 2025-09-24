@@ -1,3 +1,9 @@
+# **pre-release**  [6.45.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.44.2...v6.45.0) (2025-09-24)
+
+### Features
+
+* show webview resources on http instances ([bee7de7](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/bee7de7874bb43551b0e65068d47737f7116bb5f))
+
 ## **pre-release**  [6.44.2](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.44.1...v6.44.2) (2025-09-19)
 
 ### Bug Fixes
