@@ -149,6 +149,40 @@ test-integration:
     - schedules
 
 
+test-integration-web:
+  stage: test
+  allow_failure: true
+  image: registry.gitlab.com/gitlab-org/gitlab-web-ide/web-ide-integration-test-runner:main
+  variables:
+    GIT_DEPTH: 1
+    PLAYWRIGHT_GITLAB_URL: 'https://gitlab.com'
+    PLAYWRIGHT_PROJECT_PATH: 'gitlab-org/gitlab-web-ide'
+    PLAYWRIGHT_REPOSITORY_REF: 'main'
+  tags:
+    - saas-linux-medium-amd64
+  script:
+    - *npm_ci
+    - npm run build:browser
+    - git clone --depth 1 https://gitlab.com/gitlab-org/gitlab-web-ide.git
+    - ls
+    - echo $(pwd)
+    - cd gitlab-web-ide
+    - |
+      printf '{ "type": "path", "location": "%s" }' "$(dirname $(pwd))" > "$(pwd)/packages/vscode-extension-gitlab-vscode-extension/gitlab_vscode_extension_version.local.json"
+    - yarn install --immutable
+    - yarn playwright:install
+    - yarn build:example
+    - yarn test:integration tests/integration/web-ide-duo-code-suggestions.test.ts
+  artifacts:
+    when: always
+    paths:
+      - gitlab-web-ide/tests/integration/playwright-report/
+    reports:
+      junit: gitlab-web-ide/tests/integration/playwright-report/junit.xml
+  except:
+    - schedules
+
+
 .shared_windows_runners:
   tags:
     - saas-windows-medium-amd64
