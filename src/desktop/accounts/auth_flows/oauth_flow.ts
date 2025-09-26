@@ -1,11 +1,10 @@
 import crypto from 'crypto';
 import assert from 'assert';
 import vscode from 'vscode';
-import { GITLAB_COM_URL } from '../../../common/constants';
 import { openUrl } from '../../commands/openers';
 import { PromiseAdapter, promiseFromEvent } from '../../utils/promise_from_event';
 import { GitLabUriHandler, gitlabUriHandler } from '../../gitlab_uri_handler';
-import { OAUTH_CLIENT_ID, OAUTH_REDIRECT_URI } from '../../constants';
+import { OAUTH_REDIRECT_URI } from '../../constants';
 import { generateSecret } from '../../../common/utils/generate_secret';
 import { log } from '../../../common/log';
 import { makeAccountId, OAuthAccount } from '../../../common/platform/gitlab_account';
@@ -15,28 +14,33 @@ import {
   GitLabService,
 } from '../../gitlab/gitlab_service';
 import { currentUserRequest } from '../../../common/gitlab/api/get_current_user';
+import { getAuthenticationConfiguration } from '../../utils/extension_configuration';
 import { Flow } from './flow';
 
 const createOAuthAccountFromCode: (
   params: AuthorizationCodeTokenExchangeParams & { scopes: readonly string[] },
-) => Promise<OAuthAccount> = async params => {
+  clientId: string,
+) => Promise<OAuthAccount> = async (params, clientId) => {
   const { code, codeVerifier } = params;
-  const tokenResponse = await GitLabService.exchangeToken({
-    instanceUrl: GITLAB_COM_URL,
-    grantType: 'authorization_code',
-    code,
-    codeVerifier,
-  });
+  const tokenResponse = await GitLabService.exchangeToken(
+    {
+      instanceUrl: params.instanceUrl,
+      grantType: 'authorization_code',
+      code,
+      codeVerifier,
+    },
+    clientId,
+  );
   const user = await new GitLabService({
-    instanceUrl: GITLAB_COM_URL,
+    instanceUrl: params.instanceUrl,
     token: tokenResponse.access_token,
   }).fetchFromApi(currentUserRequest);
   const account: OAuthAccount = {
-    instanceUrl: GITLAB_COM_URL,
+    instanceUrl: params.instanceUrl,
     token: tokenResponse.access_token,
     refreshToken: tokenResponse.refresh_token,
     expiresAtTimestampInSeconds: createExpiresTimestamp(tokenResponse),
-    id: makeAccountId(GITLAB_COM_URL, user.id),
+    id: makeAccountId(params.instanceUrl, user.id),
     type: 'oauth',
     username: user.username,
     scopes: [...params.scopes],
@@ -53,6 +57,7 @@ const generateCodeChallengeFromVerifier = (v: string) => {
 };
 
 interface OAuthUrlParams {
+  instanceUrl: string;
   clientId: string;
   redirectUri: string;
   responseType?: string;
@@ -63,6 +68,7 @@ interface OAuthUrlParams {
 }
 
 const createAuthUrl = ({
+  instanceUrl,
   clientId,
   redirectUri,
   responseType = 'code',
@@ -71,7 +77,7 @@ const createAuthUrl = ({
   codeChallenge,
   codeChallengeMethod = 'S256',
 }: OAuthUrlParams) =>
-  `${GITLAB_COM_URL}/oauth/authorize?${new URLSearchParams({
+  `${instanceUrl}/oauth/authorize?${new URLSearchParams({
     client_id: clientId,
     redirect_uri: redirectUri,
     response_type: responseType,
@@ -82,18 +88,20 @@ const createAuthUrl = ({
   })}`;
 
 const createLoginUrl = (
+  instanceUrl: string,
   scopesParam?: readonly string[],
-): { url: string; state: string; codeVerifier: string } => {
+): { url: string; state: string; codeVerifier: string; clientId: string } => {
   const state = generateSecret();
   const redirectUri = OAUTH_REDIRECT_URI;
   const codeVerifier = generateSecret();
   const codeChallenge = generateCodeChallengeFromVerifier(codeVerifier);
   const scopes = (scopesParam ?? ['api']).join(' ');
-  const clientId = OAUTH_CLIENT_ID;
+  const clientId = getAuthenticationConfiguration().oauthClientIds[instanceUrl] || '';
   return {
-    url: createAuthUrl({ clientId, redirectUri, state, scopes, codeChallenge }),
+    url: createAuthUrl({ instanceUrl, clientId, redirectUri, state, scopes, codeChallenge }),
     state,
     codeVerifier,
+    clientId,
   };
 };
 
@@ -111,26 +119,29 @@ export class OAuthFlow implements Flow {
   }
 
   supportsGitLabInstance(url: string): boolean {
-    return url === GITLAB_COM_URL;
+    const clientId = getAuthenticationConfiguration().oauthClientIds[url];
+    return clientId !== undefined && clientId !== null && clientId !== '';
   }
 
   async authenticate(url: string) {
-    if (url !== GITLAB_COM_URL) return undefined;
+    if (this.supportsGitLabInstance(url)) {
+      return this.#createAccount(url, ['api']);
+    }
 
-    return this.#createAccount(['api']);
+    return undefined;
   }
 
-  async #createAccount(scopes: readonly string[]): Promise<OAuthAccount> {
-    const { url, state, codeVerifier } = createLoginUrl(scopes);
+  async #createAccount(instanceUrl: string, scopes: readonly string[]): Promise<OAuthAccount> {
+    const { url, state, codeVerifier, clientId } = createLoginUrl(instanceUrl, scopes);
     this.#requestsInProgress[state] = codeVerifier;
     const { promise: receivedRedirectUrl, cancel: cancelWaitingForRedirectUrl } = promiseFromEvent(
       this.#uriHandler.event,
-      this.#exchangeCodeForToken(state, scopes),
+      this.#exchangeCodeForToken(instanceUrl, state, scopes, clientId),
     );
     await openUrl(url);
     const account = await vscode.window.withProgress(
       {
-        title: 'Waiting for OAuth redirect from GitLab.com.',
+        title: `Waiting for OAuth redirect from ${instanceUrl}.`,
         location: vscode.ProgressLocation.Notification,
       },
       () =>
@@ -153,12 +164,14 @@ export class OAuthFlow implements Flow {
   }
 
   #exchangeCodeForToken: (
+    instanceUrl: string,
     state: string,
     scopes: readonly string[],
+    clientId: string,
   ) => PromiseAdapter<vscode.Uri, OAuthAccount> =
     /* This callback is triggered on every vscode://gitlab-workflow URL.
     We will ignore invocations that are not related to the OAuth login with given `state`. */
-    (state, scopes) => async (uri, resolve, reject) => {
+    (instanceUrl, state, scopes, clientId) => async (uri, resolve, reject) => {
       if (uri.path !== '/authentication') return;
       const searchParams = new URLSearchParams(uri.query);
       const urlState = searchParams.get('state');
@@ -175,13 +188,16 @@ export class OAuthFlow implements Flow {
         return;
       }
       try {
-        const account = await createOAuthAccountFromCode({
-          instanceUrl: GITLAB_COM_URL,
-          grantType: 'authorization_code',
-          code,
-          codeVerifier,
-          scopes,
-        });
+        const account = await createOAuthAccountFromCode(
+          {
+            instanceUrl,
+            grantType: 'authorization_code',
+            code,
+            codeVerifier,
+            scopes,
+          },
+          clientId,
+        );
         resolve(account);
       } catch (e) {
         log.error('OAuth flow: Creating account from code failed: ', e);

@@ -19,6 +19,7 @@ import {
   extensionConfigurationService,
   ExtensionConfiguration,
 } from '../../common/utils/extension_configuration_service';
+import { getAuthenticationConfiguration } from '../utils/extension_configuration';
 import { getHttpAgentOptions } from './http/get_http_agent_options';
 import { GitLabService } from './gitlab_service';
 
@@ -26,6 +27,7 @@ jest.mock('graphql-request');
 jest.mock('../accounts/account_service');
 jest.mock('../../common/fetch_logged');
 jest.mock('../../common/utils/extension_configuration');
+jest.mock('../../desktop/utils/extension_configuration');
 jest.mock('./http/get_http_agent_options');
 jest.mock('../../common/gitlab/api/action_cable');
 
@@ -39,11 +41,20 @@ const crossFetchResponse = (response?: unknown, headers?: Record<string, string>
     json: async () => response,
   });
 
+const mockGetAuthenticationConfiguration = jest.mocked(getAuthenticationConfiguration);
+
 describe('gitlab_service', () => {
   let service: GitLabService;
 
   beforeEach(() => {
     jest.mocked(getHttpAgentOptions).mockReturnValue({});
+    // Default stub for authentication configuration
+    mockGetAuthenticationConfiguration.mockReturnValue({
+      oauthClientIds: {
+        'https://gitlab.com': 'default-client-id',
+        'https://other-instance.com': 'some-client-id',
+      },
+    });
     service = new GitLabService(testCredentials());
   });
 
@@ -524,6 +535,101 @@ describe('gitlab_service', () => {
   });
 
   describe('exchangeToken', () => {
+    afterEach(() => {
+      jest.resetModules();
+      mockGetAuthenticationConfiguration.mockReset();
+    });
+
+    it('succeeds with valid client ID and parameters', async () => {
+      jest.mocked(fetch).mockResolvedValue(
+        crossFetchResponse({
+          access_token: 'new-token',
+          refresh_token: 'new-refresh-token',
+          expires_in: 3600,
+          created_at: 1234567890,
+        }),
+      );
+
+      const result = await GitLabService.exchangeToken(
+        {
+          instanceUrl: 'https://gitlab.com',
+          grantType: 'refresh_token',
+          refreshToken: 'abc',
+        },
+        'valid-client-id',
+      );
+
+      expect(result).toEqual({
+        access_token: 'new-token',
+        refresh_token: 'new-refresh-token',
+        expires_in: 3600,
+        created_at: 1234567890,
+      });
+    });
+
+    it('succeeds when valid client ID is provided', async () => {
+      jest.mocked(fetch).mockResolvedValue(
+        crossFetchResponse({
+          access_token: 'new-token',
+          refresh_token: 'new-refresh-token',
+          expires_in: 3600,
+          created_at: 1234567890,
+        }),
+      );
+
+      const result = await GitLabService.exchangeToken(
+        {
+          instanceUrl: 'https://gitlab.com',
+          grantType: 'refresh_token',
+          refreshToken: 'abc',
+        },
+        'valid-client-id',
+      );
+
+      expect(result).toEqual({
+        access_token: 'new-token',
+        refresh_token: 'new-refresh-token',
+        expires_in: 3600,
+        created_at: 1234567890,
+      });
+    });
+
+    it('handles multiple instances with different client IDs', async () => {
+      const instanceConfigs = {
+        'https://gitlab.com': 'gitlab-com-client-id',
+        'https://self-managed.example.com': 'self-managed-client-id',
+        'https://dedicated.gitlab.com': 'dedicated-client-id',
+      };
+
+      jest.mocked(fetch).mockResolvedValue(
+        crossFetchResponse({
+          access_token: 'token',
+          refresh_token: 'refresh',
+          expires_in: 3600,
+          created_at: 1234567890,
+        }),
+      );
+
+      // Test each instance
+      for (const [instanceUrl, expectedClientId] of Object.entries(instanceConfigs)) {
+        // eslint-disable-next-line no-await-in-loop
+        await GitLabService.exchangeToken(
+          {
+            instanceUrl,
+            grantType: 'authorization_code',
+            code: 'test-code',
+            codeVerifier: 'test-verifier',
+          },
+          expectedClientId,
+        );
+
+        // Verify the correct client_id was used in the request body
+        const lastCall = jest.mocked(fetch).mock.calls[jest.mocked(fetch).mock.calls.length - 1];
+        const requestBody = lastCall[1]?.body as string;
+        expect(requestBody).toContain(`client_id=${expectedClientId}`);
+      }
+    });
+
     it('fails when the request fails with invalid grant', async () => {
       jest.mocked(fetch).mockResolvedValue(
         createFakePartial<Response>({
@@ -533,11 +639,14 @@ describe('gitlab_service', () => {
         }),
       );
 
-      const result = GitLabService.exchangeToken({
-        instanceUrl: 'https://gitlab.com',
-        grantType: 'refresh_token',
-        refreshToken: 'abc',
-      });
+      const result = GitLabService.exchangeToken(
+        {
+          instanceUrl: 'https://gitlab.com',
+          grantType: 'refresh_token',
+          refreshToken: 'abc',
+        },
+        'valid-client-id',
+      );
 
       await expect(result).rejects.toThrow();
       await result.catch((e: FetchError) => {
@@ -556,11 +665,14 @@ describe('gitlab_service', () => {
         }),
       );
 
-      const result = GitLabService.exchangeToken({
-        instanceUrl: 'https://gitlab.com',
-        grantType: 'refresh_token',
-        refreshToken: 'abc',
-      });
+      const result = GitLabService.exchangeToken(
+        {
+          instanceUrl: 'https://gitlab.com',
+          grantType: 'refresh_token',
+          refreshToken: 'abc',
+        },
+        'valid-client-id',
+      );
 
       await expect(result).rejects.toThrow();
       await result.catch((e: FetchError) => {
@@ -568,6 +680,64 @@ describe('gitlab_service', () => {
         expect(e.status).toBe(400);
         expect(e.isInvalidToken()).toBe(false);
       });
+    });
+
+    it('handles authorization_code grant type correctly', async () => {
+      jest.mocked(fetch).mockResolvedValue(
+        crossFetchResponse({
+          access_token: 'new-token',
+          refresh_token: 'new-refresh-token',
+          expires_in: 7200,
+          created_at: 1234567890,
+        }),
+      );
+
+      await GitLabService.exchangeToken(
+        {
+          instanceUrl: 'https://self-managed.example.com',
+          grantType: 'authorization_code',
+          code: 'auth-code-123',
+          codeVerifier: 'code-verifier-456',
+        },
+        'self-managed-client-id',
+      );
+
+      const lastCall = jest.mocked(fetch).mock.calls[jest.mocked(fetch).mock.calls.length - 1];
+      const requestBody = lastCall[1]?.body as string;
+
+      expect(requestBody).toContain('client_id=self-managed-client-id');
+      expect(requestBody).toContain('grant_type=authorization_code');
+      expect(requestBody).toContain('code=auth-code-123');
+      expect(requestBody).toContain('code_verifier=code-verifier-456');
+      expect(requestBody).toContain('redirect_uri=');
+    });
+
+    it('handles refresh_token grant type correctly', async () => {
+      jest.mocked(fetch).mockResolvedValue(
+        crossFetchResponse({
+          access_token: 'refreshed-token',
+          refresh_token: 'new-refresh-token',
+          expires_in: 3600,
+          created_at: 1234567890,
+        }),
+      );
+
+      await GitLabService.exchangeToken(
+        {
+          instanceUrl: 'https://dedicated.gitlab.com',
+          grantType: 'refresh_token',
+          refreshToken: 'old-refresh-token',
+        },
+        'dedicated-client-id',
+      );
+
+      const lastCall = jest.mocked(fetch).mock.calls[jest.mocked(fetch).mock.calls.length - 1];
+      const requestBody = lastCall[1]?.body as string;
+
+      expect(requestBody).toContain('client_id=dedicated-client-id');
+      expect(requestBody).toContain('grant_type=refresh_token');
+      expect(requestBody).toContain('refresh_token=old-refresh-token');
+      expect(requestBody).toContain('redirect_uri=');
     });
   });
 

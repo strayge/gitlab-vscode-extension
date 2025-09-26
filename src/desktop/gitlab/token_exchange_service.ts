@@ -63,11 +63,20 @@ export class TokenExchangeService {
   async #refreshToken(account: OAuthAccount): Promise<OAuthAccount> {
     const { instanceUrl, refreshToken } = account;
     log.info(`[auth] Exchanging refresh token for account ${serializeAccountSafe(account)})`);
-    const response = await GitLabService.exchangeToken({
-      grantType: 'refresh_token',
-      instanceUrl,
-      refreshToken,
-    });
+    const { getAuthenticationConfiguration } = await import('../utils/extension_configuration');
+    const clientId = getAuthenticationConfiguration().oauthClientIds[instanceUrl];
+    assert(
+      clientId && clientId !== '',
+      `No OAuth client ID configured for instance ${instanceUrl}. Please configure the 'gitlab.authentication.oauthClientIds' setting in VS Code for this GitLab instance to enable token refresh.`,
+    );
+    const response = await GitLabService.exchangeToken(
+      {
+        grantType: 'refresh_token',
+        instanceUrl,
+        refreshToken,
+      },
+      clientId,
+    );
     const refreshedAccount: OAuthAccount = {
       ...account,
       token: response.access_token,
