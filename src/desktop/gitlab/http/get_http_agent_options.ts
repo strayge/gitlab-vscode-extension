@@ -3,7 +3,7 @@ import * as vscode from 'vscode';
 import { UserFriendlyError } from '../../../common/errors/user_friendly_error';
 import { handleError } from '../../../common/errors/handle_error';
 
-interface GitLabHttpAgentOptions {
+export interface GitLabHttpAgentOptions {
   ca?: Buffer;
   cert?: Buffer;
   key?: Buffer;
