@@ -167,6 +167,7 @@ import {
   openMcpUserConfigCommand,
   openMcpWorkspaceConfigCommand,
 } from './mcp/open_mcp_config_command';
+import { logNetworkConfiguration } from './gitlab/http/log_network_options';
 
 const registerCommands = (
   context: vscode.ExtensionContext,
@@ -306,6 +307,8 @@ export const activate = async (context: vscode.ExtensionContext) => {
 
   activateDebugMode();
   initializeNetworkAgent();
+  await logNetworkConfiguration();
+
   contextUtils.init(context);
 
   vscode.workspace.registerFileSystemProvider(
