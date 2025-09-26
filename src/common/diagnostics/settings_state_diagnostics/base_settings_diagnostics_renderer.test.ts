@@ -45,7 +45,7 @@ describe('Base Settings Diagnostics Renderer', () => {
 
       expect(result).toContain('### JSON Settings');
       expect(result).toContain(
-        'These are settings combined from your global `settings.json` and project-specific `settings.json`:',
+        'These are modified settings combined from your global `settings.json` and project-specific `settings.json`:',
       );
       expect(result).toContain('```json');
       expect(result).toContain('"gitlab.debug": true');
