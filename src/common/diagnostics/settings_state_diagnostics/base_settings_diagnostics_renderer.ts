@@ -27,7 +27,7 @@ export const renderJSONSettings = (): string => {
   return [
     '\n### JSON Settings',
     '',
-    'These are settings combined from your global `settings.json` and project-specific `settings.json`:',
+    'These are modified settings combined from your global `settings.json` and project-specific `settings.json`:',
     '',
     '```json',
     formattedJSON,
