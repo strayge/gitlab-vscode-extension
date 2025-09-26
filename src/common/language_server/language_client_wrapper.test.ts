@@ -38,6 +38,7 @@ import { LanguageClientWrapper, LanguageClientWrapperImpl } from './language_cli
 import { LanguageServerFeatureStateProvider } from './language_server_feature_state_provider';
 import { FileSnapshotProvider } from './file_snapshot_provider';
 import { GET_DIAGNOSTICS_REQUEST_METHOD } from './document_quality_handler';
+import { RepositoryClient } from './repository_client';
 
 jest.mock('../code_suggestions/gitlab_platform_manager_for_code_suggestions');
 jest.mock('../log'); // disable logging in tests
@@ -66,6 +67,8 @@ describe('LanguageClientWrapper', () => {
 
   let fileSnapshotProvider: FileSnapshotProvider;
 
+  let repositoryClient: RepositoryClient;
+
   let wrapper: LanguageClientWrapper;
 
   const createWrapper = (
@@ -78,6 +81,7 @@ describe('LanguageClientWrapper', () => {
       mockFeatureStateManager: LanguageServerFeatureStateProvider;
       mockTerminalManager: TerminalManager;
       mockFileSnapshotProvider: FileSnapshotProvider;
+      mockRepositoryClient: RepositoryClient;
     }> = {},
   ) => {
     const {
@@ -89,6 +93,7 @@ describe('LanguageClientWrapper', () => {
       mockFeatureStateManager = languageServerFeatureStateProvider,
       mockTerminalManager = terminalManager,
       mockFileSnapshotProvider = fileSnapshotProvider,
+      mockRepositoryClient = repositoryClient,
     } = options;
 
     return new LanguageClientWrapperImpl(
@@ -100,6 +105,7 @@ describe('LanguageClientWrapper', () => {
       mockFeatureStateManager,
       mockTerminalManager,
       mockFileSnapshotProvider,
+      mockRepositoryClient,
     );
   };
 
@@ -138,6 +144,13 @@ describe('LanguageClientWrapper', () => {
     });
 
     fileSnapshotProvider = createFakePartial<FileSnapshotProvider>({});
+
+    repositoryClient = createFakePartial<RepositoryClient>({
+      setRequestFunction: jest.fn(),
+      handleRepositoriesChanged: jest.fn(),
+      getRepositories: jest.fn(),
+      onRepositoriesChanged: jest.fn(),
+    });
   });
 
   afterEach(() => {
