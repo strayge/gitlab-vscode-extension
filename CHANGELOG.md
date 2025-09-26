@@ -1,3 +1,9 @@
+# **pre-release**  [6.46.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.45.0...v6.46.0) (2025-09-26)
+
+### Features
+
+* log relevant network settings on startup ([dabbe12](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/dabbe1207d9af7b1e4f8eabc7667a77552d1bdbb))
+
 # **pre-release**  [6.45.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.44.2...v6.45.0) (2025-09-24)
 
 ### Features
