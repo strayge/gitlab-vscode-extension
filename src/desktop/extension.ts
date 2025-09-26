@@ -26,6 +26,10 @@ import {
   LanguageServerFeatureStateProvider,
   LanguageServerFeatureStateProviderImpl,
 } from '../common/language_server/language_server_feature_state_provider';
+import {
+  RepositoryClientImpl,
+  RepositoryClient,
+} from '../common/language_server/repository_client';
 import { DefaultDiagnosticsService } from '../common/diagnostics/diagnostics_service';
 import { DefaultExtensionStateService } from '../common/state/extension_state_service';
 import {
@@ -69,7 +73,6 @@ import { createSnippet } from './commands/create_snippet';
 import { insertSnippet } from './commands/insert_snippet';
 import { validateCiConfig, showMergedCiConfig } from './commands/ci_config_lint_commands';
 import { issuableController } from './issuable_controller';
-import { IssuableDataProvider } from './tree_view/issuable_data_provider';
 import { currentBranchDataProvider } from './tree_view/current_branch_data_provider';
 import { ReviewFileSystem } from './review/review_file_system';
 import { GqlSecurityFinding } from './gitlab/security_findings/api/get_security_finding_report';
@@ -168,6 +171,7 @@ import {
   openMcpWorkspaceConfigCommand,
 } from './mcp/open_mcp_config_command';
 import { logNetworkConfiguration } from './gitlab/http/log_network_options';
+import { IssuableDataProviderFactory } from './tree_view/issuable_data_provider_factory';
 
 const registerCommands = (
   context: vscode.ExtensionContext,
@@ -384,7 +388,7 @@ export const activate = async (context: vscode.ExtensionContext) => {
   currentBranchRefresher.init();
   context.subscriptions.push(currentBranchRefresher);
 
-  vscode.window.registerTreeDataProvider('issuesAndMrs', new IssuableDataProvider(extensionState));
+  let repositoryClient: RepositoryClient | undefined;
   vscode.window.registerTreeDataProvider('currentBranchInfo', currentBranchDataProvider);
   registerRepositoryRootProvider(
     issuableController,
@@ -418,6 +422,7 @@ export const activate = async (context: vscode.ExtensionContext) => {
         );
         const fileSnapshotProvider = new FileSnapshotProviderImpl();
 
+        repositoryClient = new RepositoryClientImpl();
         context.subscriptions.push(
           vscode.workspace.registerTextDocumentContentProvider(
             FileSnapshotProviderImpl.SCHEME,
@@ -462,6 +467,10 @@ export const activate = async (context: vscode.ExtensionContext) => {
             instance: fileSnapshotProvider,
             aliases: [FileSnapshotProvider],
           }),
+          createInstanceDescriptor({
+            instance: repositoryClient,
+            aliases: [RepositoryClient],
+          }),
         );
 
         // Register the LanguageClientWrapper class
@@ -490,6 +499,7 @@ export const activate = async (context: vscode.ExtensionContext) => {
 
       await languageServerManager.startLanguageServer();
       aiContextManager = new DefaultAIContextManager(languageServerManager);
+
       context.subscriptions.push(
         await setupWebviews(languageServerManager, webviewMessageRegistry, aiContextManager),
       );
@@ -501,6 +511,13 @@ export const activate = async (context: vscode.ExtensionContext) => {
     await codeSuggestions.init();
     context.subscriptions.push(codeSuggestions);
   }
+
+  const issuableDataProvider = IssuableDataProviderFactory.create(
+    extensionState,
+    accountService,
+    repositoryClient,
+  );
+  vscode.window.registerTreeDataProvider('issuesAndMrs', issuableDataProvider);
 
   const glVersionProvider = new GitLabInstanceVersionProvider(
     dependencyContainer.gitLabPlatformManager,

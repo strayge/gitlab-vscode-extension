@@ -17,6 +17,7 @@ export enum FeatureFlag {
   FixWithDuoQuickChatCodeActions = 'fixWithDuoQuickChatCodeActions',
   LsCredentialsSync = 'lsCredentialsSync',
   FormatEdits = 'formatEdits',
+  LsRepositories = 'useLanguageServerRepositories',
 }
 
 // Set the feature flag default value here
@@ -37,6 +38,7 @@ export const FEATURE_FLAGS_DEFAULT_VALUES = {
   [FeatureFlag.FixWithDuoQuickChatCodeActions]: true,
   [FeatureFlag.LsCredentialsSync]: true,
   [FeatureFlag.FormatEdits]: false,
+  [FeatureFlag.LsRepositories]: false,
 };
 
 // PLEASE NOTE: We can only query 20 flags at a time so this list shouldn't grow past that.

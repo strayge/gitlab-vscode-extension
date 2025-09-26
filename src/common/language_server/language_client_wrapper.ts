@@ -14,6 +14,9 @@ import {
   GitDiffRequest,
   FeatureStateChangeNotificationType,
   ClientConfig,
+  RepositoriesChangedNotificationType,
+  GetRepositoriesResponse,
+  RepositoryEndpoints,
 } from '@gitlab-org/gitlab-lsp';
 import {
   BaseLanguageClient,
@@ -57,6 +60,7 @@ import { SaveFileMiddleware } from './save_file_middleware';
 import { DiffMiddleware } from './diff_middleware';
 import { FileSnapshotProvider } from './file_snapshot_provider';
 import { FormatEditsMiddleware } from './format_edits_middleware';
+import { RepositoryClient } from './repository_client';
 
 // Interface IDs for dependency injection
 export const BaseLanguageClientId = createInterfaceId<BaseLanguageClient>('BaseLanguageClient');
@@ -93,6 +97,7 @@ export const LanguageClientWrapper =
   LanguageServerFeatureStateProvider,
   TerminalManager,
   FileSnapshotProvider,
+  RepositoryClient,
 ])
 export class LanguageClientWrapperImpl implements LanguageClientWrapper {
   #client: BaseLanguageClient;
@@ -117,6 +122,8 @@ export class LanguageClientWrapperImpl implements LanguageClientWrapper {
 
   #terminalManager: TerminalManager;
 
+  #repositoryClient: RepositoryClient;
+
   constructor(
     client: BaseLanguageClient,
     suggestionsManager: GitLabPlatformManagerForCodeSuggestions,
@@ -126,6 +133,7 @@ export class LanguageClientWrapperImpl implements LanguageClientWrapper {
     languageServerFeatureStateProvider: LanguageServerFeatureStateProvider,
     terminalManager: TerminalManager,
     fileSnapshotProvider: FileSnapshotProvider,
+    repositoryClient: RepositoryClient,
   ) {
     this.#client = client;
     this.#suggestionsManager = suggestionsManager;
@@ -136,6 +144,7 @@ export class LanguageClientWrapperImpl implements LanguageClientWrapper {
     this.#terminalManager = terminalManager;
     this.#fileSnapshotProvider = fileSnapshotProvider;
     this.#documentQualityHandler = new DocumentQualityHandler();
+    this.#repositoryClient = repositoryClient;
     this.#subscriptions.push(this.#documentQualityHandler);
   }
 
@@ -160,6 +169,17 @@ export class LanguageClientWrapperImpl implements LanguageClientWrapper {
 
         return result;
       }),
+    );
+
+    this.#repositoryClient.setRequestFunction(() =>
+      this.#client.sendRequest<GetRepositoriesResponse>(RepositoryEndpoints.GET_REPOSITORIES),
+    );
+
+    this.#client.onNotification(
+      RepositoriesChangedNotificationType,
+      (change: GetRepositoriesResponse) => {
+        this.#repositoryClient.handleRepositoriesChanged(change);
+      },
     );
 
     this.#terminalManager.setupRequests(this.#client);
