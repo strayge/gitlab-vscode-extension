@@ -1,3 +1,9 @@
+# **release**  [6.47.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.46.0...v6.47.0) (2025-09-26)
+
+### Features
+
+* Support OAuth logins for GitLab Self-Managed and GitLab Dedicated ([3d71c40](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/3d71c40f433a9f8e10540b5242ee5587db90acd2))
+
 # **pre-release**  [6.46.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.45.0...v6.46.0) (2025-09-26)
 
 ### Features
