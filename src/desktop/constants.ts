@@ -20,7 +20,6 @@ export const HAS_COMMENTS_QUERY_KEY = 'hasComments';
 export const PATCH_TITLE_PREFIX = 'patch: ';
 export const PATCH_FILE_SUFFIX = '.patch';
 
-export const OAUTH_CLIENT_ID = '36f2a70cddeb5a0889d4fd8295c241b7e9848e89cf9e599d0eed2d8e5350fbf5';
 export const OAUTH_REDIRECT_URI = `${vscode.env.uriScheme}://gitlab.gitlab-workflow/authentication`;
 
 /** Synced comment is stored in the GitLab instance */

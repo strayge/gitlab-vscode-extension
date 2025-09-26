@@ -13,7 +13,7 @@ import { log } from '../../common/log';
 import { isMr } from '../utils/is_mr';
 import { ifVersionGte } from '../../common/utils/if_version_gte';
 import { UnsupportedVersionError } from '../errors/unsupported_version_error';
-import { OAUTH_CLIENT_ID, OAUTH_REDIRECT_URI, REQUIRED_VERSIONS } from '../constants';
+import { OAUTH_REDIRECT_URI, REQUIRED_VERSIONS } from '../constants';
 import { makeMarkdownLinksAbsolute } from '../utils/make_markdown_links_absolute';
 import { makeHtmlLinksAbsolute } from '../utils/make_html_links_absolute';
 import { Credentials } from '../../common/platform/gitlab_account';
@@ -950,11 +950,13 @@ export class GitLabService {
   }
 
   /** This method exchanges code from GitLab OAuth endpoint for an access token. */
-  static async exchangeToken(params: TokenExchangeUrlParams): Promise<ExchangeTokenResponse> {
+  static async exchangeToken(
+    params: TokenExchangeUrlParams,
+    clientId: string,
+  ): Promise<ExchangeTokenResponse> {
     const apiClient = new DefaultApiClient(getDefaultApiClientOptions(params.instanceUrl));
-
     const commonParams = [
-      `client_id=${OAUTH_CLIENT_ID}`,
+      `client_id=${clientId}`,
       `redirect_uri=${OAUTH_REDIRECT_URI}`,
       `grant_type=${params.grantType}`,
     ];

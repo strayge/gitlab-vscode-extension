@@ -13,4 +13,11 @@ export function isRecordOfStringBoolean(value: unknown): value is Record<string,
   return Object.values(value).every(val => isBoolean(val));
 }
 
+export function isRecordOfStringString(value: unknown): value is Record<string, string> {
+  if (!value) return false;
+  if (!isPlainObject(value)) return false;
+
+  return Object.values(value).every(val => isString(val));
+}
+
 export { isBoolean, isString };

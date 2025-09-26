@@ -1019,6 +1019,18 @@
         }
       },
       {
+        "id": "authentication",
+        "order": 4,
+        "title": "Authentication",
+        "properties": {
+          "gitlab.authentication.oauthClientIds": {
+            "markdownDescription": "Set up [OAuth authentication](https://docs.gitlab.com/integration/oauth_provider/) for a GitLab instance. Enter the GitLab instance's URL in the item column and the OAuth application's client ID in the value field.",
+            "type": "object",
+            "additionalProperties": { "type": "string" }
+          }
+        }
+      },
+      {
         "id": "other",
         "properties": {
           "gitlab.branchProtection": {

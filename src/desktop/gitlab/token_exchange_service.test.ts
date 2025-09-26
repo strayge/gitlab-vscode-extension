@@ -2,6 +2,8 @@ import { ExtensionContext } from 'vscode';
 import { AccountService } from '../accounts/account_service';
 import { createOAuthAccount, createTokenAccount } from '../test_utils/entities';
 import { createExtensionContext } from '../../common/test_utils/entities';
+import { BUNDLED_CLIENT_IDS } from '../utils/extension_configuration';
+import { GITLAB_COM_URL } from '../../common/constants';
 import { createExpiresTimestamp, GitLabService } from './gitlab_service';
 import { TokenExchangeService } from './token_exchange_service';
 
@@ -72,11 +74,14 @@ describe('TokenExchangeService', () => {
       });
       // verify that we called API with correct parameters
       const { refreshToken, instanceUrl } = expiredAccount;
-      expect(GitLabService.exchangeToken).toHaveBeenCalledWith({
-        grantType: 'refresh_token',
-        refreshToken,
-        instanceUrl,
-      });
+      expect(GitLabService.exchangeToken).toHaveBeenCalledWith(
+        {
+          grantType: 'refresh_token',
+          refreshToken,
+          instanceUrl,
+        },
+        BUNDLED_CLIENT_IDS[GITLAB_COM_URL],
+      );
     });
 
     it('reloads secrets from OS Keychain before refreshing expired OAuth account', async () => {
