@@ -99,6 +99,7 @@ export type fetchBufferFromApi = (request: GetBufferRequest) => Promise<VSCodeBu
 export interface WebIDEExtension {
   isTelemetryEnabled: () => boolean;
   projectPath: string;
+  currentRef?: string;
   gitlabUrl: string;
 }
 

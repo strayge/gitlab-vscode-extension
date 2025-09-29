@@ -1,4 +1,6 @@
 import * as vscode from 'vscode';
+import { BaseLanguageClient } from 'vscode-languageclient/browser';
+import { createInstanceDescriptor, ServiceCollection } from '@gitlab/needle';
 import { initializeLogging } from '../common/log';
 import { activateCommon } from '../common/main';
 import {
@@ -7,13 +9,16 @@ import {
 } from '../common/feature_flags/local_feature_flag_service';
 import { LanguageServerManager } from '../common/language_server/language_server_manager';
 import { CodeSuggestions } from '../common/code_suggestions/code_suggestions';
-import { setupWebviews } from '../common/webview';
-import { WebviewMessageRegistryImpl } from '../common/webview/message_handlers/webview_message_registry';
+import {
+  WebviewMessageRegistry,
+  WebviewMessageRegistryImpl,
+} from '../common/webview/message_handlers/webview_message_registry';
 import { WEB_IDE_EXTENSION_ID, WebIDEExtension } from '../common/platform/web_ide';
 import { runExtensionConfigurationMigrations } from '../common/utils/extension_configuration_migrations/migrations';
 import { AIContextManagerWebIde } from '../common/chat/ai_context_manager_web_ide';
 import {
   LanguageServerFeatureStateKey,
+  LanguageServerFeatureStateProvider,
   LanguageServerFeatureStateProviderImpl,
 } from '../common/language_server/language_server_feature_state_provider';
 import { DefaultDiagnosticsService } from '../common/diagnostics/diagnostics_service';
@@ -30,6 +35,26 @@ import {
   SettingsStateProvider,
 } from '../common/state/settings_state_provider';
 import { extensionConfigurationService } from '../common/utils/extension_configuration_service';
+import {
+  GitLabPlatformManagerForCodeSuggestions,
+  GitLabPlatformManagerForCodeSuggestionsImpl,
+} from '../common/code_suggestions/gitlab_platform_manager_for_code_suggestions';
+import {
+  BaseLanguageClientId,
+  LanguageClientWrapper,
+  LanguageClientWrapperImpl,
+} from '../common/language_server/language_client_wrapper';
+import { GitLabTelemetryEnvironmentId } from '../common/platform/gitlab_telemetry_environment';
+import { DefaultLSGitProvider, LSGitProviderId } from '../common/git/ls_git_provider';
+import { TerminalManager, TerminalManagerImpl } from '../common/duo_workflow/terminal_manager';
+import {
+  FileSnapshotProvider,
+  FileSnapshotProviderImpl,
+} from '../common/language_server/file_snapshot_provider';
+import {
+  RepositoryClient,
+  RepositoryClientImpl,
+} from '../common/language_server/repository_client';
 import { browserLanguageClientFactory } from './language_server/browser_language_client_factory';
 import { createDependencyContainer } from './dependency_container_browser';
 import { SettingsStateDiagnosticsRenderer } from './diagnostics/settings_diagnostics_renderer';
@@ -69,10 +94,85 @@ export const activate = async (context: vscode.ExtensionContext) => {
       webviewMessageRegistry,
       languageServerFeatureStateProvider,
     );
+    languageServerManager.createLanguageClientWrapper = (client: BaseLanguageClient) => {
+      const suggestionsManager = new GitLabPlatformManagerForCodeSuggestionsImpl(
+        dependencyContainer.gitLabPlatformManager,
+      );
+      const terminalManager = new TerminalManagerImpl();
+      const fileSnapshotProvider = new FileSnapshotProviderImpl();
+      const repositoryClient: RepositoryClient = new RepositoryClientImpl();
+
+      // Create DI container for LanguageClientWrapper
+      const diServiceCollection = new ServiceCollection();
+
+      context.subscriptions.push(
+        vscode.workspace.registerTextDocumentContentProvider(
+          FileSnapshotProviderImpl.SCHEME,
+          fileSnapshotProvider,
+        ),
+      );
+
+      // Register all dependencies as instances
+      diServiceCollection.add(
+        createInstanceDescriptor({
+          instance: client,
+          aliases: [BaseLanguageClientId],
+        }),
+        createInstanceDescriptor({
+          instance: suggestionsManager,
+          aliases: [GitLabPlatformManagerForCodeSuggestions],
+        }),
+        createInstanceDescriptor({
+          instance: dependencyContainer.gitLabTelemetryEnvironment,
+          aliases: [GitLabTelemetryEnvironmentId],
+        }),
+        createInstanceDescriptor({
+          instance: languageServerFeatureStateProvider,
+          aliases: [LanguageServerFeatureStateProvider],
+        }),
+        createInstanceDescriptor({
+          instance: new DefaultLSGitProvider(),
+          aliases: [LSGitProviderId],
+        }),
+        createInstanceDescriptor({
+          instance: terminalManager,
+          aliases: [TerminalManager],
+        }),
+        createInstanceDescriptor({
+          instance: fileSnapshotProvider,
+          aliases: [FileSnapshotProvider],
+        }),
+        createInstanceDescriptor({
+          instance: webviewMessageRegistry,
+          aliases: [WebviewMessageRegistry],
+        }),
+        createInstanceDescriptor({
+          instance: repositoryClient,
+          aliases: [RepositoryClient],
+        }),
+      );
+
+      // Register the LanguageClientWrapper class
+      diServiceCollection.addClass(LanguageClientWrapperImpl);
+
+      // Build the container and get the wrapper instance
+      const diContainer = diServiceCollection.build();
+      const wrapper = diContainer.getRequiredService(LanguageClientWrapper);
+
+      wrapper.setCustomPlatformConfig({
+        // https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/blob/bfd233a951b3f4064b69af0cc823560c09ac5cff/packages/lib_config/src/config_service.ts#L125
+        webIdeCurrentRef: webIdeExtension.currentRef,
+
+        webIdeProjectPath: webIdeExtension.projectPath,
+      });
+
+      // Add suggestionsManager to subscriptions since it's no longer handled by the manager
+      context.subscriptions.push(suggestionsManager);
+
+      return wrapper;
+    };
+
     await languageServerManager.startLanguageServer();
-    context.subscriptions.push(
-      await setupWebviews(languageServerManager, webviewMessageRegistry, aiContextManager),
-    );
   } else {
     const codeSuggestions = new CodeSuggestions(context, dependencyContainer.gitLabPlatformManager);
     await codeSuggestions.init();
@@ -91,6 +191,7 @@ export const activate = async (context: vscode.ExtensionContext) => {
       glStateProvider,
     ),
   );
+
   diagnosticsService.addRenderer(new VersionDiagnosticsRenderer());
 
   extensionStateService.addStateProvider(

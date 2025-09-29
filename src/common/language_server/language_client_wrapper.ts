@@ -76,6 +76,7 @@ const createRequestFn =
     client.sendRequest(method, param);
 
 export interface LanguageClientWrapper {
+  setCustomPlatformConfig(clientConfig: Partial<ClientConfig>): void;
   initAndStart(): Promise<void>;
   syncConfig(): Promise<void>;
   pingWithCredentials(): Promise<void>;
@@ -124,6 +125,8 @@ export class LanguageClientWrapperImpl implements LanguageClientWrapper {
 
   #repositoryClient: RepositoryClient;
 
+  #platformClientConfig?: Partial<ClientConfig>;
+
   constructor(
     client: BaseLanguageClient,
     suggestionsManager: GitLabPlatformManagerForCodeSuggestions,
@@ -146,6 +149,10 @@ export class LanguageClientWrapperImpl implements LanguageClientWrapper {
     this.#documentQualityHandler = new DocumentQualityHandler();
     this.#repositoryClient = repositoryClient;
     this.#subscriptions.push(this.#documentQualityHandler);
+  }
+
+  setCustomPlatformConfig(clientConfig: Partial<ClientConfig>): void {
+    this.#platformClientConfig = clientConfig;
   }
 
   async initAndStart() {
@@ -345,6 +352,7 @@ export class LanguageClientWrapperImpl implements LanguageClientWrapper {
       duoChat: {
         enabled: duoChatConfiguration.enabled,
       },
+      ...(this.#platformClientConfig ?? {}),
     };
 
     log.info(`Configuring Language Server - baseUrl: ${platform.account.instanceUrl}`);

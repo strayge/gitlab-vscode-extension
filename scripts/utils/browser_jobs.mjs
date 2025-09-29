@@ -179,6 +179,8 @@ async function buildExtension(args = [], signal) {
       '--external:graceful-fs',
       '--format=cjs',
       '--sourcemap',
+      '--platform=browser',
+      '--target=chrome103,edge103,firefox102,safari15.6',
       '--source-root=../gitlab-vscode-extension/src',
       '--alias:path=path-browserify',
       '--loader:.html=text',

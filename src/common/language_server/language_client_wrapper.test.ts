@@ -646,6 +646,48 @@ describe('LanguageClientWrapper', () => {
       );
     });
 
+    it('includes platformClientConfig when set', async () => {
+      const customConfig = {
+        baseUrl: 'https://custom.gitlab.com',
+        token: 'custom-token',
+        projectPath: 'custom/project',
+      };
+      wrapper.setCustomPlatformConfig(customConfig);
+
+      await wrapper.syncConfig();
+
+      expect(client.sendNotification).toHaveBeenCalledWith(
+        DidChangeConfigurationNotification.type,
+        {
+          settings: expect.objectContaining({
+            baseUrl: 'https://custom.gitlab.com',
+            token: 'custom-token',
+            projectPath: 'custom/project',
+          }),
+        },
+      );
+    });
+
+    it('prioritizes platformClientConfig over default configuration', async () => {
+      const customConfig = {
+        baseUrl: 'https://override.gitlab.com',
+        logLevel: 'debug' as const,
+      };
+      wrapper.setCustomPlatformConfig(customConfig);
+
+      await wrapper.syncConfig();
+
+      expect(client.sendNotification).toHaveBeenCalledWith(
+        DidChangeConfigurationNotification.type,
+        {
+          settings: expect.objectContaining({
+            baseUrl: 'https://override.gitlab.com',
+            logLevel: 'debug',
+          }),
+        },
+      );
+    });
+
     describe('syncs telemetry configuration', () => {
       it.each([true, false])('when telemetry enabled is set to %s', async isTelemetryEnabled => {
         jest
