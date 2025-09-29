@@ -10,14 +10,14 @@ import {
   insertQuickChatSnippetCommand,
   MarkdownProcessorPipeline,
 } from '../quick_chat/utils';
-import {
-  FeatureFlag,
-  getLocalFeatureFlagService,
-} from '../feature_flags/local_feature_flag_service';
 import { LanguageServerFeatureStateProvider } from '../language_server/language_server_feature_state_provider';
 import { QuickChatCommentThreadService } from '../quick_chat/comment_thread_service';
 import { QuickChatResponseProcessor } from '../quick_chat/response_processor';
 import { QuickChatGutterIcon } from '../quick_chat/quick_chat_gutter_icon';
+import {
+  FeatureFlag,
+  getLocalFeatureFlagService,
+} from '../feature_flags/local_feature_flag_service';
 import { GitLabChatController } from './gitlab_chat_controller';
 import { COMMAND_OPEN_GITLAB_CHAT, openGitLabChat } from './commands/open_gitlab_chat';
 import {
@@ -85,8 +85,7 @@ export const activateChat = async (
 ) => {
   const isWebIde = vscode.env.uiKind === vscode.UIKind.Web;
   const shouldUseLanguageServerFeatureStateProvider =
-    (!isWebIde || getLocalFeatureFlagService().isEnabled(FeatureFlag.LanguageServerWebIDE)) &&
-    getLocalFeatureFlagService().isEnabled(FeatureFlag.LanguageServer);
+    !isWebIde || getLocalFeatureFlagService().isEnabled(FeatureFlag.LanguageServerWebIDE);
 
   if (shouldUseLanguageServerFeatureStateProvider && languageServerFeatureStateProvider) {
     const chatStateManager = new ChatStateManager(languageServerFeatureStateProvider);
