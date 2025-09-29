@@ -1,3 +1,9 @@
+# **release**  [6.49.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.48.0...v6.49.0) (2025-09-29)
+
+### Features
+
+* Use Language Server for code suggestions in web ide ([0f73081](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/0f730817217bbed3b4b70cb42d822f4d9f11ac37))
+
 # **pre-release**  [6.48.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.47.0...v6.48.0) (2025-09-29)
 
 ### Bug Fixes
