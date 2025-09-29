@@ -1,3 +1,14 @@
+# **pre-release**  [6.48.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.47.0...v6.48.0) (2025-09-29)
+
+### Bug Fixes
+
+* **docs:** update diagnostics settings section verbiage ([05c24cd](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/05c24cdff3a38700b0ea43b177c3105345e6258b))
+
+
+### Features
+
+* Get repositories from the LS ([1c77ff8](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/1c77ff82fb2fc6865058d5356c838f010c4d1be7))
+
 # **release**  [6.47.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.46.0...v6.47.0) (2025-09-26)
 
 ### Features
