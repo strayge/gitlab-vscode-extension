@@ -1,3 +1,5 @@
+## **release**  [6.49.2](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.49.1...v6.49.2) (2025-09-30)
+
 ## **release**  [6.49.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.49.0...v6.49.1) (2025-09-29)
 
 # **release**  [6.49.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.48.0...v6.49.0) (2025-09-29)
