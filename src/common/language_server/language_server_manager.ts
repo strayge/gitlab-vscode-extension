@@ -1,5 +1,6 @@
 import {
   DidChangeDocumentInActiveEditor,
+  IClientContext,
   SUGGESTION_ACCEPTED_COMMAND,
 } from '@gitlab-org/gitlab-lsp';
 import vscode from 'vscode';
@@ -44,7 +45,6 @@ import { onDidSaveActiveTextDocument } from '../utils/vscode_event';
 import { VersionProvider } from '../state/version_state_provider';
 import { extensionConfigurationService } from '../utils/extension_configuration_service';
 import { LanguageClientFactory } from './client_factory';
-import { getClientContext } from './get_client_context';
 import { LanguageClientMiddleware } from './language_client_middleware';
 import { LanguageClientWrapper } from './language_client_wrapper';
 import { LanguageServerFeatureStateProvider } from './language_server_feature_state_provider';
@@ -68,6 +68,8 @@ export class LanguageServerManager implements WebviewManager, VersionProvider {
 
   #versionChangeEmitter = new vscode.EventEmitter<{ version: string | undefined }>();
 
+  #clientContext: IClientContext;
+
   createLanguageClientWrapper: ((client: BaseLanguageClient) => LanguageClientWrapper) | undefined;
 
   constructor(
@@ -76,12 +78,14 @@ export class LanguageServerManager implements WebviewManager, VersionProvider {
     dependencyContainer: DependencyContainer,
     webviewMessageRegistry: WebviewMessageRegistry,
     languageServerFeatureStateProvider: LanguageServerFeatureStateProvider,
+    clientContext: IClientContext,
   ) {
     this.#context = context;
     this.#clientFactory = clientFactory;
     this.#dependencyContainer = dependencyContainer;
     this.#webviewMessageRegistry = webviewMessageRegistry;
     this.#languageServerFeatureStateProvider = languageServerFeatureStateProvider;
+    this.#clientContext = clientContext;
   }
 
   onChange = this.#versionChangeEmitter.event;
@@ -118,7 +122,7 @@ export class LanguageServerManager implements WebviewManager, VersionProvider {
         { scheme: 'untitled' },
       ],
       initializationOptions: {
-        ...getClientContext(),
+        ...this.#clientContext,
         baseAssetsUrl,
       },
       middleware,

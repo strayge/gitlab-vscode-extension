@@ -58,6 +58,7 @@ import {
 import { browserLanguageClientFactory } from './language_server/browser_language_client_factory';
 import { createDependencyContainer } from './dependency_container_browser';
 import { SettingsStateDiagnosticsRenderer } from './diagnostics/settings_diagnostics_renderer';
+import { getClientContext } from './language_server/get_client_context';
 
 export const activate = async (context: vscode.ExtensionContext) => {
   const webIdeExtension =
@@ -93,6 +94,7 @@ export const activate = async (context: vscode.ExtensionContext) => {
       dependencyContainer,
       webviewMessageRegistry,
       languageServerFeatureStateProvider,
+      getClientContext(),
     );
     languageServerManager.createLanguageClientWrapper = (client: BaseLanguageClient) => {
       const suggestionsManager = new GitLabPlatformManagerForCodeSuggestionsImpl(
