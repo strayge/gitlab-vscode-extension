@@ -2,6 +2,7 @@ import vscode from 'vscode';
 import { BaseLanguageClient } from 'vscode-languageclient';
 import {
   DidChangeDocumentInActiveEditor,
+  IClientContext,
   SUGGESTION_ACCEPTED_COMMAND,
 } from '@gitlab-org/gitlab-lsp';
 import { createFakePartial } from '../test_utils/create_fake_partial';
@@ -52,6 +53,8 @@ describe('LanguageServerManager', () => {
   let languageServerFeatureStateProvider: LanguageServerFeatureStateProvider;
   let uninitializedLanguageServerManager: LanguageServerManager;
   let mockExtensionConfigurationService: ExtensionConfigurationService;
+  let clientContext: IClientContext;
+
   beforeEach(async () => {
     clientWrapper = createFakePartial<LanguageClientWrapperImpl>({
       initAndStart: jest.fn(),
@@ -61,6 +64,17 @@ describe('LanguageServerManager', () => {
       syncConfig: jest.fn(),
       dispose: jest.fn(),
     });
+    clientContext = {
+      ide: {
+        name: 'Visual Studio Code',
+        vendor: 'Microsoft Corporation',
+        version: vscode.version,
+      },
+      extension: {
+        name: 'GitLab Workflow',
+        version: '6.0.0',
+      },
+    };
 
     mockExtensionConfigurationService = createFakePartial<ExtensionConfigurationService>({
       onChange: jest.fn(),
@@ -126,6 +140,7 @@ describe('LanguageServerManager', () => {
       dependencyContainer,
       webviewMessageRegistry,
       languageServerFeatureStateProvider,
+      clientContext,
     );
 
     // Set up the language client wrapper using the mocked version
@@ -144,6 +159,42 @@ describe('LanguageServerManager', () => {
       context,
       expect.objectContaining({
         initializationOptions: expect.objectContaining({
+          baseAssetsUrl: expect.stringContaining('/assets/language-server/'),
+        }),
+      }),
+    );
+  });
+
+  it('uses custom clientContext when provided in constructor', async () => {
+    const customClientContext: IClientContext = {
+      ide: {
+        name: 'GitLab Web IDE',
+        vendor: 'GitLab',
+        version: '1.94.0',
+      },
+      extension: {
+        name: 'GitLab Workflow',
+        version: '1.0.0',
+      },
+    };
+
+    const customLanguageServerManager = new LanguageServerManager(
+      context,
+      languageClientFactory,
+      dependencyContainer,
+      webviewMessageRegistry,
+      languageServerFeatureStateProvider,
+      customClientContext,
+    );
+
+    customLanguageServerManager.setLanguageClientWrapper(clientWrapper);
+    await customLanguageServerManager.startLanguageServer();
+
+    expect(languageClientFactory.createLanguageClient).toHaveBeenCalledWith(
+      context,
+      expect.objectContaining({
+        initializationOptions: expect.objectContaining({
+          ...customClientContext,
           baseAssetsUrl: expect.stringContaining('/assets/language-server/'),
         }),
       }),
@@ -270,6 +321,7 @@ describe('LanguageServerManager', () => {
         dependencyContainer,
         webviewMessageRegistry,
         languageServerFeatureStateProvider,
+        clientContext,
       );
 
       await expect(() => uninitializedManager.publishWebviewTheme(theme)).toThrow(
@@ -318,6 +370,7 @@ describe('LanguageServerManager', () => {
         dependencyContainer,
         webviewMessageRegistry,
         languageServerFeatureStateProvider,
+        clientContext,
       );
     });
 

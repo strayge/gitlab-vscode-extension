@@ -172,6 +172,7 @@ import {
 } from './mcp/open_mcp_config_command';
 import { logNetworkConfiguration } from './gitlab/http/log_network_options';
 import { IssuableDataProviderFactory } from './tree_view/issuable_data_provider_factory';
+import { getClientContext } from './language_server/get_client_context';
 
 const registerCommands = (
   context: vscode.ExtensionContext,
@@ -492,6 +493,7 @@ export const activate = async (context: vscode.ExtensionContext) => {
         dependencyContainer,
         webviewMessageRegistry,
         languageServerFeatureStateProvider,
+        getClientContext(),
       );
 
       // Set the wrapper factory function
