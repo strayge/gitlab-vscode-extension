@@ -1,3 +1,9 @@
+## **release**  [6.49.3](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.49.2...v6.49.3) (2025-09-30)
+
+### Bug Fixes
+
+* Send correct clientContext in web extension ([f8b9d92](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/f8b9d92f507d9e5ead5e9c2757fe74b2414d528d))
+
 ## **release**  [6.49.2](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.49.1...v6.49.2) (2025-09-30)
 
 ## **release**  [6.49.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.49.0...v6.49.1) (2025-09-29)
