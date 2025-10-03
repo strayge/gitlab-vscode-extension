@@ -1,6 +1,7 @@
 import vscode from 'vscode';
 import { find, range } from 'lodash';
-import { CONFIG_NAMESPACE, IS_OSX } from '../constants';
+import { CONFIG_NAMESPACE } from '../constants';
+import { getEnvInfo } from '../env';
 
 export class QuickChatHint {
   #hintDecoration: vscode.TextEditorDecorationType;
@@ -67,7 +68,7 @@ export class QuickChatHint {
   #createHintDecoration = (): vscode.TextEditorDecorationType =>
     vscode.window.createTextEditorDecorationType({
       after: {
-        contentText: IS_OSX ? '⌥C Duo Quick Chat' : '(Alt+C) Duo Quick Chat',
+        contentText: getEnvInfo().isMacOS ? '⌥C Duo Quick Chat' : '(Alt+C) Duo Quick Chat',
         margin: '0 0 0 6ch',
         color: new vscode.ThemeColor('editorHint.foreground'),
         fontStyle: 'normal',

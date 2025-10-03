@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import { createFakePartial } from '../test_utils/create_fake_partial';
-import * as constants from '../constants';
+import { getEnvInfo } from '../env';
 import { QuickChatHint } from './quick_chat_hint';
 
 const mockDecorationType = createFakePartial<vscode.TextEditorDecorationType>({
@@ -22,6 +22,8 @@ function createFakeDocument(content: string, uri = 'file:///test/file.ts') {
   });
 }
 
+jest.mock('../env');
+
 describe('QuickChatHint', () => {
   let hint: QuickChatHint;
   let mockSelectionChangeEvent: vscode.TextEditorSelectionChangeEvent;
@@ -30,6 +32,8 @@ describe('QuickChatHint', () => {
 
   beforeEach(() => {
     documentContent = '';
+    jest.mocked(getEnvInfo).mockReturnValueOnce({ isMacOS: false, isRemote: false });
+
     mockEditor = createFakePartial<vscode.TextEditor>({
       selection: createFakePartial<vscode.Selection>({ active: new vscode.Position(0, 0) }),
       get document() {
@@ -55,23 +59,13 @@ describe('QuickChatHint', () => {
   });
 
   describe('constructor', () => {
-    it('creates hint decoration', () => {
-      expect(vscode.window.createTextEditorDecorationType).toHaveBeenCalledWith({
-        after: {
-          contentText: constants.IS_OSX ? '⌥C Duo Quick Chat' : '(Alt+C) Duo Quick Chat',
-          margin: '0 0 0 6ch',
-          color: new vscode.ThemeColor('editorHint.foreground'),
-          fontStyle: 'normal',
-          textDecoration: 'none; filter: opacity(0.34);',
-        },
-      });
-    });
     it.each`
-      isOSX    | expectedContentText         | description
+      isMacOS  | expectedContentText         | description
       ${false} | ${'(Alt+C) Duo Quick Chat'} | ${'non-macOS'}
       ${true}  | ${'⌥C Duo Quick Chat'}      | ${'macOS'}
-    `('should create correct hint for $description', ({ isOSX, expectedContentText }) => {
-      jest.mocked(constants).IS_OSX = isOSX;
+    `('should create correct hint for $description', ({ isMacOS, expectedContentText }) => {
+      jest.resetModules();
+      jest.mocked(getEnvInfo).mockReturnValueOnce({ isMacOS, isRemote: false });
       hint = new QuickChatHint();
 
       expect(vscode.window.createTextEditorDecorationType).toHaveBeenCalledWith({
