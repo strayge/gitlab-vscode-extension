@@ -1,3 +1,9 @@
+## **release**  [6.49.5](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.49.4...v6.49.5) (2025-10-03)
+
+### Bug Fixes
+
+* Clipboard access in remote environments ([7b8754d](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/7b8754dc1c09af6659ef970d5035c401d5f5097c))
+
 ## **release**  [6.49.4](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.49.3...v6.49.4) (2025-10-01)
 
 ## **release**  [6.49.3](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.49.2...v6.49.3) (2025-09-30)
