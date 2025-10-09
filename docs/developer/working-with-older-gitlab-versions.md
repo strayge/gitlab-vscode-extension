@@ -9,12 +9,18 @@ GitLab Duo is available on [Release Environments](https://gitlab.com/gitlab-com/
 Follow the instructions below to connect your local extension to a Release Environment with Duo enabled:
 
 1. [Determine the version of GitLab to test](https://gitlab.com/gitlab-com/gl-infra/release-environments#how-to-determine-what-environments-are-available-and-how-to-access-them).
-1. Log in to the desired instance [by following these instructions](https://gitlab.com/gitlab-org/release/docs/-/blob/master/runbooks/release-environment/get/connect-to-instance.md?ref_type=heads#connect-to-the-web-ui). You may need to [promote your user to an admin](https://gitlab.com/gitlab-org/release/docs/-/blob/master/runbooks/release-environment/get/connect-to-instance.md?ref_type=heads#gaining-admin-access) first.
-1. Release Environments have the [Duo Enterprise Add-On](https://gitlab.com/gitlab-org/release/docs/-/blob/master/runbooks/release-environment/get/gitlab-duo.md?ref_type=heads) and by default have no Duo seats, groups or projects configured. [These instructions](https://docs.gitlab.com/subscriptions/subscription-add-ons/#for-gitlab-self-managed) explain how to assign seats to users.
-   - **Tip:** If you require admin access, for example to assign a Duo seat or to enable Experimental features, drop a message internally on the `#g_delivery` Slack channel. This may not be needed once [this issue](https://gitlab.com/gitlab-com/gl-infra/delivery/-/issues/21478) is resolved.
-1. Generate a PAT for your user on this environment by navigating to `<the_instance_url>/-/user_settings/personal_access_tokens`.
-1. Authenticate the VS Code extension to the instance as normal:
-   - **Command Palette -> GitLab: Authenticate -> Manually enter instance URL**.
+1. [Log in to the desired instance](https://gitlab.com/gitlab-org/release/docs/-/blob/master/runbooks/release-environment/get/connect-to-instance.md?ref_type=heads#connect-to-the-web-ui). This creates your user if it did not already exist.
+1. First-time setup:
+   1. Promote your user to an Admin if administrator access is required. For example, if you need to [change instance-level settings](https://gitlab.com/gitlab-org/release/docs/-/blob/master/runbooks/release-environment/get/connect-to-instance.md?ref_type=heads#gaining-admin-access).
+   1. [Assign a GitLab Duo seat to your user](https://docs.gitlab.com/subscriptions/subscription-add-ons/#for-gitlab-self-managed). Release Environments have the [GitLab Duo Enterprise Add-On](https://gitlab.com/gitlab-org/release/docs/-/blob/master/runbooks/release-environment/get/gitlab-duo.md?ref_type=heads) and by default have no GitLab Duo seats, groups or projects configured.
+   1. Create and configure a group and project.
+      - Note: some GitLab Duo features [require a group namespace](https://docs.gitlab.com/development/ai_features/availability/). You may need to create a group before creating your project.
+      - For certain features you may need to [enable experimental GitLab Duo features](https://docs.gitlab.com/user/gitlab_duo/turn_on_off/#on-gitlab-self-managed-2).
+1. Authenticate within the VS Code extension.
+   - Generate a Personal Access Token (PAT) for your user by navigating to `<the_instance_url>/-/user_settings/personal_access_tokens`.
+   - **Command Palette** > **GitLab: Authenticate** > **Manually enter instance URL**. Use the URL of the instance from earlier.
+
+These instances are managed by the Delivery group. If something seems broken with the environment, then the `#g_delivery` channel in Slack may be able to help.
 
 ## Using the local GitLab Development Kit
 
