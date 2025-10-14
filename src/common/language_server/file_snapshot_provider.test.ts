@@ -70,7 +70,18 @@ describe('FileSnapshotProvider', () => {
     const snapshotUri = provider.snapshotUri(mockFileUri);
 
     expect(snapshotUri.scheme).toBe(FileSnapshotProviderImpl.SCHEME);
-    expect(snapshotUri.path).toBe('file-snapshot.ts');
+    expect(snapshotUri.path).toBe('/test/file-snapshot.ts');
+  });
+
+  it('should create unique snapshot URIs for files with same name in different directories', () => {
+    const fileUri1 = vscode.Uri.parse('file:///project/src/index.js');
+    const fileUri2 = vscode.Uri.parse('file:///project/tests/index.js');
+
+    const snapshotUri1 = provider.snapshotUri(fileUri1);
+    const snapshotUri2 = provider.snapshotUri(fileUri2);
+
+    expect(snapshotUri1.path).toBe('/project/src/index-snapshot.js');
+    expect(snapshotUri2.path).toBe('/project/tests/index-snapshot.js');
   });
 
   it('should handle concurrent snapshot creations by sharing promise and only calling getFileContent once', async () => {

@@ -13,7 +13,7 @@ describe('DiffMiddleware', () => {
   let mockNext: jest.Mock;
 
   const mockFileUri = vscode.Uri.parse('file:///test/file.ts');
-  const mockSnapshotUri = vscode.Uri.parse('gitlab-snapshot:file-snapshot.ts');
+  const mockSnapshotUri = vscode.Uri.parse('gitlab-snapshot:/test/file-snapshot.ts');
 
   const createTestParams = (): ApplyWorkspaceEditParams =>
     createFakePartial<ApplyWorkspaceEditParams>({

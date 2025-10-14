@@ -16,9 +16,13 @@ const getFileContent = async (uri: vscode.Uri): Promise<{ content: string; sourc
 const toSnapshotUri = (fileUri: vscode.Uri): vscode.Uri => {
   const fileName = fileUri.path.split('/').pop() || 'untitled';
   const fileExtension = fileName.includes('.') ? fileName.substring(fileName.lastIndexOf('.')) : '';
+  const fullPath = fileUri.path || fileName;
+
+  // Remove the last instance of the extension from the file path
+  const trimmedPath = fileExtension ? fullPath.substring(0, fullPath.lastIndexOf('.')) : fullPath;
 
   // Create URI for snapshot content with same file extension for syntax highlighting
-  const snapshotFileName = `${fileName.replace(fileExtension, '')}-snapshot${fileExtension}`;
+  const snapshotFileName = `${trimmedPath}-snapshot${fileExtension}`;
   return vscode.Uri.parse(`${FileSnapshotProviderImpl.SCHEME}:${snapshotFileName}`);
 };
 
