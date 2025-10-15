@@ -1,3 +1,9 @@
+## **release**  [6.49.9](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.49.8...v6.49.9) (2025-10-15)
+
+### Bug Fixes
+
+* **agentic-chat:** handle non-unique file names in diff view ([fdd52fc](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/fdd52fceb47a3d12a65adf80b6bc829e1c16b76c))
+
 ## **release**  [6.49.8](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.49.7...v6.49.8) (2025-10-10)
 
 ## **release**  [6.49.7](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.49.6...v6.49.7) (2025-10-08)
