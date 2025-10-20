@@ -1,5 +1,5 @@
 import { v4 as uuidv4 } from 'uuid';
-import type { AIContextItem } from '@gitlab-org/gitlab-lsp';
+import type { AIContextItem, AIContextItemMetadata } from '@gitlab-org/gitlab-lsp';
 import vscode from 'vscode';
 import { log } from '../log';
 
@@ -8,6 +8,9 @@ export const CLIPBOARD_RESET_PLACEHOLDER =
 
 export interface TerminalAIContextItem extends AIContextItem {
   category: 'terminal';
+  id: string;
+  content: string;
+  metadata: AIContextItemMetadata;
 }
 interface TerminalContentResult {
   readonly content: string;
