@@ -1,3 +1,9 @@
+## **pre-release**  [6.49.10](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.49.9...v6.49.10) (2025-10-20)
+
+### Bug Fixes
+
+* resolve LS exported types error ([e948a99](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/e948a99b3283b628a62dd95cfdaf6a34374336ea))
+
 ## **release**  [6.49.9](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.49.8...v6.49.9) (2025-10-15)
 
 ### Bug Fixes
