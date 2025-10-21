@@ -43,11 +43,19 @@ export class TerminalManagerImpl implements TerminalManager {
     );
   }
 
-  async #executeCommand(workflowId: string, command: string, args: string[], silent: boolean) {
+  async #executeCommand(
+    workflowId: string,
+    command: string,
+    args: string[],
+    silent: boolean,
+  ): Promise<{ exitCode: number; output: string }> {
     const terminal = await this.#getOrCreateTerminal(workflowId, silent);
 
     if (!terminal.shellIntegration) {
-      throw new Error('User does not have shell integration configured');
+      log.warn('Terminal lost shell integration, recreating...');
+      this.#terminals.delete(lookupKey(workflowId, silent));
+      terminal.dispose();
+      return this.#executeCommand(workflowId, command, args, silent);
     }
 
     if (!silent) {
@@ -55,22 +63,46 @@ export class TerminalManagerImpl implements TerminalManager {
     }
 
     const exec = terminal.shellIntegration.executeCommand(command, args);
-    const executionEnd = new Promise(resolve => {
-      const { dispose } = window.onDidEndTerminalShellExecution(({ execution, exitCode }) => {
+
+    const executionEndPromise = new Promise<number>((resolve, reject) => {
+      let isSettled = false;
+
+      const disposable = window.onDidEndTerminalShellExecution(({ execution, exitCode }) => {
         if (exec === execution) {
-          dispose();
-          resolve(exitCode);
+          isSettled = true;
+          disposable.dispose();
+          clearTimeout(timeoutId);
+          resolve(exitCode ?? 0);
         }
       });
+
+      const timeoutId = setTimeout(() => {
+        if (!isSettled) {
+          isSettled = true;
+          disposable.dispose();
+          reject(new Error('Command execution timed out after 30 seconds'));
+        }
+      }, 30000);
     });
 
     const output: string[] = [];
-    const stream = exec.read();
-    for await (const data of stream) {
-      output.push(data);
+
+    try {
+      const stream = exec.read();
+      const streamTimeout = setTimeout(() => {
+        log.warn('Stream reading timed out');
+      }, 30000);
+
+      for await (const data of stream) {
+        output.push(data);
+      }
+
+      clearTimeout(streamTimeout);
+    } catch (error) {
+      log.error('Error reading stream:', error);
     }
 
-    const exitCode = await executionEnd;
+    const exitCode = await executionEndPromise;
 
     return { exitCode, output: output.join('') };
   }
@@ -88,30 +120,41 @@ export class TerminalManagerImpl implements TerminalManager {
       hideFromUser: silent,
     });
 
-    this.#terminals.set(lookupKey(workflowId, silent), terminal);
-
-    await this.#listenForShellIntegration(terminal);
-
-    return terminal;
+    try {
+      await this.#listenForShellIntegration(terminal);
+      this.#terminals.set(lookupKey(workflowId, silent), terminal);
+      return terminal;
+    } catch (error) {
+      terminal.dispose();
+      throw error;
+    }
   }
 
   #listenForShellIntegration(term: Terminal) {
-    return new Promise((resolve, reject) => {
+    return new Promise<Terminal>((resolve, reject) => {
       if (term.shellIntegration) {
         resolve(term);
         return;
       }
-      const { dispose } = window.onDidChangeTerminalShellIntegration(
+
+      let isSettled = false;
+      const disposable = window.onDidChangeTerminalShellIntegration(
         ({ terminal, shellIntegration }) => {
           if (term === terminal && shellIntegration) {
-            dispose();
+            isSettled = true;
+            disposable.dispose();
+            clearTimeout(timeoutId);
             resolve(terminal);
           }
         },
       );
 
-      setTimeout(() => {
-        reject(new Error('User does not have shell integration configured'));
+      const timeoutId = setTimeout(() => {
+        if (!isSettled) {
+          isSettled = true;
+          disposable.dispose();
+          reject(new Error('User does not have shell integration configured'));
+        }
       }, 3000);
     });
   }
