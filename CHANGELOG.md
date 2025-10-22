@@ -1,3 +1,9 @@
+## **pre-release**  [6.49.12](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.49.11...v6.49.12) (2025-10-22)
+
+### Bug Fixes
+
+* Fix command run failure in the integrated terminal ([63433f2](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/63433f24aea8e61789e46610de7ca7ee8af118b7))
+
 ## **release**  [6.49.11](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.49.10...v6.49.11) (2025-10-20)
 
 ## **pre-release**  [6.49.10](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.49.9...v6.49.10) (2025-10-20)
