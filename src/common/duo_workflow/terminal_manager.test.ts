@@ -49,6 +49,10 @@ describe('Terminal Manager', () => {
     jest.useFakeTimers();
   });
 
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
   describe('setup requests', () => {
     it('listens to `$/gitlab/runCommand` events', () => {
       terminalManager.setupRequests(mockClient);
@@ -101,9 +105,9 @@ describe('Terminal Manager', () => {
         yield '';
       });
 
-      const result = eventFn({ workflowId, command, args });
+      const result = eventFn({ workflowId, command, args, silent: false });
 
-      await jest.advanceTimersToNextTimerAsync();
+      await jest.advanceTimersByTimeAsync(3000); // Shell integration timer
 
       shellExecutionFn({
         execution: mockExecution,
@@ -112,7 +116,8 @@ describe('Terminal Manager', () => {
         shellIntegration: mockShellIntegration,
       });
 
-      return result;
+      await result;
+      jest.clearAllTimers();
     });
 
     it('disposes all terminals and request listener', async () => {
@@ -130,11 +135,7 @@ describe('Terminal Manager', () => {
     const silent = false;
     const args = ['run', 'test:unit'];
     let eventFn: RunCommandEventHandler;
-    let shellIntegrationFn: (
-      e: TerminalShellIntegrationChangeEvent,
-      // thisArgs?: any,
-      // disposables?: Disposable[],
-    ) => Disposable;
+    let shellIntegrationFn: (e: TerminalShellIntegrationChangeEvent) => Disposable;
     let shellExecutionFn: (e: TerminalShellExecutionEndEvent) => Disposable;
     let onDidCloseTerminalListener: (terminal: Terminal) => void;
     let shellExecDispose: jest.Mock;
@@ -181,12 +182,14 @@ describe('Terminal Manager', () => {
 
       const result = eventFn({ workflowId, command, args, silent });
 
+      // Trigger shell integration becoming available
       shellIntegrationFn({ terminal: mockTerminal, shellIntegration: mockShellIntegration });
-
       mockShellIntegrationGetter.mockReturnValue(mockShellIntegration);
 
-      await jest.advanceTimersToNextTimerAsync();
+      // Advance only the shell integration timeout (3 seconds)
+      await jest.advanceTimersByTimeAsync(3000);
 
+      // Complete the execution
       shellExecutionFn({
         execution: mockExecution,
         exitCode: 0,
@@ -223,7 +226,8 @@ describe('Terminal Manager', () => {
 
       const firstResult = eventFn({ workflowId, command, args, silent });
 
-      await jest.advanceTimersToNextTimerAsync();
+      // Advance shell integration timer for initial terminal creation
+      await jest.advanceTimersByTimeAsync(3000);
 
       shellExecutionFn({
         execution: mockExecution,
@@ -234,12 +238,26 @@ describe('Terminal Manager', () => {
 
       await firstResult;
 
+      // Reset execution mock for second call
+      const mockExecution2 = createFakePartial<TerminalShellExecution>({
+        read: jest.fn(),
+      });
+
+      jest.mocked(mockExecution2.read).mockImplementation(async function* read() {
+        yield '';
+      });
+
+      jest.mocked(mockShellIntegration.executeCommand).mockReturnValue(mockExecution2);
+
+      // Second call should reuse the terminal
       const secondResult = eventFn({ workflowId, command, args, silent });
 
-      await jest.advanceTimersToNextTimerAsync();
+      // Let microtasks run
+      await Promise.resolve();
 
+      // Complete the second execution
       shellExecutionFn({
-        execution: mockExecution,
+        execution: mockExecution2,
         exitCode: 0,
         terminal: mockTerminal,
         shellIntegration: mockShellIntegration,
@@ -261,8 +279,8 @@ describe('Terminal Manager', () => {
 
       jest
         .mocked(window.createTerminal)
-        .mockReturnValueOnce(mockTerminal) // First call returns regular terminal
-        .mockReturnValueOnce(mockTerminalSilent); // Second call returns silent terminal
+        .mockReturnValueOnce(mockTerminal)
+        .mockReturnValueOnce(mockTerminalSilent);
 
       mockShellIntegrationGetter.mockReturnValue(mockShellIntegration);
 
@@ -270,10 +288,10 @@ describe('Terminal Manager', () => {
         yield '';
       });
 
-      // First request with silent = false
       const firstResult = eventFn({ workflowId, command, args, silent: false });
 
-      await jest.advanceTimersToNextTimerAsync();
+      // Advance shell integration timer
+      await jest.advanceTimersByTimeAsync(3000);
 
       shellExecutionFn({
         execution: mockExecution,
@@ -284,10 +302,10 @@ describe('Terminal Manager', () => {
 
       await firstResult;
 
-      // Second request with same workflowId but silent = true
       const secondResult = eventFn({ workflowId, command, args, silent: true });
 
-      await jest.advanceTimersToNextTimerAsync();
+      // Advance shell integration timer for second terminal
+      await jest.advanceTimersByTimeAsync(3000);
 
       shellExecutionFn({
         execution: mockExecution,
@@ -298,7 +316,6 @@ describe('Terminal Manager', () => {
 
       await secondResult;
 
-      // Should create two terminals because silent flag is different
       expect(window.createTerminal).toHaveBeenCalledTimes(2);
       expect(window.createTerminal).toHaveBeenNthCalledWith(1, {
         name: `GitLab Duo Agent Platform ${workflowId}`,
@@ -322,9 +339,166 @@ describe('Terminal Manager', () => {
         yield '';
       });
 
-      let result = eventFn({ workflowId, command, args });
+      let result = eventFn({ workflowId, command, args, silent });
 
-      await jest.advanceTimersToNextTimerAsync();
+      await jest.advanceTimersByTimeAsync(3000); // Shell integration timer
+
+      shellExecutionFn({
+        execution: mockExecution,
+        exitCode: 0,
+        terminal: mockTerminal,
+        shellIntegration: mockShellIntegration,
+      });
+
+      await result;
+      jest.clearAllTimers(); // Clear any remaining timers after first execution
+
+      expect(window.createTerminal).toHaveBeenCalledTimes(1);
+
+      onDidCloseTerminalListener(mockTerminal);
+
+      result = eventFn({ workflowId, command, args, silent });
+
+      await jest.advanceTimersByTimeAsync(3000); // Shell integration timer for second terminal
+
+      shellExecutionFn({
+        execution: mockExecution,
+        exitCode: 0,
+        terminal: mockTerminal,
+        shellIntegration: mockShellIntegration,
+      });
+
+      await result;
+      jest.clearAllTimers(); // Clear any remaining timers after second execution
+
+      expect(window.createTerminal).toHaveBeenCalledTimes(2);
+    });
+
+    it('throws when shell integration is not available after timeout', async () => {
+      mockShellIntegrationGetter.mockReturnValue(undefined);
+
+      const result = eventFn({ workflowId, command, args, silent });
+
+      // Prevent unhandled rejection warning
+      Promise.resolve(result).catch(() => {});
+
+      await jest.advanceTimersByTimeAsync(3000);
+
+      await expect(result).rejects.toThrow(
+        new Error('User does not have shell integration configured'),
+      );
+    });
+
+    it('recreates terminal when shell integration is lost during execution', async () => {
+      const mockTerminal2 = createFakePartial<Terminal>({
+        get shellIntegration() {
+          return mockShellIntegration;
+        },
+        show: jest.fn(),
+        dispose: jest.fn(),
+      });
+
+      jest
+        .mocked(window.createTerminal)
+        .mockReturnValueOnce(mockTerminal)
+        .mockReturnValueOnce(mockTerminal2);
+
+      // First call returns shell integration, second call returns undefined (lost integration)
+      mockShellIntegrationGetter
+        .mockReturnValueOnce(mockShellIntegration)
+        .mockReturnValueOnce(undefined);
+
+      jest.mocked(mockExecution.read).mockImplementation(async function* read() {
+        yield 'test output';
+      });
+
+      const result = eventFn({ workflowId, command, args, silent });
+
+      // Advance shell integration timer for first terminal
+      await jest.advanceTimersByTimeAsync(3000);
+
+      // Now when executeCommand checks shellIntegration, it will be undefined
+      // This triggers the recreation logic
+
+      // Advance shell integration timer for second terminal
+      await jest.advanceTimersByTimeAsync(3000);
+
+      // Complete the execution on the new terminal
+      shellExecutionFn({
+        execution: mockExecution,
+        exitCode: 0,
+        terminal: mockTerminal2,
+        shellIntegration: mockShellIntegration,
+      });
+
+      await result;
+
+      expect(mockTerminal.dispose).toHaveBeenCalled();
+      expect(window.createTerminal).toHaveBeenCalledTimes(2);
+    });
+
+    it('times out command execution after 30 seconds', async () => {
+      mockShellIntegrationGetter.mockReturnValue(mockShellIntegration);
+
+      jest.mocked(mockExecution.read).mockImplementation(async function* read() {
+        yield 'some output';
+      });
+
+      const result = eventFn({ workflowId, command, args, silent });
+
+      // Prevent unhandled rejection warning
+      Promise.resolve(result).catch(() => {});
+
+      // Advance shell integration timer
+      await jest.advanceTimersByTimeAsync(3000);
+
+      // Don't call shellExecutionFn - simulate execution never completing
+      // Advance to the 30 second execution timeout
+      await jest.advanceTimersByTimeAsync(30000);
+
+      await expect(result).rejects.toThrow('Command execution timed out after 30 seconds');
+      expect(shellExecDispose).toHaveBeenCalled();
+    });
+
+    it('handles stream reading errors gracefully', async () => {
+      mockShellIntegrationGetter.mockReturnValue(mockShellIntegration);
+
+      const streamError = new Error('Stream read failed');
+      // eslint-disable-next-line require-yield
+      jest.mocked(mockExecution.read).mockImplementation(async function* read() {
+        throw streamError;
+      });
+
+      const result = eventFn({ workflowId, command, args, silent });
+
+      // Advance shell integration timer
+      await jest.advanceTimersByTimeAsync(3000);
+
+      shellExecutionFn({
+        execution: mockExecution,
+        exitCode: 1,
+        terminal: mockTerminal,
+        shellIntegration: mockShellIntegration,
+      });
+
+      const { output, exitCode } = (await result) as unknown as RunCommandResult;
+
+      // Should complete with empty output despite stream error
+      expect(output).toBe('');
+      expect(exitCode).toBe(1);
+    });
+
+    it('clears timeouts and disposables on successful execution', async () => {
+      mockShellIntegrationGetter.mockReturnValue(mockShellIntegration);
+
+      jest.mocked(mockExecution.read).mockImplementation(async function* read() {
+        yield 'output';
+      });
+
+      const result = eventFn({ workflowId, command, args, silent });
+
+      // Advance shell integration timer
+      await jest.advanceTimersByTimeAsync(3000);
 
       shellExecutionFn({
         execution: mockExecution,
@@ -335,13 +509,48 @@ describe('Terminal Manager', () => {
 
       await result;
 
-      expect(window.createTerminal).toHaveBeenCalledTimes(1);
+      expect(shellExecDispose).toHaveBeenCalled();
 
-      onDidCloseTerminalListener(mockTerminal);
+      // Verify no pending timers (they were cleared)
+      expect(jest.getTimerCount()).toBe(0);
+    });
 
-      result = eventFn({ workflowId, command, args });
+    it('handles exitCode being undefined', async () => {
+      mockShellIntegrationGetter.mockReturnValue(mockShellIntegration);
 
-      await jest.advanceTimersToNextTimerAsync();
+      jest.mocked(mockExecution.read).mockImplementation(async function* read() {
+        yield 'output';
+      });
+
+      const result = eventFn({ workflowId, command, args, silent });
+
+      // Advance shell integration timer
+      await jest.advanceTimersByTimeAsync(3000);
+
+      shellExecutionFn({
+        execution: mockExecution,
+        exitCode: undefined,
+        terminal: mockTerminal,
+        shellIntegration: mockShellIntegration,
+      });
+
+      const { exitCode } = (await result) as unknown as RunCommandResult;
+
+      // Should default to 0 when exitCode is undefined
+      expect(exitCode).toBe(0);
+    });
+
+    it('does not show terminal when silent flag is true', async () => {
+      mockShellIntegrationGetter.mockReturnValue(mockShellIntegration);
+
+      jest.mocked(mockExecution.read).mockImplementation(async function* read() {
+        yield '';
+      });
+
+      const result = eventFn({ workflowId, command, args, silent: true });
+
+      // Advance shell integration timer
+      await jest.advanceTimersByTimeAsync(3000);
 
       shellExecutionFn({
         execution: mockExecution,
@@ -350,21 +559,9 @@ describe('Terminal Manager', () => {
         shellIntegration: mockShellIntegration,
       });
 
-      await jest.advanceTimersToNextTimerAsync();
+      await result;
 
-      expect(window.createTerminal).toHaveBeenCalledTimes(2);
-    });
-
-    it('throws when shell integration is not available', async () => {
-      mockShellIntegrationGetter.mockReturnValue(undefined);
-
-      const result = eventFn({ workflowId, command, args });
-
-      jest.advanceTimersToNextTimer();
-
-      await expect(result).rejects.toThrow(
-        new Error('User does not have shell integration configured'),
-      );
+      expect(mockTerminal.show).not.toHaveBeenCalled();
     });
   });
 });
