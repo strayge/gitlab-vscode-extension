@@ -98,6 +98,10 @@ For a list of all open issues in this project, see the
 [issues page](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/issues/)
 for this project.
 
+## Data and Privacy
+
+The GitLab Workflow extension uses the telemetry settings in Visual Studio Code to send usage and error information to GitLab. See [this page](https://docs.gitlab.com/editor_extensions/visual_studio_code/#enable-telemetry) for instructions on how to enable or customize telemetry in Visual Studio Code. The processing of any personal data is in accordance with our [Privacy Statement](https://about.gitlab.com/privacy/).
+
 ---
 
 ## Contribution
