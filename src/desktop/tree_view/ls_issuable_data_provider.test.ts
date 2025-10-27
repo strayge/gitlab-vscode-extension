@@ -236,7 +236,6 @@ describe('LSIssuableDataProvider', () => {
       const mockGitRepository = createFakePartial<GitRepository>({
         rootFsPath: '/path/to/repo',
       });
-
       jest
         .mocked(mockRepositoryClient.getRepositories)
         .mockResolvedValue([
@@ -244,7 +243,6 @@ describe('LSIssuableDataProvider', () => {
           mockMultipleProjectsRepository,
           mockNoProjectRepository,
         ]);
-
       jest
         .mocked(mockTranslator.translateToProjectInRepository)
         .mockReturnValue(mockProjectInRepository);
@@ -299,7 +297,6 @@ describe('LSIssuableDataProvider', () => {
       }
 
       const mockItemModel = new MockItemModel();
-
       const result = provider.getTreeItem(mockItemModel);
 
       expect(mockItemModel.getTreeItem).toHaveBeenCalled();

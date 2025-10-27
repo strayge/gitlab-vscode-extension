@@ -86,7 +86,7 @@ export class LSIssuableDataProvider implements TreeDataProvider<ItemModel | Tree
                 log.warn('Could not map repository to GitRepository type');
                 return null;
               }
-              return new MultipleProjectsItem(gitRepository);
+              return new MultipleProjectsItem(gitRepository, repositoryState);
             }
             case 'none': {
               const gitRepository = this.#translator.mapToGitRepository(repositoryState.repository);

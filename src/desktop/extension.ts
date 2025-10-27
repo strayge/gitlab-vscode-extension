@@ -128,6 +128,10 @@ import {
   selectProjectCommand,
   selectProjectForRepository,
 } from './gitlab/select_project';
+import { lsClearSelectedProjects, lsSelectProjectCommand } from './gitlab/ls_select_project';
+import { MultipleProjectsItem } from './tree_view/items/multiple_projects_item';
+import { NoProjectItem } from './tree_view/items/no_project_item';
+import { ProjectItemModel } from './tree_view/items/project_item_model';
 import { selectedProjectStore } from './gitlab/selected_project_store';
 import {
   showIssueSearchInput,
@@ -178,8 +182,13 @@ const registerCommands = (
   context: vscode.ExtensionContext,
   languageServerManager: LanguageServerManager | undefined,
   workspaceAccountManager: WorkspaceAccountManager,
+  repositoryClient?: RepositoryClient,
 ) => {
   const authenticateCommand = new AuthenticateCommand(gitExtensionWrapper, accountService);
+
+  // Check if we should use Language Server repositories
+  const useLanguageServerRepos = getLocalFeatureFlagService().isEnabled(FeatureFlag.LsRepositories);
+
   const commands = {
     [USER_COMMANDS.SHOW_ISSUES_ASSIGNED_TO_ME]: runWithValidProject(openers.showIssues),
     [USER_COMMANDS.SHOW_MERGE_REQUESTS_ASSIGNED_TO_ME]: runWithValidProject(
@@ -235,9 +244,21 @@ const registerCommands = (
     },
     [USER_COMMANDS.OPEN_MR_FILE]: openMrFile,
     [USER_COMMANDS.SELECT_PROJECT_FOR_REPOSITORY]: selectProjectForRepository,
-    [USER_COMMANDS.SELECT_PROJECT]: selectProjectCommand,
+
+    [USER_COMMANDS.SELECT_PROJECT]:
+      useLanguageServerRepos && repositoryClient
+        ? (item: MultipleProjectsItem | NoProjectItem) =>
+            lsSelectProjectCommand(
+              item,
+              repositoryClient,
+              item instanceof MultipleProjectsItem ? item.repositoryState : undefined,
+            )
+        : selectProjectCommand,
     [USER_COMMANDS.ASSIGN_PROJECT]: assignProject,
-    [USER_COMMANDS.CLEAR_SELECTED_PROJECT]: clearSelectedProjects,
+    [USER_COMMANDS.CLEAR_SELECTED_PROJECT]:
+      useLanguageServerRepos && repositoryClient
+        ? (item: ProjectItemModel) => lsClearSelectedProjects(item, repositoryClient)
+        : clearSelectedProjects,
     [USER_COMMANDS.DOWNLOAD_ARTIFACTS]: downloadArtifacts,
     [USER_COMMANDS.OPEN_TRACE_ARTIFACT]: openTraceArtifact,
     [USER_COMMANDS.WAIT_FOR_PENDING_JOB]: async (item: JobItemModel) => {
@@ -547,7 +568,7 @@ export const activate = async (context: vscode.ExtensionContext) => {
   );
   diagnosticsService.addRenderer(new DesktopSettingsStateDiagnosticsRenderer());
 
-  registerCommands(context, languageServerManager, getWorkspaceAccountManager());
+  registerCommands(context, languageServerManager, getWorkspaceAccountManager(), repositoryClient);
 
   // we don't want to hold the extension startup by waiting on VS Code and GitLab API
   doNotAwait(

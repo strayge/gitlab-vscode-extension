@@ -541,6 +541,38 @@ describe('LanguageClientWrapper', () => {
       });
     });
 
+    describe('Repository Client Setup', () => {
+      it('should set up repository client with generic request function', async () => {
+        wrapper = createWrapper();
+
+        await wrapper.initAndStart();
+
+        expect(repositoryClient.setRequestFunction).toHaveBeenCalledWith(expect.any(Function));
+      });
+
+      it('should create repository request function that calls client.sendRequest with correct parameters', async () => {
+        const mockResponse = { data: 'test response' };
+        jest.mocked(client.sendRequest).mockResolvedValue(mockResponse);
+
+        wrapper = createWrapper();
+        await wrapper.initAndStart();
+
+        // Get the function that was passed to setRequestFunction
+        const setRequestFunctionCall = jest.mocked(repositoryClient.setRequestFunction).mock
+          .calls[0];
+        const repositoryRequestFunction = setRequestFunctionCall[0];
+
+        // Test the function with typed parameters
+        const testMethod = '$/gitlab/testMethod';
+        const testParams = { param1: 'value1', param2: 42 };
+
+        const result = await repositoryRequestFunction(testMethod, testParams);
+
+        expect(client.sendRequest).toHaveBeenCalledWith(testMethod, testParams);
+        expect(result).toBe(mockResponse);
+      });
+    });
+
     describe('Terminal Manager', () => {
       it('calls setup on the terminal manager', async () => {
         wrapper = createWrapper();

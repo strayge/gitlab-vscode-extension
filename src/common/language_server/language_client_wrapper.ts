@@ -16,7 +16,6 @@ import {
   ClientConfig,
   RepositoriesChangedNotificationType,
   GetRepositoriesResponse,
-  RepositoryEndpoints,
 } from '@gitlab-org/gitlab-lsp';
 import {
   BaseLanguageClient,
@@ -60,7 +59,7 @@ import { SaveFileMiddleware } from './save_file_middleware';
 import { DiffMiddleware } from './diff_middleware';
 import { FileSnapshotProvider } from './file_snapshot_provider';
 import { FormatEditsMiddleware } from './format_edits_middleware';
-import { RepositoryClient } from './repository_client';
+import { RepositoryClient, RepositoryRequestFunction } from './repository_client';
 
 // Interface IDs for dependency injection
 export const BaseLanguageClientId = createInterfaceId<BaseLanguageClient>('BaseLanguageClient');
@@ -178,9 +177,10 @@ export class LanguageClientWrapperImpl implements LanguageClientWrapper {
       }),
     );
 
-    this.#repositoryClient.setRequestFunction(() =>
-      this.#client.sendRequest<GetRepositoriesResponse>(RepositoryEndpoints.GET_REPOSITORIES),
-    );
+    const repositoryRequestFunction: RepositoryRequestFunction = (method, params) =>
+      this.#client.sendRequest(method, params);
+
+    this.#repositoryClient.setRequestFunction(repositoryRequestFunction);
 
     this.#client.onNotification(
       RepositoriesChangedNotificationType,
