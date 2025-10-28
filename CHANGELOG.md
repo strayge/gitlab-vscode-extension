@@ -1,3 +1,9 @@
+# **pre-release**  [6.50.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.49.13...v6.50.0) (2025-10-28)
+
+### Features
+
+* Select project for repository ([c8b4a63](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/c8b4a63848dd6b62f686797682db3ac223bc97d3))
+
 ## **release**  [6.49.13](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.49.12...v6.49.13) (2025-10-24)
 
 ## **pre-release**  [6.49.12](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.49.11...v6.49.12) (2025-10-22)
