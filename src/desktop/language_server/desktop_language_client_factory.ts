@@ -1,6 +1,12 @@
 import * as fs from 'fs';
 import * as vscode from 'vscode';
-import { NodeModule, LanguageClient, TransportKind } from 'vscode-languageclient/node';
+import {
+  NodeModule,
+  LanguageClient,
+  ServerOptions,
+  TransportKind,
+} from 'vscode-languageclient/node';
+import { coerce, gte } from 'semver';
 import {
   LANGUAGE_SERVER_ID,
   LANGUAGE_SERVER_NAME,
@@ -34,6 +40,20 @@ function proxyEnv():
   return env;
 }
 
+// Add --use-system-ca if supported by NodeJS runtime
+const getUseSystemCA = (): string[] => {
+  try {
+    const parsedNodeJSVersion = coerce(process.version);
+
+    if (!parsedNodeJSVersion) return [];
+    if (gte(parsedNodeJSVersion, '22.15.0')) return ['--use-system-ca'];
+
+    return [];
+  } catch (e) {
+    return [];
+  }
+};
+
 export const desktopLanguageClientFactory: LanguageClientFactory = {
   createLanguageClient(context, clientOptions) {
     // We handle two main bundle locations here for transition period
@@ -57,25 +77,31 @@ export const desktopLanguageClientFactory: LanguageClientFactory = {
 
     const env = proxyEnv();
     const options = env?.HTTPS_PROXY || env?.http_proxy ? { env } : undefined;
+    const execArgv = getUseSystemCA();
+
+    const serverOptions: ServerOptions = {
+      debug: {
+        ...exec,
+        args: runArgs,
+        options: {
+          ...options,
+          execArgv: ['--nolazy', '--inspect=6010', ...execArgv],
+        },
+      },
+      run: {
+        ...exec,
+        args: runArgs,
+        options: {
+          ...options,
+          execArgv: [...execArgv],
+        },
+      },
+    };
 
     return new LanguageClient(
       LANGUAGE_SERVER_ID,
       LANGUAGE_SERVER_NAME,
-      {
-        debug: {
-          ...exec,
-          args: runArgs,
-          options: {
-            ...options,
-            execArgv: ['--nolazy', '--inspect=6010'],
-          },
-        },
-        run: {
-          ...exec,
-          args: runArgs,
-          options,
-        },
-      },
+      serverOptions,
       clientOptions,
     );
   },
