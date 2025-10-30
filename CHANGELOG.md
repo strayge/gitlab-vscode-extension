@@ -1,3 +1,9 @@
+# **pre-release**  [6.51.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.50.0...v6.51.0) (2025-10-30)
+
+### Features
+
+* use system CAs in language server ([8b874fb](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/8b874fb1cceeed110800fc01b8c7c0b0945d67c5))
+
 # **pre-release**  [6.50.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.49.13...v6.50.0) (2025-10-28)
 
 ### Features
