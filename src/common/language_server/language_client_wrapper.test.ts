@@ -206,7 +206,7 @@ describe('LanguageClientWrapper', () => {
               },
               agentPlatform: {
                 enabled: true,
-                connectionType: 'grpc',
+                connectionType: 'websocket',
               },
             },
             duoChat: {
