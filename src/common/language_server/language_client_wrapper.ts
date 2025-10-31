@@ -321,6 +321,7 @@ export class LanguageClientWrapperImpl implements LanguageClientWrapper {
           FeatureFlag.EditFileDiagnosticsResponse,
         ),
         [FeatureFlag.DuoWorkflowBinary]: isEnabled(FeatureFlag.DuoWorkflowBinary),
+        [FeatureFlag.UseDuoChatUiForFlow]: isEnabled(FeatureFlag.UseDuoChatUiForFlow),
       },
       openTabsContext: codeSuggestionsConfiguration.openTabsContext,
       suggestionsCache: codeSuggestionsConfiguration.suggestionsCache,
