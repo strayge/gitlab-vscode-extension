@@ -204,6 +204,11 @@ export class LanguageServerManager implements WebviewManager, VersionProvider {
     });
   }
 
+  stopLanguageServer() {
+    this.#wrapper?.dispose();
+    return this.#client?.stop(5000);
+  }
+
   getWebviewInfos(): Promise<WebviewInfo[]> {
     if (!this.#client)
       throw new Error(

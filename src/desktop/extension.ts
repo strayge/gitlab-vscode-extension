@@ -322,6 +322,7 @@ const activateDebugMode = () => {
   });
 };
 
+let languageServerManager: LanguageServerManager | undefined;
 /**
  * @param {vscode.ExtensionContext} context
  */
@@ -427,7 +428,6 @@ export const activate = async (context: vscode.ExtensionContext) => {
     context.subscriptions.push(remoteSecurityScansDataProvider);
   }
 
-  let languageServerManager: LanguageServerManager | undefined;
   const languageServerFeatureStateProvider = new LanguageServerFeatureStateProviderImpl();
   // context manager without LS is the default
   let aiContextManager = new DefaultAIContextManager();
@@ -591,3 +591,9 @@ export const activate = async (context: vscode.ExtensionContext) => {
     ]).catch(e => handleError(e)),
   );
 };
+
+export async function deactivate(): Promise<void> {
+  if (languageServerManager) {
+    await languageServerManager.stopLanguageServer();
+  }
+}

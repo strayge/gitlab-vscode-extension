@@ -362,6 +362,20 @@ describe('LanguageServerManager', () => {
     });
   });
 
+  describe('stopLanguageServer', () => {
+    beforeEach(async () => {
+      await languageServerManager.stopLanguageServer();
+    });
+
+    it('disposes the client wrapper ', () => {
+      expect(clientWrapper.dispose).toHaveBeenCalled();
+    });
+
+    it('stops the existing client', () => {
+      expect(client.stop).toHaveBeenCalledWith(5000);
+    });
+  });
+
   describe('sendRequest and sendNotification with uninitialized client', () => {
     beforeEach(async () => {
       uninitializedLanguageServerManager = new LanguageServerManager(
