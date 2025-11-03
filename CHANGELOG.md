@@ -1,3 +1,9 @@
+# **release**  [6.53.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.52.0...v6.53.0) (2025-11-03)
+
+### Features
+
+* Set WebSocket as default in extension settings ([f796a03](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/f796a03f68c0fd720078d6ec0dae4b7db1715c21))
+
 # **pre-release**  [6.52.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.51.1...v6.52.0) (2025-11-03)
 
 ### Features
