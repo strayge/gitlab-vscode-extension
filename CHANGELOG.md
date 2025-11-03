@@ -1,3 +1,10 @@
+# **pre-release**  [6.52.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.51.1...v6.52.0) (2025-11-03)
+
+### Features
+
+* Implement extension `deactivate` ([ed50ca9](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/ed50ca997d97007ff32bd009f5a20bf9146256da))
+* Proxy Duo Agent Platform requests through GitLab ([e67c62d](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/e67c62df9ea7d399407d0e5230e9dd0f7527f6e4))
+
 ## **release**  [6.51.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.51.0...v6.51.1) (2025-10-30)
 
 # **pre-release**  [6.51.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.50.0...v6.51.0) (2025-10-30)
