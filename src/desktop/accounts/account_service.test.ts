@@ -71,16 +71,16 @@ describe('AccountService', () => {
     expect(accountService.getAllAccounts()).toEqual([account]);
   });
 
-  it('does not add a duplicate account', async () => {
+  it('overrides credentials when re-authenticating with the same account', async () => {
     const account = createTokenAccount('https://gitlab.com', 1, 'abc');
     await accountService.addAccount(account);
-    const duplicateAccount = createTokenAccount('https://gitlab.com', 1, 'def');
+    const updatedAccount = createTokenAccount('https://gitlab.com', 1, 'def');
 
-    await expect(accountService.addAccount(duplicateAccount)).rejects.toThrowError(
-      /already exists/,
-    );
+    await accountService.addAccount(updatedAccount);
+
     expect(accountService.getAllAccounts()).toHaveLength(1);
-    expect(accountService.getAllAccounts()).toEqual([account]);
+    expect(accountService.getAllAccounts()).toEqual([updatedAccount]);
+    expect(accountService.getAccount(account.id)?.token).toBe('def');
   });
 
   it('refreshes token storage before adding an account', async () => {
@@ -278,6 +278,22 @@ describe('AccountService', () => {
           expiresAtTimestampInSeconds: undefined,
         },
       });
+    });
+
+    it('overrides OAuth account when re-authenticating', async () => {
+      const nowTimestamp = Math.floor(new Date().getTime() / 1000);
+      const updatedAccount = {
+        ...account,
+        token: 'new-token',
+        refreshToken: 'new-refresh-token',
+        expiresAtTimestampInSeconds: nowTimestamp + 7200,
+      };
+
+      await accountService.addAccount(updatedAccount);
+
+      const result = accountService.getAccount(account.id);
+      expect(result).toEqual(updatedAccount);
+      expect(accountService.getAllAccounts()).toHaveLength(1);
     });
   });
 });

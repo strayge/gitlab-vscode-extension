@@ -157,16 +157,18 @@ export class AccountService {
     await this.reloadCache();
     const accountMap = this.#accountMap;
 
+    // If the account already exists, remove it first to allow re-authentication
     if (accountMap[account.id]) {
-      throw new Error(
-        `Account for instance ${account.instanceUrl} and user ${account.username} already exists. The extension ignored the request to re-add it. You can remove the account with the "GitLab: Remove Account from VS Code" command and add it again.`,
+      log.info(
+        `[AccountService][auth] Account for instance ${account.instanceUrl} and user ${account.username} already exists. Overriding with new credentials.`,
       );
+      await this.removeAccount(account.id);
     }
     const { secret, accountWithoutSecret } = splitAccount(account);
     await this.#storeSecret(account.id, secret);
 
     await this.context.globalState.update(ACCOUNTS_KEY, {
-      ...accountMap,
+      ...this.#accountMap,
       [account.id]: accountWithoutSecret,
     });
 
