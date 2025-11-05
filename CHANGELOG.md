@@ -1,3 +1,9 @@
+# **pre-release**  [6.54.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.53.0...v6.54.0) (2025-11-05)
+
+### Features
+
+* Re-authenticating does not ask for delete ([5db6d01](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/5db6d0189591f90d0ca7568165243f2b5a56239f))
+
 # **release**  [6.53.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.52.0...v6.53.0) (2025-11-03)
 
 ### Features
