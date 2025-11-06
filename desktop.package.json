@@ -357,6 +357,11 @@
         "command": "gl.knowledgeGraph.show",
         "title": "Show GitLab Knowledge Graph",
         "category": "GitLab"
+      },
+      {
+        "command": "gl.webview.root.mcp.show",
+        "title": "Show MCP Dashboard",
+        "category": "GitLab"
       }
     ],
     "menus": {
