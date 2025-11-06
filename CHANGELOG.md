@@ -1,3 +1,9 @@
+# **pre-release**  [6.55.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.54.0...v6.55.0) (2025-11-06)
+
+### Features
+
+* **mcp:** Enable MCP dashboard webview ([37ef3b5](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/37ef3b55cb2f972cf4baebb215a9304c60f68880))
+
 # **pre-release**  [6.54.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.53.0...v6.54.0) (2025-11-05)
 
 ### Features
