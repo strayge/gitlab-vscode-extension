@@ -5,6 +5,7 @@ import {
   DUO_WORKFLOW_PANEL_WEBVIEW_ID,
   SECURITY_VULNS_WEBVIEW_ID,
   AGENTIC_TABS_WEBVIEW_ID,
+  MCP_DASHBOARD_WEBVIEW_ID,
 } from '../constants';
 
 import { AIContextManager } from '../chat/ai_context_manager';
@@ -34,7 +35,7 @@ const PANEL_WEBVIEW_IDS = [
 ];
 
 // webviews in the editor area (i.e. tabs)
-const EDITOR_WEBVIEW_IDS = [SECURITY_VULNS_WEBVIEW_ID];
+const EDITOR_WEBVIEW_IDS = [SECURITY_VULNS_WEBVIEW_ID, MCP_DASHBOARD_WEBVIEW_ID];
 
 // custom settings for webviews in the editor area
 const EDITOR_WEBVIEW_SETTINGS: { [webviewId: string]: { viewColumn: vscode.ViewColumn } } = {
@@ -46,6 +47,11 @@ const EDITOR_WEBVIEW_SETTINGS: { [webviewId: string]: { viewColumn: vscode.ViewC
 // converts webview kebab-case strings to camelCase for commands
 const kebabToCamelCase = (str: string) =>
   str.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase());
+
+// converts path/case strings to dot.case strings for commands
+const slashToDot = (str: string) => str.replace(/\//g, '.');
+
+const normalizeWebviewStrings = (str: string) => slashToDot(kebabToCamelCase(str));
 
 const setupKnowledgeGraphWebview = async (
   webviewMessageRegistry: WebviewMessageRegistry,
@@ -59,7 +65,7 @@ const setupEditorWebview = async (
   webviewInfo: WebviewInfo,
   themePublisher: WebviewThemePublisher,
 ): Promise<vscode.Disposable> => {
-  const commandId = `gl.webview.${kebabToCamelCase(webviewInfo.id)}.show`;
+  const commandId = `gl.webview.${normalizeWebviewStrings(webviewInfo.id)}.show`;
 
   let panel: vscode.WebviewPanel | undefined;
   const disposables: vscode.Disposable[] = [];
@@ -127,8 +133,8 @@ const setupPanelWebview = async (
   webviewMessageRegistry: WebviewMessageRegistry,
   aiContextManager: AIContextManager,
 ): Promise<vscode.Disposable> => {
-  const viewId = `gl.webview.${webviewInfo.id}`;
-  const commandId = `${kebabToCamelCase(viewId)}.show`;
+  const viewId = `gl.webview.${slashToDot(webviewInfo.id)}`;
+  const commandId = `${normalizeWebviewStrings(viewId)}.show`;
 
   const middlewares = [createThemeHandlerMiddleware(themePublisher)];
 
