@@ -625,7 +625,7 @@
     "@gitlab/needle": "1.4.0",
     "@snowplow/tracker-core": "4.6.8",
     "cross-fetch": "^4.1.0",
-    "dayjs": "^1.11.17",
+    "dayjs": "^1.11.19",
     "graphql": "^16.10.0",
     "graphql-request": "^6.1.0",
     "https-proxy-agent": "^7.0.6",
