@@ -1,3 +1,9 @@
+# **release**  [6.57.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.56.0...v6.57.0) (2025-11-07)
+
+### Features
+
+* Update GitLab LSP to 8.35.0 ([ebce324](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/ebce32472264271de45e8c8f80586928c081269a))
+
 # **release**  [6.56.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.55.0...v6.56.0) (2025-11-07)
 
 ### Features
