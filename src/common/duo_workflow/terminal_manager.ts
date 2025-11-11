@@ -3,6 +3,8 @@ import { BaseLanguageClient } from 'vscode-languageclient';
 import { createInterfaceId } from '@gitlab/needle';
 import { log } from '../log';
 
+const SHELL_INTEGRATION_TIMEOUT_MS = 3000;
+
 const lookupKey = (workflowId: string, silent: boolean) => {
   return `${workflowId}-${silent}`;
 };
@@ -64,40 +66,22 @@ export class TerminalManagerImpl implements TerminalManager {
 
     const exec = terminal.shellIntegration.executeCommand(command, args);
 
-    const executionEndPromise = new Promise<number>((resolve, reject) => {
-      let isSettled = false;
-
+    const executionEndPromise = new Promise<number>(resolve => {
       const disposable = window.onDidEndTerminalShellExecution(({ execution, exitCode }) => {
         if (exec === execution) {
-          isSettled = true;
           disposable.dispose();
-          clearTimeout(timeoutId);
           resolve(exitCode ?? 0);
         }
       });
-
-      const timeoutId = setTimeout(() => {
-        if (!isSettled) {
-          isSettled = true;
-          disposable.dispose();
-          reject(new Error('Command execution timed out after 30 seconds'));
-        }
-      }, 30000);
     });
 
     const output: string[] = [];
 
     try {
       const stream = exec.read();
-      const streamTimeout = setTimeout(() => {
-        log.warn('Stream reading timed out');
-      }, 30000);
-
       for await (const data of stream) {
         output.push(data);
       }
-
-      clearTimeout(streamTimeout);
     } catch (error) {
       log.error('Error reading stream:', error);
     }
@@ -155,7 +139,7 @@ export class TerminalManagerImpl implements TerminalManager {
           disposable.dispose();
           reject(new Error('User does not have shell integration configured'));
         }
-      }, 3000);
+      }, SHELL_INTEGRATION_TIMEOUT_MS);
     });
   }
 
