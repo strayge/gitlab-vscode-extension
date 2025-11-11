@@ -437,29 +437,6 @@ describe('Terminal Manager', () => {
       expect(window.createTerminal).toHaveBeenCalledTimes(2);
     });
 
-    it('times out command execution after 30 seconds', async () => {
-      mockShellIntegrationGetter.mockReturnValue(mockShellIntegration);
-
-      jest.mocked(mockExecution.read).mockImplementation(async function* read() {
-        yield 'some output';
-      });
-
-      const result = eventFn({ workflowId, command, args, silent });
-
-      // Prevent unhandled rejection warning
-      Promise.resolve(result).catch(() => {});
-
-      // Advance shell integration timer
-      await jest.advanceTimersByTimeAsync(3000);
-
-      // Don't call shellExecutionFn - simulate execution never completing
-      // Advance to the 30 second execution timeout
-      await jest.advanceTimersByTimeAsync(30000);
-
-      await expect(result).rejects.toThrow('Command execution timed out after 30 seconds');
-      expect(shellExecDispose).toHaveBeenCalled();
-    });
-
     it('handles stream reading errors gracefully', async () => {
       mockShellIntegrationGetter.mockReturnValue(mockShellIntegration);
 
@@ -488,7 +465,7 @@ describe('Terminal Manager', () => {
       expect(exitCode).toBe(1);
     });
 
-    it('clears timeouts and disposables on successful execution', async () => {
+    it('clears disposables on successful execution', async () => {
       mockShellIntegrationGetter.mockReturnValue(mockShellIntegration);
 
       jest.mocked(mockExecution.read).mockImplementation(async function* read() {
