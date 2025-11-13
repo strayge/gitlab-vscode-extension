@@ -1,3 +1,8 @@
+## **pre-release**  [6.57.2](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.57.1...v6.57.2) (2025-11-13)
+### 🔁 Chore
+
+* extract and include LS release notes inside the changelog ([5100976](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/5100976d84b84224f3ccfbbaf003e87cbc3cdf6e)) by Juhee Lee
+
 ## **release**  [6.57.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.57.0...v6.57.1) (2025-11-11)
 
 # **release**  [6.57.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.56.0...v6.57.0) (2025-11-07)
