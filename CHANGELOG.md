@@ -1,3 +1,68 @@
+## **release**  [6.57.3](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.57.2...v6.57.3) (2025-11-14)
+### 🔁 Chore
+
+* add missing patch-package dependency ([31b347a](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/31b347a022cb4bf2937d72021f94f334d8bdbec5)) by Elwyn Benson
+* **deps:** update dependency @gitlab-org/gitlab-lsp to ^8.39.0 ([6bec849](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/6bec849fefd96e41720d0dd958806d9c86a7404e)) by GitLab Renovate Bot
+* **deps:** update dependency simple-git to ^3.30.0 ([0cec5d4](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/0cec5d4bf5177532f3f8959f33b0194eb163890f)) by GitLab Renovate Bot
+
+
+### Language Server Release [8.37.0...8.39.0](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/compare/v8.37.0...v8.39.0)
+### [8.38.0](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/compare/v8.37.0...v8.38.0) (2025-11-13)
+
+#### :sparkles: Features
+
+* Add current file relative path as agentic chat context ([c024e6e](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/c024e6e8be7b9a5ef4c82e189a868bf7635d13a7)) by Anna Springfield
+* **cli:** add missing os_information context ([7e3afd1](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/7e3afd169887df25ba1792e93ee141df4f0d556e)) by Mikołaj Wawrzyniak
+* improve text editing and navigation in Duo CLI ([8d80226](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/8d802262f0bb218217397ff43a5e6799546b6eb8)) by Andrei Zubov
+* Support plan approval in Chat ([4ab3d3e](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/4ab3d3e5eb9e07939ae4d3ace919b08cd5408178)) by Frédéric Caplette
+
+#### :bug: Bug Fixes
+
+* **cli:** write to log file async, don't block main thread ([88e58b6](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/88e58b66c706d4efb0029dc634675f826e2a7338)) by Elwyn Benson
+* exclude some sensitive env vars from `run_command` process ([464da1a](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/464da1a270de641a3adfd95229be9917f4e7d31d)) by Elwyn Benson
+* **mcp:** handle triple underscores in tool names for McpToolName validation ([1f915f7](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/1f915f7911c2f181fb23244640a423057d3ff183)) by John Slaughter
+* Separate error and logs for run_command tool ([6cd987f](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/6cd987fad54283044ee219199e0e3570204aaa3c)) by Olena Horal
+* **windows:** Spawn STDIO MCP servers in the background ([5ff053f](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/5ff053f27762199190d0c7c8a6ddd1376073bcab)) by Erran Carey
+
+#### :white_check_mark: Tests
+
+* Fix web browser integration tests ([b5f8f9e](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/b5f8f9eeeefc5888d01e3bfdc17f2045645c7587)) by Enrique Alcántara
+
+#### :repeat: Chore
+
+* add extra debug logging when no workflow ID is returned ([dd9ff33](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/dd9ff3356c7bbe95d8db56abd3bc1322972b3e0b)) by Elwyn Benson
+* **cli:** force default connection type to grpc for now ([2b1d43b](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/2b1d43b4aebe9adb79ebd5f4d4b8d2d441bd98b4)) by Elwyn Benson
+* **cli:** remove no-api CI mode ([ce3c1b0](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/ce3c1b01b0e4621095bb531dc844c2cb16c2a2d7)) by Elwyn Benson
+* Expand linted files and autofix ([3c82e2d](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/3c82e2d4aa96d453c00636ebcc7d1b88b4699e15)) by Anna Springfield
+* Fix pre-commit prettier hook to match CI checks ([8dfcbcc](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/8dfcbcca385c4ca771e8b7172b8825ee89ee09e2)) by Anna Springfield
+* switch duo-cli to trusted publishing ([6e3517c](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/6e3517cc6c61807d04d19e96c74f5ea3ad37a174)) by Andrei Zubov
+
+
+### [8.39.0](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/compare/v8.38.0...v8.39.0) (2025-11-14)
+
+#### :sparkles: Features
+
+* **chat:** Support foundational agents in extensions ([a3398df](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/a3398df120cc46fd1153a5bb92a0953244bbb8e5)) by Eduardo Bonet
+* **dap:** initialize new DAP webview landing page ([1aa8984](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/1aa8984fb185c283bec43299a9582a933aee52e4)) by Juhee Lee
+* **mcp:** Respect proxy and certificate options in remote MCP clients ([0d7230f](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/0d7230fec2b86536cab376d419a1c22f6707e438)) by Erran Carey
+
+#### :bug: Bug Fixes
+
+* **cli:** stop default 'insecure' value triggering validation ([d304154](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/d304154581ca1187a8844520808991bd580b7a20)) by Elwyn Benson
+* Small papercuts in agentic chat panel ([bbd2d89](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/bbd2d89005f93b76f72ee7f5f5f381c7c41da7ed)) by Enrique Alcántara
+* Track AI context file content with FileStateTracker ([a58f66c](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/a58f66ce04abcb09f0da2faec06ce4cbcbc54138)) by Olena Horal-Koretska
+
+#### :zap: Refactor
+
+* **cli:** spring cleaning, organise files ([b3651f7](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/b3651f79a82d915c79b2fd2a96fccaafca086fc1)) by Elwyn Benson
+* rename `HeartbeatManager` to `DailyActivityTracker` ([7145b1b](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/7145b1b6816c076c7ca845a6dd38db553466c03b)) by Olena Horal-Koretska
+
+#### :repeat: Chore
+
+* Add feature flag for flow ui ([ec242b0](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/ec242b036348a5a8644066ea3d579f2a823a3153)) by Frédéric Caplette
+* Add WebSocket client heartbeat ([76cc6c2](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/76cc6c24a17e44f3e6bf485493ac6d14a8a42e66)) by Olena Horal-Koretska
+* close gRPC connection when disposing grpc_client ([4d4b6c4](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/4d4b6c4b5151712a5c959e8ebc14ca222447670d)) by Dylan Griffith
+
 ## **pre-release**  [6.57.2](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.57.1...v6.57.2) (2025-11-13)
 ### 🔁 Chore
 
