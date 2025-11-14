@@ -1,3 +1,40 @@
+## **release**  [6.57.4](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.57.3...v6.57.4) (2025-11-14)
+### 🔁 Chore
+
+* **deps:** update dependency @gitlab-org/gitlab-lsp to ^8.41.0 ([79ef4bc](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/79ef4bc131d5af93487e7d9804a5b5c329555d17)) by GitLab Renovate Bot
+
+
+### Language Server Release [8.39.0...8.41.0](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/compare/v8.39.0...v8.41.0)
+
+
+### [8.40.0](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/compare/v8.39.0...v8.40.0) (2025-11-14)
+
+#### :sparkles: Features
+
+* **cli:** support --existing-session-id for TUI ([c74a055](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/c74a05592aec5f5498ff8dd244f0c5600423853b)) by Elwyn Benson
+
+#### :bug: Bug Fixes
+
+* fix npm install by moving patch-package to dependencies ([4062dfe](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/4062dfe12086f2962c89e05216cdfa2f182c6593)) by Andrei Zubov
+
+
+### [8.40.1](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/compare/v8.40.0...v8.40.1) (2025-11-14)
+
+#### :bug: Bug Fixes
+
+* **mcp:** Disable custom fetch for SSE and streamable HTTP clients ([1eb1134](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/1eb1134abeb3eee4cf1599bac2941e456a09ac6b)) by Erran Carey
+
+
+### [8.41.0](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/compare/v8.40.1...v8.41.0) (2025-11-14)
+
+#### :sparkles: Features
+
+* add Windows ARM64 binary support ([acc7864](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/acc7864c1787680c83514a4281f25af6a65f72bd)) by Karl Jamoralin
+
+#### :bug: Bug Fixes
+
+* add git user.name config for proper attribution ([47a651b](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/47a651b991b88833e3712834e566ffe8a5ded1e5)) by root
+
 ## **release**  [6.57.3](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.57.2...v6.57.3) (2025-11-14)
 ### 🔁 Chore
 
