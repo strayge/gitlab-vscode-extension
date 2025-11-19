@@ -873,6 +873,11 @@
           "id": "gitlab-agent-platform",
           "title": "GitLab Duo Agent Platform (Beta)",
           "icon": "assets/icons/gitlab-agent-platform.svg"
+        },
+        {
+          "id": "gitlab-agent-platform-next",
+          "title": "GitLab Duo Agent Platform (Duo UI Next)",
+          "icon": "$(comment-discussion)"
         }
       ]
     },
@@ -913,6 +918,14 @@
           "id": "gl.webview.agentic-tabs",
           "name": "",
           "when": "config.gitlab.duoAgentPlatform.enabled && (gitlab.featureFlags.duo_agentic_chat || gitlab.featureFlags.duo_workflow)"
+        }
+      ],
+      "gitlab-agent-platform-next": [
+        {
+          "type": "webview",
+          "id": "gl.webview.root.duoAgentPlatform",
+          "name": "",
+          "when": "config.gitlab.duoAgentPlatform.enabled && (gitlab.featureFlags.duoAgentPlatformNext)"
         }
       ]
     },

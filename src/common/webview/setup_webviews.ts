@@ -6,6 +6,7 @@ import {
   SECURITY_VULNS_WEBVIEW_ID,
   AGENTIC_TABS_WEBVIEW_ID,
   MCP_DASHBOARD_WEBVIEW_ID,
+  AGENT_PLATFORM_DUO_UI_NEXT_WEBVIEW_ID,
 } from '../constants';
 
 import { AIContextManager } from '../chat/ai_context_manager';
@@ -32,6 +33,7 @@ const PANEL_WEBVIEW_IDS = [
   ...CHAT_WEBVIEW_IDS,
   DUO_WORKFLOW_PANEL_WEBVIEW_ID,
   AGENTIC_TABS_WEBVIEW_ID,
+  AGENT_PLATFORM_DUO_UI_NEXT_WEBVIEW_ID,
 ];
 
 // webviews in the editor area (i.e. tabs)

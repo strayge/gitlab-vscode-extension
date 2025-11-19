@@ -19,6 +19,7 @@ export const KNOWLEDGE_GRAPH_WEBVIEW_ID = 'knowledge-graph';
 export const SECURITY_VULNS_WEBVIEW_ID = 'security-vuln-details';
 export const AGENTIC_TABS_WEBVIEW_ID = 'agentic-tabs';
 export const MCP_DASHBOARD_WEBVIEW_ID = 'root/mcp';
+export const AGENT_PLATFORM_DUO_UI_NEXT_WEBVIEW_ID = 'root/duoAgentPlatform';
 
 export const LS_WEBVIEW_IDS = [
   DUO_WORKFLOW_PANEL_WEBVIEW_ID,
@@ -26,4 +27,5 @@ export const LS_WEBVIEW_IDS = [
   AGENTIC_CHAT_WEBVIEW_ID,
   AGENTIC_TABS_WEBVIEW_ID,
   MCP_DASHBOARD_WEBVIEW_ID,
+  AGENT_PLATFORM_DUO_UI_NEXT_WEBVIEW_ID,
 ];
