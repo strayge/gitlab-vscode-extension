@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import dayjs from 'dayjs';
-import { artifact, job, projectInRepository } from '../../test_utils/entities';
+import { artifact, job, bridgeJob, projectInRepository } from '../../test_utils/entities';
 import { VS_COMMANDS } from '../../../common/command_names';
 import { toJobLogUri } from '../../ci/job_log_uri';
 import { JobItemModel } from './job_item_model';
@@ -112,6 +112,41 @@ describe('item created by JobItemModel', () => {
           started_at: threeYearsAgo,
         }).getTreeItem().tooltip,
       ).toMatch('2 years ago');
+    });
+  });
+
+  describe('handling trigger jobs', () => {
+    it('manual trigger job should be marked executable', () => {
+      expect(
+        new JobItemModel(projectInRepository, {
+          ...bridgeJob,
+          started_at: undefined,
+          finished_at: undefined,
+          status: 'manual',
+        }).getTreeItem().contextValue,
+      ).toContain('executable-job');
+    });
+
+    it('finished trigger job should be marked retryable', () => {
+      expect(
+        new JobItemModel(projectInRepository, {
+          ...bridgeJob,
+          status: 'success',
+          started_at: '2025-07-19T11:44:54.928Z',
+          finished_at: '2025-07-19T11:44:54.928Z',
+        }).getTreeItem().contextValue,
+      ).toContain('retryable-job');
+    });
+
+    it('running trigger job should NOT be marked cancellable', () => {
+      expect(
+        new JobItemModel(projectInRepository, {
+          ...bridgeJob,
+          status: 'running',
+          started_at: '2025-07-19T11:44:54.928Z',
+          finished_at: undefined,
+        }).getTreeItem().contextValue,
+      ).not.toContain('cancellable-job');
     });
   });
 });
