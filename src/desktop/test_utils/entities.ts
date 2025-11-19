@@ -103,6 +103,31 @@ export const job: RestJob = {
   },
 };
 
+export const bridgeJob: RestBridge = {
+  id: 1,
+  name: 'Unit tests',
+  status: 'manual',
+  stage: 'test',
+  created_at: '2021-07-19T11:44:54.928Z',
+  started_at: undefined,
+  finished_at: undefined,
+  allow_failure: false,
+  web_url: 'https://example.com/foo/bar/jobs/68',
+  pipeline: {
+    project_id: 5678,
+  },
+  downstream_pipeline: {
+    id: 2345,
+    iid: 2,
+    status: 'running',
+    ref: 'feature-branch',
+    updated_at: '2021-07-19T12:00:00.000Z',
+    project_id: 6789,
+    sha: 'bbbbbbbb',
+    web_url: 'https://example.com/foo/bar/pipelines/2345',
+  },
+};
+
 export const externalStatus: RestJob = {
   id: 0,
   name: 'external:build',

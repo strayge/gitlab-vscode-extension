@@ -39,6 +39,13 @@ const getJobItemContextValue = (job: RestJob) => {
     }
   }
 
+  if (isBridgeJob(job)) {
+    const { contextAction } = getJobMetadata(job);
+    if (contextAction !== 'cancellable') {
+      contextValue.push(`${contextAction ?? 'inactive'}-job`);
+    }
+  }
+
   if (job.web_url) {
     contextValue.push('with-url');
   }
