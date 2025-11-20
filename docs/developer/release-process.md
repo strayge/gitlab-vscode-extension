@@ -48,6 +48,21 @@ We regularly publish [pre-release](https://code.visualstudio.com/api/working-wit
 
 We can also publish the pre-release version of the extension by manually running `publish-pre-release::manual` CI job. This job will take care of bumping the version, tagging, and crating a GitLab release.
 
+#### Pre-Release management
+
+In certain cases it may be desirable to prevent a scheduled pre-release, for instance if there's a major issue with `main` and a quick rollback is blocked for some reason.
+
+To enable or disable automatic pre-releases follow this guide (you need to be at least a Maintainer in the project):
+
+1. Go to Build -> [Pipeline Schedules](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/pipeline_schedules)<br>
+   ![image](./assets/build-schedules.png)
+1. Take ownership of the `Pre-release publish schedule`<br>
+   ![image](./assets/take-pipeline-ownership.png)
+1. Edit the pipeline `Pre-release publish schedule` and check/Uncheck `Active` checkbox<br>
+   ![image](./assets/edit-scheduled-pipeline.png)
+
+Check [Scheduled pipeline docs](https://docs.gitlab.com/ci/pipelines/schedules/) for more details.
+
 ## Release DRI
 
 The Release DRI is a rotating position. The position exists to ensure the regular release dates are communicated, and that releases are performed necessary.
