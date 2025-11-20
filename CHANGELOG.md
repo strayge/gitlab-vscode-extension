@@ -1,3 +1,41 @@
+## **pre-release**  [6.57.5](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.57.4...v6.57.5) (2025-11-20)
+### 🐛 Bug Fixes
+
+* trigger jobs can be executed and retried ([7334f65](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/7334f65a9b78d89c2df1683286b3d7503fefe1b5)) by Tim Ryan
+
+### 🔁 Chore
+
+* add feature flag for dap next and setup webview ([852db6e](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/852db6ea58944012cfa5ae3fc8202259845d7a5c)) by Juhee Lee
+* **deps:** update dependency @gitlab-org/gitlab-lsp to ^8.42.0 ([1ae9028](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/1ae9028fe23eff4bb2ea63d6bbd94b89d6362a50)) by Enrique Alcántara
+* update pre-release docs ([bee335d](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/bee335d4f87b28c7c7edce1fd54146df13876019)) by Andrei Zubov
+
+
+### Language Server Release [8.41.0...8.42.0](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/compare/v8.41.0...v8.42.0)
+### [8.42.0](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/compare/v8.41.0...v8.42.0) (2025-11-18)
+
+#### ✨ Features
+
+* Add flow plan iterations in new UI ([157121c](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/157121c20bfa559a6f438d735f540178bcff9b36)) by Frédéric Caplette
+* **mcp:** surface cause in MCP tool execution failures ([6ae6619](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/6ae6619d93de69b4dcb918c148b54069ce03e95f)) by Tian Gao
+* use the withDuoEligible in /include project in duo agentic chat ([02c0a19](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/02c0a19ba836c456cb4b1981751c2cc769efb30f)) by Tian Gao
+
+#### 🐛 Bug Fixes
+
+* **cli:** Avoid showing error when user aborts workflow ([e6429bf](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/e6429bf2ccd604866e454b148569ec82c52782b4)) by Anna Springfield
+* **code-suggestions:** ignore abort errors in circuit breaker ([2f87780](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/2f8778077db593caa2761a7ee92e984184cfe147)) by John Slaughter
+* **mcp:** Respect certificate and proxy options for remote MCP servers ([2edeac7](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/2edeac7daa68303a01536abb1b35a2092d347ea5)) by Erran Carey
+* Update editor selection context provider ([a09907b](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/a09907b4186e199df4f9af31d620ad6a4d36a315)) by Olena Horal-Koretska
+
+#### 📝 Documentation
+
+* Add information about setting additional code completion languages ([881b686](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/881b6863e1f704c4fe45230933de8d4923431494)) by Evan Read
+* document nodejs versions across LS ([de5e1cf](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/de5e1cf3c846ada0d65ab71c30bc64069c11ec75)) by Tristan Read
+
+#### 🔁 Chore
+
+* remove unused pkg config ([a833212](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/a833212a33642470d7a536ec643809b282e8585d)) by Tristan Read
+* replace emoji shortcut with emoji characters ([e694c8f](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/e694c8f5a5a5cab705abdb987141f377aa475d7f)) by Juhee Lee
+
 ## **release**  [6.57.4](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.57.3...v6.57.4) (2025-11-14)
 ### 🔁 Chore
 
