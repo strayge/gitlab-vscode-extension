@@ -615,7 +615,7 @@
     "semantic-release-vsce": "^6.0.17",
     "simple-git": "^3.30.0",
     "sinon": "^21.0.0",
-    "ts-jest": "^29.4.1",
+    "ts-jest": "^29.4.5",
     "typescript": "^5.9.3",
     "vsce": "^2.15.0",
     "vscode-test": "^1.6.1",
