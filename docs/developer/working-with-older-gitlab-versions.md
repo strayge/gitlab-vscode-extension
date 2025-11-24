@@ -32,7 +32,6 @@ The GitLab Development Kit (GDK) does not support reverting an existing installa
 ### Create the GDK folder and install the GDK
 
 1. Follow [the one line step](https://gitlab.com/gitlab-org/gitlab-development-kit/-/blob/main/doc/index.md#one-line-installation) to create a GDK repository and install dependencies.
-
    - **Important:** To differentiate your GDK folders, give your GDK folder a unique name that includes your desired version. For example: `/dev/legacy_gdks/v17.4.6-ee`.
 
 1. After the GDK is set up, go to the GDK directory.
