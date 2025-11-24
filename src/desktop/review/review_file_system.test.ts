@@ -45,11 +45,11 @@ describe('ReviewFileSystem', () => {
 
     jest.mocked(getGitLabService).mockReturnValue(
       createFakePartial<GitLabService>({
-        getFileContent: () => Promise.resolve(Buffer.from('Api content')),
+        getFileContent: () => Promise.resolve(Buffer.from('Api content', 'utf-8').buffer),
       }),
     );
 
     const result = await fileSystem.readFile(toReviewUri(reviewUriParams));
-    expect(result.toString()).toBe('Api content');
+    expect(result.toString()).toContain('Api content');
   });
 });

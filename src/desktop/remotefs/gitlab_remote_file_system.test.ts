@@ -117,7 +117,7 @@ describe('GitLabRemoteFileSystem', () => {
           const proj = getProjectInfo(undefined, projectId);
           if (!proj.files || !(path in proj.files))
             throw newFetchError(undefined, 404, 'not found');
-          return Buffer.from(proj.files[path].content, 'utf-8');
+          return Buffer.from(proj.files[path].content, 'utf-8').buffer;
         },
       }),
     );
@@ -278,7 +278,7 @@ describe('GitLabRemoteFileSystem', () => {
       projectInfo = testProjectWithFile;
 
       const r = await GitLabRemoteFileSystem.readFile(testProjectFooURI);
-      expect(r).toEqual(Buffer.from(testProjectWithFile.files.foo.content));
+      expect(r.buffer).toEqual(Buffer.from(testProjectWithFile.files.foo.content, 'utf-8').buffer);
     });
 
     it('throws FileNotFound if no file or tree exists', async () => {
