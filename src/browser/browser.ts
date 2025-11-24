@@ -3,12 +3,7 @@ import { BaseLanguageClient } from 'vscode-languageclient/browser';
 import { createInstanceDescriptor, ServiceCollection } from '@gitlab/needle';
 import { initializeLogging } from '../common/log';
 import { activateCommon } from '../common/main';
-import {
-  FeatureFlag,
-  getLocalFeatureFlagService,
-} from '../common/feature_flags/local_feature_flag_service';
 import { LanguageServerManager } from '../common/language_server/language_server_manager';
-import { CodeSuggestions } from '../common/code_suggestions/code_suggestions';
 import {
   WebviewMessageRegistry,
   WebviewMessageRegistryImpl,
@@ -84,102 +79,94 @@ export const activate = async (context: vscode.ExtensionContext) => {
   const extensionStateService = new DefaultExtensionStateService();
   const diagnosticsService = new DefaultDiagnosticsService(extensionStateService);
 
-  let languageServerManager: LanguageServerManager | undefined;
-
-  if (getLocalFeatureFlagService().isEnabled(FeatureFlag.LanguageServerWebIDE)) {
-    const webviewMessageRegistry = new WebviewMessageRegistryImpl();
-    languageServerManager = new LanguageServerManager(
-      context,
-      browserLanguageClientFactory,
-      dependencyContainer,
-      webviewMessageRegistry,
-      languageServerFeatureStateProvider,
-      getClientContext(),
+  const webviewMessageRegistry = new WebviewMessageRegistryImpl();
+  const languageServerManager = new LanguageServerManager(
+    context,
+    browserLanguageClientFactory,
+    dependencyContainer,
+    webviewMessageRegistry,
+    languageServerFeatureStateProvider,
+    getClientContext(),
+  );
+  languageServerManager.createLanguageClientWrapper = (client: BaseLanguageClient) => {
+    const suggestionsManager = new GitLabPlatformManagerForCodeSuggestionsImpl(
+      dependencyContainer.gitLabPlatformManager,
     );
-    languageServerManager.createLanguageClientWrapper = (client: BaseLanguageClient) => {
-      const suggestionsManager = new GitLabPlatformManagerForCodeSuggestionsImpl(
-        dependencyContainer.gitLabPlatformManager,
-      );
-      const terminalManager = new TerminalManagerImpl();
-      const fileSnapshotProvider = new FileSnapshotProviderImpl();
-      const repositoryClient: RepositoryClient = new RepositoryClientImpl();
+    const terminalManager = new TerminalManagerImpl();
+    const fileSnapshotProvider = new FileSnapshotProviderImpl();
+    const repositoryClient: RepositoryClient = new RepositoryClientImpl();
 
-      // Create DI container for LanguageClientWrapper
-      const diServiceCollection = new ServiceCollection();
+    // Create DI container for LanguageClientWrapper
+    const diServiceCollection = new ServiceCollection();
 
-      context.subscriptions.push(
-        vscode.workspace.registerTextDocumentContentProvider(
-          FileSnapshotProviderImpl.SCHEME,
-          fileSnapshotProvider,
-        ),
-      );
+    context.subscriptions.push(
+      vscode.workspace.registerTextDocumentContentProvider(
+        FileSnapshotProviderImpl.SCHEME,
+        fileSnapshotProvider,
+      ),
+    );
 
-      // Register all dependencies as instances
-      diServiceCollection.add(
-        createInstanceDescriptor({
-          instance: client,
-          aliases: [BaseLanguageClientId],
-        }),
-        createInstanceDescriptor({
-          instance: suggestionsManager,
-          aliases: [GitLabPlatformManagerForCodeSuggestions],
-        }),
-        createInstanceDescriptor({
-          instance: dependencyContainer.gitLabTelemetryEnvironment,
-          aliases: [GitLabTelemetryEnvironmentId],
-        }),
-        createInstanceDescriptor({
-          instance: languageServerFeatureStateProvider,
-          aliases: [LanguageServerFeatureStateProvider],
-        }),
-        createInstanceDescriptor({
-          instance: new DefaultLSGitProvider(),
-          aliases: [LSGitProviderId],
-        }),
-        createInstanceDescriptor({
-          instance: terminalManager,
-          aliases: [TerminalManager],
-        }),
-        createInstanceDescriptor({
-          instance: fileSnapshotProvider,
-          aliases: [FileSnapshotProvider],
-        }),
-        createInstanceDescriptor({
-          instance: webviewMessageRegistry,
-          aliases: [WebviewMessageRegistry],
-        }),
-        createInstanceDescriptor({
-          instance: repositoryClient,
-          aliases: [RepositoryClient],
-        }),
-      );
+    // Register all dependencies as instances
+    diServiceCollection.add(
+      createInstanceDescriptor({
+        instance: client,
+        aliases: [BaseLanguageClientId],
+      }),
+      createInstanceDescriptor({
+        instance: suggestionsManager,
+        aliases: [GitLabPlatformManagerForCodeSuggestions],
+      }),
+      createInstanceDescriptor({
+        instance: dependencyContainer.gitLabTelemetryEnvironment,
+        aliases: [GitLabTelemetryEnvironmentId],
+      }),
+      createInstanceDescriptor({
+        instance: languageServerFeatureStateProvider,
+        aliases: [LanguageServerFeatureStateProvider],
+      }),
+      createInstanceDescriptor({
+        instance: new DefaultLSGitProvider(),
+        aliases: [LSGitProviderId],
+      }),
+      createInstanceDescriptor({
+        instance: terminalManager,
+        aliases: [TerminalManager],
+      }),
+      createInstanceDescriptor({
+        instance: fileSnapshotProvider,
+        aliases: [FileSnapshotProvider],
+      }),
+      createInstanceDescriptor({
+        instance: webviewMessageRegistry,
+        aliases: [WebviewMessageRegistry],
+      }),
+      createInstanceDescriptor({
+        instance: repositoryClient,
+        aliases: [RepositoryClient],
+      }),
+    );
 
-      // Register the LanguageClientWrapper class
-      diServiceCollection.addClass(LanguageClientWrapperImpl);
+    // Register the LanguageClientWrapper class
+    diServiceCollection.addClass(LanguageClientWrapperImpl);
 
-      // Build the container and get the wrapper instance
-      const diContainer = diServiceCollection.build();
-      const wrapper = diContainer.getRequiredService(LanguageClientWrapper);
+    // Build the container and get the wrapper instance
+    const diContainer = diServiceCollection.build();
+    const wrapper = diContainer.getRequiredService(LanguageClientWrapper);
 
-      wrapper.setCustomPlatformConfig({
-        // https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/blob/bfd233a951b3f4064b69af0cc823560c09ac5cff/packages/lib_config/src/config_service.ts#L125
-        webIdeCurrentRef: webIdeExtension.currentRef,
+    wrapper.setCustomPlatformConfig({
+      // https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/blob/bfd233a951b3f4064b69af0cc823560c09ac5cff/packages/lib_config/src/config_service.ts#L125
+      webIdeCurrentRef: webIdeExtension.currentRef,
 
-        webIdeProjectPath: webIdeExtension.projectPath,
-      });
+      webIdeProjectPath: webIdeExtension.projectPath,
+    });
 
-      // Add suggestionsManager to subscriptions since it's no longer handled by the manager
-      context.subscriptions.push(suggestionsManager);
+    // Add suggestionsManager to subscriptions since it's no longer handled by the manager
+    context.subscriptions.push(suggestionsManager);
 
-      return wrapper;
-    };
+    return wrapper;
+  };
 
-    await languageServerManager.startLanguageServer();
-  } else {
-    const codeSuggestions = new CodeSuggestions(context, dependencyContainer.gitLabPlatformManager);
-    await codeSuggestions.init();
-    context.subscriptions.push(codeSuggestions);
-  }
+  await languageServerManager.startLanguageServer();
 
   const glStateProvider = new GitLabInstanceVersionProvider(
     dependencyContainer.gitLabPlatformManager,

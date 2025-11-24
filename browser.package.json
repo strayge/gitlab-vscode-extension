@@ -5,12 +5,6 @@
       {
         "id": "gitlab-config-other",
         "properties": {
-          "gitlab.featureFlags.languageServerWebIDE": {
-            "description": "Enable GitLab Duo Language Server on the Web IDE",
-            "type": "boolean",
-            "order": 0,
-            "default": false
-          },
           "gitlab.duoCodeSuggestions.openTabsContext": {
             "type": "boolean",
             "default": false,

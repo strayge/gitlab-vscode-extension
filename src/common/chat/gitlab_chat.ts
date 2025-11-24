@@ -83,11 +83,10 @@ export const activateChat = async (
   aiContextManager: AIContextManager,
   languageServerFeatureStateProvider?: LanguageServerFeatureStateProvider,
 ) => {
-  const isWebIde = vscode.env.uiKind === vscode.UIKind.Web;
-  const shouldUseLanguageServerFeatureStateProvider =
-    !isWebIde || getLocalFeatureFlagService().isEnabled(FeatureFlag.LanguageServerWebIDE);
-
-  if (shouldUseLanguageServerFeatureStateProvider && languageServerFeatureStateProvider) {
+  if (
+    getLocalFeatureFlagService().isEnabled(FeatureFlag.LanguageServer) &&
+    languageServerFeatureStateProvider
+  ) {
     const chatStateManager = new ChatStateManager(languageServerFeatureStateProvider);
     context.subscriptions.push(
       chatStateManager,
