@@ -1,3 +1,69 @@
+## **release**  [6.57.6](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.57.5...v6.57.6) (2025-11-24)
+### ⚡ Refactor
+
+* remove languageServerWebIDE feature flag ([b191533](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/b191533fb254d84b1adf1a65fa19d90a3e7aa6be)) by Mohammed Osumah
+
+### ✅ Tests
+
+* Fix incorrect ArrayBuffer typing ([e3ffaad](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/e3ffaad55df29071faaf9585bd410b96e5aba7eb)) by Enrique Alcantara
+
+### 🔁 Chore
+
+* **deps:** update dependency @gitlab-org/gitlab-lsp to ^8.43.0 ([07c05dd](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/07c05dd8113979f42746cc2ce00c1825835cf566)) by GitLab Renovate Bot
+* **deps:** update dependency @gitlab/needle to v1.5.1 ([5931d30](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/5931d30e55e6e23ca8da14591612bc5ec22cffed)) by GitLab Renovate Bot
+* **deps:** update dependency esbuild to ^0.27.0 ([cc8dc01](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/cc8dc019ae5a873a9bc3028280410e5582dfd9d3)) by GitLab Renovate Bot
+* **deps:** update dependency mocha to ^11.7.5 ([6452cce](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/6452cce897f4e44bef4ee417e0f2bf19c4e5e9d6)) by GitLab Renovate Bot
+* **deps:** update dependency mocha to ^11.7.5 ([116c32d](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/116c32dcf5818de5906560cb61d6b55969f6556f)) by GitLab Renovate Bot
+* **deps:** update dependency semantic-release-vsce to ^6.0.17 ([2704e9e](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/2704e9eb54bc1aa06a43761dc8a46b346afe9f03)) by GitLab Renovate Bot
+* **deps:** update dependency ts-jest to ^29.4.5 ([d53c7d6](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/d53c7d630a9862ecafa9aef431e2417bf31802eb)) by GitLab Renovate Bot
+* **deps:** update dependency typescript to ^5.9.3 ([c7285f1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/c7285f115a3aa038a4c072df94cab4b66aa3d94e)) by GitLab Renovate Bot
+* **deps:** update linting ([cf3b18c](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/cf3b18c0f26b56596ddfc33a29c59466be3c59be)) by GitLab Renovate Bot
+* Fix prettier formatting issues after update ([22e02cf](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/22e02cf3a187a32f1849a145258b7d6c17f902d3)) by Enrique Alcantara
+
+
+### Language Server Release [8.42.0...8.43.0](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/compare/v8.42.0...v8.43.0)
+### [8.43.0](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/compare/v8.42.0...v8.43.0) (2025-11-24)
+
+#### ✨ Features
+
+* add user-level chat rules ([b7cdcfb](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/b7cdcfb5d6a18fbc9a3ba98cb42518c03bf58c65)) by Allen Cook
+* **chat:** Improve tool parameter visualisation ([e4f933b](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/e4f933b9dab0b83ebca2c2dae73911a1a573abea)) by Enrique Alcántara
+* **cli:** support chat-rules.md custom instructions ([fc47884](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/fc47884650742fe95cc7f64fa14420a49a750043)) by Elwyn Benson
+* **dap:** create suggestion component ([bb00992](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/bb009926ec4a4ac2d67094c3af8630f9682664de)) by Juhee Lee
+* **flow:** add node configuration and refactor v1 persistence ([f78602c](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/f78602c97a84d365f3520892b4610d143a120b3b)) by John Slaughter
+* **flow:** init visual workflow editor implementation ([dc2e5c3](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/dc2e5c355c0d0a7e9d600b54084d9fcfea8d3709)) by John Slaughter
+* Rename performance telemetry events ([cc4e0fc](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/cc4e0fcd18426178ba78edf98d818d9d36410f66)) by Enrique Alcantara
+* Specify source in duo agent platform events ([ec00b65](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/ec00b6527a9963fb924bfcefa04fd4aa9cd94d82)) by Enrique Alcantara
+* Switch to `websocket` as default connection type in Node executor ([fad601c](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/fad601cf9146f98ad9ce0fd59d24aef2ba9f2282)) by Olena Horal-Koretska
+
+#### 🐛 Bug Fixes
+
+* Add healthCheck to persistent storage instead of cache ([5cf0ea2](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/5cf0ea202368813fa7c5f2097cbdf369a157726f)) by Dylan Bernardi
+* build failure from fdir update ([483740a](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/483740ac9eaf47ab9d65cdfff9ffe73b2bb5b025)) by Juhee Lee
+* **cli:** prevent 'freezing' messages incorrectly ([151b7af](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/151b7af16f3f959f0ef36262de1e75b619bb953c)) by Elwyn Benson
+* custom agents to respect version pinning instead of using latest ([17cd9e9](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/17cd9e90dc494152cf8e1898a1c06e0bd52f5f37)) by Jannik Lehmann
+* Flows in new UI always start as chat ([f7faa94](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/f7faa941f810676e9f85a83dbb4eee3cad582bdc)) by Frédéric Caplette
+* set content of repository and directory contexts ([5c4eff1](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/5c4eff18478236dce4b5a99c075d5dc8263cbd8f)) by Pam Artiaga
+* Update System context in UI once available ([84b5c28](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/84b5c2846cd055fa04f11ae4be0df1689ae283c3)) by Olena Horal-Koretska
+* Uses root group instead of namespace ([2785c18](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/2785c1861d576241c008a3086074a33481a59c9c)) by Donald Cook
+
+#### 📝 Documentation
+
+* Add instructions for running the LSP server by using 'npx' ([db8d068](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/db8d0683edabef0e39fcb04e2b7f6bb3ac3e769c)) by Evan Read
+
+#### ⚡ Refactor
+
+* extract user rules to workspace package ([eff9709](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/eff97097a8b56ad9d219539f87a36d88e7977ed6)) by Elwyn Benson
+
+#### 🔁 Chore
+
+* add webviewId for DAP Duo UI Next and update pkg name ([86336b2](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/86336b2003bbba9aecf96e080c7634fe59bfa1e9)) by Juhee Lee
+* remove use of use_duo_context_exclusion FF ([d9625f5](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/d9625f540f27b5ef0b3effe5fd8902bceaa8c0f8)) by Allen Cook
+* roll documentation linting tool versions forward ([edcc5ed](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/edcc5ed04d49bcbc054ac2511e4389a03a3c86a6)) by Evan Read
+* setup storybook in unified webview ([2d82503](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/2d8250360ca7ce144f9450539d66401e626fabc6)) by Juhee Lee
+* update duo-cli readme ([5d1c601](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/5d1c601931ed77eb9c7e8c0be8c77cf3212de65d)) by Andrei Zubov
+* Use camelCase in shell context provider ([2eeb7df](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/2eeb7df7caa1205eb0c28d5c480a50577d2d591e)) by Olena Horal-Koretska
+
 ## **pre-release**  [6.57.5](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.57.4...v6.57.5) (2025-11-20)
 ### 🐛 Bug Fixes
 
