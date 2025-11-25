@@ -1,3 +1,11 @@
+## **pre-release**  [6.57.7](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.57.6...v6.57.7) (2025-11-25)
+### 🔁 Chore
+
+* **deps:** update dependency @semantic-release/gitlab to ^13.2.9 ([9f50339](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/9f50339fb6c6e9e46dadc4d020a60b5ca3c1d539)) by GitLab Renovate Bot
+* **deps:** update dependency glob to v13 ([5dd3bb4](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/5dd3bb4101bb2184692ba5f65a7ecc9296a79de1)) by GitLab Renovate Bot
+* **deps:** update dependency ovsx to ^0.10.7 ([d641664](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/d641664e6b51a0432e88507af42e5ea17d8199c9)) by GitLab Renovate Bot
+* roll documentation linting tool versions forward ([f3b8ff0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/f3b8ff03dd37d35388ae692ab7c1c78862cd834d)) by Evan Read
+
 ## **release**  [6.57.6](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.57.5...v6.57.6) (2025-11-24)
 ### ⚡ Refactor
 
