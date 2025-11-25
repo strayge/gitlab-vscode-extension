@@ -1,3 +1,21 @@
+# **release**  [6.58.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.57.7...v6.58.0) (2025-11-25)
+### ✨ Features
+
+* update LSP to 8.44 ([10bf8d4](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/10bf8d45aa0307b9a1e2dcf1ce5d893e99237603)) by Juhee Lee
+
+
+### Language Server Release [8.43.0...8.44.0](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/compare/v8.43.0...v8.44.0)
+### [8.44.0](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/compare/v8.43.0...v8.44.0) (2025-11-25)
+
+#### ✨ Features
+
+* **cli:** support nested `cwd`, refactor init code ([8b3896b](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/8b3896bc0a25c04db95f2cd14b24bcd5314c6ba4)) by Elwyn Benson
+* **git:** support http proxy env variables for git commands ([8c58b02](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/8c58b020bdbdc916bfcb77e4710bf08c20a7d490)) by Mikołaj Wawrzyniak
+
+#### 🐛 Bug Fixes
+
+* Hotfix for loading available models ([d4a0b7a](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/d4a0b7a073c7a70a1a3e6ffb505476681db9f623)) by Enrique Alcantara
+
 ## **pre-release**  [6.57.7](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.57.6...v6.57.7) (2025-11-25)
 ### 🔁 Chore
 
