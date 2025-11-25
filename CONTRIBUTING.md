@@ -45,8 +45,8 @@ If your merge request is trivial (fixing typos, fixing a bug with 20 lines of co
 
 If your merge request is large, create an issue first. See [Reporting Issues](#reporting-issues) and [Proposing Features](#proposing-features). In the issue, the project maintainers can help you scope the work and make you more efficient.
 
-For newcomers to the project, you can take a look at issues labeled as `Accepting merge requests`
-as available [here](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/issues?label_name[]=Accepting%20merge%20requests).
+For newcomers to the project, you can take a look at
+[issues labeled as `Accepting merge requests`](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/issues?label_name[]=Accepting%20merge%20requests).
 
 Consider joining our [community fork](https://gitlab.com/gitlab-community/gitlab-org/gitlab-vscode-extension) by following the [request process](https://gitlab.com/gitlab-community/meta#request-access-to-community-forks).
 
@@ -66,7 +66,7 @@ and configured, if not, do that first! If already done, proceed ahead.
 
 - [Git](https://git-scm.com/)
 - [NodeJS](https://nodejs.org/en/)
-  - Version is specified in [`.tool-versions`](.tool-versions))
+  - Version is specified in [`.tool-versions`](.tool-versions)
   - We use the same major node version as VS Code
   - Please use [`mise`](https://mise.jdx.dev/) to manage your node version
 - [Npm](https://www.npmjs.com/get-npm) (installed automatically by the `mise`)
