@@ -1,3 +1,39 @@
+## **release**  [6.58.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.58.0...v6.58.1) (2025-11-27)
+### 🔁 Chore
+
+* **deps:** update dependency @gitlab-org/gitlab-lsp to ^8.45.0 ([f342fec](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/f342fecde1f7370ea43992a746e25b129d373848)) by GitLab Renovate Bot
+
+
+### Language Server Release [8.44.0...8.45.0](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/compare/v8.44.0...v8.45.0)
+### [8.45.0](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/compare/v8.44.0...v8.45.0) (2025-11-27)
+
+#### ✨ Features
+
+* **cli:** use kitty protocol in supported terminals ([ab9d16a](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/ab9d16a10061602e36c80e25d38da4366ed5a15c)) by Andrei Zubov
+* Support resuming failed and stopped flows ([cc56c13](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/cc56c13adf26d40cf85f0d73d79ce68e672d5650)) by Frédéric Caplette
+
+#### 🐛 Bug Fixes
+
+* add back latestVersion to agents queries ([5dc5a0b](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/5dc5a0babbe3c171c4ab9669981215216af85c32)) by Lindsey Shelton
+* Add inline tool approval flow for non-ChatFlow modes ([8c61ff5](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/8c61ff555cca229afca9812614cfab9920bc0869)) by Frédéric Caplette
+* **cli:** Remove duplicated existing_session_id in subcommand ([3ce8bcc](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/3ce8bccc183c05a2cae4c981613356ccc3e625f3)) by Tian Gao
+* **cli:** replace diff lib with new implementation ([6eab564](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/6eab5643b5406a2c971423debba093c3b5620f91)) by Elwyn Benson
+* Reintroduce root namespace for obtaining models ([eba14d1](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/eba14d19bb6e562e1bb2b90138adcfc1841d6047)) by Enrique Alcantara
+* Remove DuoChat Health Check ([7a92ed8](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/7a92ed88645124376f984e2028e111f282e5f81a)) by Dylan Bernardi
+* resolve custom ssh aliases ([3dd0632](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/3dd0632a060936441fa32b339d588587104fdc41)) by Karl Jamoralin
+
+#### ⚡ Refactor
+
+* **cli:** use `UserService` in CLI ([30d4bdd](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/30d4bdd7c88134f475eb386499f93750811d0e6b)) by Elwyn Benson
+
+#### ✅ Tests
+
+* Define stories for core duo-ui-next components ([6367a33](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/6367a3350e4e5940b15a3dc288bf58d73c174ae9)) by Enrique Alcantara
+
+#### 🔁 Chore
+
+* Code review feedback ([20f56c8](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/20f56c89e14c3e72cd1102837ee07212bfab8831)) by Enrique Alcántara
+
 # **release**  [6.58.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.57.7...v6.58.0) (2025-11-25)
 ### ✨ Features
 
