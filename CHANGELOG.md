@@ -1,3 +1,31 @@
+## **pre-release**  [6.58.2](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.58.1...v6.58.2) (2025-11-28)
+### 📝 Documentation
+
+* updates frontmatter to reflect latest stage and group ([d06af96](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/d06af968a230bc004077526eb8b1b7f595d38721)) by Uma Chandran
+
+### 🔁 Chore
+
+* **deps:** update dependency @gitlab-org/gitlab-lsp to ^8.46.0 ([73a8aa2](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/73a8aa2a0a8151ad94f1defc1005bdcae01e2dd3)) by GitLab Renovate Bot
+
+
+### Language Server Release [8.45.0...8.46.0](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/compare/v8.45.0...v8.46.0)
+### [8.46.0](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/compare/v8.45.0...v8.46.0) (2025-11-28)
+
+#### ✨ Features
+
+* Add persistent storage for agent platform project ([54a3cea](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/54a3ceaf24464fb8021f9efd72c5a75ee77cd20d)) by Olena Horal-Koretska
+
+#### 🐛 Bug Fixes
+
+* Improve message rendering performance ([7611001](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/761100147b3645b5fadfc334be38731df7d74a69)) by Olena Horal-Koretska
+* protobuff fileds case conversion ([3599ccf](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/3599ccf3bcbe3f578530b6adeefa264045bfbde2)) by Mikołaj Wawrzyniak
+* Return relative file path in the tool response ([a916cc3](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/a916cc3e0f9ee3f12848e1e3f2ce46c972bb2641)) by Olena Horal-Koretska
+
+#### 🔁 Chore
+
+* add debug config for cli ([b4187b7](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/b4187b765bf63cb785d089309a2e8eee5efd16a6)) by Andrei Zubov
+* dont depend on DWS client twice ([79117f5](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/79117f51ebf0b6d2f9bcaf610b23e0ee589fa6da)) by Elwyn Benson
+
 ## **release**  [6.58.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.58.0...v6.58.1) (2025-11-27)
 ### 🔁 Chore
 
