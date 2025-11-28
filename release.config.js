@@ -52,6 +52,22 @@ module.exports = {
       },
     ],
     [
+      {
+        name: 'force-version-update',
+        analyzeCommits: () => {
+          // This custom plugin ensures we can always release a main release, even if there is no version-bumping commits provided
+          // Semantic release gathers analyzeCommits responses from all the plugins and finds the highest version bump strategy.
+          // By providing 'patch' as a version bump strategy for main releases, we can ensure that a release is always created.
+
+          if (isPrerelease) {
+            return null;
+          }
+
+          return 'patch';
+        },
+      },
+    ],
+    [
       '@semantic-release/release-notes-generator',
       {
         preset: 'conventionalcommits',
