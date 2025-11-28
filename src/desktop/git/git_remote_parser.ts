@@ -5,7 +5,19 @@ import { notNullOrUndefined } from '../../common/utils/not_null_or_undefined';
  * GitLabRemote represents a parsed git remote URL that could potentially point to a GitLab project.
  */
 export interface GitLabRemote {
+  /**
+   * host is currently used in an incorrect way, as the port part is stripped.
+   * It would be worth changing that, since currently it is not possible to distinguish between different ports.
+   * As intermediate solution, hostname property was added.
+   * see
+   *  - https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/issues/2175
+   *  - https://developer.mozilla.org/en-US/docs/Web/API/URL/host
+   *  - https://developer.mozilla.org/en-US/docs/Web/API/URL/hostname
+   */
   host: string;
+  hostname: string;
+  protocol: string;
+
   /**
    * Namespace is the group(s) or user to whom the project belongs: https://docs.gitlab.com/api/projects/#get-a-single-project
    *
@@ -70,9 +82,9 @@ function normalizeSshRemote(remote: string): string {
 }
 
 export function parseGitLabRemote(remote: string, instanceUrl?: string): GitLabRemote | undefined {
-  const { host, pathname } = tryParseUrl(normalizeSshRemote(remote)) || {};
+  const { host, hostname, protocol, pathname } = tryParseUrl(normalizeSshRemote(remote)) || {};
 
-  if (!host || !pathname) {
+  if (!host || !hostname || !protocol || !pathname) {
     return undefined;
   }
   // The instance url might have a custom route, i.e. www.company.com/gitlab. This route is
@@ -89,7 +101,7 @@ export function parseGitLabRemote(remote: string, instanceUrl?: string): GitLabR
   const [namespace, projectPath] = match.slice(1, 3);
   const namespaceWithPath = `${namespace}/${projectPath}`;
 
-  return { host, namespace, projectPath, namespaceWithPath };
+  return { host, hostname, protocol, namespace, projectPath, namespaceWithPath };
 }
 
 export interface ParsedProject {
@@ -99,8 +111,23 @@ export interface ParsedProject {
 }
 
 export const parseProject = (remoteUrl: string, instanceUrl: string): ParsedProject | undefined => {
-  const { host } = parseGitLabRemote(remoteUrl) || {};
-  if (new URL(instanceUrl).host !== host) return undefined;
+  const { host, hostname, protocol } = parseGitLabRemote(remoteUrl) || {};
+
+  const url = tryParseUrl(instanceUrl);
+  if (!url) {
+    return undefined;
+  }
+
+  if (url.protocol === protocol && url.host !== host) {
+    // If the protocols are the same, the host and port need to match
+    return undefined;
+  }
+
+  if (url.protocol !== protocol && url.hostname !== hostname) {
+    // If the protocols are different, the hostnames need to be the same
+    return undefined;
+  }
+
   const remote = parseGitLabRemote(remoteUrl, instanceUrl);
   return remote && { remoteUrl, instanceUrl, ...remote };
 };
