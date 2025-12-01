@@ -27,7 +27,7 @@ export class TerminalManagerImpl implements TerminalManager {
   setupRequests(client: BaseLanguageClient) {
     this.#disposables.push(
       client.onRequest('$/gitlab/runCommand', async ({ workflowId, command, args, silent }) => {
-        log.debug(`Running command: ${command} ${args.join(' ')}`);
+        log.debug(`Running command: ${command} ${args?.join(' ')}`);
 
         return this.#executeCommand(workflowId, command, args, silent);
       }),
@@ -48,7 +48,7 @@ export class TerminalManagerImpl implements TerminalManager {
   async #executeCommand(
     workflowId: string,
     command: string,
-    args: string[],
+    args: string[] | undefined,
     silent: boolean,
   ): Promise<{ exitCode: number; output: string }> {
     const terminal = await this.#getOrCreateTerminal(workflowId, silent);
@@ -64,7 +64,9 @@ export class TerminalManagerImpl implements TerminalManager {
       terminal.show(true);
     }
 
-    const exec = terminal.shellIntegration.executeCommand(command, args);
+    const exec = args
+      ? terminal.shellIntegration.executeCommand(command, args)
+      : terminal.shellIntegration.executeCommand(command);
 
     const executionEndPromise = new Promise<number>(resolve => {
       const disposable = window.onDidEndTerminalShellExecution(({ execution, exitCode }) => {

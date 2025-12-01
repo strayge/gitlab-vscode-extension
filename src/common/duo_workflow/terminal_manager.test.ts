@@ -540,5 +540,40 @@ describe('Terminal Manager', () => {
 
       expect(mockTerminal.show).not.toHaveBeenCalled();
     });
+
+    describe('when `args` is undefined', () => {
+      let result: Promise<unknown>;
+      const preBuildShellCommand = 'npm run test:unit | grep FAILED';
+
+      beforeEach(async () => {
+        mockShellIntegrationGetter.mockReturnValue(mockShellIntegration);
+
+        jest.mocked(mockExecution.read).mockImplementation(async function* read() {
+          yield 'output';
+        });
+
+        result = eventFn({
+          workflowId,
+          command: preBuildShellCommand,
+          args: undefined,
+          silent,
+        }) as Promise<unknown>;
+
+        await jest.advanceTimersByTimeAsync(3000);
+      });
+
+      it('executes full pre-built shell command', async () => {
+        shellExecutionFn({
+          execution: mockExecution,
+          exitCode: 0,
+          terminal: mockTerminal,
+          shellIntegration: mockShellIntegration,
+        });
+
+        await result;
+
+        expect(mockShellIntegration.executeCommand).toHaveBeenCalledWith(preBuildShellCommand);
+      });
+    });
   });
 });
