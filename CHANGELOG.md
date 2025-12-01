@@ -1,3 +1,22 @@
+## **release**  [6.58.3](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.58.2...v6.58.3) (2025-12-01)
+### 🐛 Bug Fixes
+
+* correct comparison in remote parser when using custom ports ([064b58e](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/064b58e8295d9d81cd4033b616036f8f804ba7cb)) by Mattias Michaux
+
+### 🔁 Chore
+
+* bring back force-version-update plugin ([ffe2ba5](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/ffe2ba5e399e4928dc5bf3aa199098e127fd2e08)) by Andrei Zubov
+* **deps:** update dependency @gitlab-org/gitlab-lsp to ^8.46.1 ([3bff9d1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/3bff9d1b333984ea05790c3ffae687e0d4ec540f)) by GitLab Renovate Bot
+* restore Dangerfile for GraphQL compatibility checks ([8bdab53](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/8bdab537a6e34056c727aec0d042c7bf032285bb)) by Denys Mishunov
+
+
+### Language Server Release [8.46.0...8.46.1](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/compare/v8.46.0...v8.46.1)
+### [8.46.1](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/compare/v8.46.0...v8.46.1) (2025-11-28)
+
+#### 🐛 Bug Fixes
+
+* check for TTY before calling setRawMode in CLI ([d1327af](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/d1327af9ccc88c7875d6a8b9c432dec2f9651024)) by Mikołaj Wawrzyniak
+
 ## **pre-release**  [6.58.2](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.58.1...v6.58.2) (2025-11-28)
 ### 📝 Documentation
 
