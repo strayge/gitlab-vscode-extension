@@ -1,3 +1,8 @@
+# **pre-release**  [6.59.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.58.3...v6.59.0) (2025-12-02)
+### ✨ Features
+
+* support shell command without args ([4fd5fa5](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/4fd5fa52a98f5c836e58d706bbeb5a716275d58f)) by Elwyn Benson
+
 ## **release**  [6.58.3](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.58.2...v6.58.3) (2025-12-01)
 ### 🐛 Bug Fixes
 
