@@ -177,6 +177,7 @@ import {
 import { logNetworkConfiguration } from './gitlab/http/log_network_options';
 import { IssuableDataProviderFactory } from './tree_view/issuable_data_provider_factory';
 import { getClientContext } from './language_server/get_client_context';
+import { openFlowBuilderCommand } from './commands/open_flow_builder';
 
 const registerCommands = (
   context: vscode.ExtensionContext,
@@ -292,6 +293,7 @@ const registerCommands = (
     [USER_COMMANDS.SHOW_KNOWLEDGE_GRAPH]: async () => {
       await vscode.commands.executeCommand(SHOW_KNOWLEDGE_GRAPH_WEBVIEW_COMMAND);
     },
+    [USER_COMMANDS.OPEN_FLOW_BUILDER]: openFlowBuilderCommand,
   };
 
   Object.keys(commands).forEach(cmd => {

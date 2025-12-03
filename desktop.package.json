@@ -362,6 +362,13 @@
         "command": "gl.webview.root.mcp.show",
         "title": "Show MCP Dashboard",
         "category": "GitLab"
+      },
+      {
+        "command": "gl.openFlowBuilder",
+        "title": "Open GitLab Flow Builder",
+        "category": "GitLab",
+        "icon": "$(preview)",
+        "when": "config.gitlab.featureFlags.flowBuilder"
       }
     ],
     "menus": {
@@ -641,6 +648,10 @@
         {
           "command": "gl.knowledgeGraph.show",
           "when": "gitlab:knowledgeGraphReady"
+        },
+        {
+          "command": "gl.openFlowBuilder",
+          "when": "false"
         }
       ],
       "view/title": [
@@ -816,6 +827,11 @@
         {
           "command": "gl.scrollToBottom",
           "when": "resourceScheme == 'gl-job-log'",
+          "group": "navigation"
+        },
+        {
+          "command": "gl.openFlowBuilder",
+          "when": "config.gitlab.featureFlags.flowBuilder && resourceLangId == yaml",
           "group": "navigation"
         }
       ],
@@ -1044,7 +1060,22 @@
           "gitlab.authentication.oauthClientIds": {
             "markdownDescription": "Set up [OAuth authentication](https://docs.gitlab.com/integration/oauth_provider/) for a GitLab instance. Enter the GitLab instance's URL in the item column and the OAuth application's client ID in the value field.",
             "type": "object",
-            "additionalProperties": { "type": "string" }
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      {
+        "id": "featureFlags",
+        "order": 5,
+        "title": "Feature Flags",
+        "properties": {
+          "gitlab.featureFlags.flowBuilder": {
+            "type": "boolean",
+            "default": false,
+            "markdownDescription": "Enable the GitLab Flow Builder feature\n\n_This feature is experimental._",
+            "tags": ["experimental"]
           }
         }
       },

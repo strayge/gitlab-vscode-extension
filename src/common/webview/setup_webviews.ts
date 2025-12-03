@@ -7,6 +7,7 @@ import {
   AGENTIC_TABS_WEBVIEW_ID,
   MCP_DASHBOARD_WEBVIEW_ID,
   AGENT_PLATFORM_DUO_UI_NEXT_WEBVIEW_ID,
+  FLOW_BUILDER_WEBVIEW_ID,
 } from '../constants';
 
 import { AIContextManager } from '../chat/ai_context_manager';
@@ -37,11 +38,18 @@ const PANEL_WEBVIEW_IDS = [
 ];
 
 // webviews in the editor area (i.e. tabs)
-const EDITOR_WEBVIEW_IDS = [SECURITY_VULNS_WEBVIEW_ID, MCP_DASHBOARD_WEBVIEW_ID];
+const EDITOR_WEBVIEW_IDS = [
+  SECURITY_VULNS_WEBVIEW_ID,
+  MCP_DASHBOARD_WEBVIEW_ID,
+  FLOW_BUILDER_WEBVIEW_ID,
+];
 
 // custom settings for webviews in the editor area
 const EDITOR_WEBVIEW_SETTINGS: { [webviewId: string]: { viewColumn: vscode.ViewColumn } } = {
   [SECURITY_VULNS_WEBVIEW_ID]: {
+    viewColumn: vscode.ViewColumn.Beside,
+  },
+  [FLOW_BUILDER_WEBVIEW_ID]: {
     viewColumn: vscode.ViewColumn.Beside,
   },
 };
@@ -105,10 +113,12 @@ const setupEditorWebview = async (
             },
           );
 
-          panel.webview.html = await getWebviewContent(
-            new URL(webviewInfo.uris[0]), // FIXME this is not the right way to pick the uri, this should be platform dependent
-            webviewInfo.title,
-          );
+          const url = new URL(webviewInfo.uris[0]); // FIXME this is not the right way to pick the uri, this should be platform dependent
+          if (typeof initState.uri === 'string') {
+            url.searchParams.append('uri', initState.uri);
+          }
+
+          panel.webview.html = await getWebviewContent(url, webviewInfo.title);
 
           const middlewares = [
             createThemeHandlerMiddleware(themePublisher),
