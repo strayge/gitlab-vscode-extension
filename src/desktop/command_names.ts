@@ -71,6 +71,7 @@ export const USER_COMMANDS = {
   MCP_OPEN_WORKSPACE_CONFIG: 'gl.mcp.openWorkspaceConfig',
   SHOW_KNOWLEDGE_GRAPH: 'gl.knowledgeGraph.show',
   WEBVIEW_ROOT_MCP_SHOW: 'gl.webview.root.mcp.show',
+  OPEN_FLOW_BUILDER: 'gl.openFlowBuilder',
 };
 
 /*
