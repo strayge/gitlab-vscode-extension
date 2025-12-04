@@ -1,3 +1,54 @@
+# **pre-release**  [6.60.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.59.0...v6.60.0) (2025-12-04)
+### ✨ Features
+
+* **flow:** integrate flow builder webview behind feature flag ([79cf558](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/79cf558019aae6f163969ca1cde26509b2e04f13)) by John Slaughter
+
+### 🔁 Chore
+
+* **deps:** update dependency semantic-release-vsce to ^6.0.18 ([6657e00](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/6657e0051c2000e92ee9900ef694e8e1c750f77f)) by GitLab Renovate Bot
+
+
+### Language Server Release [8.46.1...8.48.0](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/compare/v8.46.1...v8.48.0)
+### [8.47.0](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/compare/v8.46.1...v8.47.0) (2025-12-03)
+
+#### ✨ Features
+
+* Add plugin controller for the project selector ([82f926f](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/82f926f977c434bf190e2acaf5d22987e657a351)) by Olena Horal-Koretska
+* add prompt editor and uri based flow loader ([a07709b](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/a07709bb85a9fb4ca6a6e0025201256bc12413b5)) by John Slaughter
+* Create `AgentPlatformProjectService` for DAP project selector ([9b6ba9c](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/9b6ba9cccd12ec37c80769aa0e6ef82e4005e417)) by Olena Horal-Koretska
+* create navigation and update layout ([f68f8bd](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/f68f8bd1d67fd2c71054641d37593671e656961b)) by Juhee Lee
+* Display friendly type errors in logs ([f7794e8](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/f7794e8adc535a5842a064bab3b22cbe1ab8136e)) by ŁUKASZ KORBASIEWICZ
+* support `run_shell_command` action ([629b629](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/629b62987956a44b9975643b485c661e1201feaf)) by Elwyn Benson
+* support AGENTS.md files ([1868191](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/1868191943bee905e43e882ec00fb57a3ab5af03)) by Elwyn Benson
+* use duo context exclusion on KG ([0895847](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/08958478c1a37fecef2ecb5b1db4b119a8cd0a5b)) by Allen Cook
+
+#### 🐛 Bug Fixes
+
+* **cli:** re-enable support for ctrl+J line breaks ([807d6cf](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/807d6cfd4acce8cb605d3fdff473aaf6dde45adf)) by Elwyn Benson
+* **mcp:** Provide workspace path to MCP dashboard ([9dc987b](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/9dc987b25f4a3b31408f92d9f8582850e0a9820c)) by Dylan Bernardi
+
+#### 📝 Documentation
+
+* update file dev_environment.md ([8fc3399](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/8fc339961706210ad0ed4654e79d4077b4ae50c7)) by Roman Eisner
+
+#### ✅ Tests
+
+* **cli:** add helper script for testing docker runs ([cfbd015](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/cfbd0153b10cc84baef2a5f76450c1a50c702b58)) by Elwyn Benson
+
+#### 🔁 Chore
+
+* **cli:** add JetBrains debug config ([3e7408f](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/3e7408fc3711de363f110171913663808349b94c)) by Elwyn Benson
+* remove duplicated editorconfig rules ([324de92](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/324de927936a8c37a8d695b23e3f60cc856573ba)) by Tan Le
+
+
+### [8.48.0](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/compare/v8.47.0...v8.48.0) (2025-12-03)
+
+#### ✨ Features
+
+* **cli:** prune log files after 28 days ([f0b3f92](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/f0b3f9271d89e6f06af6dddd13f091d8ab14c339)) by Elwyn Benson
+* **cli:** restyle user/assistant messages ([d9861ee](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/d9861ee1f9e631c080059ddaecb38142297ae235)) by Elwyn Benson
+* **cli:** support `AGENT_PLATFORM_FEATURE_SETTING_NAME` option ([cfbbc77](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/cfbbc779d24392d87372242a11690ad360b54030)) by Elwyn Benson
+
 # **pre-release**  [6.59.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.58.3...v6.59.0) (2025-12-02)
 ### ✨ Features
 
