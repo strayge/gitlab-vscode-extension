@@ -1,3 +1,22 @@
+## **pre-release**  [6.60.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.60.0...v6.60.1) (2025-12-08)
+### 🔁 Chore
+
+* **deps:** update dependency @gitlab-org/gitlab-lsp to ^8.49.0 ([780e71d](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/780e71dc4ca3dd9a7d917dc3ebe50d71848750fc)) by GitLab Renovate Bot
+
+
+### Language Server Release [8.48.0...8.49.0](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/compare/v8.48.0...v8.49.0)
+### [8.49.0](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/compare/v8.48.0...v8.49.0) (2025-12-04)
+
+#### ✨ Features
+
+* Capture streaming time metric ([5aad02c](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/5aad02c9c34429c69ef17ae672d7267e6adb38b0)) by Enrique Alcántara
+* improve conversation start screen ([04876ca](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/04876ca9f70b2a9eab1380fb1e6beede116eba79)) by Andrei Zubov
+
+#### 🔁 Chore
+
+* **cli:** send errors to Sentry ([7d9c887](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/7d9c8877318e11dc6496e33a8e564474c9e9e528)) by Elwyn Benson
+* **deps:** update dependency fs-extra to ^11.3.2 ([251f706](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/251f7060210d2c9a6ffffd6b3b80e5df757010d5)) by GitLab Renovate Bot
+
 # **pre-release**  [6.60.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.59.0...v6.60.0) (2025-12-04)
 ### ✨ Features
 
