@@ -1,3 +1,137 @@
+## **release**  [6.60.2](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.60.1...v6.60.2) (2025-12-08)
+### 🔁 Chore
+
+* **deps:** update dependency @gitlab-org/gitlab-lsp to ^8.50.1 ([ecd38e6](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/ecd38e640a55398dddbf41aea7c5bf414cffad15)) by GitLab Renovate Bot
+
+
+### Language Server Release [8.49.0...8.50.1](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/compare/v8.49.0...v8.50.1)
+
+
+### [8.5.1](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/compare/v8.5.0...v8.5.1) (2025-08-15)
+
+
+#### Bug Fixes
+
+* check total workflow message size vs individual field ([3ffb4fe](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/3ffb4fe47412944fa2bbe90322cbc004e6754691))
+
+
+
+## [8.5.0](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/compare/v8.4.0...v8.5.0) (2025-08-14)
+
+
+#### Bug Fixes
+
+* add origin header to agent platform socket ([ded8310](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/ded83105f9ced42b05c2d69090b195377b822eb1))
+* Always add Knowledge Graph plugin on startup ([29284ae](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/29284aea0a1a4a46707b65e69e0a9f9e5f2fedd1))
+* apply secret redaction to agentic platform tool outputs ([de8d5d3](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/de8d5d33b61839a54548dc6d461f0b74b87649da))
+
+
+#### Features
+
+* Add directories as a context option ([c8a6593](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/c8a65930a625cdefa5bddce3f68d948fac75ddd5))
+* handle missing default Duo group in Code Suggestions ([46b0099](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/46b00996533b6ab6644a10683ccc5af5e1101b4f))
+* update missing default duo namespace error body ([4f98b6e](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/4f98b6e5f9bed3d470e4c8669e9c81aea5cea753))
+
+
+
+## [8.4.0](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/compare/v8.3.0...v8.4.0) (2025-08-06)
+
+
+#### Bug Fixes
+
+* **api:** treat instance versions with suffixes the same as versions without ([7fe2c4a](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/7fe2c4a771e5e9974a735eb8448a63fe349071cf))
+* prevent Duo modifying files which have changed since last read ([2178709](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/2178709f18504c02cf480cacf622c64259c3c94f))
+
+
+#### Features
+
+* add mkdir action handler to node executor ([4332a57](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/4332a57224defaf2d5050b1c0ef9449a2e53b54e))
+* use ide diagnostics in edit_file tool response ([932a536](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/932a53648978396a072137d7fa10805c08d36849))
+
+
+
+## [8.3.0](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/compare/v8.2.0...v8.3.0) (2025-08-05)
+
+
+#### Features
+
+* Add `AgenticChatInstanceFlagCheck` ([238cf9d](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/238cf9dd154b6ea1753de4b3bdd216f30e0b6721))
+* Add `FlowsInstanceFlagCheck` ([769d6b2](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/769d6b2ac65a877142238990f5b8b0d263a8035d))
+* Add `onChanged` listener to Instance Feature Flags Service ([ffed3de](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/ffed3de01960832b27d05181e7166daf844f3384))
+* Update FF service to handle instance version ([bc0b043](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/bc0b04376d7451273be079c156d3dbc4b207905a))
+
+
+
+## [8.2.0](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/compare/v8.1.0...v8.2.0) (2025-08-05)
+
+
+#### Bug Fixes
+
+* Ensure agentic platform WebSocket works if GitLab is hosted at a path prefix ([700b2bb](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/700b2bb7989802089d099851b1b3cf53135cebe2))
+* Pass proxy/https agent to Duo Agent Platform WebSocket client ([2dbf505](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/2dbf50518a00e5ba4dad2c61a633d301a7076e1b))
+
+
+#### Features
+
+* **chat:** support namespace in agentic chat ([c822b4e](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/c822b4ead0369695cb0e66ad58455db55c9edd74))
+* read multiple files ([1ad6811](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/1ad68118ac5b380ca8aca2625d1b4cb72618bedf))
+* Separate connection details from direct connection details ([f31bc64](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/f31bc6462a6d257ec760d26b479ec303d0f236d5))
+
+
+
+## [8.1.0](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/compare/v8.0.1...v8.1.0) (2025-07-30)
+
+
+#### Bug Fixes
+
+* Deny edit access for configuration files by default ([6f241b5](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/6f241b5d96b2e746ceb26191dfe17f54e44c0a61))
+
+
+#### Features
+
+* Add Duo Chat API health check ([81c54dd](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/81c54dda65cd0e27397834dca1543ecd1ecd99a1))
+* **mcp:** support multiple mcp config paths and merging ([159e4ba](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/159e4ba83f78a19f5ef8ccbc78cb5bfefd8e7b43))
+
+
+
+
+### [8.5.2](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/compare/v8.5.1...v8.5.2) (2025-08-18)
+
+
+#### Bug Fixes
+
+* prevent flows/agentic-chat styles conflicting ([7225346](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/72253462efe9a63d9ca447885c6114bc1d904eeb))
+
+
+
+
+### [8.50.0](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/compare/v8.49.0...v8.50.0) (2025-12-05)
+
+#### ✨ Features
+
+* **cli:** add prompt history scrolling ([870b84c](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/870b84c28881656a0375d708f2df8ea259b61995)) by Elwyn Benson
+* Update flow prompts and working text ([d091050](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/d091050b8fa7047f919c68048e95a08564e9eb73)) by Frédéric Caplette
+
+#### 🐛 Bug Fixes
+
+* **cli:** Correctly read gitlab base url from config or envs ([d76e0ea](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/d76e0eaaeae94e5ba66ce2b41e1f9f17f7e4e43e)) by Dennis Meister
+* **mcp:** Auto scrolling fixes and logs appearing in order ([4632307](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/4632307e1bee56faf21dd23b85ae94444fd8f233)) by Dylan Bernardi
+
+#### 🔁 Chore
+
+* set up webview storybook test ([36eab64](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/36eab64a770bca1e15a8a23d0b2be8d65a452681)) by Juhee Lee
+
+
+### [8.50.1](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/compare/v8.50.0...v8.50.1) (2025-12-08)
+
+#### 🐛 Bug Fixes
+
+* Update tool approval status correctly ([b196954](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/b19695474e8a50e5c3a20455b47411e011a258a8)) by Olena Horal-Koretska
+
+#### 🔁 Chore
+
+* **deps:** update dependency @gitlab/duo-ui to ^15.0.5 ([1a24832](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/1a24832499eb7e1f0743c63e24e6117ad79992a5)) by Olena Horal-Koretska
+
 ## **pre-release**  [6.60.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.60.0...v6.60.1) (2025-12-08)
 ### 🔁 Chore
 
