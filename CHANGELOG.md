@@ -1,3 +1,8 @@
+## **pre-release**  [6.60.3](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.60.2...v6.60.3) (2025-12-09)
+### 🔁 Chore
+
+* use semver for changelog version comparision ([5340fa9](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/5340fa90a04f9dfa621f08efa40fb4bea5d776e2)) by Juhee Lee
+
 ## **release**  [6.60.2](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.60.1...v6.60.2) (2025-12-08)
 ### 🔁 Chore
 
