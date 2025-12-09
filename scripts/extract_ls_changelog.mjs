@@ -5,6 +5,7 @@ import { readFileSync, mkdtempSync, rmSync, writeFileSync } from 'fs';
 import { execSync } from 'child_process';
 import { tmpdir } from 'os';
 import { join } from 'path';
+import { coerce, lte, gt } from 'semver';
 
 // helper function to distinguish debugging logs from output logs included in the changelog
 const debug = (...args) => console.error(...args);
@@ -31,7 +32,9 @@ try {
     maxBuffer: 10 * 1024 * 1024, // 10MB buffer
   });
   const prevPackageLockJson = JSON.parse(prevPackageLock);
-  PREV_LS_VERSION = prevPackageLockJson.packages['node_modules/@gitlab-org/gitlab-lsp'].version;
+  PREV_LS_VERSION = coerce(
+    prevPackageLockJson.packages['node_modules/@gitlab-org/gitlab-lsp'].version,
+  );
 } catch (error) {
   console.error('Error: Failed to extract previous LS version', error);
   process.exit(0);
@@ -41,7 +44,7 @@ try {
 let NEXT_LS_VERSION;
 try {
   const packageLock = JSON.parse(readFileSync('./package-lock.json', 'utf-8'));
-  NEXT_LS_VERSION = packageLock.packages['node_modules/@gitlab-org/gitlab-lsp'].version;
+  NEXT_LS_VERSION = coerce(packageLock.packages['node_modules/@gitlab-org/gitlab-lsp'].version);
 } catch (error) {
   console.error('Error: Failed to extract next LS version', error);
   process.exit(0);
@@ -62,7 +65,12 @@ try {
     encoding: 'utf-8',
   });
   const allVersions = JSON.parse(versionsOutput);
-  LS_VERSIONS = allVersions.filter(v => v > PREV_LS_VERSION && v <= NEXT_LS_VERSION);
+  LS_VERSIONS = allVersions.filter(v => {
+    const parsedVersion = coerce(v);
+    return (
+      parsedVersion && gt(parsedVersion, PREV_LS_VERSION) && lte(parsedVersion, NEXT_LS_VERSION)
+    );
+  });
 } catch (error) {
   console.error('Failed to fetch LS versions from npm registry');
   process.exit(0);
