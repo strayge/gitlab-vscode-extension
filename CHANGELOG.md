@@ -1,3 +1,50 @@
+## **pre-release**  [6.60.4](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.60.3...v6.60.4) (2025-12-10)
+### 🔁 Chore
+
+* **deps:** update dependency @gitlab-org/gitlab-lsp to ^8.52.0 ([055b7f8](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/055b7f82f28ca8b31514f894e44f89221f54a521)) by GitLab Renovate Bot
+
+
+### Language Server Release [8.50.1...8.52.0](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/compare/v8.50.1...v8.52.0)
+### [8.51.0](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/compare/v8.50.1...v8.51.0) (2025-12-09)
+
+#### ✨ Features
+
+* add BM25 ranking and context grouping for grep search results ([3ec50aa](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/3ec50aa6d3e46c8a147ed0104cb22b42447efca8)) by Alexander Chueshev
+* Add project selector component ([68345ad](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/68345ad316ee19d36e5c60df0215a46207236be9)) by Olena Horal-Koretska
+* **cli:** initial restyling of tools UI ([5c2d7b2](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/5c2d7b2b53f0120dbed0509533a4fcf5d1115607)) by Elwyn Benson
+* parse flow config schema version from config ([fea0eaf](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/fea0eaf6547c0848c321f4fce36179fb50450f21)) by Tristan Read
+* Release useDuoChatUiForFlow feature flag ([7365601](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/7365601dcb512268dd9fc5a0805a73bef61c35c5)) by Frédéric Caplette
+
+#### 🐛 Bug Fixes
+
+* **cli:** don't incorrectly freeze tool approval messages ([63a63ca](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/63a63caac26a2709a9035867600361ac52b78e5e)) by Elwyn Benson
+* prevent DAP reading binary files ([d7616ce](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/d7616ce5d2c8ed56538b03e87b846bdb6ebb6f3b)) by Elwyn Benson
+
+
+### [8.52.0](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/compare/v8.51.0...v8.52.0) (2025-12-10)
+
+#### ✨ Features
+
+* **flow:** flow execution infrastructure ([c1d34e6](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/c1d34e6c02e703628160bf99e57f92f77e734e70)) by John Slaughter
+* Run workflow with selected project ([19e99b0](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/19e99b0072816cc3fbc8bf7a7b3a35570ee5f675)) by Olena Horal-Koretska
+
+#### 🐛 Bug Fixes
+
+* **cli:** set restrictive file permissions (0600) on storage.json ([0db1c5d](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/0db1c5dba26731f13f9c2fe932e194c73b8555a1)) by dappelt
+
+#### ⚡ Refactor
+
+* consistently set file mode when writing the file instead of using chmod ([eda1c2a](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/eda1c2ac114534dc75646f591e2e4b8ef3afe39a)) by dappelt
+
+#### ✅ Tests
+
+* expect writeFile to be called with file mode ([8076b76](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/8076b76119972cddfb39fd7643414917e60f82b7)) by dappelt
+* Improve file permission tests to run on Windows ([4a5d29c](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/4a5d29cbfbb4b514c1ef68e1a8353d5128b86f6c)) by dappelt
+
+#### 🔁 Chore
+
+* Apply 1 suggestion(s) to 1 file(s) ([fec511a](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/fec511a86cedf61cb549f44c9b980b1778b67630)) by Dennis Appelt
+
 ## **pre-release**  [6.60.3](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.60.2...v6.60.3) (2025-12-09)
 ### 🔁 Chore
 
