@@ -6,7 +6,7 @@ The VS Code extensions supports older versions of GitLab. It's common to want to
 
 GitLab Duo is available on [Release Environments](https://gitlab.com/gitlab-com/gl-infra/release-environments). Release Environments provide a number of maintained GitLab instances for certain older GitLab versions, intended for testing backports and other configurations where an older GitLab version is required.
 
-Follow the instructions below to connect your local extension to a Release Environment with Duo enabled:
+Follow the instructions below to connect your local extension to a Release Environment with GitLab Duo enabled:
 
 1. [Determine the version of GitLab to test](https://gitlab.com/gitlab-com/gl-infra/release-environments#how-to-determine-what-environments-are-available-and-how-to-access-them).
 1. [Log in to the desired instance](https://gitlab.com/gitlab-org/release/docs/-/blob/master/runbooks/release-environment/get/connect-to-instance.md?ref_type=heads#connect-to-the-web-ui). This creates your user if it did not already exist.
@@ -43,7 +43,7 @@ The GitLab Development Kit (GDK) does not support reverting an existing installa
 Your GDK should now be set up with the older branch, and in a blank state. You may proceed with further setup, such as:
 
 - [GitLab AI Gateway setup](https://gitlab.com/gitlab-org/gitlab-development-kit/-/blob/main/doc/howto/gitlab_ai_gateway.md)
-- [Duo Workflow setup](https://gitlab.com/gitlab-org/gitlab-development-kit/-/blob/main/doc/howto/duo_workflow.md)
+- [GitLab Duo Workflow setup](https://gitlab.com/gitlab-org/gitlab-development-kit/-/blob/main/doc/howto/duo_workflow.md)
 
 ### Configure a unique URL for each instance (Optional)
 
@@ -78,7 +78,7 @@ Certain features require further GDK setup.
 
 - [Enterprise License setup](https://gitlab.com/gitlab-org/gitlab-development-kit/-/blob/main/doc/index.md#use-gitlab-enterprise-features).
 - [GitLab AI Gateway](https://gitlab.com/gitlab-org/gitlab-development-kit/-/blob/main/doc/howto/gitlab_ai_gateway.md).
-- [Duo Workflow](https://gitlab.com/gitlab-org/gitlab-development-kit/-/blob/main/doc/howto/duo_workflow.md).
+- [GitLab Duo Workflow](https://gitlab.com/gitlab-org/gitlab-development-kit/-/blob/main/doc/howto/duo_workflow.md).
 
 If you encounter errors, you may need to look at older versions of these docs to find compatible instructions.
 
