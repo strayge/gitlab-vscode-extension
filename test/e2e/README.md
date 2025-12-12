@@ -48,7 +48,7 @@ Currently, we can only execute [duo_workflow.e2e.js](https://gitlab.com/gitlab-o
 Please note that AI-assisted features are rate limited, so depending on how many times the end-to-end tests are run, it can cause the test user to hit a rate limit which can cause test failures.
 Running the test locally with a different personal access token may help confirm if the failure is caused by rate limiting. There is currently two relevant rate limits:
 
-- `ai_action` (includes duo chat requests) rate limit is 160 across an 8 hour interval
+- `ai_action` (includes GitLab Duo Chat requests) rate limit is 160 across an 8 hour interval
 - `code_suggestions_api_endpoint` rate limit is 60 across a 1 minute interval
 
 See this [issue](https://gitlab.com/gitlab-org/gitlab/-/issues/494140) and [GitLab.com-specific rate limits](https://docs.gitlab.com/user/gitlab_com/#rate-limits-on-gitlabcom) for more details. To workaround this issue this project has a dedicated test user.

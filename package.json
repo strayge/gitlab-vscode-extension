@@ -49,7 +49,7 @@
     "commands": [
       {
         "command": "gl.duoTutorial",
-        "title": "Duo Tutorial",
+        "title": "GitLab Duo Tutorial",
         "category": "GitLab"
       },
       {
