@@ -54,6 +54,15 @@ After you [set up the extension](#setup), this extension adds GitLab features to
 - [View security findings in your current branch](https://docs.gitlab.com/editor_extensions/visual_studio_code/#view-security-findings)
 - [Manage snippets](https://docs.gitlab.com/editor_extensions/visual_studio_code/#create-a-snippet). Create and insert snippets, and create [snippet patches](https://docs.gitlab.com/editor_extensions/visual_studio_code/#create-a-patch-file).
 
+## GitLab Duo Agent Platform: Chat and Flow
+
+In the IDE, when you select GitLab Duo Agent Platform, two tabs are available for use:
+
+- **[Chat](https://docs.gitlab.com/user/gitlab_duo_chat/agentic_chat/)**: Get help with code, planning, security, project management, and more. GitLab Duo Chat (Agentic) can answer questions or perform tasks for you.
+- **[Flow](https://docs.gitlab.com/user/duo_agent_platform/flows/)**: Use the [Software Development Flow](https://docs.gitlab.com/user/duo_agent_platform/flows/foundational_flows/software_development/) to gather context, create a plan, and execute on it. The flow has access to your project and any additional context you provide.
+
+Some functionality overlaps because GitLab Duo Chat can also invoke a flow when fulfilling a request.
+
 ## Setup
 
 This extension requires you to create a GitLab personal access token, and assign it to the extension:
