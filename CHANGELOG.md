@@ -1,3 +1,40 @@
+## **release**  [6.60.5](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.60.4...v6.60.5) (2025-12-15)
+### 📝 Documentation
+
+* Update README.md to clarify difference between chat and flow tabs ([1458e25](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/1458e259d6c0ba31c5a57071a19d086d9d3115f0)) by Amr Elhusseiny
+* Updates all mentions of Duo to use GitLab Duo ([ed60a81](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/ed60a81e1891842ad06c51ba984b2c3e9f1f11d6)) by Uma Chandran
+
+### 🔁 Chore
+
+* **deps:** update dependency @gitlab-org/gitlab-lsp to ^8.53.0 ([8e93e5e](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/8e93e5e01fb9bb27259206377e9ea93c90f38e52)) by GitLab Renovate Bot
+
+
+### Language Server Release [8.52.0...8.53.0](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/compare/v8.52.0...v8.53.0)
+### [8.53.0](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/compare/v8.52.0...v8.53.0) (2025-12-15)
+
+#### ✨ Features
+
+* **cli:** prompt history backsearch ([24ed5b3](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/24ed5b314c5a343765e0fddcd7726b32c1f4572b)) by Elwyn Benson
+* load workflow history ([423feb3](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/423feb3d4e09fe42ffd1fba5116aea2d51c54467)) by Juhee Lee
+* Support mid chat end-user usage cutoff experience ([89962ab](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/89962ab5174d4c8dfc991ef8b29bc70796f9adde)) by Olena Horal-Koretska
+* Support multiple websocket connection ([55e770f](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/55e770f89e1d3e9045c3a271f1a328476d308d37)) by Frédéric Caplette
+* Support new chat end-user usage cutoff experience ([8b8436e](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/8b8436e5348a9882b2807887a63ff0da4a7a3c9c)) by Olena Horal-Koretska
+
+#### 🐛 Bug Fixes
+
+* **cli:** file search arrow key double events ([280a541](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/280a5419666d01cfe58667fb3b2e996eb379419e)) by Elwyn Benson
+
+#### ✅ Tests
+
+* **cli:** fix flakey CLI test ([e5090b1](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/e5090b1b01b0b1a10a65342451dcf5a52243ead4)) by Elwyn Benson
+
+#### 🔁 Chore
+
+* Abstract util function for connection states ([5c95640](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/5c956404dc8eed9183f85584654d08d27d9134b3)) by Dylan Bernardi
+* **cli:** add simple AGENTS.mds to cli packages ([55ae50b](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/55ae50b292a07af682628502738c7888b57f6d50)) by Elwyn Benson
+* **cli:** use websockets by default in CLI ([0e10e5c](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/0e10e5c8cc4eaa572933c5e9ddb052faee68ab2e)) by Elwyn Benson
+* **deps:** update dependency commander to ^14.0.2 ([45571d5](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/45571d5332a528fb65a7ec04ac21a720863d8ef9)) by GitLab Renovate Bot
+
 ## **pre-release**  [6.60.4](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.60.3...v6.60.4) (2025-12-10)
 ### 🔁 Chore
 
