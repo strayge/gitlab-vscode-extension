@@ -20,6 +20,7 @@ describe('ExtensionConfigurationService', () => {
       enabled: true,
       connectionType: 'websocket',
       defaultNamespace: 'gitlab-org',
+      editFileDiffBehavior: 'foreground',
     });
 
     configService = new ExtensionConfigurationService();
@@ -64,6 +65,7 @@ describe('ExtensionConfigurationService', () => {
             enabled: true,
             defaultNamespace: undefined,
             connectionType: 'websocket',
+            editFileDiffBehavior: 'foreground',
           },
         },
         pipelineGitRemoteName: undefined,
@@ -105,6 +107,7 @@ describe('ExtensionConfigurationService', () => {
             enabled: true,
             defaultNamespace: undefined,
             connectionType: 'websocket',
+            editFileDiffBehavior: 'foreground',
           },
         },
         pipelineGitRemoteName: 'origin',

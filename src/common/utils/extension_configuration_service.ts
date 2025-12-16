@@ -47,6 +47,8 @@ export class ExtensionConfigurationService {
           enabled: workspaceConfig.duoAgentPlatform?.enabled ?? true,
           connectionType: workspaceConfig.duoAgentPlatform?.connectionType ?? 'websocket',
           defaultNamespace: workspaceConfig?.duoAgentPlatform?.defaultNamespace,
+          editFileDiffBehavior:
+            workspaceConfig.duoAgentPlatform?.editFileDiffBehavior ?? 'foreground',
         },
       },
       pipelineGitRemoteName: turnNullToUndefined(workspaceConfig?.pipelineGitRemoteName),

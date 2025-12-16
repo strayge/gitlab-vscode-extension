@@ -191,9 +191,37 @@ describe('utils/extension_configuration', () => {
         expect(getAgentPlatformConfiguration()).toEqual({
           enabled: true,
           connectionType: expected,
+          defaultNamespace: undefined,
+          editFileDiffBehavior: 'foreground',
         });
       });
     });
+
+    describe.each([
+      { editFileDiffBehavior: undefined, expected: 'foreground' },
+      { editFileDiffBehavior: 'foreground', expected: 'foreground' },
+      { editFileDiffBehavior: 'background', expected: 'background' },
+      { editFileDiffBehavior: 'none', expected: 'none' },
+    ])(
+      'given editFileDiffBehavior: $editFileDiffBehavior',
+      ({ editFileDiffBehavior, expected }) => {
+        it('should return the configured editFileDiffBehavior', () => {
+          jest.mocked(vscode.workspace.getConfiguration).mockReturnValueOnce(
+            createFakeWorkspaceConfiguration({
+              enabled: true,
+              editFileDiffBehavior,
+            }),
+          );
+
+          expect(getAgentPlatformConfiguration()).toEqual({
+            enabled: true,
+            connectionType: 'websocket',
+            defaultNamespace: undefined,
+            editFileDiffBehavior: expected,
+          });
+        });
+      },
+    );
   });
 
   describe('getDuoCodeSuggestionsLanguages', () => {
