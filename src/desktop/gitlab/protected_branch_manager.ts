@@ -11,7 +11,14 @@ export class ProtectedBranchManager implements vscode.Disposable {
 
   #providerSubscriptions: vscode.Disposable[] = [];
 
-  constructor(gew: GitExtensionWrapper, gpr: GitLabProjectRepository) {
+  #context: vscode.ExtensionContext;
+
+  constructor(
+    context: vscode.ExtensionContext,
+    gew: GitExtensionWrapper,
+    gpr: GitLabProjectRepository,
+  ) {
+    this.#context = context;
     this.#gitExtensionWrapper = gew;
     this.#projectSubscription = gpr.onProjectChange(this.#onProjectChange, this);
   }
@@ -24,7 +31,7 @@ export class ProtectedBranchManager implements vscode.Disposable {
 
   #registerBranchProtectionProvider(project: ProjectInRepository): vscode.Disposable {
     const uri = vscode.Uri.file(project.pointer.repository.rootFsPath);
-    const provider = new ProtectedBranchProvider(uri, project);
+    const provider = new ProtectedBranchProvider(this.#context.workspaceState, uri, project);
 
     return vscode.Disposable.from(
       this.#gitExtensionWrapper.registerBranchProtectionProvider(uri, provider),

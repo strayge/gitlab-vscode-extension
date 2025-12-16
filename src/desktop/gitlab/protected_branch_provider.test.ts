@@ -4,6 +4,8 @@ import { createFakePartial } from '../../common/test_utils/create_fake_partial';
 import { createFakeWorkspaceConfiguration } from '../../common/test_utils/vscode_fakes';
 import { projectInRepository, user } from '../test_utils/entities';
 import { promiseFromEvent } from '../utils/promise_from_event';
+import { createExtensionContext } from '../../common/test_utils/entities';
+import { BranchProtection } from '../api/git';
 import { getGitLabService } from './get_gitlab_service';
 import { GitLabService } from './gitlab_service';
 import { ProtectedBranchProvider } from './protected_branch_provider';
@@ -12,12 +14,14 @@ import { GqlProjectAccessLevel } from './api/get_project_access_level';
 jest.mock('./get_gitlab_service');
 
 describe('ProtectedBranchProvider', () => {
+  const uri = Uri.file('/repo');
   let provider: ProtectedBranchProvider;
   let gitlabService: GitLabService;
+  let workspaceState: vscode.Memento;
 
   beforeEach(() => {
-    const uri = Uri.file('/repo');
-    provider = new ProtectedBranchProvider(uri, projectInRepository);
+    workspaceState = createExtensionContext().workspaceState;
+    provider = new ProtectedBranchProvider(workspaceState, uri, projectInRepository);
     gitlabService = createFakePartial<GitLabService>({
       fetchFromApi: jest.fn(),
       validateVersion: jest.fn().mockResolvedValue(undefined),
@@ -105,11 +109,32 @@ describe('ProtectedBranchProvider', () => {
     provider.dispose();
   });
 
+  it('uses the Memento as a cache', async () => {
+    const { promise } = promiseFromEvent(provider.onDidChangeBranchProtection);
+
+    const cacheKey = `branch-rules:${uri.toString()}`;
+    const fakeValue: BranchProtection[] = [
+      {
+        remote: 'fakeRemote',
+        rules: [{ include: ['fakeBranch'] }],
+      },
+    ];
+    await workspaceState.update(cacheKey, fakeValue);
+    const value = provider.provideBranchProtection();
+    expect(value).toBe(fakeValue);
+
+    await promise;
+
+    const newValue = provider.provideBranchProtection();
+    expect(newValue).not.toBe(fakeValue);
+  });
+
   it('calls the API', async () => {
     const { promise } = promiseFromEvent(provider.onDidChangeBranchProtection);
 
     const shouldBeEmpty = provider.provideBranchProtection();
     expect(shouldBeEmpty).toHaveLength(0);
+    expect(workspaceState.keys()).toHaveLength(0);
 
     await promise;
     expect(gitlabService.validateVersion).toHaveBeenCalled();
@@ -121,6 +146,8 @@ describe('ProtectedBranchProvider', () => {
     expect(exclude).toContain('dev');
     expect(include).toContain('deployment');
     expect(exclude).toContain('personal');
+
+    expect(workspaceState.keys()).toHaveLength(1);
   });
 
   it('does nothing when disabled', () => {
