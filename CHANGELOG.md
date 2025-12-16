@@ -1,3 +1,12 @@
+# **pre-release**  [6.61.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.60.5...v6.61.0) (2025-12-16)
+### ✨ Features
+
+* Add user setting for diff tab behavior on DAP ([4b0fd8c](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/4b0fd8c78af77d2b5ef0ea1b315b4016ea5de0a4)) by Tristan Read
+
+### 🔁 Chore
+
+* **deps:** update dependency ts-jest to ^29.4.6 ([42d5082](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/42d5082da6df3855078cbf44c5b3338af632d293)) by GitLab Renovate Bot
+
 ## **release**  [6.60.5](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.60.4...v6.60.5) (2025-12-15)
 ### 📝 Documentation
 
