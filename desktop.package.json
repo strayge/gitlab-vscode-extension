@@ -1000,6 +1000,17 @@
             "description": "The default group or namespace path for GitLab Agentic Platform when the extension can't get GitLab project details. Example: gitlab-org",
             "type": "string",
             "order": 4
+          },
+          "gitlab.duoAgentPlatform.editFileDiffBehavior": {
+            "type": "string",
+            "enum": ["foreground", "background", "none"],
+            "enumItemLabels": [
+              "Open diff in foreground",
+              "Open diff in background",
+              "Do not open diff"
+            ],
+            "default": "foreground",
+            "description": "What should happen when Duo Agent Platform edits a file?"
           }
         }
       },

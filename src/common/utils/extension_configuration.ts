@@ -26,6 +26,7 @@ export interface DuoAgentPlatformConfiguration {
   enabled: boolean;
   connectionType: 'grpc' | 'websocket';
   defaultNamespace: string;
+  editFileDiffBehavior: 'foreground' | 'background' | 'none';
 }
 
 export interface DuoConfiguration {
@@ -102,6 +103,7 @@ export function getAgentPlatformConfiguration(): DuoAgentPlatformConfiguration {
     enabled: booleanOrDefault(duoAgentPlatformConfig.enabled, true),
     connectionType: duoAgentPlatformConfig.connectionType ?? 'websocket',
     defaultNamespace: duoAgentPlatformConfig.defaultNamespace,
+    editFileDiffBehavior: duoAgentPlatformConfig.editFileDiffBehavior ?? 'foreground',
   };
 }
 
