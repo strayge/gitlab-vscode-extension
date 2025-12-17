@@ -1098,24 +1098,6 @@
             "default": true,
             "description": "Apply branch protection rules from GitLab"
           },
-          "gitlab.showStatusBarLinks": {
-            "type": "boolean",
-            "default": true,
-            "description": "Display all GitLab-related links in the status bar (requires restarting Visual Studio Code)",
-            "deprecationMessage": "To hide an item from the status bar, right-click the item in VS Code."
-          },
-          "gitlab.showIssueLinkOnStatusBar": {
-            "type": "boolean",
-            "default": true,
-            "description": "Display the GitLab issue link in the status bar",
-            "deprecationMessage": "To hide an item from the status bar, right-click the item in VS Code."
-          },
-          "gitlab.showMrStatusOnStatusBar": {
-            "type": "boolean",
-            "default": true,
-            "description": "Display the GitLab merge request status in the status bar",
-            "deprecationMessage": "To hide an item from the status bar, you should right-click the item in VS Code."
-          },
           "gitlab.pipelineGitRemoteName": {
             "type": "string",
             "default": null,

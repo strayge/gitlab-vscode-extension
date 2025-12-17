@@ -12,9 +12,6 @@ jest.mock('./extension_state');
 jest.mocked(vscode.workspace.getConfiguration).mockReturnValue(
   createFakePartial<vscode.WorkspaceConfiguration>({
     get: jest.fn(),
-    showStatusBarLinks: true,
-    showIssueLinkOnStatusBar: true,
-    showMrStatusOnStatusBar: true,
   }),
 );
 
