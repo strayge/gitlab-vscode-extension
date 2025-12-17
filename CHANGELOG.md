@@ -1,3 +1,36 @@
+## **release**  [6.61.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.61.0...v6.61.1) (2025-12-17)
+### 🔁 Chore
+
+* **deps:** update dependency @gitlab-org/gitlab-lsp to ^8.53.2 ([217ede1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/217ede1a9adcb97ccccb4ad12b4403dcb6576b4f)) by GitLab Renovate Bot
+
+
+### Language Server Release [8.53.0...8.53.2](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/compare/v8.53.0...v8.53.2)
+### [8.53.1](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/compare/v8.53.0...v8.53.1) (2025-12-17)
+
+#### 🐛 Bug Fixes
+
+* Fix timing issue with project selector ([e207290](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/e207290241a761053dba63f30c5368ebf37ac370)) by Olena Horal-Koretska
+* Improve navigation bar positioning ([abb421b](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/abb421b5776f2d0b994bea7f4028a29b0ba12db2)) by Enrique Alcántara
+* **repository:** ignore git worktree metadata ([0631987](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/0631987806ddb7302633b59f5448c917748192bd)) by Benjamin Staneck
+
+#### ⚡ Refactor
+
+* extract `DefaultChatContextManager` to workspace package ([0dc94f8](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/0dc94f8707daea1fad0ad591026cf69f6c9a66be)) by Elwyn Benson
+* extract AIContextProvider base class to workspace package ([cd32e36](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/cd32e360156d9c5b8bdcb0fc41e2e91358ea5cf0)) by Elwyn Benson
+
+#### 🔁 Chore
+
+* **cli:** add `CLIAiContextManager` implementation ([1d775c7](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/1d775c7fccb19871c32697be52254ff6ceea7071)) by Elwyn Benson
+* **deps:** update `ink` to 6.5.1 ([5f37916](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/5f3791669de432616432cf0010cefa0f643bc103)) by Elwyn Benson
+* **deps:** update dependency semver to ^7.7.3 ([6295191](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/629519180bf0832121bdd9893a1c218697b1a78f)) by GitLab Renovate Bot
+
+
+### [8.53.2](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/compare/v8.53.1...v8.53.2) (2025-12-17)
+
+#### 🐛 Bug Fixes
+
+* **chat:** Fix resizing panel bug ([0a02726](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/0a02726ee54159079a22032bfbccd841447e416a)) by Enrique Alcantara
+
 # **pre-release**  [6.61.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.60.5...v6.61.0) (2025-12-16)
 ### ✨ Features
 
