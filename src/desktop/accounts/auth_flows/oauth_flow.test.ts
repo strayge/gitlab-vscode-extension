@@ -55,6 +55,7 @@ describe('OAuthFlow', () => {
       },
     });
 
+    (vscode.window.withProgress as jest.Mock).mockImplementation((_, task) => task());
     jest.mocked(GitLabService.exchangeToken).mockResolvedValue(exchangeToken);
     jest.mocked(GitLabService).mockImplementation(() => {
       return {

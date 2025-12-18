@@ -1,3 +1,4 @@
+import vscode from 'vscode';
 import { createTokenAccount, restProject } from '../../test_utils/entities';
 import { getGitLabServiceForAccount } from '../get_gitlab_service';
 import { createFakePartial } from '../../../common/test_utils/create_fake_partial';
@@ -56,6 +57,7 @@ describe('GitLabRemoteSource', () => {
       projectVisibility: 'private',
     };
 
+    (vscode.window.withProgress as jest.Mock).mockImplementation((_, task) => task());
     jest.mocked(getGitLabServiceForAccount).mockReturnValue(gitlabService);
     jest.mocked(pickNamespace).mockResolvedValue(namespace);
     jest.mocked(pickProjectNameAndVisibility).mockResolvedValue(projectName);

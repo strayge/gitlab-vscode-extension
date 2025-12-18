@@ -1,3 +1,4 @@
+import vscode from 'vscode';
 import { createFakePartial } from '../../common/test_utils/create_fake_partial';
 import { getGitLabService } from '../gitlab/get_gitlab_service';
 import { GitLabService } from '../gitlab/gitlab_service';
@@ -14,6 +15,7 @@ describe('retryOrCancelPipeline', () => {
   });
 
   beforeEach(() => {
+    (vscode.window.withProgress as jest.Mock).mockImplementation((_, task) => task());
     jest.mocked(getGitLabService).mockReturnValue(gitLabService);
   });
 

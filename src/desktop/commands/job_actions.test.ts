@@ -1,3 +1,4 @@
+import vscode from 'vscode';
 import { getGitLabService } from '../gitlab/get_gitlab_service';
 import { job, projectInRepository } from '../test_utils/entities';
 import { GitLabService } from '../gitlab/gitlab_service';
@@ -22,6 +23,7 @@ describe('retryOrCancelJobItemModel', () => {
   const model = new JobItemModel(projectInRepository, job);
 
   beforeEach(() => {
+    (vscode.window.withProgress as jest.Mock).mockImplementation((_, task) => task());
     jest.mocked(getGitLabService).mockReturnValue(gitlabService);
   });
 

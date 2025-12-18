@@ -11,13 +11,15 @@ async function retryOrCancelPipeline(
 ): Promise<RestPipeline | undefined> {
   const { pipeline, projectInRepository } = provider;
   const gitlabService = getGitLabService(projectInRepository);
-  const result = await gitlabService.cancelOrRetryPipeline(
-    action,
-    projectInRepository.project,
-    pipeline,
-  );
-  if (result) await vscode.commands.executeCommand(USER_COMMANDS.REFRESH_SIDEBAR);
-  return result;
+  return vscode.window.withProgress({ location: { viewId: 'currentBranchInfo' } }, async () => {
+    const result = await gitlabService.cancelOrRetryPipeline(
+      action,
+      projectInRepository.project,
+      pipeline,
+    );
+    if (result) await vscode.commands.executeCommand(USER_COMMANDS.REFRESH_SIDEBAR);
+    return result;
+  });
 }
 
 export function retryPipeline(item: PipelineItemModel): Promise<RestPipeline | undefined> {

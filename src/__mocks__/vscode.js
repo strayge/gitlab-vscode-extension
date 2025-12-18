@@ -59,7 +59,7 @@ module.exports = {
     showInputBox: jest.fn(),
     showQuickPick: jest.fn(),
     showSaveDialog: jest.fn(),
-    withProgress: jest.fn().mockImplementation((opt, callback) => callback()),
+    withProgress: jest.fn(),
     createQuickPick: jest.fn(),
     onDidChangeTextEditorSelection: jest.fn(),
     onDidChangeVisibleTextEditors: jest.fn(),
