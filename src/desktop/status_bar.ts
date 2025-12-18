@@ -7,12 +7,7 @@ import { currentBranchRefresher, TreeState } from './current_branch_refresher';
 import { ProjectInRepository } from './gitlab/new_project';
 
 // FIXME: if you are touching this configuration statement, move the configuration to extension_configuration.ts
-const {
-  showStatusBarLinks,
-  showIssueLinkOnStatusBar,
-  showMrStatusOnStatusBar,
-  showPipelineUpdateNotifications,
-} = vscode.workspace.getConfiguration('gitlab');
+const { showPipelineUpdateNotifications } = vscode.workspace.getConfiguration('gitlab');
 
 const iconForStatus: Record<string, { icon: string; text?: string } | undefined> = {
   running: { icon: 'pulse' },
@@ -140,49 +135,36 @@ export class StatusBar {
 
   init(): void {
     assert(!this.pipelineStatusBarItem, 'The status bar is already initialized');
-    if (showStatusBarLinks) {
-      this.#refreshSubscription = currentBranchRefresher.onStateChanged(e => this.refresh(e));
-      this.pipelineStatusBarItem = createStatusBarItem({
-        priority: 2,
-        id: 'gl.status.pipeline',
-        name: 'GitLab Workflow: Pipeline',
-        initialText: '$(info) Fetching pipeline...',
-        command: USER_COMMANDS.PIPELINE_ACTIONS,
-        alignment: vscode.StatusBarAlignment.Left,
-      });
-      if (showMrStatusOnStatusBar) {
-        this.mrStatusBarItem = createStatusBarItem({
-          priority: 1,
-          id: 'gl.status.mr',
-          name: 'GitLab Workflow: Merge Request',
-          initialText: '$(info) Finding MR...',
-          alignment: vscode.StatusBarAlignment.Left,
-        });
-        if (showIssueLinkOnStatusBar) {
-          this.mrIssueStatusBarItem = createStatusBarItem({
-            priority: 0,
-            id: 'gl.status.issue',
-            name: 'GitLab Workflow: Issue',
-            initialText: '$(info) Fetching closing issue...',
-            alignment: vscode.StatusBarAlignment.Left,
-          });
-        }
-      }
-    }
+    this.#refreshSubscription = currentBranchRefresher.onStateChanged(e => this.refresh(e));
+    this.pipelineStatusBarItem = createStatusBarItem({
+      priority: 2,
+      id: 'gl.status.pipeline',
+      name: 'GitLab Workflow: Pipeline',
+      initialText: '$(info) Fetching pipeline...',
+      command: USER_COMMANDS.PIPELINE_ACTIONS,
+      alignment: vscode.StatusBarAlignment.Left,
+    });
+    this.mrStatusBarItem = createStatusBarItem({
+      priority: 1,
+      id: 'gl.status.mr',
+      name: 'GitLab Workflow: Merge Request',
+      initialText: '$(info) Finding MR...',
+      alignment: vscode.StatusBarAlignment.Left,
+    });
+    this.mrIssueStatusBarItem = createStatusBarItem({
+      priority: 0,
+      id: 'gl.status.issue',
+      name: 'GitLab Workflow: Issue',
+      initialText: '$(info) Fetching closing issue...',
+      alignment: vscode.StatusBarAlignment.Left,
+    });
   }
 
   dispose(): void {
-    if (showStatusBarLinks) {
-      this.#refreshSubscription?.dispose();
-      this.pipelineStatusBarItem?.dispose();
-
-      if (showIssueLinkOnStatusBar) {
-        this.mrIssueStatusBarItem?.dispose();
-      }
-      if (showMrStatusOnStatusBar) {
-        this.mrStatusBarItem?.dispose();
-      }
-    }
+    this.#refreshSubscription?.dispose();
+    this.pipelineStatusBarItem?.dispose();
+    this.mrIssueStatusBarItem?.dispose();
+    this.mrStatusBarItem?.dispose();
   }
 }
 
