@@ -3,6 +3,7 @@ import { GitExtensionWrapper } from '../git/git_extension_wrapper';
 import { createRemoteUrlPointers, GitRepositoryImpl } from '../git/new_git';
 import { createFakeRepository } from '../test_utils/fake_git_extension';
 import { projectInRepository } from '../test_utils/entities';
+import { createExtensionContext } from '../../common/test_utils/entities';
 import { GitLabProjectRepository } from './gitlab_project_repository';
 import { ProjectInRepository } from './new_project';
 import { ProtectedBranchManager } from './protected_branch_manager';
@@ -31,6 +32,7 @@ describe('ProtectedBranchManager', () => {
     };
 
     const manager = new ProtectedBranchManager(
+      createExtensionContext(),
       fakeGitWrapper as GitExtensionWrapper,
       fakeProjectRepository as GitLabProjectRepository,
     );

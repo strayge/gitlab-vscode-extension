@@ -24,8 +24,14 @@ export class ProtectedBranchProvider implements BranchProtectionProvider, vscode
 
   #userId: number | undefined;
 
-  constructor(uri: vscode.Uri, project: ProjectInRepository) {
+  #workspaceState: vscode.Memento;
+
+  #cacheKey: string;
+
+  constructor(workspaceState: vscode.Memento, uri: vscode.Uri, project: ProjectInRepository) {
+    this.#workspaceState = workspaceState;
     this.#uri = uri;
+    this.#cacheKey = `branch-rules:${uri.toString()}`;
     this.#project = project;
     this.#configListener = vscode.workspace.onDidChangeConfiguration(ev => {
       if (ev.affectsConfiguration(GITLAB_BRANCH_PROTECTION)) {
@@ -57,6 +63,7 @@ export class ProtectedBranchProvider implements BranchProtectionProvider, vscode
 
   provideBranchProtection(): BranchProtection[] {
     if (vscode.workspace.getConfiguration('gitlab').branchProtection === false) {
+      doNotAwait(this.#workspaceState.update(this.#cacheKey, undefined));
       return [];
     }
 
@@ -68,7 +75,8 @@ export class ProtectedBranchProvider implements BranchProtectionProvider, vscode
           log.warn('Could not retrieve Branch Protection', err);
         }),
       );
-      return [];
+
+      return this.#workspaceState.get<BranchProtection[]>(this.#cacheKey, []);
     }
 
     const level = this.#accessLevel;
@@ -92,16 +100,16 @@ export class ProtectedBranchProvider implements BranchProtectionProvider, vscode
       }
     });
 
-    if (isEmpty(include)) {
-      return [];
-    }
+    const result = !isEmpty(include)
+      ? [
+          {
+            remote: this.#project.pointer.remote.name,
+            rules: [{ include, exclude }],
+          },
+        ]
+      : [];
 
-    const result = [
-      {
-        remote: this.#project.pointer.remote.name,
-        rules: [{ include, exclude }],
-      },
-    ];
+    doNotAwait(this.#workspaceState.update(this.#cacheKey, result));
 
     return result;
   }

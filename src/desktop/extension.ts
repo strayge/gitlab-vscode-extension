@@ -395,7 +395,7 @@ export const activate = async (context: vscode.ExtensionContext) => {
 
   context.subscriptions.push(jobLogContentProvider);
   context.subscriptions.push(
-    new ProtectedBranchManager(gitExtensionWrapper, getProjectRepository()),
+    new ProtectedBranchManager(context, gitExtensionWrapper, getProjectRepository()),
   );
 
   vscode.window.registerFileDecorationProvider(hasCommentsDecorationProvider);
