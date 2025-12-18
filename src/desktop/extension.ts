@@ -241,7 +241,9 @@ const registerCommands = (
     [USER_COMMANDS.REFRESH_SIDEBAR]: async () => {
       await accountService.reloadCache();
       await getProjectRepository().reload();
-      await currentBranchRefresher.refresh(true);
+      await vscode.window.withProgress({ location: { viewId: 'currentBranchInfo' } }, async () => {
+        await currentBranchRefresher.refresh(true);
+      });
     },
     [USER_COMMANDS.OPEN_MR_FILE]: openMrFile,
     [USER_COMMANDS.SELECT_PROJECT_FOR_REPOSITORY]: selectProjectForRepository,

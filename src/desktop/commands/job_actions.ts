@@ -9,9 +9,11 @@ async function retryOrCancelJobItemModel(
 ): Promise<RestJob | undefined> {
   const { job, projectInRepository } = item;
   const gitlabService = getGitLabService(projectInRepository);
-  const result = await gitlabService.cancelOrRetryJob(action, projectInRepository.project, job);
-  if (result) await vscode.commands.executeCommand(USER_COMMANDS.REFRESH_SIDEBAR);
-  return result;
+  return vscode.window.withProgress({ location: { viewId: 'currentBranchInfo' } }, async () => {
+    const result = await gitlabService.cancelOrRetryJob(action, projectInRepository.project, job);
+    if (result) await vscode.commands.executeCommand(USER_COMMANDS.REFRESH_SIDEBAR);
+    return result;
+  });
 }
 
 export function executeJob(item: JobItemModel): Promise<RestJob | undefined> {
