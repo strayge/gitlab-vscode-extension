@@ -7,6 +7,7 @@ import {
   RemoteSourceProvider,
   RemoteSourcePublisher,
   Repository,
+  SourceControlHistoryItemDetailsProvider,
 } from '../api/git';
 import { EventEmitter } from './event_emitter';
 
@@ -76,6 +77,8 @@ class FakeGitApi {
 
   remoteSourcePublishers: RemoteSourcePublisher[] = [];
 
+  historyDetailsProviders: SourceControlHistoryItemDetailsProvider[] = [];
+
   repositories: Repository[] = [];
 
   onDidOpenRepositoryEmitter = new EventEmitter<Repository>();
@@ -113,6 +116,17 @@ class FakeGitApi {
     return {
       dispose: () => {
         this.remoteSourcePublishers = removeFromArray(this.remoteSourcePublishers, provider);
+      },
+    };
+  }
+
+  registerSourceControlHistoryItemDetailsProvider(
+    provider: SourceControlHistoryItemDetailsProvider,
+  ) {
+    this.historyDetailsProviders.push(provider);
+    return {
+      dispose: () => {
+        this.historyDetailsProviders = removeFromArray(this.historyDetailsProviders, provider);
       },
     };
   }

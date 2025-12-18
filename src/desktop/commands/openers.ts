@@ -114,6 +114,14 @@ export const copyLinkToActiveFile: ProjectFileCommand = async projectInRepositor
   await vscode.env.clipboard.writeText(fileUrl);
 };
 
+/**
+ * Command that opens specific commit. Used by SourceControlHistoryItemDetailsProvider.
+ */
+export const openCommitInGitLab = async (projectUrl: string, commit: string): Promise<void> => {
+  const url = `${projectUrl}/-/commit/${commit}`;
+  await openUrl(url);
+};
+
 export const openCurrentMergeRequest: ProjectCommand = async projectInRepository => {
   const { repository } = projectInRepository.pointer;
   const mrs = await getGitLabService(projectInRepository).fetchFromApi(

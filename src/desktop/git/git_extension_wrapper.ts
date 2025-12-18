@@ -10,6 +10,7 @@ import { gitlabCredentialsProvider } from '../gitlab/clone/gitlab_credentials_pr
 import { GitLabRemoteSourceRepository } from '../gitlab/clone/gitlab_remote_source_repository';
 import { log } from '../../common/log';
 import { handleError } from '../../common/errors/handle_error';
+import { gitlabHistoryProvider } from '../gitlab/gitlab_history_provider';
 import { GitRepository, GitRepositoryImpl } from './new_git';
 
 export class GitExtensionWrapper implements vscode.Disposable {
@@ -79,6 +80,10 @@ export class GitExtensionWrapper implements vscode.Disposable {
         this.#gitApi.onDidOpenRepository(r => this.#addRepositories([r])),
         this.#gitApi.onDidCloseRepository(r => this.#removeRepository(r)),
       ];
+
+      if (this.#gitApi.registerSourceControlHistoryItemDetailsProvider) {
+        this.#gitApi.registerSourceControlHistoryItemDetailsProvider(gitlabHistoryProvider);
+      }
     } catch (err) {
       handleError(err);
     }

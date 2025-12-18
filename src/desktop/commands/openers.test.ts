@@ -7,7 +7,8 @@ import * as testEntities from '../test_utils/entities';
 import { createFakeRepository } from '../test_utils/fake_git_extension';
 import { Repository } from '../api/git';
 import { WarningError } from '../errors/warning_error';
-import { copyLinkToActiveFile } from './openers';
+import { VS_COMMANDS } from '../../common/command_names';
+import { copyLinkToActiveFile, openCommitInGitLab } from './openers';
 
 const TEST_HASH = 'abcdefg';
 
@@ -38,6 +39,17 @@ describe('openers', () => {
     } as unknown as vscode.TextEditor;
   });
 
+  it('openCommitInGitLab uses project and commit', async () => {
+    await openCommitInGitLab('https://gitlab.com/gitlab-org/gitlab-vscode-extension', TEST_HASH);
+
+    expect(vscode.commands.executeCommand).toHaveBeenCalledWith(
+      VS_COMMANDS.OPEN,
+      vscode.Uri.parse(
+        `https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/commit/${TEST_HASH}`,
+      ),
+    );
+  });
+
   it('copyLinkToActiveFile creates permalink when active file is versioned', async () => {
     rawRepository.log = async () => [{ hash: TEST_HASH, message: '', parents: [] }];
 
@@ -59,7 +71,7 @@ describe('openers', () => {
     expect(vscode.env.clipboard.writeText).not.toHaveBeenCalled();
   });
 
-  it('copyLInkToActiveFile throws error when the file is not in the project repository', async () => {
+  it('copyLinkToActiveFile throws error when the file is not in the project repository', async () => {
     activeEditor = {
       document: { uri: vscode.Uri.file('Untitled-1') },
     } as unknown as vscode.TextEditor;

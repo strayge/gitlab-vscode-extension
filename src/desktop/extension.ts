@@ -208,6 +208,7 @@ const registerCommands = (
     [USER_COMMANDS.OPEN_CURRENT_MERGE_REQUEST]: runWithValidProject(
       openers.openCurrentMergeRequest,
     ),
+    [USER_COMMANDS.OPEN_COMMIT_IN_GITLAB]: openers.openCommitInGitLab,
     [USER_COMMANDS.OPEN_CREATE_NEW_ISSUE]: runWithValidProject(openers.openCreateNewIssue),
     [USER_COMMANDS.OPEN_CREATE_NEW_MR]: runWithValidProject(openers.openCreateNewMr),
     [USER_COMMANDS.OPEN_PROJECT_PAGE]: runWithValidProject(openers.openProjectPage),
