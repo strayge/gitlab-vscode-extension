@@ -1,3 +1,24 @@
+## **release**  [6.61.2](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.61.1...v6.61.2) (2025-12-18)
+### ⚡ Refactor
+
+* Remove deprecated settings for status bar items ([5697581](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/569758119e025a593cba54013420aa3b64046eb2)) by Lennard Sprong
+
+### 🔁 Chore
+
+* **deps:** update dependency @gitlab-org/gitlab-lsp to ^8.54.0 ([6d58318](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/6d58318abf7c154a3bc5438ccfdf103681764c6d)) by GitLab Renovate Bot
+
+
+### Language Server Release [8.53.2...8.54.0](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/compare/v8.53.2...v8.54.0)
+### [8.54.0](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/compare/v8.53.2...v8.54.0) (2025-12-18)
+
+#### ✨ Features
+
+* Improve syntax highlight on code blocks ([ddd2161](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/ddd216174db93280692fcd53dfbac05b2cfd99fe)) by Enrique Alcántara
+
+#### 🐛 Bug Fixes
+
+* Create workflow with project_id OR namespace_id (mutually exclusive) ([510a064](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/510a064a5d62d3353cd34cc2a7b450b250734c9c)) by Olena Horal-Koretska
+
 ## **release**  [6.61.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.61.0...v6.61.1) (2025-12-17)
 ### 🔁 Chore
 
