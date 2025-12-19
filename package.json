@@ -614,7 +614,7 @@
     "semantic-release-slack-bot": "^4.0.2",
     "semantic-release-vsce": "^6.0.18",
     "simple-git": "^3.30.0",
-    "sinon": "^21.0.0",
+    "sinon": "^21.0.1",
     "ts-jest": "^29.4.6",
     "typescript": "^5.9.3",
     "vsce": "^2.15.0",
