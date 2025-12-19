@@ -1,3 +1,12 @@
+# **pre-release**  [6.62.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.61.2...v6.62.0) (2025-12-19)
+### ✨ Features
+
+* Display indicator when refreshing sidebar ([f753965](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/f75396501a9668b5fa456bfe3fa990f956030de3)) by Lennard Sprong
+
+### ⏩ Performance
+
+* Cache Branch Protection rules ([c139699](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/c139699a1db93712aae7cc851670a484fae6c0e9)) by Lennard Sprong
+
 ## **release**  [6.61.2](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.61.1...v6.61.2) (2025-12-18)
 ### ⚡ Refactor
 
