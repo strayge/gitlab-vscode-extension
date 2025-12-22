@@ -1,3 +1,32 @@
+## **release**  [6.62.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.62.0...v6.62.1) (2025-12-22)
+### 🔁 Chore
+
+* **deps:** update dependency @gitlab-org/gitlab-lsp to ^8.55.0 ([24c4fb0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/24c4fb0a95a0ce6aa8eeecdae468e5a36d772d56)) by GitLab Renovate Bot
+
+
+### Language Server Release [8.54.0...8.55.0](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/compare/v8.54.0...v8.55.0)
+### [8.55.0](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/compare/v8.54.0...v8.55.0) (2025-12-22)
+
+#### ✨ Features
+
+* add ability to get git status of current repo ([2bb1c34](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/2bb1c34f553068cf1d1880f159a2888311a014d4)) by Elwyn Benson
+* limit project selector size and wrap navigation bar on narrow panels ([624fbdc](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/624fbdcff522ea80b626adc89b89b07fb9ba41d9)) by Enrique Alcántara
+* **mcp:** Allow CRUD operations to MCP dashboard ([3d6e655](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/3d6e655e6ef9c33d89ddf94d1dcb42536aa3f7d4)) by Dylan Bernardi
+* Support code suggestions end-user usage cutoff ([c738cd8](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/c738cd897a6bc3b104d3d937cc59a4a83af3f78a)) by Mohammed Osumah
+
+#### 📝 Documentation
+
+* add community contributor attribution to release process docs ([0d082b1](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/0d082b129df2214ffead06e81e95250253f570ae)) by Elwyn Benson
+
+#### ⚡ Refactor
+
+* simplify script type handling in sync load scripts plugin ([970a533](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/970a533d99dac44a83eb89178578765ef68a9a9d)) by Enrique Alcántara
+
+#### 🔁 Chore
+
+* **deps:** update dependency @types/lodash to ^4.17.21 ([0c041e7](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/0c041e7ad864853b5c761b915abcde3ecc81e323)) by GitLab Renovate Bot
+* improve LLM handling of redacted content ([34887c0](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/34887c044fcaed0a915559b31ab38be2c8787767)) by Elwyn Benson
+
 # **pre-release**  [6.62.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.61.2...v6.62.0) (2025-12-19)
 ### ✨ Features
 
