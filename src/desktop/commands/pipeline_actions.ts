@@ -1,9 +1,9 @@
-import * as vscode from 'vscode';
-import { USER_COMMANDS } from '../command_names';
 import { getGitLabService } from '../gitlab/get_gitlab_service';
 import { ProjectInRepositoryProvider } from '../gitlab/new_project';
 import { PipelineProvider } from '../tree_view/items/pipeline_provider';
 import { PipelineItemModel } from '../tree_view/items/pipeline_item_model';
+import { currentBranchDataProvider } from '../tree_view/current_branch_data_provider';
+import { currentBranchRefresher } from '../current_branch_refresher';
 
 async function retryOrCancelPipeline(
   action: 'retry' | 'cancel',
@@ -11,13 +11,13 @@ async function retryOrCancelPipeline(
 ): Promise<RestPipeline | undefined> {
   const { pipeline, projectInRepository } = provider;
   const gitlabService = getGitLabService(projectInRepository);
-  return vscode.window.withProgress({ location: { viewId: 'currentBranchInfo' } }, async () => {
+  return currentBranchDataProvider.withMarkedAsBusy('pipeline', pipeline.id, async () => {
     const result = await gitlabService.cancelOrRetryPipeline(
       action,
       projectInRepository.project,
       pipeline,
     );
-    if (result) await vscode.commands.executeCommand(USER_COMMANDS.REFRESH_SIDEBAR);
+    if (result) await currentBranchRefresher.refresh();
     return result;
   });
 }

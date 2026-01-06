@@ -16,17 +16,28 @@ export class StageItemModel extends ItemModel implements JobProvider {
 
   jobs: RestJob[];
 
-  constructor(projectInRepository: ProjectInRepository, stageName: string, jobs: RestJob[]) {
+  busyJobs: ReadonlySet<number>;
+
+  constructor(
+    projectInRepository: ProjectInRepository,
+    stageName: string,
+    jobs: RestJob[],
+    busyJobs?: ReadonlySet<number>,
+  ) {
     super();
     this.#projectInRepository = projectInRepository;
     this.#stageName = stageName;
     this.jobs = jobs;
+    this.busyJobs = busyJobs ?? new Set();
   }
 
   getTreeItem(): vscode.TreeItem {
     const item = new vscode.TreeItem(this.#stageName, vscode.TreeItemCollapsibleState.Expanded);
     const mostSevereStatusMetadata = first(
-      this.jobs.map(getJobMetadata).sort(compareBy('priority')).reverse(),
+      this.jobs
+        .map(job => getJobMetadata(job))
+        .sort(compareBy('priority'))
+        .reverse(),
     );
     item.iconPath = mostSevereStatusMetadata?.icon;
     item.tooltip = mostSevereStatusMetadata?.name;
@@ -37,6 +48,8 @@ export class StageItemModel extends ItemModel implements JobProvider {
   }
 
   async getChildren(): Promise<vscode.TreeItem[] | ItemModel[]> {
-    return this.jobs.map(j => new JobItemModel(this.#projectInRepository, j));
+    return this.jobs.map(
+      j => new JobItemModel(this.#projectInRepository, j, this.busyJobs.has(j.id)),
+    );
   }
 }

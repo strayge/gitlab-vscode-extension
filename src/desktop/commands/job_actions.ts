@@ -1,7 +1,7 @@
-import * as vscode from 'vscode';
-import { USER_COMMANDS } from '../command_names';
 import { getGitLabService } from '../gitlab/get_gitlab_service';
 import { JobItemModel } from '../tree_view/items/job_item_model';
+import { currentBranchDataProvider } from '../tree_view/current_branch_data_provider';
+import { currentBranchRefresher } from '../current_branch_refresher';
 
 async function retryOrCancelJobItemModel(
   action: 'retry' | 'cancel' | 'play',
@@ -9,9 +9,9 @@ async function retryOrCancelJobItemModel(
 ): Promise<RestJob | undefined> {
   const { job, projectInRepository } = item;
   const gitlabService = getGitLabService(projectInRepository);
-  return vscode.window.withProgress({ location: { viewId: 'currentBranchInfo' } }, async () => {
+  return currentBranchDataProvider.withMarkedAsBusy('job', job.id, async () => {
     const result = await gitlabService.cancelOrRetryJob(action, projectInRepository.project, job);
-    if (result) await vscode.commands.executeCommand(USER_COMMANDS.REFRESH_SIDEBAR);
+    if (result) await currentBranchRefresher.refresh();
     return result;
   });
 }

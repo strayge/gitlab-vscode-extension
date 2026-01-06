@@ -13,6 +13,7 @@ export interface CiStatusMetadata {
 }
 
 type IconName =
+  | 'sync~spin'
   | 'pass'
   | 'play'
   | 'debug-pause'
@@ -31,8 +32,10 @@ const errorColor = 'testing.iconErrored';
 const inProgressColor = 'debugIcon.pauseForeground';
 const grayColor = 'testing.iconSkipped';
 
-const icon = (name: IconName, color: string) =>
-  new vscode.ThemeIcon(name, new vscode.ThemeColor(color));
+const icon = (name: IconName, color?: string) =>
+  new vscode.ThemeIcon(name, color ? new vscode.ThemeColor(color) : undefined);
+
+const syncingIcon = icon('sync~spin');
 
 const STATUS_METADATA: Record<string, CiStatusMetadata> = {
   manual: {
@@ -125,7 +128,7 @@ const STATUS_METADATA: Record<string, CiStatusMetadata> = {
   },
   canceling: {
     name: 'Cancelling',
-    icon: icon('circle-slash', grayColor),
+    icon: icon('circle-slash'),
     priority: 10,
     contextAction: 'retryable',
     illustration: {
@@ -170,12 +173,18 @@ const ERASED: Partial<CiStatusMetadata> = {
   },
 };
 
-export const getJobMetadata = (job: RestJob): CiStatusMetadata => {
+export const getJobMetadata = (job: RestJob, isBusy: boolean = false): CiStatusMetadata => {
   let data: CiStatusMetadata;
   if (job.status === 'failed' && job.allow_failure) {
     data = FAILED_ALLOWED;
   } else {
     data = STATUS_METADATA[job.status] || UNKNOWN_STATUS;
+  }
+
+  if (isBusy && data.contextAction === 'cancellable') {
+    data = STATUS_METADATA.canceling;
+  } else if (isBusy) {
+    data = { ...data, icon: syncingIcon };
   }
 
   if (job.erased_at) {
@@ -184,5 +193,15 @@ export const getJobMetadata = (job: RestJob): CiStatusMetadata => {
   return { ...COMMON, ...data };
 };
 
-export const getPipelineMetadata = (pipeline: RestPipeline): CiStatusMetadata =>
-  STATUS_METADATA[pipeline.status] || UNKNOWN_STATUS;
+export const getPipelineMetadata = (
+  pipeline: RestPipeline,
+  isBusy: boolean = false,
+): CiStatusMetadata => {
+  let data = STATUS_METADATA[pipeline.status] || UNKNOWN_STATUS;
+  if (isBusy && data.contextAction === 'cancellable') {
+    data = STATUS_METADATA.canceling;
+  } else if (isBusy) {
+    data = { ...data, icon: syncingIcon };
+  }
+  return data;
+};

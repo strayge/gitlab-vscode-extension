@@ -32,6 +32,13 @@ describe('item created by JobItemModel', () => {
     expect((jobItem.iconPath as vscode.ThemeIcon).id).toBe('error');
   });
 
+  it('has a busy state', () => {
+    const busyItem = new JobItemModel(projectInRepository, job, true);
+    expect(busyItem.isBusy).toBe(true);
+    const iconId = (busyItem.getTreeItem().iconPath as vscode.ThemeIcon).id;
+    expect(iconId).toBe('sync~spin');
+  });
+
   it('has description', () => {
     expect(jobItem.description).toBe('Failed');
   });

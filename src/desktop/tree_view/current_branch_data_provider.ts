@@ -36,6 +36,10 @@ export class CurrentBranchDataProvider
 
   #mrState?: { mr: RestMr; item: MrItemModel };
 
+  #busyPipelineIds: Set<number> = new Set();
+
+  #busyJobIds: Set<number> = new Set();
+
   constructor() {
     onSidebarViewStateChange(() => this.refresh(this.#state), this);
     currentBranchRefresher.onStateChanged(e => this.refresh(e));
@@ -50,6 +54,8 @@ export class CurrentBranchDataProvider
       state.pipeline,
       state.jobs,
       state.type === 'tag' ? 'Tag Pipeline' : 'Pipeline',
+      this.#busyPipelineIds.has(state.pipeline.id),
+      this.#busyJobIds,
     );
     return this.#pipelineItem;
   }
@@ -171,6 +177,30 @@ export class CurrentBranchDataProvider
   refresh(state: TreeState) {
     this.#state = state;
     this.#eventEmitter.fire();
+  }
+
+  async withMarkedAsBusy<T>(
+    type: 'pipeline' | 'job',
+    id: number,
+    task: () => Promise<T>,
+  ): Promise<T> {
+    if (type === 'pipeline') {
+      this.#busyPipelineIds.add(id);
+    } else {
+      this.#busyJobIds.add(id);
+    }
+    this.#eventEmitter.fire();
+
+    try {
+      return await task();
+    } finally {
+      if (type === 'pipeline') {
+        this.#busyPipelineIds.delete(id);
+      } else {
+        this.#busyJobIds.delete(id);
+      }
+      this.#eventEmitter.fire();
+    }
   }
 }
 

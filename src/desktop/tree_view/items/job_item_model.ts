@@ -57,10 +57,13 @@ export class JobItemModel extends ItemModel implements JobProvider {
 
   job: RestJob;
 
-  constructor(projectInRepository: ProjectInRepository, job: RestJob) {
+  isBusy: boolean;
+
+  constructor(projectInRepository: ProjectInRepository, job: RestJob, isBusy: boolean = false) {
     super();
     this.projectInRepository = projectInRepository;
     this.job = job;
+    this.isBusy = isBusy;
   }
 
   get jobs(): RestJob[] {
@@ -70,7 +73,7 @@ export class JobItemModel extends ItemModel implements JobProvider {
   getTreeItem(): vscode.TreeItem {
     const { job } = this;
     const item = new vscode.TreeItem(job.name);
-    const jobStatusMetadata = getJobMetadata(job);
+    const jobStatusMetadata = getJobMetadata(job, this.isBusy);
     const displayTime = job.finished_at ?? job.started_at ?? job.created_at;
     item.iconPath = jobStatusMetadata.icon;
     item.tooltip = `${job.name} · ${jobStatusMetadata.name} · ${dayjs(displayTime).fromNow()}`;
