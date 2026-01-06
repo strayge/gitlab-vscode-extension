@@ -5,10 +5,13 @@ import {
   UNSUPPORTED_GITLAB_VERSION,
   FeatureStateCheck,
   MINIMUM_CODE_SUGGESTIONS_VERSION,
+  SUGGESTIONS_NO_CREDITS,
 } from '@gitlab-org/gitlab-lsp';
 import { log } from '../../log';
 import { DO_NOT_SHOW_CODE_SUGGESTIONS_VERSION_WARNING } from '../../constants';
 import { LanguageServerFeatureStateProvider } from '../../language_server/language_server_feature_state_provider';
+import { UserMessage } from '../../user_message';
+import { CODE_SUGGESTIONS_NO_CREDIT } from '../constants';
 import { StatePolicy } from './state_policy';
 
 export const UNSUPPORTED_LANGUAGE = 'code-suggestions-document-unsupported-language';
@@ -28,12 +31,21 @@ export class LanguageServerPolicy implements StatePolicy {
 
   #instanceUrlsWithShownDeprecatedVersionWarning: Record<string, boolean> = {};
 
+  #noCreditsWarningMessage: UserMessage;
+
   constructor(
     languageServerFeatureStateProvider: LanguageServerFeatureStateProvider,
     context: vscode.ExtensionContext,
   ) {
     this.#languageServerFeatureStateProvider = languageServerFeatureStateProvider;
     this.#context = context;
+    this.#noCreditsWarningMessage = new UserMessage(
+      context.globalState,
+      CODE_SUGGESTIONS_NO_CREDIT,
+      'No GitLab Credits remain for this billing period. To continue using Code Suggestions, contact your administrator. When you have more credits, reload the extension.',
+      [],
+      'day',
+    );
   }
 
   async init() {
@@ -75,6 +87,10 @@ export class LanguageServerPolicy implements StatePolicy {
     if (stateCheck.checkId === UNSUPPORTED_GITLAB_VERSION && stateCheck.context) {
       await this.#deprecatedVersionHandler(stateCheck.context.baseUrl, stateCheck.context.version);
     }
+
+    if (stateCheck.checkId === SUGGESTIONS_NO_CREDITS) {
+      await this.#showNoCreditsWarning();
+    }
   }
 
   // FIXME: Custom messages like these are deprecated in favour of the
@@ -110,5 +126,9 @@ export class LanguageServerPolicy implements StatePolicy {
         [instanceUrl]: true,
       });
     }
+  }
+
+  async #showNoCreditsWarning() {
+    await this.#noCreditsWarningMessage.trigger();
   }
 }

@@ -85,7 +85,9 @@ describe('yaml support', () => {
         });
 
         it('stores dismissal in globalState', () => {
-          expect(context.globalState.get(DO_NOT_SHOW_YAML_SUGGESTION)).toBe(true);
+          expect(context.globalState.get(DO_NOT_SHOW_YAML_SUGGESTION)).toEqual({
+            date: new Date().toDateString(),
+          });
         });
       });
     });
