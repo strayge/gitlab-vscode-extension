@@ -1,3 +1,8 @@
+# **pre-release**  [6.63.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.62.1...v6.63.0) (2026-01-06)
+### ✨ Features
+
+* support code suggestions usage cutoff in vscode ([1a4e13d](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/1a4e13ddb93d19bf08657b2431e5296edf3dffb2)) by Mohammed Osumah
+
 ## **release**  [6.62.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.62.0...v6.62.1) (2025-12-22)
 ### 🔁 Chore
 
