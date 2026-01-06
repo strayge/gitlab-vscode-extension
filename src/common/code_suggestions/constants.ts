@@ -12,6 +12,8 @@ export const DUO_CODE_SUGGESTIONS_LANGUAGES = supportedLanguages.map(
   langData => langData.languageId,
 );
 
+export const CODE_SUGGESTIONS_NO_CREDIT = 'CODE_SUGGESTIONS_NO_CREDIT';
+
 export const CODE_SUGGESTIONS_MIN_LENGTH = 10;
 
 export const CS_DISABLED_PROJECT_CHECK_INTERVAL = 300000; // 5 min

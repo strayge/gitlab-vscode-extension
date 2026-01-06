@@ -50,6 +50,11 @@ export const CODE_SUGGESTIONS_STATUSES: Record<VisibleCodeSuggestionsState, Stat
       'A GitLab Duo license is required to use this feature. Contact your GitLab administrator to request access.',
     backgroundColor: errorBackgroundColor,
   },
+  [VisibleCodeSuggestionsState.SUGGESTIONS_NO_CREDITS]: {
+    iconName: 'gitlab-code-suggestions-disabled',
+    tooltip:
+      'No GitLab Credits remain for this billing period. To continue using Code Suggestions, contact your administrator. When you have more credits, reload the extension.',
+  },
   [VisibleCodeSuggestionsState.DISABLED_BY_PROJECT]: {
     iconName: 'gitlab-code-suggestions-disabled',
     tooltip: 'Code suggestions are disabled for this project',

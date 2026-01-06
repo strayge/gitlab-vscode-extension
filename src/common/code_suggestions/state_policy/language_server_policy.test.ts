@@ -3,6 +3,7 @@ import {
   CODE_SUGGESTIONS,
   UNSUPPORTED_GITLAB_VERSION,
   SUGGESTIONS_DISABLED_BY_USER,
+  SUGGESTIONS_NO_CREDITS,
 } from '@gitlab-org/gitlab-lsp';
 import { createFakePartial } from '../../test_utils/create_fake_partial';
 import { createExtensionContext } from '../../test_utils/entities';
@@ -11,7 +12,10 @@ import {
   AllFeaturesState,
   LanguageServerFeatureStateProvider,
 } from '../../language_server/language_server_feature_state_provider';
+import { UserMessage } from '../../user_message';
 import { LanguageServerPolicy, UNSUPPORTED_LANGUAGE } from './language_server_policy';
+
+jest.mock('../../user_message');
 
 describe('LanguageServerPolicy', () => {
   let policy: LanguageServerPolicy;
@@ -23,6 +27,7 @@ describe('LanguageServerPolicy', () => {
   });
   let triggerOnChange: (params: AllFeaturesState) => void;
   const engageListener = jest.fn();
+  let mockUserMessageTrigger: jest.Mock;
 
   const engagedPolicyParams = createFakePartial<AllFeaturesState>({
     [CODE_SUGGESTIONS]: {
@@ -86,6 +91,14 @@ describe('LanguageServerPolicy', () => {
   beforeEach(async () => {
     context = createExtensionContext();
     jest.resetAllMocks();
+
+    mockUserMessageTrigger = jest.fn().mockResolvedValue(undefined);
+    jest.mocked(UserMessage).mockImplementation(() =>
+      createFakePartial<UserMessage>({
+        trigger: mockUserMessageTrigger,
+      }),
+    );
+
     policy = new LanguageServerPolicy(languageServerFeatureStateProvider, context);
     mockOnChange.mockImplementation(_callback => {
       triggerOnChange = _callback;
@@ -199,6 +212,34 @@ describe('LanguageServerPolicy', () => {
         await triggerOnChange(engagedMinGitLabVersionCheckParams);
 
         expect(vscode.window.showWarningMessage).not.toHaveBeenCalled();
+      });
+    });
+
+    describe(`${SUGGESTIONS_NO_CREDITS}`, () => {
+      const noCreditsParams = createFakePartial<AllFeaturesState>({
+        [CODE_SUGGESTIONS]: {
+          featureId: CODE_SUGGESTIONS,
+          engagedChecks: [
+            {
+              checkId: SUGGESTIONS_NO_CREDITS,
+              details: 'No credits remaining',
+              engaged: true,
+            },
+          ],
+          allChecks: [
+            {
+              checkId: SUGGESTIONS_NO_CREDITS,
+              details: 'No credits remaining',
+              engaged: true,
+            },
+          ],
+        },
+      });
+
+      it('triggers the no credits warning message', async () => {
+        await triggerOnChange(noCreditsParams);
+
+        expect(mockUserMessageTrigger).toHaveBeenCalled();
       });
     });
   });
