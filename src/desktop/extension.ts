@@ -10,6 +10,7 @@ import {
   FeatureFlag,
   getLocalFeatureFlagService,
 } from '../common/feature_flags/local_feature_flag_service';
+import { InstanceFeatureFlagService } from '../common/feature_flags/instance_feature_flag_service';
 import { activateCommon } from '../common/main';
 import { wrapCommandWithCatch } from '../common/utils/wrap_command_with_catch';
 import { LanguageServerManager } from '../common/language_server/language_server_manager';
@@ -527,8 +528,21 @@ export const activate = async (context: vscode.ExtensionContext) => {
       await languageServerManager.startLanguageServer();
       aiContextManager = new DefaultAIContextManager(languageServerManager);
 
+      const instanceFeatureFlagService = new InstanceFeatureFlagService(
+        dependencyContainer.gitLabPlatformManager,
+      );
+      await instanceFeatureFlagService.init();
+      context.subscriptions.push(instanceFeatureFlagService);
+
       context.subscriptions.push(
-        await setupWebviews(languageServerManager, webviewMessageRegistry, aiContextManager),
+        await setupWebviews(
+          languageServerManager,
+          webviewMessageRegistry,
+          aiContextManager,
+          extensionConfigurationService,
+          instanceFeatureFlagService,
+          languageServerFeatureStateProvider,
+        ),
       );
     } catch (e) {
       handleError(new UserFriendlyError('GitLab Language Server failed to start', e));

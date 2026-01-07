@@ -1,5 +1,6 @@
 import {
   AGENT_PLATFORM,
+  AGENT_PLATFORM_GA_ROLLOUT,
   AGENTIC_CHAT,
   AUTHENTICATION,
   CHAT,
@@ -86,6 +87,11 @@ describe('LanguageServerFeatureStateProvider', () => {
       }),
       [AGENT_PLATFORM]: createFakePartial<FeatureState>({
         featureId: AGENT_PLATFORM,
+        engagedChecks: [],
+        allChecks: [],
+      }),
+      [AGENT_PLATFORM_GA_ROLLOUT]: createFakePartial<FeatureState>({
+        featureId: AGENT_PLATFORM_GA_ROLLOUT,
         engagedChecks: [],
         allChecks: [],
       }),

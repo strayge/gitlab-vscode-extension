@@ -2,12 +2,19 @@ import * as vscode from 'vscode';
 import {
   DUO_CHAT_WEBVIEW_ID,
   AGENTIC_CHAT_WEBVIEW_ID,
+  AGENTIC_TABS_WEBVIEW_ID,
   DUO_WORKFLOW_PANEL_WEBVIEW_ID,
   SECURITY_VULNS_WEBVIEW_ID,
 } from '../constants';
 
 import { createFakePartial } from '../test_utils/create_fake_partial';
 import { AIContextManager } from '../chat/ai_context_manager';
+import { ExtensionConfigurationService } from '../utils/extension_configuration_service';
+import { InstanceFeatureFlagService } from '../feature_flags/instance_feature_flag_service';
+import {
+  AllFeaturesState,
+  LanguageServerFeatureStateProvider,
+} from '../language_server/language_server_feature_state_provider';
 import { setupWebviews } from './setup_webviews';
 import { LsWebviewController } from './ls_webview_controller';
 import { getWebviewContent } from './get_ls_webview_content';
@@ -20,6 +27,7 @@ import { registerDuoChatHandlers } from './duo_chat/duo_chat_handlers';
 import { registerDuoChatCommands } from './duo_chat/duo_chat_commands';
 import { registerDuoAgenticChatCommands } from './duo_agentic_chat/duo_agentic_chat_commands';
 import { LSDuoChatWebviewController } from './duo_chat/duo_chat_controller';
+import { AgenticTabsWebviewController } from './agentic_tabs_webview_controller';
 import { registerKnowledgeGraphHandlers } from './knowldege_graph/knowledge_graph_handler';
 import { KnowledgeGraphWebview } from './knowldege_graph/knowledge_graph_webview';
 
@@ -31,6 +39,7 @@ jest.mock('./ls_webview_controller');
 jest.mock('./duo_chat/duo_chat_handlers');
 jest.mock('./duo_chat/duo_chat_commands');
 jest.mock('./duo_agentic_chat/duo_agentic_chat_commands');
+jest.mock('./agentic_tabs_webview_controller');
 jest.mock('./knowldege_graph/knowledge_graph_handler');
 jest.mock('./knowldege_graph/knowledge_graph_webview');
 
@@ -41,6 +50,7 @@ jest.mock('vscode', () => ({
   },
   commands: {
     registerCommand: jest.fn(),
+    executeCommand: jest.fn(),
   },
   ViewColumn: {
     One: 1,
@@ -67,49 +77,122 @@ jest.mock('vscode', () => ({
   Disposable: jest.fn(),
 }));
 
-describe('setupWebviews', () => {
-  let webviewManager: WebviewManager;
-  let webview: vscode.Webview;
-  let panel: vscode.WebviewPanel | undefined;
-  let webviewMessageRegistry: WebviewMessageRegistry;
-  let aiContextManager: AIContextManager;
+// Test helper types and functions
+interface SetupWebviewsTestContext {
+  webviewManager: WebviewManager;
+  webviewMessageRegistry: WebviewMessageRegistry;
+  aiContextManager: AIContextManager;
+  configService: ExtensionConfigurationService;
+  instanceFlagService: InstanceFeatureFlagService;
+  languageServerFeatureStateProvider: LanguageServerFeatureStateProvider;
+  webview: vscode.Webview;
+  panel: vscode.WebviewPanel | undefined;
+  revealSpy: jest.Mock;
+  onDidDisposeSpy: jest.Mock;
+  disposeSpy: jest.Mock;
+}
 
+function createTestContext(
+  overrides?: Partial<SetupWebviewsTestContext>,
+): SetupWebviewsTestContext {
   const revealSpy = jest.fn();
   const onDidDisposeSpy = jest.fn();
   const disposeSpy = jest.fn();
 
+  const webviewMessageRegistry = createFakePartial<WebviewMessageRegistry>({
+    onNotification: jest.fn(),
+    onRequest: jest.fn(),
+    initNotifier: jest.fn(),
+    initRequester: jest.fn(),
+  });
+
+  const webviewManager = {
+    getWebviewInfos: jest.fn().mockResolvedValue([]),
+    publishWebviewTheme: jest.fn(),
+    setDuoWorkflowInitialState: jest.fn(),
+  };
+
+  const aiContextManager = createFakePartial<AIContextManager>({
+    add: jest.fn(),
+  });
+
+  const configService = createFakePartial<ExtensionConfigurationService>({
+    getConfiguration: jest.fn().mockReturnValue({
+      duo: {
+        agentPlatform: {
+          enabled: true,
+        },
+      },
+      featureFlags: {},
+    }),
+    onChange: jest.fn().mockReturnValue({ dispose: jest.fn() }),
+  });
+
+  const instanceFlagService = createFakePartial<InstanceFeatureFlagService>({
+    getFlagValue: jest.fn().mockReturnValue(true),
+    getAllFlags: jest.fn().mockReturnValue(new Map()),
+  });
+
+  const languageServerFeatureStateProvider = createFakePartial<LanguageServerFeatureStateProvider>({
+    onChange: jest.fn().mockReturnValue({ dispose: jest.fn() }),
+    state: createFakePartial<AllFeaturesState>({
+      agent_platform_ga_rollout: {
+        featureId: 'agent_platform_ga_rollout',
+        engagedChecks: [],
+        allChecks: [],
+      },
+    }),
+  });
+
+  const webview = {} as vscode.Webview;
+  const panel = {
+    webview,
+    dispose: disposeSpy,
+    onDidDispose: onDidDisposeSpy,
+    reveal: revealSpy,
+  } as unknown as vscode.WebviewPanel;
+
+  vscode.window.createWebviewPanel = jest.fn().mockReturnValue(panel);
+
+  const defaults: SetupWebviewsTestContext = {
+    webviewManager,
+    webviewMessageRegistry,
+    aiContextManager,
+    configService,
+    instanceFlagService,
+    languageServerFeatureStateProvider,
+    webview,
+    panel,
+    revealSpy,
+    onDidDisposeSpy,
+    disposeSpy,
+  };
+
+  return { ...defaults, ...overrides };
+}
+
+function callSetupWebviews(ctx: SetupWebviewsTestContext): Promise<vscode.Disposable> {
+  return setupWebviews(
+    ctx.webviewManager,
+    ctx.webviewMessageRegistry,
+    ctx.aiContextManager,
+    ctx.configService,
+    ctx.instanceFlagService,
+    ctx.languageServerFeatureStateProvider,
+  );
+}
+
+describe('setupWebviews', () => {
+  let ctx: SetupWebviewsTestContext;
+
   beforeEach(() => {
     jest.clearAllMocks();
-    webviewMessageRegistry = createFakePartial<WebviewMessageRegistry>({
-      onNotification: jest.fn(),
-      onRequest: jest.fn(),
-      initNotifier: jest.fn(),
-      initRequester: jest.fn(),
-    });
-
-    webviewManager = {
-      getWebviewInfos: jest.fn().mockResolvedValue([]),
-      publishWebviewTheme: jest.fn(),
-      setDuoWorkflowInitialState: jest.fn(),
-    };
-
-    aiContextManager = createFakePartial<AIContextManager>({
-      add: jest.fn(),
-    });
-
-    webview = {} as vscode.Webview;
-    panel = {
-      webview,
-      dispose: disposeSpy,
-      onDidDispose: onDidDisposeSpy,
-      reveal: revealSpy,
-    } as unknown as vscode.WebviewPanel;
-    vscode.window.createWebviewPanel = jest.fn().mockReturnValue(panel);
+    ctx = createTestContext();
   });
 
   describe('for the panel webviews', () => {
     it('should setup panel webviews correctly', async () => {
-      webviewManager.getWebviewInfos = jest.fn().mockResolvedValue([
+      ctx.webviewManager.getWebviewInfos = jest.fn().mockResolvedValue([
         {
           id: DUO_CHAT_WEBVIEW_ID,
           title: 'Duo Chat',
@@ -117,11 +200,7 @@ describe('setupWebviews', () => {
         },
       ]);
 
-      const disposable = await setupWebviews(
-        webviewManager,
-        webviewMessageRegistry,
-        aiContextManager,
-      );
+      const disposable = await callSetupWebviews(ctx);
 
       expect(vscode.window.registerWebviewViewProvider).toHaveBeenCalledTimes(1);
       expect(vscode.commands.registerCommand).toHaveBeenCalledTimes(1);
@@ -130,7 +209,7 @@ describe('setupWebviews', () => {
     });
 
     it('should create show command for panel webviews', async () => {
-      webviewManager.getWebviewInfos = jest.fn().mockResolvedValue([
+      ctx.webviewManager.getWebviewInfos = jest.fn().mockResolvedValue([
         {
           id: DUO_CHAT_WEBVIEW_ID,
           title: 'Duo Chat',
@@ -138,7 +217,7 @@ describe('setupWebviews', () => {
         },
       ]);
 
-      await setupWebviews(webviewManager, webviewMessageRegistry, aiContextManager);
+      await callSetupWebviews(ctx);
 
       expect(vscode.commands.registerCommand).toHaveBeenCalledWith(
         'gl.webview.duoChatV2.show',
@@ -156,24 +235,20 @@ describe('setupWebviews', () => {
     let showCommandHandler: (initialState?: Record<string, unknown>) => Promise<void>;
 
     beforeEach(async () => {
-      webviewManager.getWebviewInfos = jest.fn().mockResolvedValue([editorWebviewInfo]);
+      ctx.webviewManager.getWebviewInfos = jest.fn().mockResolvedValue([editorWebviewInfo]);
       vscode.env.asExternalUri = jest.fn().mockResolvedValue({
         toString: () => editorWebviewInfo.uris[0],
       } as vscode.Uri);
-      await setupWebviews(webviewManager, webviewMessageRegistry, aiContextManager);
+      await callSetupWebviews(ctx);
 
       const [, handler] = jest.mocked(vscode.commands.registerCommand).mock.calls[0];
       showCommandHandler = handler;
     });
 
     it('should register the correct command', async () => {
-      webviewManager.getWebviewInfos = jest.fn().mockResolvedValue([editorWebviewInfo]);
+      ctx.webviewManager.getWebviewInfos = jest.fn().mockResolvedValue([editorWebviewInfo]);
 
-      const disposable = await setupWebviews(
-        webviewManager,
-        webviewMessageRegistry,
-        aiContextManager,
-      );
+      const disposable = await callSetupWebviews(ctx);
 
       expect(vscode.commands.registerCommand).toHaveBeenCalledWith(
         `gl.webview.securityVulnDetails.show`,
@@ -207,35 +282,35 @@ describe('setupWebviews', () => {
         new URL(editorWebviewInfo.uris[0]),
         editorWebviewInfo.title,
       );
-      expect(webview.html).toBe('<html>Mock Content</html>');
+      expect(ctx.webview.html).toBe('<html>Mock Content</html>');
     });
 
     it('should apply correct middlewares', async () => {
       await showCommandHandler();
 
-      expect(createThemeHandlerMiddleware).toHaveBeenCalledWith(webviewManager);
-      expect(createInitialStateMiddleware).toHaveBeenCalledWith(webviewManager, {
+      expect(createThemeHandlerMiddleware).toHaveBeenCalledWith(ctx.webviewManager);
+      expect(createInitialStateMiddleware).toHaveBeenCalledWith(ctx.webviewManager, {
         type: undefined,
       });
-      expect(applyMiddleware).toHaveBeenCalledWith(panel, expect.any(Array));
+      expect(applyMiddleware).toHaveBeenCalledWith(ctx.panel, expect.any(Array));
     });
 
     it('should return a disposable', async () => {
-      const result = await setupWebviews(webviewManager, webviewMessageRegistry, aiContextManager);
+      const result = await callSetupWebviews(ctx);
 
       expect(result).toBeInstanceOf(vscode.Disposable);
     });
 
     it('calls the onDidDispose method', async () => {
       await showCommandHandler();
-      expect(onDidDisposeSpy).toHaveBeenCalled();
+      expect(ctx.onDidDisposeSpy).toHaveBeenCalled();
     });
 
     describe('when the panel already exists', () => {
       beforeEach(async () => {
-        panel = undefined;
-        webviewManager.getWebviewInfos = jest.fn().mockResolvedValue([editorWebviewInfo]);
-        await setupWebviews(webviewManager, webviewMessageRegistry, aiContextManager);
+        ctx.panel = undefined;
+        ctx.webviewManager.getWebviewInfos = jest.fn().mockResolvedValue([editorWebviewInfo]);
+        await callSetupWebviews(ctx);
       });
 
       describe('and there is an initialState', () => {
@@ -246,14 +321,14 @@ describe('setupWebviews', () => {
 
         it('should dispose of the existing panel', async () => {
           expect(vscode.window.createWebviewPanel).toHaveBeenCalledTimes(1);
-          expect(disposeSpy).not.toHaveBeenCalled();
+          expect(ctx.disposeSpy).not.toHaveBeenCalled();
 
           await showCommandHandler(initialState);
-          expect(disposeSpy).toHaveBeenCalled();
+          expect(ctx.disposeSpy).toHaveBeenCalled();
         });
 
         it('should not reveal an existing panel', () => {
-          expect(revealSpy).not.toHaveBeenCalled();
+          expect(ctx.revealSpy).not.toHaveBeenCalled();
         });
       });
 
@@ -263,14 +338,14 @@ describe('setupWebviews', () => {
         });
 
         it('should reuse the existing panel', async () => {
-          expect(revealSpy).not.toHaveBeenCalled();
+          expect(ctx.revealSpy).not.toHaveBeenCalled();
           expect(vscode.window.createWebviewPanel).toHaveBeenCalledTimes(1);
 
-          webviewManager.getWebviewInfos = jest.fn().mockResolvedValue([editorWebviewInfo]);
-          await setupWebviews(webviewManager, webviewMessageRegistry, aiContextManager);
+          ctx.webviewManager.getWebviewInfos = jest.fn().mockResolvedValue([editorWebviewInfo]);
+          await callSetupWebviews(ctx);
           await showCommandHandler();
 
-          expect(revealSpy).toHaveBeenCalled();
+          expect(ctx.revealSpy).toHaveBeenCalled();
           expect(vscode.window.createWebviewPanel).toHaveBeenCalledTimes(1);
         });
       });
@@ -278,7 +353,7 @@ describe('setupWebviews', () => {
   });
 
   it('should correctly setup both panel and editor webviews when there are both', async () => {
-    webviewManager.getWebviewInfos = jest.fn().mockResolvedValue([
+    ctx.webviewManager.getWebviewInfos = jest.fn().mockResolvedValue([
       {
         id: DUO_CHAT_WEBVIEW_ID,
         title: 'Duo Chat',
@@ -296,11 +371,7 @@ describe('setupWebviews', () => {
       },
     ]);
 
-    const disposable = await setupWebviews(
-      webviewManager,
-      webviewMessageRegistry,
-      aiContextManager,
-    );
+    const disposable = await callSetupWebviews(ctx);
 
     expect(vscode.commands.registerCommand).toHaveBeenCalledTimes(3);
     expect(jest.mocked(vscode.commands.registerCommand).mock.calls).toEqual([
@@ -333,13 +404,9 @@ describe('setupWebviews', () => {
   });
 
   it('should handle empty webview infos', async () => {
-    webviewManager.getWebviewInfos = jest.fn().mockResolvedValue([]);
+    ctx.webviewManager.getWebviewInfos = jest.fn().mockResolvedValue([]);
 
-    const disposable = await setupWebviews(
-      webviewManager,
-      webviewMessageRegistry,
-      aiContextManager,
-    );
+    const disposable = await callSetupWebviews(ctx);
 
     expect(vscode.window.registerWebviewViewProvider).not.toHaveBeenCalled();
     expect(vscode.commands.registerCommand).not.toHaveBeenCalled();
@@ -348,14 +415,14 @@ describe('setupWebviews', () => {
   });
 
   it('should handle custom settings for webview', async () => {
-    webviewManager.getWebviewInfos = jest.fn().mockResolvedValue([
+    ctx.webviewManager.getWebviewInfos = jest.fn().mockResolvedValue([
       {
         id: SECURITY_VULNS_WEBVIEW_ID,
         title: 'GitLab SAST Remote Scanner',
         uris: ['https://example.com/security-vuln-details'],
       },
     ]);
-    await setupWebviews(webviewManager, webviewMessageRegistry, aiContextManager);
+    await callSetupWebviews(ctx);
     const showCommandHandler = (vscode.commands.registerCommand as jest.Mock).mock.calls[0][1];
     await showCommandHandler();
     expect(vscode.window.createWebviewPanel).toHaveBeenCalledWith(
@@ -376,7 +443,7 @@ describe('setupWebviews', () => {
     const htmlContent = '<h1>Foo Bar</h1>';
     jest.mocked(getWebviewContent).mockResolvedValue(htmlContent);
 
-    webviewManager.getWebviewInfos = jest.fn().mockResolvedValue([
+    ctx.webviewManager.getWebviewInfos = jest.fn().mockResolvedValue([
       {
         id: SECURITY_VULNS_WEBVIEW_ID,
         title: 'Security Vulnerabilities',
@@ -384,7 +451,7 @@ describe('setupWebviews', () => {
       },
     ]);
 
-    await setupWebviews(webviewManager, webviewMessageRegistry, aiContextManager);
+    await callSetupWebviews(ctx);
 
     const showCommandHandler = (vscode.commands.registerCommand as jest.Mock).mock.calls[0][1];
     await showCommandHandler();
@@ -398,12 +465,12 @@ describe('setupWebviews', () => {
       },
       { enableScripts: true, retainContextWhenHidden: true },
     );
-    expect(webview.html).toBe(htmlContent);
+    expect(ctx.webview.html).toBe(htmlContent);
   });
 
   describe('Duo Chat message handlers and commands', () => {
     beforeEach(() => {
-      jest.mocked(webviewManager.getWebviewInfos).mockResolvedValue([
+      jest.mocked(ctx.webviewManager.getWebviewInfos).mockResolvedValue([
         {
           id: DUO_CHAT_WEBVIEW_ID,
           title: 'Duo Chat',
@@ -418,28 +485,32 @@ describe('setupWebviews', () => {
     });
 
     it('should register Duo chat messages in the registry', async () => {
-      await setupWebviews(webviewManager, webviewMessageRegistry, aiContextManager);
+      await callSetupWebviews(ctx);
       expect(jest.mocked(registerDuoChatHandlers).mock.calls).toEqual([
-        [webviewMessageRegistry, expect.any(LSDuoChatWebviewController), DUO_CHAT_WEBVIEW_ID],
-        [webviewMessageRegistry, expect.any(LSDuoChatWebviewController), AGENTIC_CHAT_WEBVIEW_ID],
+        [ctx.webviewMessageRegistry, expect.any(LSDuoChatWebviewController), DUO_CHAT_WEBVIEW_ID],
+        [
+          ctx.webviewMessageRegistry,
+          expect.any(LSDuoChatWebviewController),
+          AGENTIC_CHAT_WEBVIEW_ID,
+        ],
       ]);
     });
 
     it('should register Duo chat commands', async () => {
-      await setupWebviews(webviewManager, webviewMessageRegistry, aiContextManager);
+      await callSetupWebviews(ctx);
 
       expect(registerDuoChatCommands).toHaveBeenCalledWith(
-        webviewMessageRegistry,
+        ctx.webviewMessageRegistry,
         expect.any(LSDuoChatWebviewController),
-        aiContextManager,
+        ctx.aiContextManager,
       );
     });
 
     it('should register Duo Agentic Chat commands', async () => {
-      await setupWebviews(webviewManager, webviewMessageRegistry, aiContextManager);
+      await callSetupWebviews(ctx);
 
       expect(registerDuoAgenticChatCommands).toHaveBeenCalledWith(
-        webviewMessageRegistry,
+        ctx.webviewMessageRegistry,
         expect.any(LSDuoChatWebviewController),
       );
     });
@@ -447,15 +518,82 @@ describe('setupWebviews', () => {
 
   describe('for the knowledge graph webview', () => {
     it('should setup knowledge graph webview', async () => {
-      webviewManager.getWebviewInfos = jest.fn().mockResolvedValue([]);
+      ctx.webviewManager.getWebviewInfos = jest.fn().mockResolvedValue([]);
 
-      await setupWebviews(webviewManager, webviewMessageRegistry, aiContextManager);
+      await callSetupWebviews(ctx);
 
       expect(KnowledgeGraphWebview).toHaveBeenCalledTimes(1);
       expect(registerKnowledgeGraphHandlers).toHaveBeenCalledWith(
-        webviewMessageRegistry,
+        ctx.webviewMessageRegistry,
         expect.any(KnowledgeGraphWebview),
       );
+    });
+  });
+
+  describe('for the agentic tabs webview', () => {
+    beforeEach(() => {
+      jest.mocked(ctx.webviewManager.getWebviewInfos).mockResolvedValue([
+        {
+          id: AGENTIC_TABS_WEBVIEW_ID,
+          title: 'GitLab Duo Agent Platform (Beta)',
+          uris: ['https://example.com/agentic-tabs'],
+        },
+      ]);
+    });
+
+    it('should instantiate AgenticTabsWebviewController with featureStateProvider', async () => {
+      await callSetupWebviews(ctx);
+
+      expect(AgenticTabsWebviewController).toHaveBeenCalledWith(
+        expect.objectContaining({
+          viewId: 'gl.webview.agentic-tabs',
+          url: expect.any(URL),
+          title: 'GitLab Duo Agent Platform (Beta)',
+          middlewares: expect.any(Array),
+          featureStateProvider: ctx.languageServerFeatureStateProvider,
+        }),
+      );
+    });
+
+    it('should register webview view provider for agentic tabs', async () => {
+      await callSetupWebviews(ctx);
+
+      expect(vscode.window.registerWebviewViewProvider).toHaveBeenCalledWith(
+        'gl.webview.agentic-tabs',
+        expect.any(AgenticTabsWebviewController),
+        expect.objectContaining({
+          webviewOptions: { retainContextWhenHidden: true },
+        }),
+      );
+    });
+
+    it('should register show command for agentic tabs', async () => {
+      await callSetupWebviews(ctx);
+
+      const commandCalls = (vscode.commands.registerCommand as jest.Mock).mock.calls;
+      const showCommandCall = commandCalls.find(call => call[0] === 'gl.webview.agenticTabs.show');
+
+      expect(showCommandCall).toBeDefined();
+      expect(showCommandCall[1]).toEqual(expect.any(Function));
+    });
+
+    it('should pass correct URL to AgenticTabsWebviewController', async () => {
+      await callSetupWebviews(ctx);
+
+      const controllerCall = (AgenticTabsWebviewController as jest.Mock).mock.calls[0][0];
+      expect(controllerCall.url.toString()).toBe('https://example.com/agentic-tabs');
+    });
+
+    it('should not instantiate LSDuoChatWebviewController for agentic tabs', async () => {
+      await callSetupWebviews(ctx);
+
+      const chatControllerCalls = (LSDuoChatWebviewController as jest.Mock).mock.calls;
+      const agenticTabsCall = chatControllerCalls.find(call => {
+        const viewId = call[0]?.viewId;
+        return viewId === 'gl.webview.agentic-tabs';
+      });
+
+      expect(agenticTabsCall).toBeUndefined();
     });
   });
 });
