@@ -1,3 +1,10 @@
+## **pre-release**  [6.63.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.63.0...v6.63.1) (2026-01-07)
+### 🔁 Chore
+
+* **deps:** update dependency fs-extra to ^11.3.3 ([9190898](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/91908989d0c6c2b160cebe71f3f3f4661f94f5ed)) by GitLab Renovate Bot
+* **deps:** update dependency sinon to ^21.0.1 ([af90cae](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/af90cae5016b11f402eb42cb5f4463116bc9a372)) by GitLab Renovate Bot
+* **deps:** update dependency ws to ^8.19.0 ([8ea8c9b](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/8ea8c9bfe6953ed65145d63c449a4e81207e6777)) by GitLab Renovate Bot
+
 # **pre-release**  [6.63.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.62.1...v6.63.0) (2026-01-06)
 ### ✨ Features
 
