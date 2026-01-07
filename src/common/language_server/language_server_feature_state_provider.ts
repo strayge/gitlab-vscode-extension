@@ -3,6 +3,7 @@ import { createInterfaceId } from '@gitlab/needle';
 import {
   AGENT_PLATFORM,
   AGENTIC_CHAT,
+  AGENT_PLATFORM_GA_ROLLOUT,
   AUTHENTICATION,
   CHAT,
   CHAT_TERMINAL_CONTEXT,
@@ -71,6 +72,11 @@ export class LanguageServerFeatureStateProviderImpl implements LanguageServerFea
       [AGENTIC_CHAT]: { featureId: AGENTIC_CHAT, engagedChecks: [], allChecks: [] },
       [FLOWS]: { featureId: FLOWS, engagedChecks: [], allChecks: [] },
       [AGENT_PLATFORM]: { featureId: AGENT_PLATFORM, engagedChecks: [], allChecks: [] },
+      [AGENT_PLATFORM_GA_ROLLOUT]: {
+        featureId: AGENT_PLATFORM_GA_ROLLOUT,
+        engagedChecks: [],
+        allChecks: [],
+      },
     } as AllFeaturesState;
 
     this.#states.forEach(state => {

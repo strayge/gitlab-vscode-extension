@@ -49,6 +49,8 @@ export class InstanceFeatureFlagService implements vscode.Disposable {
 
   readonly #disposables: vscode.Disposable[] = [];
 
+  readonly #currentFlags: Map<InstanceFeatureFlag, boolean> = new Map();
+
   constructor(manager: GitLabPlatformManager) {
     this.#manager = manager;
     this.#disposables.push(
@@ -68,6 +70,7 @@ export class InstanceFeatureFlagService implements vscode.Disposable {
     return Promise.all(
       INSTANCE_FEATURE_FLAGS.map(flag => {
         const enabled = Boolean(values[flag]);
+        this.#currentFlags.set(flag, enabled);
 
         return setFeatureFlagContext(flag, enabled);
       }),
@@ -134,6 +137,14 @@ export class InstanceFeatureFlagService implements vscode.Disposable {
 
       return {};
     }
+  }
+
+  getFlagValue(flag: InstanceFeatureFlag): boolean {
+    return this.#currentFlags.get(flag) ?? false;
+  }
+
+  getAllFlags(): Map<InstanceFeatureFlag, boolean> {
+    return new Map(this.#currentFlags);
   }
 
   dispose(): void {
