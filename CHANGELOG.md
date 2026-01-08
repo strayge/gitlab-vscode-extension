@@ -1,3 +1,17 @@
+## **release**  [6.64.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.64.0...v6.64.1) (2026-01-08)
+### 🔁 Chore
+
+* **deps:** update dependency @gitlab-org/gitlab-lsp to ^8.57.1 ([d07472c](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/d07472c129fa63ad61d040de40bc9416ab3c220e)) by GitLab Renovate Bot
+
+
+### Language Server Release [8.57.0...8.57.1](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/compare/v8.57.0...v8.57.1)
+### [8.57.1](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/compare/v8.57.0...v8.57.1) (2026-01-08)
+
+#### 🐛 Bug Fixes
+
+* Add refresh functionality for the mid-stream cutoff message ([a18ea6f](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/a18ea6f4ddda919b0d5085fa9593289fd067812c)) by Olena Horal-Koretska
+* remove AGENTIC_PLATFORM_GA_ROLLOUT_FLAG_DISABLED from AGENT_PLATFORM_CHECKS ([4bf4e28](https://gitlab.com/gitlab-org/editor-extensions/gitlab-language-server-for-code-suggestions/commit/4bf4e28751f0aeec90cf234b48a6ed26e4c705e6)) by Andrei Zubov
+
 # **pre-release**  [6.64.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.63.1...v6.64.0) (2026-01-08)
 ### ✨ Features
 
