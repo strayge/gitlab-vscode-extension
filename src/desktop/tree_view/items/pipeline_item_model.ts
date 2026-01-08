@@ -43,17 +43,25 @@ export class PipelineItemModel
 
   name: string;
 
+  isBusy: boolean;
+
+  busyJobs: ReadonlySet<number>;
+
   constructor(
     projectInRepository: ProjectInRepository,
     pipeline: RestPipeline,
     jobs: RestJob[],
     name: string = 'Pipeline',
+    isBusy: boolean = false,
+    busyJobs?: ReadonlySet<number>,
   ) {
     super();
     this.projectInRepository = projectInRepository;
     this.pipeline = pipeline;
     this.jobs = jobs;
     this.name = name;
+    this.isBusy = isBusy;
+    this.busyJobs = busyJobs ?? new Set();
   }
 
   getTreeItem(): vscode.TreeItem {
@@ -65,7 +73,7 @@ export class PipelineItemModel
         ? vscode.TreeItemCollapsibleState.Expanded
         : vscode.TreeItemCollapsibleState.None,
     );
-    const statusMetadata = getPipelineMetadata(this.pipeline);
+    const statusMetadata = getPipelineMetadata(this.pipeline, this.isBusy);
     item.tooltip = `${label} · ${statusMetadata.name} · ${timeAgo}`;
 
     if (this.pipeline.source === 'pipeline') {
@@ -93,7 +101,7 @@ export class PipelineItemModel
     }));
 
     const children: ItemModel[] = stagesWithJobs.map(
-      sj => new StageItemModel(this.projectInRepository, sj.name, sj.jobs),
+      sj => new StageItemModel(this.projectInRepository, sj.name, sj.jobs, this.busyJobs),
     );
     return children;
   }

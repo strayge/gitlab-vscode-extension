@@ -83,17 +83,31 @@ describe('PipelineItemModel', () => {
       expect(itemWithJobs.contextValue).toMatch(/retryable-pipeline/);
       expect(itemWithJobs.contextValue).toMatch(/cancellable-pipeline/);
     });
+
+    it('has a busy state', () => {
+      const busyItem = new PipelineItemModel(projectInRepository, pipeline, [], undefined, true);
+      expect(busyItem.isBusy).toBe(true);
+      const iconId = (busyItem.getTreeItem().iconPath as vscode.ThemeIcon).id;
+      expect(iconId).toBe('sync~spin');
+    });
   });
 
   describe('children', () => {
     let pipelineItem: PipelineItemModel;
     const unitTestJob = { ...job, stage: 'test', name: 'unit test' };
-    const integrationTestJob = { ...job, stage: 'test', name: 'integration test' };
-    const packageJob = { ...job, stage: 'package', name: 'package task' };
+    const integrationTestJob = { ...job, id: 2, stage: 'test', name: 'integration test' };
+    const packageJob = { ...job, id: 3, stage: 'package', name: 'package task' };
     const jobs = [unitTestJob, integrationTestJob, packageJob];
 
     beforeEach(() => {
-      pipelineItem = new PipelineItemModel(projectInRepository, pipeline, jobs);
+      pipelineItem = new PipelineItemModel(
+        projectInRepository,
+        pipeline,
+        jobs,
+        undefined,
+        false,
+        new Set([3]),
+      );
     });
 
     it('exposes jobs', () => {
@@ -131,7 +145,9 @@ describe('PipelineItemModel', () => {
         'unit test',
         'integration test',
       ]);
+      expect(testJobItems.map(i => i.isBusy)).toEqual([false, false]);
       expect(packageJobItems.map(i => i.getTreeItem().label)).toEqual(['package task']);
+      expect(packageJobItems.map(i => i.isBusy)).toEqual([true]);
     });
   });
 });
