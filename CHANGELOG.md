@@ -1,3 +1,8 @@
+# **pre-release**  [6.65.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.64.1...v6.65.0) (2026-01-09)
+### ✨ Features
+
+* Display busy indicator on item in Pipeline tree ([c081b0c](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/c081b0c8621ec162c2e341eefcb895b23c462ad3)) by Lennard Sprong
+
 ## **release**  [6.64.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.64.0...v6.64.1) (2026-01-08)
 ### 🔁 Chore
 
