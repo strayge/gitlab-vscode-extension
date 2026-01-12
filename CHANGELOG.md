@@ -1,3 +1,8 @@
+## **pre-release**  [6.65.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.65.0...v6.65.1) (2026-01-12)
+### 🔁 Chore
+
+* **deps:** update dependency semantic-release-vsce to ^6.0.20 ([ac71265](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/ac71265773a2711c31c2381a68b3ec25c4f9e159)) by GitLab Renovate Bot
+
 # **pre-release**  [6.65.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.64.1...v6.65.0) (2026-01-09)
 ### ✨ Features
 
