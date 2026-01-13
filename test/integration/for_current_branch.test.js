@@ -37,7 +37,7 @@ describe('GitLab tree view for current branch', () => {
   );
 
   const mrEndpoint = createQueryJsonEndpoint('/projects/278964/merge_requests', {
-    '?state=opened&source_branch=master': [openMergeRequestResponse],
+    '?source_branch=master': [openMergeRequestResponse],
   });
   const closingIssuesEndpoint = createJsonEndpoint(
     '/projects/278964/merge_requests/33824/closes_issues',

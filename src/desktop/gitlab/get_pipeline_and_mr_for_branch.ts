@@ -1,7 +1,8 @@
 import { log } from '../../common/log';
 import { GitLabProject } from '../../common/platform/gitlab_project';
+import { getMostRelevantMergeRequest } from '../utils/get_most_relevant_merge_request';
 import { sort } from '../utils/sort';
-import { getOpenMergeRequestsForBranch } from './api/get_open_merge_requests_for_branch';
+import { getMergeRequestsForBranch } from './api/get_merge_requests_for_branch';
 import { getPipelinesForMr } from './api/get_pipelines_for_mr';
 import { getPipelinesForRef } from './api/get_pipelines_for_ref';
 import { GitLabService } from './gitlab_service';
@@ -21,11 +22,11 @@ export const getPipelineAndMrForBranch = async (
   pipeline?: RestPipeline;
   mr?: RestMr;
 }> => {
-  const mr = (
+  const mr = getMostRelevantMergeRequest(
     await turnErrorToUndefined(
-      gitlabService.fetchFromApi(getOpenMergeRequestsForBranch(project, trackingBranchName)),
-    )
-  )?.[0];
+      gitlabService.fetchFromApi(getMergeRequestsForBranch(project, trackingBranchName)),
+    ),
+  );
   if (mr) {
     const pipelines = await turnErrorToUndefined(gitlabService.fetchFromApi(getPipelinesForMr(mr)));
     if (pipelines && pipelines.length > 0) {

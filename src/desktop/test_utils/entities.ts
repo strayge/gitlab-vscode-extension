@@ -34,6 +34,8 @@ export const mr: RestMr = {
   ...issue,
   id: 2,
   iid: 2000,
+  state: 'opened',
+  draft: false,
   web_url: 'https://gitlab.example.com/group/project/merge_requests/2000',
   references: {
     full: 'gitlab-org/gitlab!2000',
