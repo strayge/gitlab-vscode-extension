@@ -217,6 +217,10 @@
         "title": "Open in GitLab"
       },
       {
+        "command": "gl.openCommitInGitLab",
+        "title": "Open in GitLab"
+      },
+      {
         "command": "gl.copyLinkToClipboard",
         "title": "Copy link to clipboard"
       },
@@ -471,6 +475,14 @@
         },
         {
           "command": "gl.openInGitLab",
+          "when": "false"
+        },
+        {
+          "command": "gl.openCommitInGitLab",
+          "when": "false"
+        },
+        {
+          "command": "gl.copyLinkToClipboard",
           "when": "false"
         },
         {

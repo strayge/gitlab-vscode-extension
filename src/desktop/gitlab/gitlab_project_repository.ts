@@ -5,7 +5,7 @@ import { AccountService } from '../accounts/account_service';
 import { hasPresentKey } from '../utils/has_present_key';
 import { notNullOrUndefined } from '../../common/utils/not_null_or_undefined';
 import { uniq } from '../utils/uniq';
-import { GitExtensionWrapper } from '../git/git_extension_wrapper';
+import type { GitExtensionWrapper } from '../git/git_extension_wrapper';
 import { createRemoteUrlPointers, GitRemoteUrlPointer } from '../git/new_git';
 import { log } from '../../common/log';
 import { jsonStringifyWithSortedKeys } from '../utils/json_stringify_with_sorted_keys';
