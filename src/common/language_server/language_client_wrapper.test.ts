@@ -181,7 +181,6 @@ describe('LanguageClientWrapper', () => {
               editFileDiagnosticsResponse: true,
               remoteSecurityScans: true,
               streamCodeGenerations: true,
-              useDuoChatUiForFlow: true,
             },
             codeCompletion: {
               enabled: true,
@@ -673,7 +672,6 @@ describe('LanguageClientWrapper', () => {
               editFileDiagnosticsResponse: false,
               remoteSecurityScans: false,
               streamCodeGenerations: false,
-              useDuoChatUiForFlow: false,
             },
           }),
         },
