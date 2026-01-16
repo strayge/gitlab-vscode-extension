@@ -413,7 +413,7 @@ export const activate = async (context: vscode.ExtensionContext) => {
   setExtensionStateSingleton(extensionState);
   await extensionState.init();
 
-  currentBranchRefresher.init();
+  currentBranchRefresher.init(getProjectRepository());
   context.subscriptions.push(currentBranchRefresher);
 
   let repositoryClient: RepositoryClient | undefined;

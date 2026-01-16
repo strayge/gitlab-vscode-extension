@@ -4,6 +4,7 @@ const vscode = require('vscode');
 const { StatusBar } = require('../../src/desktop/status_bar');
 const { USER_COMMANDS } = require('../../src/desktop/command_names');
 const { CurrentBranchRefresher } = require('../../src/desktop/current_branch_refresher');
+const { getProjectRepository } = require('../../src/desktop/gitlab/gitlab_project_repository');
 const pipelinesResponse = require('./fixtures/rest/pipelines.json');
 const { getServer, createQueryJsonEndpoint } = require('./test_infrastructure/mock_server');
 const { updateRepositoryStatus } = require('./test_infrastructure/helpers');
@@ -47,7 +48,7 @@ describe('GitLab status bar', () => {
     statusBar.init();
     const refresher = new CurrentBranchRefresher();
     refresher.onStateChanged(e => statusBar.refresh(e));
-    refresher.init();
+    refresher.init(getProjectRepository());
     await refresher.refresh();
 
     assert.strictEqual(vscode.window.createStatusBarItem.firstCall.firstArg, 'gl.status.pipeline');

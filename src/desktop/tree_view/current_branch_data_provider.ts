@@ -127,6 +127,11 @@ export class CurrentBranchDataProvider
   }
 
   static renderInvalidState(state: InvalidState): vscode.TreeItem[] {
+    if (state.isSwitchingBranch) {
+      const item = new vscode.TreeItem('Switching branches...');
+      item.iconPath = new vscode.ThemeIcon('loading~spin');
+      return [item];
+    }
     if (state.error) {
       if (state.error instanceof DetachedHeadError) {
         return [new ErrorItem(state.error.message)];

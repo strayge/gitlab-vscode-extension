@@ -26,6 +26,7 @@ describe('checkout MR branch', () => {
         repository: {
           ...projectInRepository.pointer.repository,
           rawRepository: { fetch } as unknown as Repository,
+          dispose() {},
         },
       },
     };

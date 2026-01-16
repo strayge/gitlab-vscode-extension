@@ -57,7 +57,12 @@ describe('GitExtensionWrapper', () => {
 
       await wrapper.init();
 
-      expect(wrapper.gitRepositories).toEqual([new GitRepositoryImpl(fakeRepository)]);
+      expect(wrapper.gitRepositories).toHaveLength(1);
+
+      const [gitRepository] = wrapper.gitRepositories;
+
+      expect(gitRepository).toBeInstanceOf(GitRepositoryImpl);
+      expect(gitRepository.rawRepository).toBe(fakeRepository);
     });
 
     describe('reacts to changes to repository count', () => {

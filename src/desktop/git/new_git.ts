@@ -1,4 +1,5 @@
 import assert from 'assert';
+import vscode from 'vscode';
 import { Remote, Repository } from '../api/git';
 import { hasPresentKey } from '../utils/has_present_key';
 
@@ -14,11 +15,12 @@ export interface GitRemote {
   urlEntries: GitRemoteUrlEntry[];
 }
 
-export interface GitRepository {
+export interface GitRepository extends vscode.Disposable {
   rootFsPath: string;
   remotes: GitRemote[];
   hasSameRootAs(repository: Repository): boolean;
   readonly rawRepository: Repository;
+  readonly onBranchDidChange: vscode.Event<string>;
 }
 
 /**
@@ -54,10 +56,26 @@ const getRemoteUrlEntries = (remote: Remote): GitRemoteUrlEntry[] => {
 };
 
 export class GitRepositoryImpl implements GitRepository {
+  #onBranchDidChangeEmitter = new vscode.EventEmitter<string>();
+
+  onBranchDidChange = this.#onBranchDidChangeEmitter.event;
+
+  #changeStateListener: vscode.Disposable;
+
   readonly rawRepository: Repository;
+
+  #currentBranch: string;
 
   constructor(rawRepository: Repository) {
     this.rawRepository = rawRepository;
+    this.#currentBranch = rawRepository.state.HEAD?.name ?? '';
+    this.#changeStateListener = rawRepository.state.onDidChange(() => {
+      const newBranchName = rawRepository.state.HEAD?.name ?? '';
+      if (newBranchName !== this.#currentBranch) {
+        this.#currentBranch = newBranchName;
+        this.#onBranchDidChangeEmitter.fire(newBranchName);
+      }
+    });
   }
 
   get rootFsPath() {
@@ -80,5 +98,10 @@ export class GitRepositoryImpl implements GitRepository {
    */
   hasSameRootAs(repository: Repository): boolean {
     return this.rootFsPath === repository.rootUri.fsPath;
+  }
+
+  dispose() {
+    this.#onBranchDidChangeEmitter.dispose();
+    this.#changeStateListener.dispose();
   }
 }

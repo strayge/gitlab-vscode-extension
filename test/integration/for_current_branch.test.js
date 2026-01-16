@@ -5,6 +5,7 @@ const {
   CurrentBranchDataProvider,
 } = require('../../src/desktop/tree_view/current_branch_data_provider');
 const { CurrentBranchRefresher } = require('../../src/desktop/current_branch_refresher');
+const { getProjectRepository } = require('../../src/desktop/gitlab/gitlab_project_repository');
 const closingIssueResponse = require('./fixtures/rest/closing_issue.json');
 const openIssueResponse = require('./fixtures/rest/open_issue.json');
 const pipelinesResponse = require('./fixtures/rest/pipelines.json');
@@ -52,7 +53,7 @@ describe('GitLab tree view for current branch', () => {
   beforeEach(() => {
     dataProvider = new CurrentBranchDataProvider();
     refresher = new CurrentBranchRefresher();
-    refresher.init();
+    refresher.init(getProjectRepository());
     refresher.onStateChanged(e => dataProvider.refresh(e));
   });
 

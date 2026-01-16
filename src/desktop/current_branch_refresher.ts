@@ -8,12 +8,12 @@ import {
 } from '../common/feature_flags/local_feature_flag_service';
 import { UserFriendlyError } from '../common/errors/user_friendly_error';
 import { GITLAB_SHOW_CLOSED_MRS } from '../common/utils/extension_configuration';
+import { doNotAwait } from '../common/utils/do_not_await';
 import { getExtensionStateSingleton } from './extension_state';
 import { getActiveProject } from './commands/run_with_valid_project';
 import { ProjectInRepository } from './gitlab/new_project';
 import { getGitLabService } from './gitlab/get_gitlab_service';
 import { getTrackingBranchName } from './git/get_tracking_branch_name';
-import { getCurrentBranchName } from './git/get_current_branch';
 import { GitLabService } from './gitlab/gitlab_service';
 import { getTagsForHead } from './git/get_tags_for_head';
 import { DetachedHeadError } from './errors/detached_head_error';
@@ -21,6 +21,8 @@ import { GqlSecurityFindingReportComparer } from './gitlab/security_findings/api
 import { getPipelinesForRef } from './gitlab/api/get_pipelines_for_ref';
 import { getPipelineAndMrForBranch } from './gitlab/get_pipeline_and_mr_for_branch';
 import { getAllSecurityReports } from './gitlab/security_findings/get_all_security_reports';
+import { gitExtensionWrapper } from './git/git_extension_wrapper';
+import { GitLabProjectRepository } from './gitlab/gitlab_project_repository';
 
 export interface BranchState {
   type: 'branch';
@@ -43,11 +45,13 @@ export interface TagState {
 
 export interface InvalidState {
   type: 'invalid';
+  isSwitchingBranch?: boolean;
   error?: Error;
 }
 
 export type TreeState = BranchState | TagState | InvalidState;
 
+const CHECKING_OUT_STATE: InvalidState = { type: 'invalid', isSwitchingBranch: true };
 const INVALID_STATE: InvalidState = { type: 'invalid' };
 
 const getJobs = async (
@@ -72,8 +76,6 @@ const getJobs = async (
 export class CurrentBranchRefresher {
   #refreshTimer?: NodeJS.Timeout;
 
-  #branchTrackingTimer?: NodeJS.Timeout;
-
   #stateChangedEmitter = new vscode.EventEmitter<TreeState>();
 
   onStateChanged = this.#stateChangedEmitter.event;
@@ -82,12 +84,9 @@ export class CurrentBranchRefresher {
 
   #lastRefresh = dayjs().subtract(1, 'minute');
 
-  #previousBranchName = '';
-
   #latestState: TreeState = INVALID_STATE;
 
-  init() {
-    this.clearAndSetInterval();
+  init(projectRepository: GitLabProjectRepository) {
     // FIXME: the extension state should be passed in a constructor, not used as a singleton
     getExtensionStateSingleton().onDidChangeValid(() => this.clearAndSetIntervalAndRefresh());
     vscode.window.onDidChangeWindowState(async state => {
@@ -98,20 +97,14 @@ export class CurrentBranchRefresher {
         await this.clearAndSetIntervalAndRefresh();
       }
     });
-    // This polling is not ideal. The alternative is to listen on repository state
-    // changes. The logic becomes much more complex and the state changes
-    // (Repository.state.onDidChange()) are triggered many times per second.
-    // We wouldn't save any CPU cycles, just increased the complexity of this extension.
-    this.#branchTrackingTimer = setInterval(async () => {
-      const projectInRepository = getActiveProject();
-      const currentBranch =
-        projectInRepository &&
-        getCurrentBranchName(projectInRepository.pointer.repository.rawRepository);
-      if (currentBranch && currentBranch !== this.#previousBranchName) {
-        this.#previousBranchName = currentBranch;
-        await this.clearAndSetIntervalAndRefresh();
-      }
-    }, 1000);
+
+    projectRepository.onProjectChange(() => this.clearAndSetIntervalAndRefresh());
+
+    gitExtensionWrapper.onCheckout(async () => {
+      await this.clearAndSetIntervalAndRefresh(true);
+    });
+
+    doNotAwait(this.clearAndSetIntervalAndRefresh());
 
     this.#configListener = vscode.workspace.onDidChangeConfiguration(async ev => {
       if (ev.affectsConfiguration(GITLAB_SHOW_CLOSED_MRS)) {
@@ -120,8 +113,12 @@ export class CurrentBranchRefresher {
     });
   }
 
-  async clearAndSetIntervalAndRefresh(): Promise<void> {
-    await this.clearAndSetInterval();
+  async clearAndSetIntervalAndRefresh(eraseCurrent: boolean = false): Promise<void> {
+    if (eraseCurrent && this.#latestState.type !== 'invalid') {
+      this.#stateChangedEmitter.fire(CHECKING_OUT_STATE);
+    }
+
+    this.clearAndSetInterval();
     await this.refresh();
   }
 
@@ -225,8 +222,6 @@ export class CurrentBranchRefresher {
   stopTimers(): void {
     // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
     global.clearInterval(this.#refreshTimer!);
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-    global.clearInterval(this.#branchTrackingTimer!);
   }
 
   dispose() {
