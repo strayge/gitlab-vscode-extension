@@ -206,3 +206,7 @@ interface RestProtectedBranch {
     user_id: number | null;
   }[];
 }
+
+interface RestAvatar {
+  avatar_url: string;
+}
