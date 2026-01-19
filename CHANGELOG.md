@@ -1,3 +1,13 @@
+# **pre-release**  [6.66.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.65.1...v6.66.0) (2026-01-19)
+### ✨ Features
+
+* Add Open in GitLab to commits in Timeline ([895acd4](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/895acd4646c76f9899b2344d1968605db47c4052)) by Lennard Sprong
+* Display user avatars in commit history ([c5d0e89](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/c5d0e897f71fd79a1bb2179b9ef6cb16753dfc10)) by Lennard Sprong
+
+### 🔁 Chore
+
+* clean up UseDuoChatUiForFlow feature flag ([b81a3bd](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/b81a3bd0d57d9a01258627b95663754d79d44fed)) by Andrew Fontaine
+
 ## **pre-release**  [6.65.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.65.0...v6.65.1) (2026-01-12)
 ### 🔁 Chore
 
