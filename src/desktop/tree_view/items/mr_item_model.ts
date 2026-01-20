@@ -37,6 +37,12 @@ const firstNoteFrom = (discussion: GqlTextDiffDiscussion): GqlTextDiffNote => {
   return note;
 };
 
+const nameForStatus = {
+  opened: '',
+  closed: 'Closed',
+  merged: 'Merged',
+};
+
 const uriForDiscussion = (
   rootFsPath: string,
   mr: RestMr,
@@ -87,7 +93,7 @@ export class MrItemModel extends ItemModel {
   }
 
   getTreeItem(): vscode.TreeItem {
-    const { iid, title, author } = this.mr;
+    const { iid, title, author, state } = this.mr;
     const item = new vscode.TreeItem(
       `!${iid} · ${title}`,
       vscode.TreeItemCollapsibleState.Collapsed,
@@ -95,6 +101,7 @@ export class MrItemModel extends ItemModel {
     if (author.avatar_url) {
       item.iconPath = vscode.Uri.parse(author.avatar_url);
     }
+    item.description = nameForStatus[state];
     item.contextValue = `web-openable;mr-item-from-${this.isFromFork ? 'fork' : 'same-project'}`;
     return item;
   }

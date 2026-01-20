@@ -125,12 +125,25 @@ export class StatusBar {
   updateMrItem(mr: RestMr | undefined, rootFsPath: string): void {
     if (!this.mrStatusBarItem) return;
     this.mrStatusBarItem.show();
-    this.mrStatusBarItem.command = mr
-      ? openIssuableInWebview(mr, rootFsPath)
-      : USER_COMMANDS.OPEN_CREATE_NEW_MR;
-    this.mrStatusBarItem.text = mr
-      ? `$(git-pull-request) !${mr.iid}`
-      : '$(git-pull-request) Create MR';
+
+    if (mr) {
+      let icon: string;
+      if (mr.state === 'merged') {
+        icon = 'git-merge';
+      } else if (mr.state === 'closed') {
+        icon = 'git-pull-request-closed';
+      } else if (mr.draft) {
+        icon = 'git-pull-request-draft';
+      } else {
+        icon = 'git-pull-request';
+      }
+
+      this.mrStatusBarItem.command = openIssuableInWebview(mr, rootFsPath);
+      this.mrStatusBarItem.text = `$(${icon}) !${mr.iid}`;
+    } else {
+      this.mrStatusBarItem.command = USER_COMMANDS.OPEN_CREATE_NEW_MR;
+      this.mrStatusBarItem.text = '$(git-pull-request-create) Create MR';
+    }
   }
 
   init(): void {

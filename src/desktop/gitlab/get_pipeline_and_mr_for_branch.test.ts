@@ -1,7 +1,7 @@
 import { createFakeFetchFromApi } from '../../common/test_utils/create_fake_fetch_from_api';
 import { project } from '../../common/test_utils/entities';
 import { mr, pipeline } from '../test_utils/entities';
-import { getOpenMergeRequestsForBranch } from './api/get_open_merge_requests_for_branch';
+import { getMergeRequestsForBranch } from './api/get_merge_requests_for_branch';
 import { getPipelinesForMr } from './api/get_pipelines_for_mr';
 import { getPipelinesForRef } from './api/get_pipelines_for_ref';
 import { getPipelineAndMrForBranch } from './get_pipeline_and_mr_for_branch';
@@ -15,7 +15,7 @@ describe('getPipelineAndMrForBranch', () => {
 
       jest.spyOn(fakeService, 'fetchFromApi').mockImplementation(
         createFakeFetchFromApi(
-          { request: getOpenMergeRequestsForBranch(project, branchName), response: [mr] },
+          { request: getMergeRequestsForBranch(project, branchName), response: [mr] },
           {
             request: getPipelinesForMr(mr),
             response: [
@@ -39,7 +39,7 @@ describe('getPipelineAndMrForBranch', () => {
 
       jest.spyOn(fakeService, 'fetchFromApi').mockImplementation(
         createFakeFetchFromApi(
-          { request: getOpenMergeRequestsForBranch(project, branchName), response: [] },
+          { request: getMergeRequestsForBranch(project, branchName), response: [] },
           {
             request: getPipelinesForRef(project, branchName),
             response: [

@@ -12,8 +12,9 @@ import { Repository } from '../api/git';
 import { WarningError } from '../errors/warning_error';
 import { getProjectWithRepositoryInfo } from '../gitlab/api/get_projects_with_repository_info';
 import { getPipelineAndMrForBranch } from '../gitlab/get_pipeline_and_mr_for_branch';
-import { getOpenMergeRequestsForBranch } from '../gitlab/api/get_open_merge_requests_for_branch';
+import { getMergeRequestsForBranch } from '../gitlab/api/get_merge_requests_for_branch';
 import { currentUserRequest } from '../../common/gitlab/api/get_current_user';
+import { getMostRelevantMergeRequest } from '../utils/get_most_relevant_merge_request';
 import {
   ProjectCommand,
   ProjectFileCommand,
@@ -124,15 +125,17 @@ export const openCommitInGitLab = async (projectUrl: string, commit: string): Pr
 
 export const openCurrentMergeRequest: ProjectCommand = async projectInRepository => {
   const { repository } = projectInRepository.pointer;
-  const mrs = await getGitLabService(projectInRepository).fetchFromApi(
-    getOpenMergeRequestsForBranch(
-      projectInRepository.project,
-      await getTrackingBranchNameOrThrow(repository.rawRepository),
+  const mr = getMostRelevantMergeRequest(
+    await getGitLabService(projectInRepository).fetchFromApi(
+      getMergeRequestsForBranch(
+        projectInRepository.project,
+        await getTrackingBranchNameOrThrow(repository.rawRepository),
+      ),
     ),
   );
 
-  if (mrs[0]) {
-    await openUrl(mrs[0].web_url);
+  if (mr) {
+    await openUrl(mr.web_url);
   }
 };
 

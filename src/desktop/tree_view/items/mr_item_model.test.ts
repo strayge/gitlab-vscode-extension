@@ -53,6 +53,22 @@ describe('MrItemModel', () => {
     createCommentThreadMock.mockReset();
   });
 
+  describe('MR item description', () => {
+    it('should show Closed status', () => {
+      item = new MrItemModel({ ...mr, state: 'closed' }, projectInRepository);
+      expect(item.getTreeItem().description).toBe('Closed');
+    });
+
+    it('should show Merged status', () => {
+      item = new MrItemModel({ ...mr, state: 'merged' }, projectInRepository);
+      expect(item.getTreeItem().description).toBe('Merged');
+    });
+
+    it('should hide other status', () => {
+      expect(item.getTreeItem().description).toBeFalsy();
+    });
+  });
+
   describe('MR item context', () => {
     it('should return return correct context when MR comes from the same project', () => {
       item = new MrItemModel(
