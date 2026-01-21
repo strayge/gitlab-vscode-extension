@@ -1,3 +1,8 @@
+# **pre-release**  [6.67.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.66.0...v6.67.0) (2026-01-21)
+### ✨ Features
+
+* Show merged or closed MR for branch ([519bd0f](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/519bd0f4bc4acbce3b9a0c6bab1d7567c3219862)) by Lennard Sprong
+
 # **pre-release**  [6.66.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.65.1...v6.66.0) (2026-01-19)
 ### ✨ Features
 
