@@ -1,3 +1,50 @@
+## **pre-release**  [6.67.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.67.0...v6.67.1) (2026-01-22)
+### 🔁 Chore
+
+* **deps:** update dependency @gitlab-org/gitlab-lsp to ^8.58.0 ([3c9b741](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/3c9b7416b570f3357f30c6dcfb6d2e5147559378)) by GitLab Renovate Bot
+* update unit test based on LSP text change ([19d6e86](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/19d6e860dad59e57680604e544532789970f71da)) by Tristan Read
+
+
+### Language Server Release [8.57.1...8.58.0](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/compare/v8.57.1...v8.58.0)
+### [8.58.0](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/compare/v8.57.1...v8.58.0) (2026-01-19)
+
+#### ✨ Features
+
+* Remove tab hiding logic ([deb3409](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/deb34093d1b7f99a03f6eb39faf74a5f5391dc44)) by Olena Horal-Koretska
+* **tui:** file fuzzy search + add file content to message ([11af1a3](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/11af1a35f370d1c817bc345176dfcdbe5596e314)) by Elwyn Benson
+
+#### 🐛 Bug Fixes
+
+* allow patch releases for chore-only changes ([b466828](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/b466828b0f94a6d885236cc6751db70c45b4f3d7)) by Tristan Read
+* Fix pending message reset ([b06074c](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/b06074ca0bd7ef6dc788e81c1a037dba5180892c)) by Olena Horal-Koretska
+* small memory leak due to event listener not being cleaned up ([62841f4](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/62841f4d4f5f126e14bf65503ccff6f8506266b0)) by Elwyn Benson
+
+#### ⚡ Refactor
+
+* **cli:** extract header component ([05a1294](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/05a1294fac22ff1faaf2df8ffcb38f0cc0928ddd)) by Tomas Vik
+* **cli:** instantiate controllers via DI ([b67d183](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/b67d1837d35da623333054094f03558c676c3880)) by Elwyn Benson
+
+#### ✅ Tests
+
+* **cli:** add e2e tests ([ff78517](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/ff7851709e2ac7903abc2f30bf601f0f59ab0512)) by Elwyn Benson
+* summarise integration test failures in output ([bf98fb6](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/bf98fb69f646a3d79139701bfcd342ad2f4179b6)) by Elwyn Benson
+* use real rpc message sender in tests ([484ee10](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/484ee10a090941680336ef9cde5e5c2a2fcdb313)) by Elwyn Benson
+
+#### 🔁 Chore
+
+* **cli:** add file context provider ([001908e](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/001908e6d0cb67a52b5e49317a35a251a1c2d3d9)) by Elwyn Benson
+* **cli:** enable sourcemaps in debug mode ([0e0ec16](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/0e0ec16659c14ca27464dfff000ec2d005c914a3)) by Tomas Vik
+* **cli:** open devtools automatically when running `watch:tools` ([e305f6f](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/e305f6fd8e6848f1cfd686de0360b3e2f4912859)) by Elwyn Benson
+* delete old flow code ([598493e](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/598493ec8ff454471f30b316ddfa51683e08a2f1)) by Andrew Fontaine
+* **deps:** update dependency @gitlab/duo-ui to ^15.5.1 ([98eeeb9](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/98eeeb94aad2a7a7be98ba3391b754c06d4d26a7)) by Olena Horal-Koretska
+* prevent dangerbot from running on mirror fork MRs ([120df7b](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/120df7b92beaa796641d2a9d337d4050bcf7c1aa)) by Tristan Read
+* require node version 20 or higher to run Duo CLI ([f42c1b8](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/f42c1b87ef739a17119f06a7c1ca3488791a55ec)) by Tomas Vik
+* update ci config to handle alternate repos ([d4b645c](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/d4b645cf34836916f7f25abc9124e76ec8684cda)) by Tristan Read
+* update docs link in CLI for setting namespace ([776f18b](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/776f18bf27fd474d90bfd6e29e1b7c41b8b966ea)) by Uma Chandran
+* update gitleaks rules and rule evaluation process ([da7018b](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/da7018bd15be8a8c94b2c4b8db9ebf58f5b1f23a)) by Elwyn Benson
+* update security mirror process ([9977419](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/9977419a753d2caea4ca7eb5cc4aa32ed4d2fd34)) by Tristan Read
+* update user-facing state labels to match style guide ([c683a30](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/c683a30ce2a88fc62ead49422b5ebed40e950e80)) by Uma Chandran
+
 # **pre-release**  [6.67.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.66.0...v6.67.0) (2026-01-21)
 ### ✨ Features
 
