@@ -165,7 +165,7 @@ describe('FeatureStateDiagnosticsRenderer', () => {
 
       const expectedCodeSuggestions =
         `- ${checkStatusPre} User is authenticated ${checkStatusAppend}\n` +
-        `- ${checkStatusPre} Code Suggestions are enabled in settings ${checkStatusAppend}\n` +
+        `- ${checkStatusPre} Code Suggestions is enabled in settings ${checkStatusAppend}\n` +
         `- ${checkStatusPre} Code Suggestions API connection is working ${checkStatusAppend}\n` +
         `- ${checkStatusPre} The GitLab instance version supports Code Suggestions ${checkStatusAppend}\n` +
         `- ${checkStatusPre} Valid GitLab license ${checkStatusAppend}\n` +
@@ -173,7 +173,7 @@ describe('FeatureStateDiagnosticsRenderer', () => {
 
       const expectedDuo =
         `- ${checkStatusPre} User is authenticated ${checkStatusAppend}\n` +
-        `- ${checkStatusPre} Chat is enabled in settings ${checkStatusAppend}\n` +
+        `- ${checkStatusPre} Classic Chat is enabled in settings ${checkStatusAppend}\n` +
         `- ${checkStatusPre} Valid GitLab license ${checkStatusAppend}\n` +
         `- ${checkStatusPre} GitLab Duo is enabled for the open project(s) ${checkStatusAppend}`;
 
