@@ -1,3 +1,21 @@
+## **pre-release**  [6.67.2](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.67.1...v6.67.2) (2026-01-26)
+### 🔁 Chore
+
+* **deps:** update dependency @gitlab-org/gitlab-lsp to ^8.58.1 ([547e378](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/547e3781c009a0b99ff930f4560c61ebeb769e98)) by GitLab Renovate Bot
+
+
+### Language Server Release [8.58.0...8.58.1](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/compare/v8.58.0...v8.58.1)
+### [8.58.1](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/compare/v8.58.0...v8.58.1) (2026-01-20)
+
+#### 🐛 Bug Fixes
+
+* ensure file read errors correctly bubble up ([8ce7224](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/8ce72241a210d0162a131c80e26c390831f3a303)) by Elwyn Benson
+
+#### 🔁 Chore
+
+* add storybook interaction tests for packages/webview ([3bf9ada](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/3bf9ada5261102b3976fddc16e59b1b42d646910)) by Juhee Lee
+* build duo CLI binaries in ci ([3c5d093](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/3c5d093b9c57842ca837025387a51e6207249f2f)) by Andrei Zubov
+
 ## **pre-release**  [6.67.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.67.0...v6.67.1) (2026-01-22)
 ### 🔁 Chore
 
