@@ -65,6 +65,15 @@ function normalizeSshRemote(remote: string): string {
     return `ssh://${sshRemoteWithSchemeAndCustomPort[1]}${sshRemoteWithSchemeAndCustomPort[2]}`;
   }
 
+  // Regex to match git SSH remotes with absolute paths (starting with :/)
+  // Example: git@gitlab.com:/gitlab-org/gitlab-vscode-extension.git
+  // For more information see:
+  // https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/issues/2164
+  const sshRemoteWithAbsolutePath = remote.match(`([a-zA-Z0-9_-]+@.*?):/(.*)`);
+  if (sshRemoteWithAbsolutePath) {
+    return `ssh://${sshRemoteWithAbsolutePath[1]}/${sshRemoteWithAbsolutePath[2]}`;
+  }
+
   // Regex to match git SSH remotes without URL scheme and no custom port
   // Example: git@example.com:2222/fatihacet/gitlab-vscode-extension.git
   // For more information see this comment:
