@@ -100,6 +100,17 @@ describe('git_remote_parser', () => {
       'ssh://git@example.com:2222/fatihacet/gitlab-vscode-extension.git',
       ['example.com', 'example.com', 'ssh:', 'fatihacet', 'gitlab-vscode-extension'],
     ],
+    [
+      // For more details see: https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/issues/2164
+      // Absolute SSH path with :/ separator
+      'git@gitlab.com:/gitlab-org/gitlab-vscode-extension.git',
+      ['gitlab.com', 'gitlab.com', 'ssh:', 'gitlab-org', 'gitlab-vscode-extension'],
+    ],
+    [
+      // Another absolute SSH path example
+      'git@gitlab.com:/group/subgroup/project.git',
+      ['gitlab.com', 'gitlab.com', 'ssh:', 'group/subgroup', 'project'],
+    ],
   ])('should parse %s', (remote, parsed) => {
     const [host, hostname, protocol, namespace, projectPath] = parsed;
     expect(parseGitLabRemote(remote, 'https://gitlab.com')).toEqual({
