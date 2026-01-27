@@ -1,3 +1,16 @@
+## **release**  [6.67.3](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.67.2...v6.67.3) (2026-01-27)
+### 🔁 Chore
+
+* **deps:** update dependency @gitlab-org/gitlab-lsp to ^8.59.1 ([b723291](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/b723291413befd4af4206951ab34d53d2fd4af9b)) by GitLab Renovate Bot
+
+
+### Language Server Release [8.58.1...8.59.1](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/compare/v8.58.1...v8.59.1)
+### [8.59.1](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/compare/v8.59.0...v8.59.1) (2026-01-27)
+
+#### 🐛 Bug Fixes
+
+* force trigger re-release take 2 ([054060a](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/054060a55df26a14775bffdf93dddea9bbcc288c)) by Elwyn Benson
+
 ## **pre-release**  [6.67.2](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.67.1...v6.67.2) (2026-01-26)
 ### 🔁 Chore
 
