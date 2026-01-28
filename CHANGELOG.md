@@ -1,3 +1,9 @@
+## **pre-release**  [6.67.4](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.67.3...v6.67.4) (2026-01-28)
+### 🐛 Bug Fixes
+
+* Add support for absolute SSH remote URL parsing ([bd52507](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/bd52507cecc0894b840efadc1cf4112210a9bc3c)) by Rohan Satkar
+* make activity bar icon theme-aware ([aff994d](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/aff994d662573f87ea48742cfafc19133e5dd9e3)) by Rohan Satkar
+
 ## **release**  [6.67.3](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.67.2...v6.67.3) (2026-01-27)
 ### 🔁 Chore
 
