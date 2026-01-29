@@ -1,3 +1,36 @@
+## **release**  [6.67.5](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.67.4...v6.67.5) (2026-01-29)
+### 🔁 Chore
+
+* **deps:** update dependency @gitlab-org/gitlab-lsp to ^8.60.0 ([c69df01](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/c69df01357add54938b8e45090dadbf3d842cd03)) by GitLab Renovate Bot
+
+
+### Language Server Release [8.59.1...8.60.0](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/compare/v8.59.1...v8.60.0)
+### [8.60.0](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/compare/v8.59.1...v8.60.0) (2026-01-29)
+
+#### ✨ Features
+
+* display language server logs in output channel for webide ([a55bbcf](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/a55bbcf33b957069b30c583387df8b823599e8ed)) by Mohammed Osumah
+
+#### 🐛 Bug Fixes
+
+* **cli:** use gitlab.com as a default GitLab URL ([31f9bda](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/31f9bda14f711eeaf77997e4461481b8e7aa1be5)) by Tomas Vik
+* fail create_file_with_contents when file exists ([fe41607](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/fe41607396b15f9c3ef9f2c3ce94894c525a794e)) by Eva Kadlecová
+* Fix race condition between CS requested and following events ([5552075](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/5552075535583f0beb040cab488723c154a42c85)) by Olena Horal-Koretska
+
+#### ⚡ Refactor
+
+* **cli:** extract session state from controller ([2f77dff](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/2f77dff4b870cdf5d35442da56ff4207cd81f5a3)) by Elwyn Benson
+
+#### ✅ Tests
+
+* **cli:** add integration test for update check ([54498cd](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/54498cdb35105edc574c5a43fc72cf99047417ed)) by Elwyn Benson
+* **cli:** disable local MCP servers in integration tests ([4d9bbbf](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/4d9bbbfd0a61fc81e0bccf9f33778946f77bfe35)) by Elwyn Benson
+
+#### 🔁 Chore
+
+* **cli:** improve invalid_token error message ([71a11e6](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/71a11e6a3a65cd060a8e82596e506e6ef3e383a7)) by Elwyn Benson
+* **cli:** mark mid-stream assistant messages as complete ([404c885](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/404c885d5306ed0a9a9889b83a37d762c50e1f83)) by Tomas Vik
+
 ## **pre-release**  [6.67.4](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.67.3...v6.67.4) (2026-01-28)
 ### 🐛 Bug Fixes
 
