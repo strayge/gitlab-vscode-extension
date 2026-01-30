@@ -24,7 +24,7 @@ import {
  * Optional: append "--spec specs/duo_workflow.e2e.js" to "test:e2e": "wdio run ./wdio.conf.js" in package.json
  * to execute this spec only.
  */
-xdescribe('GitLab Workflow Extension Duo Agent Platform', async () => {
+xdescribe('GitLab Extension Duo Agent Platform', async () => {
   const testPrompt = 'Please write a hello world file in javascript';
 
   // Current working folder should be <$homeDir>/gitlab-vscode-extension/test/e2e

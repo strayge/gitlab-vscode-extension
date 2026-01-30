@@ -152,7 +152,7 @@ export class StatusBar {
     this.pipelineStatusBarItem = createStatusBarItem({
       priority: 2,
       id: 'gl.status.pipeline',
-      name: 'GitLab Workflow: Pipeline',
+      name: 'GitLab: Pipeline',
       initialText: '$(info) Fetching pipeline...',
       command: USER_COMMANDS.PIPELINE_ACTIONS,
       alignment: vscode.StatusBarAlignment.Left,
@@ -160,14 +160,14 @@ export class StatusBar {
     this.mrStatusBarItem = createStatusBarItem({
       priority: 1,
       id: 'gl.status.mr',
-      name: 'GitLab Workflow: Merge Request',
+      name: 'GitLab: Merge Request',
       initialText: '$(info) Finding MR...',
       alignment: vscode.StatusBarAlignment.Left,
     });
     this.mrIssueStatusBarItem = createStatusBarItem({
       priority: 0,
       id: 'gl.status.issue',
-      name: 'GitLab Workflow: Issue',
+      name: 'GitLab: Issue',
       initialText: '$(info) Fetching closing issue...',
       alignment: vscode.StatusBarAlignment.Left,
     });

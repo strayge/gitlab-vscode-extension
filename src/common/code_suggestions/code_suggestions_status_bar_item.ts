@@ -125,7 +125,7 @@ function createCodeSuggestionStatusBarItem() {
   return createStatusBarItem({
     priority: Number.MAX_VALUE,
     id: 'gl.status.code_suggestions',
-    name: 'GitLab Workflow: Code Suggestions',
+    name: 'GitLab: Code Suggestions',
     initialText: '$(gitlab-code-suggestions-disabled)',
     command: SHOW_QUICK_PICK_MENU,
     alignment: vscode.StatusBarAlignment.Right,

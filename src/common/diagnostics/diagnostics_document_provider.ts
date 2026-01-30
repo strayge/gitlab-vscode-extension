@@ -38,7 +38,7 @@ export class DiagnosticsDocumentProvider implements vscode.TextDocumentContentPr
   }
 
   #generateDiagnosticsContent(): string {
-    const documentTitle = '# GitLab Workflow Diagnostics';
+    const documentTitle = '# GitLab Diagnostics';
     const formattedSections = this.#service
       .getSections()
       .map(section => `## ${section.title}\n\n${section.content}`)

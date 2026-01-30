@@ -6,7 +6,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 # Release process
 
-This release process is concerned with releasing the GitLab Workflow extension to the **desktop** VS Code (Microsoft marketplace and Open-VSX).
+This release process is concerned with releasing the GitLab extension to the **desktop** VS Code (Microsoft marketplace and Open-VSX).
 If you are interested to release the extension to GitLab WebIDE, follow the [WebIDE release process](https://gitlab.com/gitlab-org/gitlab-web-ide/-/blob/main/docs/contributing/development-environment-setup.md#updating-gitlab-vscode-extension-project).
 
 We release semi-regularly, aiming for at least two releases per GitLab Self-Managed release. A Release DRI (Directly Responsible Individual) is in charge of ensuring regular releases per milestone.
@@ -130,13 +130,11 @@ Example:
 1. Add a message to our `#f_vscode_extension` Slack channel (replace `3.0.0` with the released version):
 
    ```plaintext
-   :vscode:  [GitLab Workflow](https://marketplace.visualstudio.com/items?itemName=gitlab.gitlab-workflow) `3.0.0` has been released :rocket:
+   :vscode:  [GitLab extension](https://marketplace.visualstudio.com/items?itemName=gitlab.gitlab-workflow) `3.0.0` has been released :rocket:
    See [CHANGELOG.md](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/blob/main/CHANGELOG.md).
    ```
 
 1. Update the [Release section](#milestone-release-schedule) in the `group::editor extensions` current [milestone planning issue](https://gitlab.com/gitlab-org/editor-extensions/meta/-/issues/?label_name%5B%5D=Planning+Issue).
-1. If this is a [Regular release](#main-releases---two-per-milestone), open an MR to [update GitLab Workflow in the GitLab Web IDE project](https://gitlab.com/gitlab-org/gitlab-web-ide/-/blob/main/docs/contributing/development-environment-setup.md?ref_type=heads#updating-gitlab-vscode-extension-project) to the new version.
-   - Before sending the MR to review, perform a smoke test of Workflow features (e.g. Code Suggestions, GitLab Duo Chat).
 
 ## Rollback
 

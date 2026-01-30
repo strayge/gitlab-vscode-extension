@@ -68,7 +68,7 @@ export const triggerPipelineAction: ProjectCommand = async projectInRepository =
     const { pipeline } = branchState;
 
     if (!pipeline) {
-      await vscode.window.showErrorMessage('GitLab Workflow: No project or pipeline found.');
+      await vscode.window.showErrorMessage('GitLab: No project or pipeline found.');
       return;
     }
 

@@ -10,11 +10,11 @@ This document gives you a high-level overview of the main components of the exte
 
 ## What does the extension do?
 
-The extension provides a "glue" layer between the [VS Code Extension API](https://code.visualstudio.com/api/references/vscode-api) and the GitLab instance API ([REST](https://docs.gitlab.com/api/api_resources/), [GraphQL](https://docs.gitlab.com/api/graphql/)). The extension code aims to connect VS Code editor with GitLab functionality as efficiently as possible. The less code and abstractions, the better.
+The GitLab for VS Code extension provides a "glue" layer between the [VS Code Extension API](https://code.visualstudio.com/api/references/vscode-api) and the GitLab instance API ([REST](https://docs.gitlab.com/api/api_resources/), [GraphQL](https://docs.gitlab.com/api/graphql/)). The extension code aims to connect VS Code editor with GitLab functionality as efficiently as possible. The less code and abstractions, the better.
 
 ## Environments
 
-The Workflow extension runs in two different environments:
+The extension runs in two different environments:
 
 - Desktop: This extension works with the Desktop VS Code (or the VS Code Server). We publish the extension to two marketplaces ([Microsoft](https://marketplace.visualstudio.com/items?itemName=GitLab.gitlab-workflow) and [Eclipse](https://open-vsx.org/)).
   - This project builds the desktop build of the extension
@@ -45,7 +45,7 @@ All code in `common` folder has to call either [VS Code API](https://code.visual
 
 ## `desktop`
 
-This section describes code specific to the Workflow Desktop version. The key things to keep in mind are the desktop code:
+This section describes code specific to the Desktop version. The key things to keep in mind are the desktop code:
 
 - can fully integrate with Git
 - can call any Node.js APIs
@@ -192,7 +192,7 @@ We use Issuable Webview Panel to show merge request and issue details (`webviews
 ```mermaid
 graph LR;
 subgraph extension
-A[GitLab Worflow] --> B[issuable_controller]
+A[Extension] --> B[issuable_controller]
 end
 subgraph webview
 B --> C["dist-desktop/webviews/issuable/assets/app.js"]
@@ -208,7 +208,7 @@ GitLab Duo Chat is a `common` webview and should work the same in desktop VS Cod
 ```mermaid
 graph LR;
 subgraph extension
-A[GitLab Workflow] --> B[gitlab_chat]
+A[Extension] --> B[gitlab_chat]
 B --> C[gitlab_chat_controller]
 C --> D[gitlab_chat_view]
 end

@@ -110,7 +110,7 @@ export class AccountService {
       this.secrets = await getSecrets(context);
     } catch (error) {
       throw new UserFriendlyError(
-        `GitLab Workflow can't access the OS Keychain. See this [existing issue](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/issues/580) for more information.`,
+        `The GitLab extension can't access the OS Keychain. See this [existing issue](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/issues/580) for more information.`,
         error,
       );
     }

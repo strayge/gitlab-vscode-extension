@@ -56,7 +56,7 @@ If the issue description doesn't conform to the issue template, it's OK to ask t
 
 You should be a member of `vscode@gitlab.com` group. If you are not, See the [Access you need](#access-you-need) section.
 
-You'll receive emails titled `New review for GitLab Workflow on the Marketplace` and `New question for GitLab Workflow on the Marketplace`. When you receive such an email, go to the [extension marketplace page](https://marketplace.visualstudio.com/items?itemName=GitLab.gitlab-workflow) and respond to the question or review.
+You'll receive emails titled `New review for GitLab on the Marketplace` and `New question for GitLab on the Marketplace`. When you receive such an email, go to the [Extension Marketplace page](https://marketplace.visualstudio.com/items?itemName=GitLab.gitlab-workflow) and respond to the question or review.
 
 In the VS Code Extension 1Password Vault there is `VScode Marketplace` entry with credentials. Use these credentials to log in to [VS Code Marketplace](https://marketplace.visualstudio.com/).
 

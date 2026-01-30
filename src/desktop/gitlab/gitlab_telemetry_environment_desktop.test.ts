@@ -41,7 +41,7 @@ describe('GitLabTelemetryEnvironmentDesktop', () => {
         ide_name: 'Visual Studio Code',
         ide_vendor: 'Microsoft Corporation',
         ide_version: 'vscode-test-version-0.0',
-        extension_name: 'GitLab Workflow',
+        extension_name: 'GitLab',
         extension_version: '1.0.0',
       },
     });

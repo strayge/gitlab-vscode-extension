@@ -138,7 +138,7 @@ export const runWithValidProjectFile =
   async () => {
     const activeEditor = vscode.window.activeTextEditor;
     if (!activeEditor) {
-      await vscode.window.showInformationMessage('GitLab Workflow: No open file.');
+      await vscode.window.showInformationMessage('GitLab: No open file.');
       return undefined;
     }
 
@@ -146,7 +146,7 @@ export const runWithValidProjectFile =
 
     if (!projectInRepository) {
       await vscode.window.showInformationMessage(
-        'GitLab Workflow: Open file isn’t part of a repository with a GitLab project.',
+        'GitLab: The open file isn’t part of a repository with a GitLab project.',
       );
       return undefined;
     }

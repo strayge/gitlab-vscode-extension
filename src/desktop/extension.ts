@@ -333,7 +333,7 @@ let languageServerManager: LanguageServerManager | undefined;
  * @param {vscode.ExtensionContext} context
  */
 export const activate = async (context: vscode.ExtensionContext) => {
-  const outputChannel = vscode.window.createOutputChannel('GitLab Workflow');
+  const outputChannel = vscode.window.createOutputChannel('GitLab');
   initializeLogging(line => outputChannel.appendLine(line));
 
   await runExtensionConfigurationMigrations();

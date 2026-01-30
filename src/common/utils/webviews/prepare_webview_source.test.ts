@@ -13,7 +13,7 @@ describe('prepareWebViewSource', () => {
       <meta charset="UTF-8">
       <meta http-equiv="Content-Security-Policy" content="img-src vscode-resource: data: https:{{httpProtocol}}; script-src 'nonce-{{nonce}}';">
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <title>GitLab Workflow</title>
+      <title>GitLab</title>
       <script crossorigin type="module" src="/gitlab_duo_chat/assets/app.js"></script>
       <link rel="stylesheet" href="/gitlab_duo_chat/assets/index.css">
     </head>
@@ -30,7 +30,7 @@ describe('prepareWebViewSource', () => {
       <meta charset="UTF-8">
       <meta http-equiv="Content-Security-Policy" content="img-src vscode-resource: data: https:; script-src 'nonce-123';">
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <title>GitLab Workflow</title>
+      <title>GitLab</title>
       <script nonce="123" crossorigin type="module" src="file:///foo/bar/webviews/gitlab_duo_chat/assets/app.js"></script>
       <link rel="stylesheet" href="file:///foo/bar/webviews/gitlab_duo_chat/assets/index.css">
     </head>

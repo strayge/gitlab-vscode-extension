@@ -71,7 +71,7 @@ describe('LanguageServerManager', () => {
         version: vscode.version,
       },
       extension: {
-        name: 'GitLab Workflow',
+        name: 'GitLab',
         version: '6.0.0',
       },
     };
@@ -173,7 +173,7 @@ describe('LanguageServerManager', () => {
         version: '1.94.0',
       },
       extension: {
-        name: 'GitLab Workflow',
+        name: 'GitLab',
         version: '1.0.0',
       },
     };

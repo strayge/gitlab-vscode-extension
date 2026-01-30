@@ -73,7 +73,7 @@ export const createSnippet: ProjectCommand = async projectInRepository => {
   const editor = vscode.window.activeTextEditor;
 
   if (!editor) {
-    await vscode.window.showInformationMessage('GitLab Workflow: No open file.');
+    await vscode.window.showInformationMessage('GitLab: No open file.');
     return;
   }
   const visibility = await vscode.window.showQuickPick(VISIBILITY_OPTIONS, {

@@ -28,7 +28,7 @@ This snippet contains suggested changes for ${commit}.
 
 Apply this snippet:
 
-- In VS Code with the GitLab Workflow extension installed:
+- In VS Code with the GitLab extension installed:
   - Run \`GitLab: Apply snippet patch\` and select this snippet
 - Using the \`git\` command:
   - Download the \`${patchFileName}\` file to your project folder
@@ -38,7 +38,7 @@ Apply this snippet:
     git apply '${patchFileName}'
     ~~~
 
-*This snippet was created with the [GitLab Workflow VS Code extension](https://marketplace.visualstudio.com/items?itemName=GitLab.gitlab-workflow).*
+*This snippet was created with the [GitLab for VS Code extension](https://marketplace.visualstudio.com/items?itemName=GitLab.gitlab-workflow).*
 `;
 
 export const createSnippetPatch: ProjectCommand = async projectInRepository => {

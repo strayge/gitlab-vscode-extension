@@ -4,7 +4,7 @@ import vscode from 'vscode';
 import { log } from '../log';
 
 export const CLIPBOARD_RESET_PLACEHOLDER =
-  'GitLab VSCode Workflow extension has temporarily reset the clipboard to read terminal selection';
+  'GitLab for VS Code has temporarily reset the clipboard to read terminal selection';
 
 export interface TerminalAIContextItem extends AIContextItem {
   category: 'terminal';

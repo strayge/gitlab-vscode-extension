@@ -63,7 +63,7 @@ export const activate = async (context: vscode.ExtensionContext) => {
     throw new Error(`Failed to load extension export from ${WEB_IDE_EXTENSION_ID}.`);
   }
 
-  const outputChannel = vscode.window.createOutputChannel('GitLab Workflow');
+  const outputChannel = vscode.window.createOutputChannel('GitLab');
   initializeLogging(line => outputChannel.appendLine(line));
 
   await runExtensionConfigurationMigrations();

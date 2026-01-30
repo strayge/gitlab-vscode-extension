@@ -47,7 +47,7 @@ E[ClientOnlyConfig]
 A--> E
 ```
 
-The Workflow extension needs access to two objects out of the VS Code runtime:
+The extension needs access to two objects out of the VS Code runtime:
 
 - `ApiClient` that can make API requests to GitLab (it uses the already-authenticated browser context (a cookie))
 - `ClientOnlyConfig` - WebIDE gets this config from Rails, and it contains information about the context in which WebIDE started (e.g. project, branch, MR)

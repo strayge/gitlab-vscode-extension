@@ -1,7 +1,7 @@
 ## End-to-End tests
 
-Utilises the WebdriverIO [VS Code Extension Testing service](https://webdriver.io/docs/extension-testing/vscode-extensions/) to test the GitLab Workflow extension using a real
-instance of VSCode and `gitlab.com`. These tests will launch the latest `stable` version of VSCode with the GitLab Workflow extension installed from source.
+Utilises the WebdriverIO [VS Code Extension Testing service](https://webdriver.io/docs/extension-testing/vscode-extensions/) to test the GitLab extension using a real
+instance of VSCode and `gitlab.com`. These tests will launch the latest `stable` version of VSCode with the GitLab extension installed from source.
 
 - [End-to-End tests](#end-to-end-tests)
   - [Instructions for running End-to-End tests locally](#instructions-for-running-end-to-end-tests-locally)
@@ -64,9 +64,9 @@ The WebdriverIO logs are saved as an artifact of the `test-e2e` job in `test/e2e
 
 When writing or debugging tests, Chrome Developer Tools can be used to view the underlying elements of VSCode.
 
-To open Developer Tools in VSCode select `Help -> Toggle Developer Tools`, select the `Elements` tab to view the DOM.
+To open Developer Tools in VS Code select `Help -> Toggle Developer Tools`, select the `Elements` tab to view the DOM.
 
-Since some of the elements required to excercise the GitLab VSCode extension are nested under multiple iframes, they can be difficult to find. To jump to the element within the DOM, select the `Select an element in the page to inspect it` (top left of the Elements toolbar) button and then select the desired element.
+Since some of the elements required to exercise the GitLab for VS Code extension are nested under multiple iframes, they can be difficult to find. To jump to the element within the DOM, select the `Select an element in the page to inspect it` (top left of the Elements toolbar) button and then select the desired element.
 
 For a detailed overview of WebdriverIO selector usage, see the [WebdriverIO Selectors documentation.](https://webdriver.io/docs/selectors/)
 

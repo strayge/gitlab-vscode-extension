@@ -74,7 +74,7 @@ export class MergedYamlContentProvider implements vscode.TextDocumentContentProv
     );
 
     if (!merged) {
-      throw new Error('GitLab Workflow: Invalid CI configuration.');
+      throw new Error('GitLab: Invalid CI configuration.');
     }
 
     return merged;
