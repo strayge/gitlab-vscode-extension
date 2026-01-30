@@ -10,7 +10,7 @@ export const getClientContext = (): IClientContext => {
       version: vscode.version,
     },
     extension: {
-      name: 'GitLab Workflow',
+      name: 'GitLab',
       version: extension?.packageJSON?.version,
     },
   };

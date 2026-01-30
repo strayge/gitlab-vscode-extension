@@ -4,7 +4,7 @@ import {
   withLoggerAtError,
 } from '../helpers/index.js';
 
-describe('GitLab Workflow Extension Authorization', () => {
+describe('GitLab Extension Authorization', () => {
   let prompt;
 
   beforeEach(async () => {

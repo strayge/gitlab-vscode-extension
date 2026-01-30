@@ -47,7 +47,7 @@ Your GDK should now be set up with the older branch, and in a blank state. You m
 
 ### Configure a unique URL for each instance (Optional)
 
-When you add an account to the GitLab Workflow extension, the instance URL is used as the key to store the authentication token. To have multiple accounts corresponding to different GitLab versions, you need a unique URL for each GitLab instance.
+When you add an account to the extension, the instance URL is used as the key to store the authentication token. To have multiple accounts corresponding to different GitLab versions, you need a unique URL for each GitLab instance.
 
 You can set a [relative URL root](https://gitlab.com/gitlab-org/gitlab-development-kit/-/blob/main/doc/configuration.md#notable-settings) based on the revision (like `/v17_4_6-ee`). To do this:
 
@@ -62,11 +62,11 @@ Some other methods to set unique URLs per instance:
 - [Local network binding](https://gitlab.com/gitlab-org/gitlab-development-kit/-/blob/main/doc/howto/local_network.md).
 - [NGINX setup](https://gitlab.com/gitlab-org/gitlab-development-kit/-/blob/main/doc/howto/nginx.md).
 
-### Connect to the GDK with your local GitLab Workflow extension
+### Connect to the GDK with your local extension
 
 Assuming you have completed the basic setup:
 
-1. Open VS Code with the GitLab Workflow extension installed.
+1. Open VS Code with the GitLab extension installed.
 1. Add a new account with the **GitLab: Authenticate** command.
 1. Select **Manually enter instance URL**.
 1. Enter your new GDK URL, for example `http://127.0.0.1:3000/v17_4_6-ee`.

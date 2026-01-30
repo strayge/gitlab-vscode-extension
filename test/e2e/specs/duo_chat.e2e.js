@@ -6,7 +6,7 @@ import {
   verifyDuoChatEmpty,
 } from '../helpers/index.js';
 
-describe('GitLab Workflow Extension Duo Chat', async () => {
+describe('GitLab Extension Duo Chat', async () => {
   let workbench;
 
   before(async () => {

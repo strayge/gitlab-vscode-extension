@@ -37,7 +37,7 @@ describe('DiagnosticsDocumentProvider', () => {
     it('returns formatted content for valid URI', () => {
       const content = documentProvider.provideTextDocumentContent(DIAGNOSTICS_URI);
       const expectedContent =
-        '# GitLab Workflow Diagnostics\n\n' +
+        '# GitLab Diagnostics\n\n' +
         '## Test Section 1\n\nContent 1\n\n' +
         '## Test Section 2\n\nContent 2';
 

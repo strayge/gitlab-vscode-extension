@@ -27,7 +27,7 @@ export class GitLabTelemetryEnvironmentDesktop implements GitLabTelemetryEnviron
         ide_name: 'Visual Studio Code',
         ide_vendor: 'Microsoft Corporation',
         ide_version: vscode.version,
-        extension_name: 'GitLab Workflow',
+        extension_name: 'GitLab',
         extension_version: extVersion,
       },
     };

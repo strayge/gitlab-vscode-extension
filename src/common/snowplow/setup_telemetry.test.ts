@@ -20,7 +20,7 @@ describe('setupTelemetry', () => {
           ide_name: 'Visual Studio Code',
           ide_vendor: 'Microsoft Corporation',
           ide_version: 'vscode-test-version-0.0',
-          extension_name: 'GitLab Workflow',
+          extension_name: 'GitLab',
           extension_version: version,
         },
       })),
@@ -43,7 +43,7 @@ describe('setupTelemetry', () => {
       endpoint: 'https://snowplowprd.trx.gitlab.net',
       ideExtensionContext: {
         data: {
-          extension_name: 'GitLab Workflow',
+          extension_name: 'GitLab',
           extension_version: 'unknown',
           ide_name: 'Visual Studio Code',
           ide_vendor: 'Microsoft Corporation',

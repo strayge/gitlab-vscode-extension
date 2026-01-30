@@ -59,7 +59,7 @@ describe('CI Lint commands', async () => {
       const informationMessageMock = sandbox
         .mock(vscode.window)
         .expects('showInformationMessage')
-        .withArgs('GitLab Workflow: Your CI configuration is valid.')
+        .withArgs('GitLab: Your CI configuration is valid.')
         .resolves();
       await insertTextIntoActiveEditor(VALID_CI_CONFIG);
 
@@ -78,7 +78,7 @@ describe('CI Lint commands', async () => {
       await vscode.commands.executeCommand(USER_COMMANDS.VALIDATE_CI_CONFIG);
 
       assert.deepStrictEqual(errorMessages, [
-        'GitLab Workflow: Invalid CI configuration.',
+        'GitLab: Invalid CI configuration.',
         'jobs:test config contains unknown keys: scccript',
       ]);
     });

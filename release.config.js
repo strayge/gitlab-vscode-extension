@@ -182,7 +182,7 @@ module.exports = {
           },
         ],
         onSuccessTemplate: {
-          text: '🚀🚀🚀 *GitLab Workflow* extension has been released 🚀🚀🚀 \n\n$release_notes',
+          text: '🚀🚀🚀 *GitLab* extension has been released 🚀🚀🚀 \n\n$release_notes',
         },
       },
     ],

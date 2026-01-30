@@ -1,6 +1,6 @@
-# GitLab Workflow
+# GitLab for VS Code extension
 
-The GitLab Workflow extension integrates GitLab into Visual Studio Code.
+This extension integrates GitLab into Visual Studio Code.
 
 If you face an issue, check out our [troubleshooting page](https://docs.gitlab.com/editor_extensions/visual_studio_code/troubleshooting/) and if it's not listed, please [report it](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/blob/main/CONTRIBUTING.md#reporting-issues).
 
@@ -10,7 +10,7 @@ If you face an issue, check out our [troubleshooting page](https://docs.gitlab.c
 - [GitLab Duo Code Suggestions](https://docs.gitlab.com/user/project/repository/code_suggestions/) requires both:
   1. GitLab version 16.8 or later.
   1. VS Code 1.92.2 or later.
-- [Security Findings](https://docs.gitlab.com/editor_extensions/visual_studio_code/#view-security-findings) requires GitLab Workflow version 3.74.0 or later, and GitLab Ultimate.
+- [Security Findings](https://docs.gitlab.com/editor_extensions/visual_studio_code/#view-security-findings) requires extension version 3.74.0 or later, and GitLab Ultimate.
 
 To find your GitLab version, visit `/help` (like `https://gitlab.com/help`).
 
@@ -109,7 +109,7 @@ for this project.
 
 ## Data and Privacy
 
-The GitLab Workflow extension uses the telemetry settings in Visual Studio Code to send usage and error information to GitLab. See [this page](https://docs.gitlab.com/editor_extensions/visual_studio_code/#enable-telemetry) for instructions on how to enable or customize telemetry in Visual Studio Code. The processing of any personal data is in accordance with our [Privacy Statement](https://about.gitlab.com/privacy/).
+The GitLab for VS Code extension uses the telemetry settings in Visual Studio Code to send usage and error information to GitLab. See [this page](https://docs.gitlab.com/editor_extensions/visual_studio_code/#enable-telemetry) for instructions on how to enable or customize telemetry in Visual Studio Code. The processing of any personal data is in accordance with our [Privacy Statement](https://about.gitlab.com/privacy/).
 
 ---
 

@@ -6,7 +6,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 # Language server development and debugging
 
-This document explains how to run the Workflow Extension and the
+This document explains how to run the extension and the
 [GitLab Language Server](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp)
 side-by-side. It covers both debug mode, and how to see your changes in
 Language Server in the extension.
@@ -48,10 +48,10 @@ Prerequisites:
 
 1. Go to a folder where you cloned the
    [GitLab Language Server](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp) project.
-1. Run `npm run bundle` to create the Language Server bundle file used by the Workflow extension.
+1. Run `npm run bundle` to create the Language Server bundle file used by the extension.
 1. Run `asdf install`
 1. Run `yalc publish`
-1. Go to the folder with the Workflow Extension project
+1. Go to the folder with the extension project
 1. Run `yalc add @gitlab-org/gitlab-lsp`
 1. Run `npm install`
 

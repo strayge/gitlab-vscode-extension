@@ -6,7 +6,7 @@ const KEY = {
   ENTER: 'Enter',
 };
 
-describe('GitLab Workflow Extension Code Suggestions', async () => {
+describe('GitLab Extension Code Suggestions', async () => {
   let tab;
 
   before(async () => {

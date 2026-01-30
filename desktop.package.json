@@ -894,7 +894,7 @@
       "activitybar": [
         {
           "id": "gitlab-workflow",
-          "title": "GitLab Workflow",
+          "title": "GitLab",
           "icon": "$(gitlab-logo)"
         },
         {
@@ -960,7 +960,7 @@
     "viewsWelcome": [
       {
         "view": "issuesAndMrs",
-        "contents": "Welcome to the GitLab Workflow extension! \n [Authenticate to GitLab instance](command:gl.authenticate)\nTo learn more, read [the setup information](https://gitlab.com/gitlab-org/gitlab-vscode-extension#setup) for this extension.",
+        "contents": "Welcome to the GitLab extension! \n [Authenticate to GitLab instance](command:gl.authenticate)\nTo learn more, read [the setup information](https://gitlab.com/gitlab-org/gitlab-vscode-extension#setup) for this extension.",
         "when": "gitlab:noAccount"
       },
       {
@@ -1369,7 +1369,7 @@
     "walkthroughs": [
       {
         "id": "placeholder",
-        "title": "How to use GitLab Workflow",
+        "title": "How to use the GitLab extension",
         "description": "**Your workflow, your way.** View issues, create merge requests, and access GitLab Duo AI features from your IDE.",
         "steps": [
           {
@@ -1417,7 +1417,7 @@
           {
             "id": "review-assigned-issues",
             "title": "Review your assigned issues",
-            "description": "GitLab Workflow is separate from GitLab Duo Chat in the activity bar. Open it and expand [**Issues and Merge Requests**](command:issuesAndMrs.focus) to view your assigned issues, and leave comments without leaving VS Code.",
+            "description": "GitLab is separate from GitLab Duo Chat in the activity bar. Open it and expand [**Issues and Merge Requests**](command:issuesAndMrs.focus) to view your assigned issues, and leave comments without leaving VS Code.",
             "media": {
               "markdown": "walkthroughs/welcome/review_assigned_issues.md"
             }

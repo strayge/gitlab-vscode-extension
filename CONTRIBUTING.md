@@ -17,9 +17,9 @@ _This notice should stay as the first item in the CONTRIBUTING.md file._
 
 ---
 
-## Contributing to GitLab Workflow
+## Contributing to the GitLab extension
 
-Thank you for your interest in contributing to GitLab Workflow! This guide details how to contribute
+Thank you for your interest in contributing to the GitLab extension! This guide details how to contribute
 to this extension in a way that is easy for everyone. These are mostly guidelines, not rules.
 Use your best judgement, and feel free to propose changes to this document in a merge request.
 
@@ -54,14 +54,13 @@ Consider joining our [community fork](https://gitlab.com/gitlab-community/gitlab
 
 For general information how to develop and debug VS Code Extensions, please see the [official documentation](https://code.visualstudio.com/api).
 
-The following instructions will help you run the GitLab Workflow Extension locally.
+The following instructions will help you run the GitLab extension locally.
 
 Please review our [Coding guidelines](docs/developer/coding-guidelines.md) before writing new code.
 
 #### Step - 1 : Installation Prerequisites
 
-We're assuming that you already have [Visual Studio Code](https://code.visualstudio.com/) installed along
-with [GitLab Workflow](https://marketplace.visualstudio.com/items?itemName=GitLab.gitlab-workflow) installed
+We're assuming that you already have [Visual Studio Code](https://code.visualstudio.com/) and the [GitLab for VS Code extension](https://marketplace.visualstudio.com/items?itemName=GitLab.gitlab-workflow) installed
 and configured, if not, do that first! If already done, proceed ahead.
 
 - [Git](https://git-scm.com/)
@@ -128,7 +127,7 @@ You can read through the [Running and debugging your extension](https://code.vis
 
 WebIDE is browser-only VS Code that's packaged with every GitLab instance.
 
-If you changed any code in the `src/browser` or `src/common` test the changes in WebIDE by [setting up the WebIDE locally](https://gitlab.com/gitlab-org/gitlab-web-ide/-/blob/main/docs/contributing/development-environment-setup.md#setup) and [setting up integrating with GitLab Workflow VS Code extension](https://gitlab.com/gitlab-org/gitlab-web-ide/-/blob/main/docs/contributing/development-environment-setup.md#setup-integrating-with-gitlab-workflow-vs-code-extension).
+If you changed any code in the `src/browser` or `src/common` test the changes in WebIDE by [setting up the WebIDE locally](https://gitlab.com/gitlab-org/gitlab-web-ide/-/blob/main/docs/contributing/development-environment-setup.md#setup) and configuring [the extension in VS Code](https://gitlab.com/gitlab-org/gitlab-web-ide/-/blob/main/docs/contributing/development-environment-setup.md#setup-integrating-with-gitlab-workflow-vs-code-extension).
 
 #### Step - 6 : Troubleshooting
 
@@ -199,9 +198,9 @@ WebIDE is a browser version of VS Code that ships with every GitLab instance. If
 
 ### Opening Merge Requests
 
-Steps to opening a merge request to contribute code to GitLab Workflow is similar to any other open source project.
+Steps to opening a merge request to contribute code to the GitLab extension is similar to any other open source project.
 You develop in a separate branch of your own fork and the merge request should have a related issue open in the project.
-Any Merge Request you wish to open in order to contribute to GitLab Workflow, be sure you have followed through the steps from [Configuring Development Environment](#configuring-development-environment).
+Any Merge Request you wish to open in order to contribute to the GitLab extension, be sure you have followed through the steps from [Configuring Development Environment](#configuring-development-environment).
 
 If you're introducing a breaking change:
 

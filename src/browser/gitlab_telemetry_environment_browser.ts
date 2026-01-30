@@ -24,7 +24,7 @@ export class GitLabTelemetryEnvironmentBrowser implements GitLabTelemetryEnviron
         ide_name: 'GitLab Web IDE',
         ide_vendor: 'GitLab Inc.',
         ide_version: vscode.version,
-        extension_name: 'GitLab Workflow',
+        extension_name: 'GitLab',
         extension_version: extVersion,
       },
     };

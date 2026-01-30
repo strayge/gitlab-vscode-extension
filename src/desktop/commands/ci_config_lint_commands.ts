@@ -11,7 +11,7 @@ export const validateCiConfig: ProjectCommand = async projectInRepository => {
   const editor = vscode.window.activeTextEditor;
 
   if (!editor) {
-    await vscode.window.showInformationMessage('GitLab Workflow: No open file.');
+    await vscode.window.showInformationMessage('GitLab: No open file.');
     return;
   }
 
@@ -23,12 +23,10 @@ export const validateCiConfig: ProjectCommand = async projectInRepository => {
   );
 
   if (valid) {
-    doNotAwait(
-      vscode.window.showInformationMessage('GitLab Workflow: Your CI configuration is valid.'),
-    );
+    doNotAwait(vscode.window.showInformationMessage('GitLab: Your CI configuration is valid.'));
     return;
   }
-  doNotAwait(vscode.window.showErrorMessage('GitLab Workflow: Invalid CI configuration.'));
+  doNotAwait(vscode.window.showErrorMessage('GitLab: Invalid CI configuration.'));
   if (errors[0]) {
     doNotAwait(vscode.window.showErrorMessage(errors[0]));
   }
@@ -38,7 +36,7 @@ export const showMergedCiConfig: ProjectCommand = async projectInRepository => {
   const editor = vscode.window.activeTextEditor;
 
   if (!editor) {
-    await vscode.window.showInformationMessage('GitLab Workflow: No open file.');
+    await vscode.window.showInformationMessage('GitLab: No open file.');
     return;
   }
 
@@ -51,7 +49,7 @@ export const showMergedCiConfig: ProjectCommand = async projectInRepository => {
   if (!initial) {
     log.error(`CI Lint errors when merging: ${prettyJson(errors)}`);
     const result = await vscode.window.showErrorMessage(
-      'GitLab Workflow: Cannot merge the CI configuration. Check your CI configuration files for errors.',
+      'GitLab: Cannot merge the CI configuration. Check your CI configuration files for errors.',
       'Validate GitLab CI Config',
     );
     if (result) {
