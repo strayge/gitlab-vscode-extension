@@ -17,6 +17,7 @@ export const DUO_CODE_SUGGESTIONS_USER_LANGUAGES = 'gitlab.duoCodeSuggestions.ad
 
 export const DUO_ENABLE_WITHOUT_GITLAB_PROJECT = 'gitlab.duo.enabledWithoutGitlabProject';
 export const GITLAB_BRANCH_PROTECTION = 'gitlab.branchProtection';
+export const GITLAB_SHOW_CLOSED_MRS = 'gitlab.showClosedMergeRequests';
 export const DUO_CHAT_CONFIG_NAMESPACE = 'gitlab.duoChat';
 export const DUO_AGENT_PLATFORM_CONFIG_NAMESPACE = 'gitlab.duoAgentPlatform';
 

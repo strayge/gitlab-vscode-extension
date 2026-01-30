@@ -1110,6 +1110,11 @@
             "default": true,
             "description": "Apply branch protection rules from GitLab"
           },
+          "gitlab.showClosedMergeRequests": {
+            "type": "boolean",
+            "default": true,
+            "description": "Show merged or closed Merge Requests for current branch"
+          },
           "gitlab.pipelineGitRemoteName": {
             "type": "string",
             "default": null,
