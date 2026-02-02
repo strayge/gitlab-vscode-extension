@@ -1,3 +1,46 @@
+## **release**  [6.67.6](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.67.5...v6.67.6) (2026-02-02)
+### 🐛 Bug Fixes
+
+* revert display name back to GitLab Workflow ([61583e7](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/61583e740303b43529fe9d3657b84431a3a18779)) by Tristan Read
+
+### ⚡ Refactor
+
+* remove languageServer feature flag ([7e37fe2](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/7e37fe28337b7c296876a7599ae67b97e53221e1)) by Rohan Satkar
+
+### 🔁 Chore
+
+* **deps:** update dependency @gitlab-org/gitlab-lsp to ^8.61.0 ([15634cc](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/15634cc2c723eb6eb2dfbd0c62fe9ceb82db58ac)) by GitLab Renovate Bot
+* pass editor scrollbar theme variables ([f25c037](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/f25c037eb38dc1966891a2fef7e79836890e673e)) by Juhee Lee
+* rename extension from "GitLab Workflow" to "GitLab for VS Code" ([ff51606](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/ff51606f9d731a873f157009068b0c6cfaa78dc1)) by Amy Qualls
+
+
+### Language Server Release [8.60.0...8.61.0](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/compare/v8.60.0...v8.61.0)
+### [8.61.0](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/compare/v8.60.0...v8.61.0) (2026-02-01)
+
+#### ✨ Features
+
+* add search and infinite scrolling ([4b72540](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/4b72540eba1c778d00691293bf9be99956f84597)) by Juhee Lee
+
+#### 🐛 Bug Fixes
+
+* **cli:** dont throttle initial loading state ([342cf0e](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/342cf0e7faa915c67e5886cf9c11d36876231327)) by Elwyn Benson
+* **cli:** handle empty flow-config value to prevent EISDIR error ([d82e798](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/d82e7982067bacd97d9473a97384d929b61acb03)) by Falko Sieverding
+* **mcp:** skip external MCP servers in sandbox mode ([2e1ab53](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/2e1ab5392dd396d81b8e47017cc74d400f9616a1)) by Falko Sieverding
+
+#### ⚡ Refactor
+
+* **cli:** invert existing-session-id usage ([3ad92d9](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/3ad92d9038f6a741a712cb42019db66a73bed7a1)) by Elwyn Benson
+* **flow:** split monolithic flowStore into focused stores with coordination composable ([e29e33f](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/e29e33f58ff300a6318f07797013587ba4048092)) by John Slaughter
+
+#### ✅ Tests
+
+* **cli:** First iteration of interactive Duo CLI E2E tests ([e8c81b3](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/e8c81b342da538a05049a03e1dcf42b0f77a86f7)) by Tomas Vik
+
+#### 🔁 Chore
+
+* extract common tracking logic to telemetry package ([936b332](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/936b3324186e44f011263534ad3fac42a7b0f7f9)) by Andrei Zubov
+* rename workflow extension ([37aef12](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/37aef121f7f4b359564582fb62c69164af346033)) by Uma Chandran
+
 ## **release**  [6.67.5](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.67.4...v6.67.5) (2026-01-29)
 ### 🔁 Chore
 
