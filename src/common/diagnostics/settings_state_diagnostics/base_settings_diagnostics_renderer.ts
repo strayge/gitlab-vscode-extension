@@ -2,7 +2,7 @@ import { SettingsDetails } from '../../state/settings_state_provider';
 import { extensionConfigurationService } from '../../utils/extension_configuration_service';
 
 export const renderFeatureFlags = (details: SettingsDetails): string => {
-  const { featureFlags } = details.extensionConfiguration;
+  const featureFlags = details.extensionConfiguration.featureFlags ?? {};
 
   const flagEntries = Object.entries(featureFlags).map(
     ([flagName, isEnabled]) =>

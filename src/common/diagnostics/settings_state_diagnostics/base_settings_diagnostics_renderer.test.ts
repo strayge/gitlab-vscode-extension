@@ -22,15 +22,14 @@ describe('Base Settings Diagnostics Renderer', () => {
   it('should render Feature Flags section correctly', () => {
     const result = renderFeatureFlags(mockSettingsDetails);
 
-    expect(result).toContain('### Feature flags');
-    expect(result).toContain('- [x] languageServer (enabled)');
+    expect(result).toBe('');
   });
 
   describe('edge cases', () => {
     it('should handle empty feature flags', () => {
       mockSettingsDetails.extensionConfiguration.featureFlags = {};
       const result = renderFeatureFlags(mockSettingsDetails);
-      expect(result).not.toContain('### Feature Flags');
+      expect(result).toBe('');
     });
   });
 

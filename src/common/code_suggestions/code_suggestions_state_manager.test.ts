@@ -213,38 +213,6 @@ describe('Code suggestions state manager', () => {
       },
     ];
 
-    const supportedLanguagePolicy = {
-      mutation: async () => {
-        languagePolicyMock.engaged = true;
-        jest.mocked(languagePolicyMock.onEngagedChange).mock.calls[0][0](true);
-      },
-      expectedState: VisibleCodeSuggestionsState.UNSUPPORTED_LANGUAGE,
-    };
-
-    const disabledByProjectPolicy = {
-      mutation: () => {
-        projectDisabledPolicyMock.engaged = true;
-        jest.mocked(projectDisabledPolicyMock.onEngagedChange).mock.calls[0][0](true);
-      },
-      expectedState: VisibleCodeSuggestionsState.DISABLED_BY_PROJECT,
-    };
-
-    const licenseAvailablePolicy = {
-      mutation: () => {
-        licensePolicyMock.engaged = true;
-        jest.mocked(licensePolicyMock.onEngagedChange).mock.calls[0][0](true);
-      },
-      expectedState: VisibleCodeSuggestionsState.NO_LICENSE,
-    };
-
-    const minGitlabVersionPolicy = {
-      mutation: () => {
-        minimalGitLabVersionPolicyMock.engaged = true;
-        jest.mocked(minimalGitLabVersionPolicyMock.onEngagedChange).mock.calls[0][0](true);
-      },
-      expectedState: VisibleCodeSuggestionsState.UNSUPPORTED_GITLAB_VERSION,
-    };
-
     const lsPolicy = {
       mutation: async () => {
         languageServerPolicyMock.engaged = true;
@@ -253,81 +221,59 @@ describe('Code suggestions state manager', () => {
       expectedState: VisibleCodeSuggestionsState.UNSUPPORTED_LANGUAGE,
     };
 
-    const getMissingAccountPolicy = (isLsEnabled: boolean) => {
+    const getMissingAccountPolicy = () => {
       return {
         mutation: async () => {
           missingAccountPolicyMock.engaged = true;
-          // When LS is enabled the first (index 0) call triggers state manager state change
-          // But when ths LS is disabled, AccountPolicy is dependency for the MinGitLabVersionPolicy
-          // so its first engage change triggers emitting event on the combined policy
-          // only the second one (index 1) triggers state manager state change
-          const mockCallNumber = isLsEnabled ? 0 : 1;
-          jest.mocked(missingAccountPolicyMock.onEngagedChange).mock.calls[mockCallNumber][0](true);
+          jest.mocked(missingAccountPolicyMock.onEngagedChange).mock.calls[0][0](true);
         },
         expectedState: VisibleCodeSuggestionsState.NO_ACCOUNT,
       };
     };
 
-    describe.each`
-      enabled  | msg
-      ${true}  | ${'Language Server feature flag is enabled'}
-      ${false} | ${'Language Server feature flag is disabled'}
-    `('when $msg', ({ enabled }) => {
-      let mutations: {
-        mutation: StateMutation;
-        expectedState: VisibleCodeSuggestionsState;
-      }[];
+    let mutations: {
+      mutation: StateMutation;
+      expectedState: VisibleCodeSuggestionsState;
+    }[];
 
-      beforeEach(async () => {
-        mockedPolicies.forEach(policy => {
-          jest.mocked(policy).onEngagedChange.mockClear();
-        });
-        const accountPolicy = getMissingAccountPolicy(enabled);
-        const clientOrLSPolicies = enabled
-          ? [lsPolicy, accountPolicy]
-          : [
-              supportedLanguagePolicy,
-              disabledByProjectPolicy,
-              licenseAvailablePolicy,
-              minGitlabVersionPolicy,
-              accountPolicy,
-            ];
-        const availableFeatureStateManager = enabled
-          ? languageServerFeatureStateProvider
-          : undefined;
-
-        mutations = [...mutationsFromLeastImportant];
-        mutations.splice(2, 0, ...clientOrLSPolicies);
-        stateManager = new CodeSuggestionsStateManager(
-          platformManager,
-          context,
-          availableFeatureStateManager,
-        );
-        await stateManager.init();
+    beforeEach(async () => {
+      mockedPolicies.forEach(policy => {
+        jest.mocked(policy).onEngagedChange.mockClear();
       });
+      const accountPolicy = getMissingAccountPolicy();
+      const lsPolicies = [lsPolicy, accountPolicy];
 
-      it('more important state takes precedence over less important state', async () => {
-        expect(stateManager.getVisibleState()).toBe(VisibleCodeSuggestionsState.READY);
+      mutations = [...mutationsFromLeastImportant];
+      mutations.splice(2, 0, ...lsPolicies);
+      stateManager = new CodeSuggestionsStateManager(
+        platformManager,
+        context,
+        languageServerFeatureStateProvider,
+      );
+      await stateManager.init();
+    });
 
-        for (const scenario of mutations) {
-          // we want to ensure that we execute the mutations in series
-          // eslint-disable-next-line no-await-in-loop
-          await scenario.mutation();
-          expect(stateManager.getVisibleState()).toBe(scenario.expectedState);
-        }
-      });
+    it('more important state takes precedence over less important state', async () => {
+      expect(stateManager.getVisibleState()).toBe(VisibleCodeSuggestionsState.READY);
 
-      it('every state change triggers an event', async () => {
-        const visibleStateChangeListener = jest.fn();
-        stateManager.onDidChangeVisibleState(visibleStateChangeListener);
-        for (const scenario of mutations) {
-          visibleStateChangeListener.mockReset();
-          // we want to ensure that we execute the mutations in series
-          // eslint-disable-next-line no-await-in-loop
-          await scenario.mutation();
-          expect(visibleStateChangeListener).toHaveBeenCalledWith(scenario.expectedState);
-        }
-      });
+      for (const scenario of mutations) {
+        // we want to ensure that we execute the mutations in series
+        // eslint-disable-next-line no-await-in-loop
+        await scenario.mutation();
+        expect(stateManager.getVisibleState()).toBe(scenario.expectedState);
+      }
+    });
+
+    it('every state change triggers an event', async () => {
+      const visibleStateChangeListener = jest.fn();
+      stateManager.onDidChangeVisibleState(visibleStateChangeListener);
+      for (const scenario of mutations) {
+        visibleStateChangeListener.mockReset();
+        // we want to ensure that we execute the mutations in series
+        // eslint-disable-next-line no-await-in-loop
+        await scenario.mutation();
+        expect(visibleStateChangeListener).toHaveBeenCalledWith(scenario.expectedState);
+      }
     });
   });
 

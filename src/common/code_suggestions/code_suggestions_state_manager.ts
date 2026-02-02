@@ -3,10 +3,6 @@ import { SUGGESTIONS_API_ERROR, SUGGESTIONS_NO_CREDITS } from '@gitlab-org/gitla
 import { GitLabPlatformManager } from '../platform/gitlab_platform';
 import { log } from '../log';
 import { LanguageServerFeatureStateProvider } from '../language_server/language_server_feature_state_provider';
-import {
-  FeatureFlag,
-  getLocalFeatureFlagService,
-} from '../feature_flags/local_feature_flag_service';
 import { diffEmitter } from '../utils/diff_emitter';
 import {
   GitLabPlatformManagerForCodeSuggestions,
@@ -116,10 +112,7 @@ export class CodeSuggestionsStateManager {
 
   async init() {
     try {
-      if (
-        getLocalFeatureFlagService().isEnabled(FeatureFlag.LanguageServer) &&
-        this.#languageServerFeatureStateProvider
-      ) {
+      if (this.#languageServerFeatureStateProvider) {
         this.#policies.push(
           new LanguageServerPolicy(
             this.#languageServerFeatureStateProvider,

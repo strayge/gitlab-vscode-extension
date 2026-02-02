@@ -31,7 +31,6 @@ describe('SettingsStateDiagnosticsRenderer', () => {
 
       expect(result).toHaveLength(1);
       expect(result[0].title).toBe('GitLab Duo Agent Platform settings');
-      expect(result[0].content).toContain('### Feature flags');
       expect(result[0].content).toContain('### JSON Settings');
     });
 
@@ -42,7 +41,6 @@ describe('SettingsStateDiagnosticsRenderer', () => {
 
       expect(result).toHaveLength(1);
       expect(result[0].title).toBe('GitLab Duo Agent Platform settings');
-      expect(result[0].content).toContain('### Feature flags');
       expect(result[0].content).not.toContain('### JSON Settings');
     });
 
