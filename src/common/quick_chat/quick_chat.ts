@@ -10,10 +10,6 @@ import {
 } from '../chat/gitlab_chat_file_context';
 import { SPECIAL_MESSAGES } from '../chat/constants';
 import { doNotAwait } from '../utils/do_not_await';
-import {
-  FeatureFlag,
-  getLocalFeatureFlagService,
-} from '../feature_flags/local_feature_flag_service';
 import { openAndShowDocument, provideCompletionItems, subscribeToStateChanges } from './utils';
 import {
   COMMAND_QUICK_CHAT_OPEN_TELEMETRY,
@@ -291,8 +287,6 @@ export class QuickChat {
   }
 
   #trackChatOpenTelemetry(context?: QuickChatOpenOptions) {
-    if (!getLocalFeatureFlagService().isEnabled(FeatureFlag.LanguageServer)) return;
-
     const trigger = context?.trigger || QUICK_CHAT_OPEN_TRIGGER.CLICK;
 
     doNotAwait(
@@ -303,8 +297,6 @@ export class QuickChat {
   }
 
   #trackMessageSentTelemetry(context: QuickChatMessageSentOptions) {
-    if (!getLocalFeatureFlagService().isEnabled(FeatureFlag.LanguageServer)) return;
-
     doNotAwait(
       vscode.commands.executeCommand(COMMAND_QUICK_CHAT_MESSAGE_TELEMETRY, {
         message: context.message,

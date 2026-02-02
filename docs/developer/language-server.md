@@ -20,12 +20,11 @@ See the [official documentation](https://code.visualstudio.com/api/language-exte
 
 ## Update your VS Code settings
 
-To work with Language Server, add these properties to your VS Code's user or
+To work with Language Server, add this property to your VS Code's user or
 workspace settings (`settings.json`):
 
 ```json
 {
-  "gitlab.featureFlags.languageServer": true,
   "gitlab.duoCodeSuggestions.enabled": true
 }
 ```

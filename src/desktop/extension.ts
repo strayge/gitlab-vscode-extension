@@ -14,7 +14,6 @@ import { InstanceFeatureFlagService } from '../common/feature_flags/instance_fea
 import { activateCommon } from '../common/main';
 import { wrapCommandWithCatch } from '../common/utils/wrap_command_with_catch';
 import { LanguageServerManager } from '../common/language_server/language_server_manager';
-import { CodeSuggestions } from '../common/code_suggestions/code_suggestions';
 import { setupWebviews } from '../common/webview';
 import {
   WebviewMessageRegistry,
@@ -437,121 +436,114 @@ export const activate = async (context: vscode.ExtensionContext) => {
   const languageServerFeatureStateProvider = new LanguageServerFeatureStateProviderImpl();
   // context manager without LS is the default
   let aiContextManager = new DefaultAIContextManager();
+  try {
+    const webviewMessageRegistry = new WebviewMessageRegistryImpl();
 
-  if (getLocalFeatureFlagService().isEnabled(FeatureFlag.LanguageServer)) {
-    try {
-      const webviewMessageRegistry = new WebviewMessageRegistryImpl();
-
-      // Create DI container factory function for LanguageServerManager
-      const createLanguageClientWrapper = (client: BaseLanguageClient) => {
-        const terminalManager = new TerminalManagerImpl();
-        const suggestionsManager = new GitLabPlatformManagerForCodeSuggestionsImpl(
-          dependencyContainer.gitLabPlatformManager,
-        );
-        const fileSnapshotProvider = new FileSnapshotProviderImpl();
-
-        repositoryClient = new RepositoryClientImpl();
-        context.subscriptions.push(
-          vscode.workspace.registerTextDocumentContentProvider(
-            FileSnapshotProviderImpl.SCHEME,
-            fileSnapshotProvider,
-          ),
-        );
-
-        // Create DI container for LanguageClientWrapper
-        const diServiceCollection = new ServiceCollection();
-
-        // Register all dependencies as instances
-        diServiceCollection.add(
-          createInstanceDescriptor({
-            instance: client,
-            aliases: [BaseLanguageClientId],
-          }),
-          createInstanceDescriptor({
-            instance: suggestionsManager,
-            aliases: [GitLabPlatformManagerForCodeSuggestions],
-          }),
-          createInstanceDescriptor({
-            instance: dependencyContainer.gitLabTelemetryEnvironment,
-            aliases: [GitLabTelemetryEnvironmentId],
-          }),
-          createInstanceDescriptor({
-            instance: dependencyContainer.lsGitProvider,
-            aliases: [LSGitProviderId],
-          }),
-          createInstanceDescriptor({
-            instance: webviewMessageRegistry,
-            aliases: [WebviewMessageRegistry],
-          }),
-          createInstanceDescriptor({
-            instance: languageServerFeatureStateProvider,
-            aliases: [LanguageServerFeatureStateProvider],
-          }),
-          createInstanceDescriptor({
-            instance: terminalManager,
-            aliases: [TerminalManager],
-          }),
-          createInstanceDescriptor({
-            instance: fileSnapshotProvider,
-            aliases: [FileSnapshotProvider],
-          }),
-          createInstanceDescriptor({
-            instance: repositoryClient,
-            aliases: [RepositoryClient],
-          }),
-        );
-
-        // Register the LanguageClientWrapper class
-        diServiceCollection.addClass(LanguageClientWrapperImpl);
-
-        // Build the container and get the wrapper instance
-        const diContainer = diServiceCollection.build();
-        const wrapper = diContainer.getRequiredService(LanguageClientWrapper);
-
-        // Add suggestionsManager to subscriptions since it's no longer handled by the manager
-        context.subscriptions.push(suggestionsManager);
-
-        return wrapper;
-      };
-
-      languageServerManager = new LanguageServerManager(
-        context,
-        desktopLanguageClientFactory,
-        dependencyContainer,
-        webviewMessageRegistry,
-        languageServerFeatureStateProvider,
-        getClientContext(),
-      );
-
-      // Set the wrapper factory function
-      languageServerManager.createLanguageClientWrapper = createLanguageClientWrapper;
-
-      await languageServerManager.startLanguageServer();
-      aiContextManager = new DefaultAIContextManager(languageServerManager);
-
-      const instanceFeatureFlagService = new InstanceFeatureFlagService(
+    // Create DI container factory function for LanguageServerManager
+    const createLanguageClientWrapper = (client: BaseLanguageClient) => {
+      const terminalManager = new TerminalManagerImpl();
+      const suggestionsManager = new GitLabPlatformManagerForCodeSuggestionsImpl(
         dependencyContainer.gitLabPlatformManager,
       );
-      await instanceFeatureFlagService.init();
-      context.subscriptions.push(instanceFeatureFlagService);
+      const fileSnapshotProvider = new FileSnapshotProviderImpl();
 
+      repositoryClient = new RepositoryClientImpl();
       context.subscriptions.push(
-        await setupWebviews(
-          languageServerManager,
-          webviewMessageRegistry,
-          aiContextManager,
-          extensionConfigurationService,
-          instanceFeatureFlagService,
-          languageServerFeatureStateProvider,
+        vscode.workspace.registerTextDocumentContentProvider(
+          FileSnapshotProviderImpl.SCHEME,
+          fileSnapshotProvider,
         ),
       );
-    } catch (e) {
-      handleError(new UserFriendlyError('GitLab Language Server failed to start', e));
-    }
-  } else {
-    const codeSuggestions = new CodeSuggestions(context, dependencyContainer.gitLabPlatformManager);
-    await codeSuggestions.init();
-    context.subscriptions.push(codeSuggestions);
+
+      // Create DI container for LanguageClientWrapper
+      const diServiceCollection = new ServiceCollection();
+
+      // Register all dependencies as instances
+      diServiceCollection.add(
+        createInstanceDescriptor({
+          instance: client,
+          aliases: [BaseLanguageClientId],
+        }),
+        createInstanceDescriptor({
+          instance: suggestionsManager,
+          aliases: [GitLabPlatformManagerForCodeSuggestions],
+        }),
+        createInstanceDescriptor({
+          instance: dependencyContainer.gitLabTelemetryEnvironment,
+          aliases: [GitLabTelemetryEnvironmentId],
+        }),
+        createInstanceDescriptor({
+          instance: dependencyContainer.lsGitProvider,
+          aliases: [LSGitProviderId],
+        }),
+        createInstanceDescriptor({
+          instance: webviewMessageRegistry,
+          aliases: [WebviewMessageRegistry],
+        }),
+        createInstanceDescriptor({
+          instance: languageServerFeatureStateProvider,
+          aliases: [LanguageServerFeatureStateProvider],
+        }),
+        createInstanceDescriptor({
+          instance: terminalManager,
+          aliases: [TerminalManager],
+        }),
+        createInstanceDescriptor({
+          instance: fileSnapshotProvider,
+          aliases: [FileSnapshotProvider],
+        }),
+        createInstanceDescriptor({
+          instance: repositoryClient,
+          aliases: [RepositoryClient],
+        }),
+      );
+
+      // Register the LanguageClientWrapper class
+      diServiceCollection.addClass(LanguageClientWrapperImpl);
+
+      // Build the container and get the wrapper instance
+      const diContainer = diServiceCollection.build();
+      const wrapper = diContainer.getRequiredService(LanguageClientWrapper);
+
+      // Add suggestionsManager to subscriptions since it's no longer handled by the manager
+      context.subscriptions.push(suggestionsManager);
+
+      return wrapper;
+    };
+
+    languageServerManager = new LanguageServerManager(
+      context,
+      desktopLanguageClientFactory,
+      dependencyContainer,
+      webviewMessageRegistry,
+      languageServerFeatureStateProvider,
+      getClientContext(),
+    );
+
+    // Set the wrapper factory function
+    languageServerManager.createLanguageClientWrapper = createLanguageClientWrapper;
+
+    await languageServerManager.startLanguageServer();
+    aiContextManager = new DefaultAIContextManager(languageServerManager);
+
+    const instanceFeatureFlagService = new InstanceFeatureFlagService(
+      dependencyContainer.gitLabPlatformManager,
+    );
+    await instanceFeatureFlagService.init();
+    context.subscriptions.push(instanceFeatureFlagService);
+
+    context.subscriptions.push(
+      await setupWebviews(
+        languageServerManager,
+        webviewMessageRegistry,
+        aiContextManager,
+        extensionConfigurationService,
+        instanceFeatureFlagService,
+        languageServerFeatureStateProvider,
+      ),
+    );
+  } catch (e) {
+    handleError(new UserFriendlyError('GitLab Language Server failed to start', e));
   }
 
   const issuableDataProvider = IssuableDataProviderFactory.create(

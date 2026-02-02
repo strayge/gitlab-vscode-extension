@@ -1,4 +1,3 @@
-import { FeatureFlag } from '../feature_flags/constants';
 import { SettingsDetails } from '../state/settings_state_provider';
 import {
   DuoChatConfiguration,
@@ -15,9 +14,6 @@ export const createMockSettingsDetails = (): SettingsDetails => ({
       enabledWithoutGitLabProject: false,
       workflow: {},
     },
-    featureFlags: createFakePartial<Record<FeatureFlag, boolean>>({
-      languageServer: true,
-    }),
     debug: false,
     ignoreCertificateErrors: false,
     pipelineGitRemoteName: 'origin',

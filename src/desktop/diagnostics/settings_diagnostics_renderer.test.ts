@@ -32,7 +32,6 @@ describe('DesktopSettingsStateDiagnosticsRenderer', () => {
 
       expect(result).toHaveLength(1);
       expect(result[0].title).toBe('GitLab Duo Agent Platform settings');
-      expect(result[0].content).toContain('### Feature flags');
       expect(result[0].content).toContain('### JSON Settings');
     });
 
@@ -43,7 +42,7 @@ describe('DesktopSettingsStateDiagnosticsRenderer', () => {
 
       expect(result).toHaveLength(1);
       expect(result[0].title).toBe('GitLab Duo Agent Platform settings');
-      expect(result[0].content).toContain('### Feature flags');
+      expect(result[0].content).toBe('\n');
       expect(result[0].content).not.toContain('### JSON Settings');
     });
 
