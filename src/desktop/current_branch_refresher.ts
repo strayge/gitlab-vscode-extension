@@ -7,6 +7,7 @@ import {
   getLocalFeatureFlagService,
 } from '../common/feature_flags/local_feature_flag_service';
 import { UserFriendlyError } from '../common/errors/user_friendly_error';
+import { GITLAB_SHOW_CLOSED_MRS } from '../common/utils/extension_configuration';
 import { getExtensionStateSingleton } from './extension_state';
 import { getActiveProject } from './commands/run_with_valid_project';
 import { ProjectInRepository } from './gitlab/new_project';
@@ -77,6 +78,8 @@ export class CurrentBranchRefresher {
 
   onStateChanged = this.#stateChangedEmitter.event;
 
+  #configListener?: vscode.Disposable;
+
   #lastRefresh = dayjs().subtract(1, 'minute');
 
   #previousBranchName = '';
@@ -109,6 +112,12 @@ export class CurrentBranchRefresher {
         await this.clearAndSetIntervalAndRefresh();
       }
     }, 1000);
+
+    this.#configListener = vscode.workspace.onDidChangeConfiguration(async ev => {
+      if (ev.affectsConfiguration(GITLAB_SHOW_CLOSED_MRS)) {
+        await this.clearAndSetIntervalAndRefresh();
+      }
+    });
   }
 
   async clearAndSetIntervalAndRefresh(): Promise<void> {
@@ -223,6 +232,7 @@ export class CurrentBranchRefresher {
   dispose() {
     this.stopTimers();
     this.#stateChangedEmitter.dispose();
+    this.#configListener?.dispose();
   }
 }
 
