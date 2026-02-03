@@ -6,8 +6,10 @@ import {
 import {
   DuoChatConfiguration,
   DuoCodeSuggestionsConfiguration,
+  DuoAgentPlatformConfiguration,
   getDuoChatConfiguration,
   getDuoCodeSuggestionsConfiguration,
+  getAgentPlatformConfiguration,
   getHttpAgentConfiguration,
   getSecurityScannerConfiguration,
   httpAgentConfiguration,
@@ -19,6 +21,7 @@ export interface SettingsDetails {
   extensionConfiguration: ExtensionConfiguration;
   duoCodeSuggestionsConfiguration: DuoCodeSuggestionsConfiguration;
   duoChatConfiguration: DuoChatConfiguration;
+  duoAgentPlatformConfiguration: DuoAgentPlatformConfiguration;
   httpProxyConfiguration: httpAgentConfiguration;
   securityScannerConfiguration: SecurityScannerConfiguration;
 }
@@ -44,6 +47,7 @@ export class SettingsStateProvider implements ExtensionStateProvider<SettingsDet
       extensionConfiguration: this.#configurationService.getConfiguration(),
       duoCodeSuggestionsConfiguration: getDuoCodeSuggestionsConfiguration(),
       duoChatConfiguration: getDuoChatConfiguration(),
+      duoAgentPlatformConfiguration: getAgentPlatformConfiguration(),
       httpProxyConfiguration: getHttpAgentConfiguration(),
       securityScannerConfiguration: getSecurityScannerConfiguration(),
     };

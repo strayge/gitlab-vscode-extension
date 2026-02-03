@@ -2,6 +2,7 @@ import { SettingsDetails } from '../state/settings_state_provider';
 import {
   DuoChatConfiguration,
   DuoCodeSuggestionsConfiguration,
+  DuoAgentPlatformConfiguration,
   httpAgentConfiguration,
   SecurityScannerConfiguration,
 } from '../utils/extension_configuration';
@@ -30,6 +31,12 @@ export const createMockSettingsDetails = (): SettingsDetails => ({
   }),
   duoChatConfiguration: createFakePartial<DuoChatConfiguration>({
     enabled: true,
+  }),
+  duoAgentPlatformConfiguration: createFakePartial<DuoAgentPlatformConfiguration>({
+    enabled: true,
+    connectionType: 'websocket',
+    defaultNamespace: '',
+    editFileDiffBehavior: 'foreground',
   }),
   httpProxyConfiguration: createFakePartial<httpAgentConfiguration>({
     ca: 'ca-cert',

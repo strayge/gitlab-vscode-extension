@@ -5,8 +5,10 @@ import {
 import {
   DuoChatConfiguration,
   DuoCodeSuggestionsConfiguration,
+  DuoAgentPlatformConfiguration,
   getDuoChatConfiguration,
   getDuoCodeSuggestionsConfiguration,
+  getAgentPlatformConfiguration,
   getHttpAgentConfiguration,
   getSecurityScannerConfiguration,
   httpAgentConfiguration,
@@ -18,6 +20,7 @@ import { SettingsStateProvider } from './settings_state_provider';
 jest.mock('../utils/extension_configuration', () => ({
   getDuoCodeSuggestionsConfiguration: jest.fn(),
   getDuoChatConfiguration: jest.fn(),
+  getAgentPlatformConfiguration: jest.fn(),
   getHttpAgentConfiguration: jest.fn(),
   getSecurityScannerConfiguration: jest.fn(),
 }));
@@ -39,6 +42,12 @@ describe('SettingsStateProvider', () => {
     duoChat: createFakePartial<DuoChatConfiguration>({
       enabled: true,
     }),
+    duoAgentPlatform: createFakePartial<DuoAgentPlatformConfiguration>({
+      enabled: true,
+      connectionType: 'websocket',
+      defaultNamespace: '',
+      editFileDiffBehavior: 'foreground',
+    }),
     http: createFakePartial<httpAgentConfiguration>({
       ca: 'ca',
       cert: 'cert',
@@ -54,6 +63,7 @@ describe('SettingsStateProvider', () => {
     extensionConfiguration: mockConfigs.extension,
     duoCodeSuggestionsConfiguration: mockConfigs.duo,
     duoChatConfiguration: mockConfigs.duoChat,
+    duoAgentPlatformConfiguration: mockConfigs.duoAgentPlatform,
     httpProxyConfiguration: mockConfigs.http,
     securityScannerConfiguration: mockConfigs.security,
   };
@@ -67,6 +77,7 @@ describe('SettingsStateProvider', () => {
   beforeAll(() => {
     jest.mocked(getDuoCodeSuggestionsConfiguration).mockReturnValue(mockConfigs.duo);
     jest.mocked(getDuoChatConfiguration).mockReturnValue(mockConfigs.duoChat);
+    jest.mocked(getAgentPlatformConfiguration).mockReturnValue(mockConfigs.duoAgentPlatform);
     jest.mocked(getHttpAgentConfiguration).mockReturnValue(mockConfigs.http);
     jest.mocked(getSecurityScannerConfiguration).mockReturnValue(mockConfigs.security);
   });
