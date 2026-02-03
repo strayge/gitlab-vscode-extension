@@ -102,11 +102,16 @@ const createMockState = (engaged: boolean): AllFeaturesState => {
       engagedChecks: engaged
         ? [
             createCheck('authentication-required', 'Authentication required.'),
+            createCheck(
+              'agentic-chat-feature-flag-disabled' as StateCheckId,
+              'Feature flag disabled',
+            ),
             createCheck('agentic-chat-no-support', 'Not supported'),
           ]
         : [],
       allChecks: [
         createCheck('authentication-required', 'Authentication required.'),
+        createCheck('agentic-chat-feature-flag-disabled' as StateCheckId, 'Feature flag disabled'),
         createCheck('agentic-chat-no-support', 'Not supported'),
       ],
     },
@@ -115,12 +120,12 @@ const createMockState = (engaged: boolean): AllFeaturesState => {
       engagedChecks: engaged
         ? [
             createCheck('authentication-required', 'Authentication required.'),
-            createCheck('agentic-chat-no-support', 'Not supported'),
+            createCheck('agent-platform-disabled-by-user', 'Agent Platform disabled by user'),
           ]
         : [],
       allChecks: [
         createCheck('authentication-required', 'Authentication required.'),
-        createCheck('agentic-chat-no-support', 'Not supported'),
+        createCheck('agent-platform-disabled-by-user', 'Agent Platform disabled by user'),
       ],
     },
     [AGENT_PLATFORM_GA_ROLLOUT]: {
@@ -131,9 +136,15 @@ const createMockState = (engaged: boolean): AllFeaturesState => {
     [FLOWS]: {
       featureId: FLOWS,
       engagedChecks: engaged
-        ? [createCheck('authentication-required', 'Authentication required.')]
+        ? [
+            createCheck('authentication-required', 'Authentication required.'),
+            createCheck('agentic-chat-no-support', 'Not supported'),
+          ]
         : [],
-      allChecks: [createCheck('authentication-required', 'Authentication required.')],
+      allChecks: [
+        createCheck('authentication-required', 'Authentication required.'),
+        createCheck('agentic-chat-no-support', 'Not supported'),
+      ],
     },
   };
 };
@@ -179,8 +190,15 @@ describe('FeatureStateDiagnosticsRenderer', () => {
 
       const expectedTerminalContext = `- ${checkStatusPre} Include terminal context is enabled for user ${checkStatusAppend}`;
 
+      // Note: Only checks with labels in STATE_CHECK_USER_READABLE_LABELS will appear
+      // The 'agentic-chat-feature-flag-disabled' check doesn't have a label, so it's filtered out
       const expectedAgenticChat = `- ${checkStatusPre} User is authenticated ${checkStatusAppend}
-- ${checkStatusPre} Agentic Chat is supported for the current project ${checkStatusAppend}`;
+- ${checkStatusPre} Agentic Chat is supported for the current project ${checkStatusAppend}
+- ${checkStatusPre} Agent Platform is enabled in settings ${checkStatusAppend}`;
+
+      const expectedFlows = `- ${checkStatusPre} User is authenticated ${checkStatusAppend}
+- ${checkStatusPre} Agentic Chat is supported for the current project ${checkStatusAppend}
+- ${checkStatusPre} Agent Platform is enabled in settings ${checkStatusAppend}`;
 
       expect(result[0].title).toBe(`GitLab Duo Code Suggestions (${expectedStatus})`);
       expect(result[0].content).toBe(expectedCodeSuggestions);
@@ -190,6 +208,8 @@ describe('FeatureStateDiagnosticsRenderer', () => {
       expect(result[2].content).toBe(expectedTerminalContext);
       expect(result[3].title).toBe(`GitLab Agentic Chat (${expectedStatus})`);
       expect(result[3].content).toBe(expectedAgenticChat);
+      expect(result[4].title).toBe(`GitLab Flows (${expectedStatus})`);
+      expect(result[4].content).toBe(expectedFlows);
     },
   );
 

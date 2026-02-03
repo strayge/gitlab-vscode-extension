@@ -1,4 +1,5 @@
 import {
+  AGENT_PLATFORM,
   CHAT,
   CODE_SUGGESTIONS,
   FeatureState,
@@ -22,16 +23,23 @@ const checkEnabledMapper = ({ engaged, checkId }: FeatureStateCheck<StateCheckId
 const createFeatureStateDiagnosticsSection = (
   title: string,
   checks: FeatureState,
+  additionalChecks?: FeatureStateCheck<StateCheckId>[],
 ): DiagnosticsSection => {
   // UNSUPPORTED_LANGUAGE check returns false by default on markdown files
   const diagnosticsChecks = checks.allChecks.filter(
     ch => STATE_CHECK_USER_READABLE_LABELS[ch.checkId] && ch.checkId !== UNSUPPORTED_LANGUAGE,
   );
-  const onOff = diagnosticsChecks.find(ch => ch.engaged) ? 'Off' : 'On';
+
+  // Merge additional checks if provided
+  const allChecks = additionalChecks
+    ? [...diagnosticsChecks, ...additionalChecks]
+    : diagnosticsChecks;
+
+  const onOff = allChecks.find(ch => ch.engaged) ? 'Off' : 'On';
 
   return {
     title: `${title} (${onOff})`,
-    content: diagnosticsChecks.map(checkEnabledMapper).join('\n') || '',
+    content: allChecks.map(checkEnabledMapper).join('\n') || '',
   };
 };
 
@@ -43,12 +51,23 @@ export class FeatureStateDiagnosticsRenderer implements DiagnosticsRenderer<[All
       return [];
     }
 
+    // Get only the "Agent Platform is enabled in settings" check to merge into Agentic Chat and Flows
+    // We filter out the authentication check and only include the platform-specific check
+    const agentPlatformEnabledCheck = state[AGENT_PLATFORM].allChecks.filter(
+      ch =>
+        STATE_CHECK_USER_READABLE_LABELS[ch.checkId] && ch.checkId !== 'authentication-required',
+    );
+
     return [
       createFeatureStateDiagnosticsSection('GitLab Duo Code Suggestions', state[CODE_SUGGESTIONS]),
       createFeatureStateDiagnosticsSection('GitLab Duo Chat', state[CHAT]),
       createFeatureStateDiagnosticsSection('Terminal Context', state[CHAT_TERMINAL_CONTEXT]),
-      createFeatureStateDiagnosticsSection('GitLab Agentic Chat', state[AGENTIC_CHAT]),
-      createFeatureStateDiagnosticsSection('GitLab Flows', state[FLOWS]),
+      createFeatureStateDiagnosticsSection(
+        'GitLab Agentic Chat',
+        state[AGENTIC_CHAT],
+        agentPlatformEnabledCheck,
+      ),
+      createFeatureStateDiagnosticsSection('GitLab Flows', state[FLOWS], agentPlatformEnabledCheck),
     ];
   }
 }
