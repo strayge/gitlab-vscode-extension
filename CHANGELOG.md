@@ -1,3 +1,12 @@
+# **pre-release**  [6.68.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.67.6...v6.68.0) (2026-02-04)
+### ✨ Features
+
+* Add setting for hiding closed Merge Requests ([c6bba8e](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/c6bba8e38b07bae28abc28ca06b1e73fa258ed02)) by Lennard Sprong
+
+### 🐛 Bug Fixes
+
+* **diag:** Ensure DAP sections shows correct feature state ([38c4b24](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/38c4b24e37dfc0aca0da7d4f1e45ef8b3f678663)) by Dylan Bernardi
+
 ## **release**  [6.67.6](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.67.5...v6.67.6) (2026-02-02)
 ### 🐛 Bug Fixes
 
