@@ -1,3 +1,66 @@
+## **release**  [6.68.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.68.0...v6.68.1) (2026-02-05)
+### 📝 Documentation
+
+* Add comprehensive custom certificate authority guide ([900cf03](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/900cf035d3f027c80f6f236c373d2435f54675b2)) by Rohan Satkar
+
+### 🔁 Chore
+
+* **deps:** update dependency @gitlab-org/gitlab-lsp to ^8.61.1 ([2b356b9](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/2b356b9c47a4921eac4556f480ea9f31343c6a89)) by GitLab Renovate Bot
+* **deps:** update dependency @gitlab-org/gitlab-lsp to ^8.62.2 ([81f15f0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/81f15f0140241c82cdfec943d2f557d9e5728e79)) by Tristan Read
+
+
+### Language Server Release [8.61.0...8.62.2](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/compare/v8.61.0...v8.62.2)
+### [8.61.1](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/compare/v8.61.0...v8.61.1) (2026-02-03)
+
+#### 🐛 Bug Fixes
+
+* **cli:** centralise exit handler, dispose DI container ([0cefe4a](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/0cefe4ab38ed5df2c6510bd0aeec197358d6de22)) by Elwyn Benson
+* **cli:** use valid token for git tool with anthriopic backend ([adf4959](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/adf4959b302ae7f3938c11ae66551581240ed8ba)) by Elwyn Benson
+
+#### ✅ Tests
+
+* **cli:** e2e tests use tmux rather than node-pty ([6a4d352](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/6a4d35215dcb09b82d801c88318aea2d6ccbd821)) by Tomas Vik
+
+
+### [8.62.0](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/compare/v8.61.1...v8.62.0) (2026-02-04)
+
+#### ✨ Features
+
+* add daily active users tracking in duo CLI ([21b39c9](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/21b39c9fd46e6f969b3223d0c3eeabeacc8d2cdf)) by Andrei Zubov
+
+#### 🐛 Bug Fixes
+
+* **cli:** handle shell command actions in UI ([dc2786d](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/dc2786d34727995c5996f54a2d2a7332ef58eaad)) by Elwyn Benson
+* **cli:** redirect mcp server stderr to log file ([232f990](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/232f9900c4534e77ba6f2c69f6d483d3e621fe24)) by Elwyn Benson
+* **duo-chat:** prevent WebSocket connection leaks with ChatSubscription lifecycle management ([bade890](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/bade89059997609c3d9692a2f6ba02b4e9607208)) by John Slaughter
+
+#### ⚡ Refactor
+
+* **cli:** move backend creation from DI to factories ([12e4044](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/12e404403b97e75e1f84743f80b615a0116398e1)) by Elwyn Benson
+
+#### 🔁 Chore
+
+* **cli:** Unify Duo CLI input handling ([d16d39b](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/d16d39b38b79912310ac48eec5a05ea49b8cb696)) by Tomas Vik
+
+
+### [8.62.1](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/compare/v8.62.0...v8.62.1) (2026-02-04)
+
+#### 🐛 Bug Fixes
+
+* **cli:** ensure completed message events yield correctly ([749a13b](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/749a13b43a41f7ebc1488decade03b3ae4b3cc99)) by Elwyn Benson
+* **cli:** remove punycode deprecation warning on startup ([35174e3](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/35174e38219a08bb048648dec60a9483827fa8a1)) by Tomas Vik
+
+#### 🔁 Chore
+
+* **deps:** update dependency @gitlab/duo-ui to ^15.8.3 ([66df7f6](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/66df7f6c66405a307b524386d70159ecc168e74f)) by Olena Horal-Koretska
+
+
+### [8.62.2](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/compare/v8.62.1...v8.62.2) (2026-02-05)
+
+#### 🐛 Bug Fixes
+
+* ensure proxy settings are applied to WebSocket connections ([627109c](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/627109c3850381f483de00a8114e5e2eeb5d505c)) by Tristan Read
+
 # **pre-release**  [6.68.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.67.6...v6.68.0) (2026-02-04)
 ### ✨ Features
 
