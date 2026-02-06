@@ -38,7 +38,7 @@ export class CodeSuggestions {
     this.#subscriptions.push(
       platformManagerForCodeSuggestions,
       vscode.commands.registerCommand(COMMAND_TOGGLE_CODE_SUGGESTIONS, () =>
-        toggleCodeSuggestions({ stateManager: this.stateManager }),
+        toggleCodeSuggestions(),
       ),
       vscode.commands.registerCommand(SHOW_QUICK_PICK_MENU, () =>
         showDuoQuickPickMenu({ stateManager: this.stateManager }),

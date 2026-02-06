@@ -45,7 +45,6 @@ describe('Code suggestions state manager', () => {
   let languagePolicyMock: StatePolicy;
   let languageServerPolicyMock: StatePolicy;
   let missingAccountPolicyMock: StatePolicy;
-  let languageServerFeatureStateProvider: LanguageServerFeatureStateProvider;
   const context = createExtensionContext();
   let mockedPolicies: StatePolicy[] = [];
 
@@ -119,7 +118,6 @@ describe('Code suggestions state manager', () => {
       missingAccountPolicyMock,
     ];
 
-    languageServerFeatureStateProvider = createFakePartial<LanguageServerFeatureStateProvider>({});
     stateManager = new CodeSuggestionsStateManager(platformManager, context);
     disabledForSessionPolicy.setTemporaryDisabled(false);
     await stateManager.init();
@@ -154,10 +152,14 @@ describe('Code suggestions state manager', () => {
     it('if a policy initialization fails, the init does not crash', async () => {
       licensePolicyMock.init = jest.fn().mockRejectedValue(new Error('init error'));
 
+      const mockFeatureStateProvider = createFakePartial<LanguageServerFeatureStateProvider>({
+        setStates: jest.fn(),
+      });
+
       stateManager = new CodeSuggestionsStateManager(
         platformManager,
         context,
-        languageServerFeatureStateProvider,
+        mockFeatureStateProvider,
       );
 
       await expect(stateManager.init()).resolves.not.toThrow();
@@ -245,10 +247,16 @@ describe('Code suggestions state manager', () => {
 
       mutations = [...mutationsFromLeastImportant];
       mutations.splice(2, 0, ...lsPolicies);
+
+      // Create a proper mock for the feature state provider
+      const mockFeatureStateProvider = createFakePartial<LanguageServerFeatureStateProvider>({
+        setStates: jest.fn(),
+      });
+
       stateManager = new CodeSuggestionsStateManager(
         platformManager,
         context,
-        languageServerFeatureStateProvider,
+        mockFeatureStateProvider,
       );
       await stateManager.init();
     });
