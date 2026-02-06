@@ -148,7 +148,7 @@ export class LanguageServerManager implements WebviewManager, VersionProvider {
         this.#wrapper.sendSuggestionAcceptedEvent,
       ),
       vscode.commands.registerCommand(COMMAND_TOGGLE_CODE_SUGGESTIONS, () =>
-        toggleCodeSuggestions({ stateManager }),
+        toggleCodeSuggestions(),
       ),
       vscode.commands.registerCommand(SHOW_QUICK_PICK_MENU, () =>
         showDuoQuickPickMenu({ stateManager }),
