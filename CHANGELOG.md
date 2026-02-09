@@ -1,3 +1,8 @@
+## **pre-release**  [6.68.2](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.68.1...v6.68.2) (2026-02-09)
+### 🐛 Bug Fixes
+
+* Ensure footer toggle enables/disables code suggestions ([457189c](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/457189ca209d16fa60b14f78814e9a72b4ed71c6)) by Dylan Bernardi
+
 ## **release**  [6.68.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.68.0...v6.68.1) (2026-02-05)
 ### 📝 Documentation
 
