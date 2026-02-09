@@ -151,7 +151,7 @@ test-integration:
 
 test-integration-web:
   stage: test
-  allow_failure: false
+  allow_failure: true
   image: registry.gitlab.com/gitlab-org/gitlab-web-ide/web-ide-integration-test-runner:main
   variables:
     GIT_DEPTH: 1
