@@ -25,6 +25,11 @@ export class GitExtensionWrapper implements vscode.Disposable {
   /** Gets triggered when user adds or removes repository or when user enables and disables the git extension */
   onRepositoryCountChanged = this.#repositoryCountChangedEmitter.event;
 
+  #onCheckoutEmitter = new vscode.EventEmitter<GitRepository>();
+
+  /** Gets triggered when one of the connected Git repositories reports that the current branch has changed. */
+  onCheckout = this.#onCheckoutEmitter.event;
+
   #gitApi?: API;
 
   #gitExtension?: GitExtension;
@@ -99,14 +104,23 @@ export class GitExtensionWrapper implements vscode.Disposable {
 
   async #addRepositories(repositories: Repository[]) {
     await Promise.all(repositories.map(r => r.status())); // make sure the repositories are initialized
-    this.#gitRepositories = [
-      ...this.#gitRepositories,
-      ...repositories.map(r => new GitRepositoryImpl(r)),
-    ];
+
+    const newRepositories = repositories.map(r => new GitRepositoryImpl(r));
+
+    this.#gitRepositories = [...this.#gitRepositories, ...newRepositories];
+
+    newRepositories.forEach(r => {
+      r.onBranchDidChange(() => {
+        this.#onCheckoutEmitter.fire(r);
+      });
+    });
+
     this.#repositoryCountChangedEmitter.fire();
   }
 
   #removeRepository(repository: Repository) {
+    const removed = this.#gitRepositories.filter(gr => gr.hasSameRootAs(repository));
+    removed.forEach(r => r.dispose());
     this.#gitRepositories = this.#gitRepositories.filter(gr => !gr.hasSameRootAs(repository));
     this.#repositoryCountChangedEmitter.fire();
   }
@@ -122,6 +136,9 @@ export class GitExtensionWrapper implements vscode.Disposable {
   dispose(): void {
     this.disposeApiListeners();
     this.#enablementListener?.dispose();
+    this.#repositoryCountChangedEmitter.dispose();
+    this.#onCheckoutEmitter.dispose();
+    this.#gitRepositories.forEach(d => d.dispose());
   }
 
   async init(): Promise<void> {

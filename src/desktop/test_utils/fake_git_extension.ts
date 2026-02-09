@@ -31,6 +31,9 @@ export const createFakeRepository = (options: Partial<FakeRepositoryOptions> = {
     ...fakeRepositoryOptions,
     ...options,
   };
+
+  const onDidChangeEmitter = new EventEmitter<string>();
+
   return {
     rootUri: vscode.Uri.file(rootUriPath),
     state: {
@@ -42,6 +45,8 @@ export const createFakeRepository = (options: Partial<FakeRepositoryOptions> = {
         commit,
       },
       refs: [],
+      onDidChangeEmitter,
+      onDidChange: onDidChangeEmitter.event,
     },
     addRemote(name: string, url: string) {
       (this as Repository).state.remotes.push({

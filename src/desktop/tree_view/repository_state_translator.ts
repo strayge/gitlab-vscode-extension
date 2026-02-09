@@ -138,12 +138,7 @@ export class RepositoryStateTranslator {
       return undefined;
     }
 
-    return {
-      rootFsPath: lsRepository.rootFsPath,
-      remotes: gitRepository.remotes,
-      hasSameRootAs: repository => lsRepository.rootFsPath === repository.rootUri.fsPath,
-      rawRepository: gitRepository.rawRepository,
-    };
+    return gitRepository;
   }
 
   #findFullAccount(lsAccount: { restId: number; instanceUrl: string }): Account | undefined {
