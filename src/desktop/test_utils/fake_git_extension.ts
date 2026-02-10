@@ -2,12 +2,15 @@
 import * as vscode from 'vscode';
 import {
   API,
+  Change,
   CredentialsProvider,
   RefType,
   RemoteSourceProvider,
   RemoteSourcePublisher,
   Repository,
   SourceControlHistoryItemDetailsProvider,
+  Status,
+  UpstreamRef,
 } from '../api/git';
 import { EventEmitter } from './event_emitter';
 
@@ -19,6 +22,8 @@ export interface FakeRepositoryOptions {
   remotes: [string, string?, string?][];
   headName?: string;
   headRemoteName?: string;
+  upstream?: UpstreamRef;
+  hasLocalChanges?: boolean;
   commit?: string;
 }
 
@@ -26,8 +31,16 @@ export const fakeRepositoryOptions: FakeRepositoryOptions = {
   rootUriPath: '/path/to/repo',
   remotes: [['origin', 'git@a.com:gitlab/extension.git']],
 };
+
+const fakeChange: Change = {
+  uri: vscode.Uri.file('/path/to/repo'),
+  originalUri: vscode.Uri.file('/path/to/repo'),
+  status: Status.INDEX_MODIFIED,
+  renameUri: undefined,
+};
+
 export const createFakeRepository = (options: Partial<FakeRepositoryOptions> = {}): Repository => {
-  const { rootUriPath, remotes, headName, headRemoteName, commit } = {
+  const { rootUriPath, remotes, headName, headRemoteName, commit, upstream, hasLocalChanges } = {
     ...fakeRepositoryOptions,
     ...options,
   };
@@ -42,8 +55,10 @@ export const createFakeRepository = (options: Partial<FakeRepositoryOptions> = {
         type: RefType.Head,
         remote: headRemoteName,
         name: headName ?? headRemoteName,
+        upstream,
         commit,
       },
+      indexChanges: hasLocalChanges ? [fakeChange] : [],
       refs: [],
       onDidChangeEmitter,
       onDidChange: onDidChangeEmitter.event,
