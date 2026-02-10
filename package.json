@@ -1,6 +1,6 @@
 {
   "name": "gitlab-workflow",
-  "displayName": "GitLab",
+  "displayName": "GitLab Workflow",
   "description": "Official GitLab-maintained extension for Visual Studio Code.",
   "version": "6.68.2",
   "publisher": "GitLab",
