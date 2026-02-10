@@ -143,17 +143,6 @@ export const openCreateNewIssue: ProjectCommand = async projectInRepository => {
   await openTemplatedLink('$projectUrl/-/issues/new', projectInRepository);
 };
 
-export const openCreateNewMr: ProjectCommand = async projectInRepository => {
-  const { project, pointer } = projectInRepository;
-  const branchName = await getTrackingBranchNameOrThrow(pointer.repository.rawRepository);
-
-  await openUrl(
-    `${project.webUrl}/-/merge_requests/new?merge_request%5Bsource_branch%5D=${encodeURIComponent(
-      branchName,
-    )}`,
-  );
-};
-
 export const openProjectPage: ProjectCommand = async projectInRepository => {
   await openTemplatedLink('$projectUrl', projectInRepository);
 };

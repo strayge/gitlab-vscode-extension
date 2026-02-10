@@ -178,6 +178,7 @@ import { logNetworkConfiguration } from './gitlab/http/log_network_options';
 import { IssuableDataProviderFactory } from './tree_view/issuable_data_provider_factory';
 import { getClientContext } from './language_server/get_client_context';
 import { openFlowBuilderCommand } from './commands/open_flow_builder';
+import { openCreateNewMr } from './commands/create_mr';
 
 const registerCommands = (
   context: vscode.ExtensionContext,
@@ -209,7 +210,7 @@ const registerCommands = (
     ),
     [USER_COMMANDS.OPEN_COMMIT_IN_GITLAB]: openers.openCommitInGitLab,
     [USER_COMMANDS.OPEN_CREATE_NEW_ISSUE]: runWithValidProject(openers.openCreateNewIssue),
-    [USER_COMMANDS.OPEN_CREATE_NEW_MR]: runWithValidProject(openers.openCreateNewMr),
+    [USER_COMMANDS.OPEN_CREATE_NEW_MR]: runWithValidProject(openCreateNewMr),
     [USER_COMMANDS.OPEN_PROJECT_PAGE]: runWithValidProject(openers.openProjectPage),
     [USER_COMMANDS.PIPELINE_ACTIONS]: runWithValidProject(triggerPipelineAction),
     [USER_COMMANDS.ISSUE_SEARCH]: runWithValidProject(showIssueSearchInput),
