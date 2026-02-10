@@ -1,3 +1,17 @@
+# **pre-release**  [6.69.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.68.2...v6.69.0) (2026-02-10)
+### ✨ Features
+
+* Ask to push branch before creating MR ([d015207](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/d01520796fedea33c9efc47b86487b6bbd3b79d4)) by Lennard Sprong
+* Update branch immediately when state changes ([4d151d9](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/4d151d99a7272b73a158d97f0328c630d5b5afb5)) by Lennard Sprong
+
+### 🔁 Chore
+
+* arbitrary change to trigger re-release ([621e2a5](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/621e2a5e57a0da45d8de69911ba25e99af626380)) by Elwyn Benson
+* **ci variables:** update the ci_variables.json ([95e5d74](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/95e5d74b11cfa61f6c412490049a5d69b5c6b567)) by Elwyn Benson
+* **ci variables:** update the ci_variables.json ([32bdfa0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/32bdfa0349469e808b9fb58b3292283a3668fbba)) by Lennard Sprong
+* rename extension displayName to GitLab ([8400251](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/8400251bc5e8cbf0c22a3427d4327b38db96988c)) by Elwyn Benson
+* revert extension rename again ([5ffc949](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/5ffc94922e3f79e890bdd4339d4166c46219abdb)) by Elwyn Benson
+
 ## **pre-release**  [6.68.2](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.68.1...v6.68.2) (2026-02-09)
 ### 🐛 Bug Fixes
 
