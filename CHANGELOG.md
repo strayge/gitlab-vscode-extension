@@ -1,3 +1,10 @@
+## **pre-release**  [6.69.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.69.0...v6.69.1) (2026-02-11)
+### 🔁 Chore
+
+* **deps:** update dependency ovsx to ^0.10.8 ([677829e](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/677829ecbc9dbccb1501b7dff801c049e2226b3e)) by GitLab Renovate Bot
+* rename extension to GitLab ([a2aa048](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/a2aa0486504f75b5271512bdf0f11d85866aed18)) by Elwyn Benson
+* undo extension rename again ([762a5c6](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/762a5c69de51d2a61c5377e9efd52f8adba9184a)) by Elwyn Benson
+
 # **pre-release**  [6.69.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.68.2...v6.69.0) (2026-02-10)
 ### ✨ Features
 
