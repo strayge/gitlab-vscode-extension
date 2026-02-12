@@ -995,11 +995,10 @@
             "description": "Use the contents of open tabs as context"
           },
           "gitlab.duoAgentPlatform.enabled": {
-            "markdownDescription": "Enable GitLab Duo Agent Platform\n\n_This feature is in beta._",
+            "markdownDescription": "Enable GitLab Duo Agent Platform",
             "type": "boolean",
             "order": 3,
-            "default": true,
-            "tags": ["beta"]
+            "default": true
           },
           "gitlab.duoAgentPlatform.connectionType": {
             "type": "string",
