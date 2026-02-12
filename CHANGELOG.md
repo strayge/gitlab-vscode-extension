@@ -1,3 +1,80 @@
+## **pre-release**  [6.69.2](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.69.1...v6.69.2) (2026-02-12)
+### 🐛 Bug Fixes
+
+* remove beta text for duo agent in settings ([dda74bd](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/dda74bd1d0af68b208dcf6403894dff659ac6c80)) by Warren Wolcott
+
+### 🔁 Chore
+
+* **deps:** update dependency @babel/preset-env to ^7.29.0 ([e2c666b](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/e2c666b564004227bbf79e3d2ec0e3fb261b6c50)) by GitLab Renovate Bot
+* **deps:** update dependency @gitlab-org/gitlab-lsp to ^8.64.0 ([4d921b4](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/4d921b451e583234ca6a1f6643b58229c4bd5f0e)) by Olena Horal-Koretska
+* **deps:** update dependency @gitlab-org/gitlab-lsp to ^8.65.0 ([f57aa2f](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/f57aa2f9e58c6e25111b9182ae282e0c3cc24ff3)) by GitLab Renovate Bot
+* **deps:** update dependency glob to ^13.0.2 ([4ac07f6](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/4ac07f623670f2bae43e05ae66ae83b39c80ae99)) by GitLab Renovate Bot
+
+
+### Language Server Release [8.62.2...8.65.0](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/compare/v8.62.2...v8.65.0)
+### [8.63.0](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/compare/v8.62.2...v8.63.0) (2026-02-10)
+
+#### ✨ Features
+
+* add support for self-signed certificates in Duo CLI ([f4fed09](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/f4fed09b5296d666d2152f3acdba5bd5029e64de)) by Andrei Zubov
+* **cli:** support custom SSL certificates ([266d49d](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/266d49de9b5db1194e99aa550e4e148b59500871)) by Elwyn Benson
+* **flow:** add JSON Schema support for node type definitions with mock schemas ([636ee2b](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/636ee2b69dccbdb83bd41c395c5eaddd89e89784)) by John Slaughter
+* history UI improvements ([201d522](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/201d522de5ae03f2b42da678007cbaf2a080a13a)) by Juhee Lee
+* Provide `root_namespace_id` as param for `duo_workflows/direct_access` ([83c027c](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/83c027c803a730b03cfd7d2c13d506a4a3401343)) by Olena Horal-Koretska
+
+#### 🐛 Bug Fixes
+
+* **cli:** console.log during render redirects to our normal log file ([c8a6d14](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/c8a6d14d87754ae61b364267308f74689888fdac)) by Tomas Vik
+* Resolve shell context cwd for SEA binaries using workspaceFolders ([eee28bc](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/eee28bcee7286c9fc5f7991e2f06b2f1ecea0432)) by Karl Jamoralin
+
+#### 📝 Documentation
+
+* update Duo CLI readme with intro, set up, and link to user docs ([b93a9d9](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/b93a9d9f730dc6ec82aa9f7b693c873a17d0afa8)) by Uma Chandran
+
+#### ⚡ Refactor
+
+* **cli:** add SessionManager ([800b85e](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/800b85ec9973b0da0862f06fd55630fbd03ef473)) by Elwyn Benson
+* **cli:** consolidate input handling, tests, small fixes ([9a0accb](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/9a0accb8012b5e1e2f402f8607858a6c990359cb)) by Tomas Vik
+* **cli:** improve message completion clarity ([656cb7f](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/656cb7f9e40b5ed81bec43f3c662ec359f00efe1)) by Elwyn Benson
+
+#### 🔁 Chore
+
+* add graph traversal utilities for flow analysis ([0c4c076](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/0c4c076c6152e20408bf599c34f4378bdfeb3ed1)) by John Slaughter
+* Add token reset log ([e61d807](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/e61d8079317e3600a2d7106224acee006b8ffeef)) by Olena Horal-Koretska
+* **deps:** update dependency @gitlab/eslint-plugin to ^21.3.1 ([2c9df05](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/2c9df055c47d816dd94d64ca0bc3ce90bb4e563d)) by GitLab Renovate Bot
+* **deps:** update dependency esbuild to ^0.27.3 ([0791c24](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/0791c245958d35d1ffc92adbab8a00a786f62862)) by GitLab Dependency Bot
+* initial AI tooling for LS ([f75e6d1](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/f75e6d14678814878c42d82defe2930751cec935)) by Tomas Vik
+* simplify Duo Chat credits message ([d2bea1a](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/d2bea1a663accaae69a392f23bd6ca34af65948f)) by Uma Chandran
+
+
+### [8.64.0](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/compare/v8.63.0...v8.64.0) (2026-02-10)
+
+#### ✨ Features
+
+* add git author params ([4a41793](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/4a4179315224a33805aee17c1af66615b212039b)) by Roman Eisner
+* **cli:** apply secret redaction to user prompts ([8e2c02b](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/8e2c02b82ffbb852f2ef58d8beb939a2d8d9b736)) by Elwyn Benson
+
+
+### [8.65.0](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/compare/v8.64.0...v8.65.0) (2026-02-11)
+
+#### ✨ Features
+
+* **cli:** start new session with '/new' ([3d71567](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/3d71567a4fec5aeeb780fc6441d95b9cae6e2d2f)) by Elwyn Benson
+
+#### 🐛 Bug Fixes
+
+* dont expose host network to docker ([500b754](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/500b7544c48ec1ea54bd11bc24a2221c0b1856ed)) by Roman Eisner
+* Set usage quota loading state to `[secure]` initially ([b3bc740](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/b3bc7409e38a756c9fab57747741ef66856feee3)) by Olena Horal-Koretska
+
+#### ⚡ Refactor
+
+* **cli:** Smart components with KeyHandler ([da1571f](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/da1571f6ffb61569e072350912718190b99e3b0c)) by Tomas Vik
+* Register `CodeSuggestionTelemetryState` with DI ([edd13e4](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/edd13e47d4256445b02045f84fb09b71e433d363)) by Olena Horal-Koretska
+
+#### 🔁 Chore
+
+* **deps:** update dependency highlight.js to ^11.11.1 ([7422511](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/7422511cc81cba71749d970f830a43bbb50b6556)) by GitLab Renovate Bot
+
 ## **pre-release**  [6.69.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.69.0...v6.69.1) (2026-02-11)
 ### 🔁 Chore
 
