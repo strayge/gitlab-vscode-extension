@@ -566,7 +566,7 @@
     "publish-ovsx": "ovsx publish"
   },
   "devDependencies": {
-    "@babel/cli": "^7.28.3",
+    "@babel/cli": "^7.28.6",
     "@babel/core": "^7.28.0",
     "@babel/preset-env": "^7.29.0",
     "@gitlab/eslint-plugin": "^21.2.1",
