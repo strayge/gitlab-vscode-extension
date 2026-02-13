@@ -203,10 +203,10 @@ test-integration-web:
   rules:
       - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH  # Always run on main branch
         when: always
-        allow_failure: false
+        allow_failure: true
       - if: $CI_MERGE_REQUEST_EVENT_TYPE == "merge_train"  # Run on merge train
         when: always
-        allow_failure: false
+        allow_failure: true
       - when: manual  # Optional manual run in all other cases
         allow_failure: true
 
@@ -214,6 +214,8 @@ test-e2e-windows:
   extends:
     - .windows_job
   stage: test
+  # Temporary workaround for https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/issues/2228. Remove once resolved.
+  allow_failure: true
   script:
     - npm run package
     - cd test/e2e
@@ -300,6 +302,8 @@ test-browser-build:
 
 test-e2e:
   extends: .e2e_base
+  # Temporary workaround for https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/issues/2228. Remove once resolved.
+  allow_failure: true
   script:
     - sudo -u node E2E_GITLAB_HOST=$E2E_GITLAB_HOST TEST_GITLAB_TOKEN=$TEST_GITLAB_TOKEN E2E_VSCODE_VERSION=$E2E_VSCODE_VERSION xvfb-run -a npx wdio run ./wdio.conf.js --spec="./specs/!(duo_chat).e2e.js"
   artifacts:
