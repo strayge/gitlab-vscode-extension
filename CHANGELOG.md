@@ -1,3 +1,20 @@
+# **release**  [6.70.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.69.3...v6.70.0) (2026-02-16)
+### ✨ Features
+
+* updated display name ([dc3a09d](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/dc3a09d60c0f6f4ab1172662c2eb63707ed53f09)) by Donald Cook
+
+### 🔁 CI
+
+* allow test-e2e and test-e2e-windows jobs to fail ([0e595aa](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/0e595aad3c851bd41a16a62a898be0b189a09294)) by Tristan Read
+
+### 🔁 Chore
+
+* **deps:** update dependency @babel/cli to ^7.28.6 ([df4972c](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/df4972cbd4e076109b8bde877d821c896c207986)) by GitLab Renovate Bot
+* **deps:** update dependency @gitlab/eslint-plugin to ^21.3.1 ([f0314c0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/f0314c01e28a24f84cbf43ea48c31d90b41e36a8)) by GitLab Renovate Bot
+* **deps:** update dependency glob to ^13.0.3 ([706b40e](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/706b40e0f69173f3b202d7e37189906df3ab2116)) by GitLab Renovate Bot
+* **deps:** update dependency ovsx to ^0.10.9 ([ece36e1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/ece36e110b09076dfbbd142651447bbbff30c2d0)) by GitLab Renovate Bot
+* Revert "Merge branch 'dc/display-name' into 'main'" ([aab9176](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/aab9176076fa9c1c422156bf785d186dbd28acd3)) by Tristan Read
+
 ## **release**  [6.69.3](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.69.2...v6.69.3) (2026-02-12)
 
 ## **pre-release**  [6.69.2](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.69.1...v6.69.2) (2026-02-12)
