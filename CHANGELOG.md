@@ -1,3 +1,46 @@
+## **pre-release**  [6.70.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.70.0...v6.70.1) (2026-02-17)
+### 🐛 Bug Fixes
+
+* **auth:** don't make failing token check requests ([318fe4e](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/318fe4e664c6b2d9dd2fa76067d31e2cb039b219)) by Tomas Vik
+
+### 🔁 Chore
+
+* **deps:** update dependency @gitlab-org/gitlab-lsp to ^8.66.0 ([3f5c84f](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/3f5c84fdb2940144e22791ab6f76790592ed34af)) by GitLab Renovate Bot
+* **deps:** update dependency esbuild to ^0.27.3 ([a9e2715](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/a9e2715ba53a2a1906fd501ecbfe512b642566f3)) by GitLab Renovate Bot
+
+
+### Language Server Release [8.65.0...8.66.0](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/compare/v8.65.0...v8.66.0)
+### [8.66.0](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/compare/v8.65.0...v8.66.0) (2026-02-16)
+
+#### ✨ Features
+
+* add agentic chat support check to Duo CLI ([67c4552](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/67c4552c8769a4edc5fc68d7cae66bf776043f7c)) by Andrei Zubov
+* **cli:** use glab for authentication ([d706491](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/d706491305518dae2ae37a79de700da086aa92ad)) by Tomas Vik
+* **flow:** populate tool registry with sample tool definitions from duo_workflow_service ([7deb070](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/7deb07047dcc59f213504635c7a35cd918ad56d8)) by John Slaughter
+* Pass `rootNamespaceId` when getting workflow token for CLI ([d10da93](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/d10da9327e79fbe8d70ce7a91569099a0f7875cd)) by Olena Horal-Koretska
+* persist user model selection via LSP workspace settings ([d37d7d5](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/d37d7d5d149f1e71f015fd4b627b366050bde1f7)) by Karl Jamoralin
+* **token-validation:** accept ai_features and read_api scopes ([2c69a8d](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/2c69a8d676c70799a8c662f7a6bd5a85ab38a66e)) by Mohammed Osumah
+
+#### 🐛 Bug Fixes
+
+* **auth:** don't make failing token check requests ([0434aa4](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/0434aa45805217e5d0119489eb70c2c51af53380)) by Tomas Vik
+* **cli:** adjust version compatability for --use-system-ca ([7f40afc](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/7f40afc2dc725193e5220f4c37aa5474664d29de)) by Elwyn Benson
+* **flow:** replace HTML5 drag-and-drop with pointer events for vscode webview compatibility ([701b60d](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/701b60d92d8948195a832c64706d65af7f6cfb07)) by John Slaughter
+
+#### ✅ Tests
+
+* **cli:** e2e test for authentication methods ([831aa3f](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/831aa3fd49a007c5598fc3787e1140f0969b5d0a)) by Tomas Vik
+
+#### 🔁 Chore
+
+* **deps:** update dependency @monyone/aho-corasick to ^1.1.6 ([a5742f7](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/a5742f73b2c278e92bc908c70acefd8a3159d69b)) by GitLab Renovate Bot
+* **deps:** update dependency @parcel/watcher to ^2.5.6 ([8ee2eaa](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/8ee2eaa01b90b34dc57cce0f25990a72cdce980a)) by GitLab Renovate Bot
+* **deps:** update dependency @snowplow/tracker-core to ^3.24.6 ([ce85df2](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/ce85df2ca434e10822cd305590f354663c9c18ae)) by GitLab Renovate Bot
+* **deps:** update dependency @tailwindcss/vite to ^4.1.18 ([5d5f348](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/5d5f348441317cf0a0d3e04c2e5bb17c9eb8bb91)) by GitLab Renovate Bot
+* **deps:** update dependency lodash to ^4.17.23 ([6c5b0e2](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/6c5b0e2f81a5a08cf37364e80a26f6b9670e709c)) by GitLab Renovate Bot
+* refactor ctrl+c handling in duo cli inputs ([ad92fc8](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/ad92fc8e801a2cabff8b4ed833453eac3dbc594a)) by Andrei Zubov
+* update duo cli installation docs ([d19eb40](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/d19eb40a8143d01270e09481482108d8e3a1a55b)) by Andrei Zubov
+
 # **release**  [6.70.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.69.3...v6.70.0) (2026-02-16)
 ### ✨ Features
 
