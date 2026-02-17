@@ -281,7 +281,11 @@ export class LanguageClientWrapperImpl implements LanguageClientWrapper {
       log.debug(`[auth] Sending empty credentials to language server (no account available)`);
     }
     await this.#client.sendNotification(DidChangeConfigurationNotification.type, {
-      settings: { baseUrl: account?.instanceUrl, token: account?.token },
+      settings: {
+        baseUrl: account?.instanceUrl,
+        token: account?.token,
+        tokenType: account?.type === 'oauth' ? 'oauth' : 'pat',
+      },
     });
   };
 
@@ -306,6 +310,7 @@ export class LanguageClientWrapperImpl implements LanguageClientWrapper {
     const settings: ClientConfig = {
       baseUrl: platform.account.instanceUrl,
       token: platform.account.token,
+      tokenType: platform.account.type === 'oauth' ? 'oauth' : 'pat',
       telemetry: {
         trackingUrl: extensionConfiguration.trackingUrl,
         enabled: this.#telemetryEnvironment.isTelemetryEnabled(),

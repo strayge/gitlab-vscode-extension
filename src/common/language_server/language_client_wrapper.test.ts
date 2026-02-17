@@ -172,6 +172,7 @@ describe('LanguageClientWrapper', () => {
             baseUrl: gitlabPlatformForAccount.account.instanceUrl,
             projectPath: '',
             token: gitlabPlatformForAccount.account.token,
+            tokenType: 'pat',
             telemetry: {
               actions: [{ action: TRACKING_EVENTS.SHOWN }, { action: TRACKING_EVENTS.ACCEPTED }],
             },
