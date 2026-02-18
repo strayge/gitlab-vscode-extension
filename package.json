@@ -623,7 +623,7 @@
   },
   "dependencies": {
     "@anycable/core": "^0.9.2",
-    "@gitlab-org/gitlab-lsp": "^8.66.0",
+    "@gitlab-org/gitlab-lsp": "^8.67.0",
     "@gitlab/needle": "2.0.0",
     "@snowplow/tracker-core": "4.6.8",
     "cross-fetch": "^4.1.0",

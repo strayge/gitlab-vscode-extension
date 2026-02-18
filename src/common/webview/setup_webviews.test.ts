@@ -27,7 +27,6 @@ import { registerDuoChatHandlers } from './duo_chat/duo_chat_handlers';
 import { registerDuoChatCommands } from './duo_chat/duo_chat_commands';
 import { registerDuoAgenticChatCommands } from './duo_agentic_chat/duo_agentic_chat_commands';
 import { LSDuoChatWebviewController } from './duo_chat/duo_chat_controller';
-import { AgenticTabsWebviewController } from './agentic_tabs_webview_controller';
 import { registerKnowledgeGraphHandlers } from './knowldege_graph/knowledge_graph_handler';
 import { KnowledgeGraphWebview } from './knowldege_graph/knowledge_graph_webview';
 
@@ -39,7 +38,6 @@ jest.mock('./ls_webview_controller');
 jest.mock('./duo_chat/duo_chat_handlers');
 jest.mock('./duo_chat/duo_chat_commands');
 jest.mock('./duo_agentic_chat/duo_agentic_chat_commands');
-jest.mock('./agentic_tabs_webview_controller');
 jest.mock('./knowldege_graph/knowledge_graph_handler');
 jest.mock('./knowldege_graph/knowledge_graph_webview');
 
@@ -135,13 +133,7 @@ function createTestContext(
 
   const languageServerFeatureStateProvider = createFakePartial<LanguageServerFeatureStateProvider>({
     onChange: jest.fn().mockReturnValue({ dispose: jest.fn() }),
-    state: createFakePartial<AllFeaturesState>({
-      agent_platform_ga_rollout: {
-        featureId: 'agent_platform_ga_rollout',
-        engagedChecks: [],
-        allChecks: [],
-      },
-    }),
+    state: createFakePartial<AllFeaturesState>({}),
   });
 
   const webview = {} as vscode.Webview;
@@ -178,7 +170,6 @@ function callSetupWebviews(ctx: SetupWebviewsTestContext): Promise<vscode.Dispos
     ctx.aiContextManager,
     ctx.configService,
     ctx.instanceFlagService,
-    ctx.languageServerFeatureStateProvider,
   );
 }
 
@@ -535,24 +526,10 @@ describe('setupWebviews', () => {
       jest.mocked(ctx.webviewManager.getWebviewInfos).mockResolvedValue([
         {
           id: AGENTIC_TABS_WEBVIEW_ID,
-          title: 'GitLab Duo Agent Platform (Beta)',
+          title: 'GitLab Duo Agent Platform',
           uris: ['https://example.com/agentic-tabs'],
         },
       ]);
-    });
-
-    it('should instantiate AgenticTabsWebviewController with featureStateProvider', async () => {
-      await callSetupWebviews(ctx);
-
-      expect(AgenticTabsWebviewController).toHaveBeenCalledWith(
-        expect.objectContaining({
-          viewId: 'gl.webview.agentic-tabs',
-          url: expect.any(URL),
-          title: 'GitLab Duo Agent Platform (Beta)',
-          middlewares: expect.any(Array),
-          featureStateProvider: ctx.languageServerFeatureStateProvider,
-        }),
-      );
     });
 
     it('should register webview view provider for agentic tabs', async () => {
@@ -560,7 +537,7 @@ describe('setupWebviews', () => {
 
       expect(vscode.window.registerWebviewViewProvider).toHaveBeenCalledWith(
         'gl.webview.agentic-tabs',
-        expect.any(AgenticTabsWebviewController),
+        expect.any(LsWebviewController),
         expect.objectContaining({
           webviewOptions: { retainContextWhenHidden: true },
         }),
@@ -580,20 +557,8 @@ describe('setupWebviews', () => {
     it('should pass correct URL to AgenticTabsWebviewController', async () => {
       await callSetupWebviews(ctx);
 
-      const controllerCall = (AgenticTabsWebviewController as jest.Mock).mock.calls[0][0];
+      const controllerCall = (LsWebviewController as jest.Mock).mock.calls[0][0];
       expect(controllerCall.url.toString()).toBe('https://example.com/agentic-tabs');
-    });
-
-    it('should not instantiate LSDuoChatWebviewController for agentic tabs', async () => {
-      await callSetupWebviews(ctx);
-
-      const chatControllerCalls = (LSDuoChatWebviewController as jest.Mock).mock.calls;
-      const agenticTabsCall = chatControllerCalls.find(call => {
-        const viewId = call[0]?.viewId;
-        return viewId === 'gl.webview.agentic-tabs';
-      });
-
-      expect(agenticTabsCall).toBeUndefined();
     });
   });
 });

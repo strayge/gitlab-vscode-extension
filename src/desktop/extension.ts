@@ -540,7 +540,6 @@ export const activate = async (context: vscode.ExtensionContext) => {
         aiContextManager,
         extensionConfigurationService,
         instanceFeatureFlagService,
-        languageServerFeatureStateProvider,
       ),
     );
   } catch (e) {

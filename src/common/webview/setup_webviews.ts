@@ -17,7 +17,6 @@ import { ExtensionConfigurationService } from '../utils/extension_configuration_
 import { setWebviewAvailabilityContext } from '../feature_flags/utils';
 
 import { AIContextManager } from '../chat/ai_context_manager';
-import { LanguageServerFeatureStateProvider } from '../language_server/language_server_feature_state_provider';
 import { doNotAwait } from '../utils/do_not_await';
 import { LsWebviewController } from './ls_webview_controller';
 import { WebviewInfo } from './webview_info_provider';
@@ -32,7 +31,6 @@ import { WebviewMessageRegistry } from './message_handlers';
 import { registerDuoChatCommands } from './duo_chat/duo_chat_commands';
 import { registerDuoAgenticChatCommands } from './duo_agentic_chat/duo_agentic_chat_commands';
 import { LSDuoChatWebviewController } from './duo_chat/duo_chat_controller';
-import { AgenticTabsWebviewController } from './agentic_tabs_webview_controller';
 import { registerKnowledgeGraphHandlers } from './knowldege_graph/knowledge_graph_handler';
 import { KnowledgeGraphWebview } from './knowldege_graph/knowledge_graph_webview';
 
@@ -76,7 +74,6 @@ const evaluateWebviewAvailability = (
   webviewId: string,
   configService: ExtensionConfigurationService,
   instanceFlagService: InstanceFeatureFlagService,
-  featureStateProvider: LanguageServerFeatureStateProvider,
 ): boolean => {
   switch (webviewId) {
     case AGENTIC_TABS_WEBVIEW_ID: {
@@ -85,28 +82,11 @@ const evaluateWebviewAvailability = (
       if (!config.duo.agentPlatform.enabled) {
         return false;
       }
-      const platformChecks = featureStateProvider.state.agent_platform_ga_rollout.engagedChecks;
 
-      if (platformChecks.length === 0) {
-        return true;
-      }
-
-      // Fallback check for when the GA Rollout FF is disabled
-      // TODO: remove after both saas and self-hosted go GA
-      // issue links:
-      // https://gitlab.com/gitlab-org/gitlab/-/work_items/581404
-      // https://gitlab.com/gitlab-org/gitlab/-/work_items/583825
-      if (
-        platformChecks.length === 1 &&
-        platformChecks.find(c => c.checkId === 'agentic_chat_ga_rollout_flag_disabled')
-      ) {
-        return (
-          instanceFlagService.getFlagValue(InstanceFeatureFlag.DuoAgenticChat) ||
-          instanceFlagService.getFlagValue(InstanceFeatureFlag.DuoWorkflow)
-        );
-      }
-
-      return false;
+      return (
+        instanceFlagService.getFlagValue(InstanceFeatureFlag.DuoAgenticChat) ||
+        instanceFlagService.getFlagValue(InstanceFeatureFlag.DuoWorkflow)
+      );
     }
 
     default:
@@ -117,14 +97,12 @@ const evaluateWebviewAvailability = (
 const updateWebviewAvailabilityContexts = (
   configService: ExtensionConfigurationService,
   instanceFlagService: InstanceFeatureFlagService,
-  featureStateProvider: LanguageServerFeatureStateProvider,
 ): void => {
   // Update context for agentic-tabs webview
   const agenticTabsAvailable = evaluateWebviewAvailability(
     AGENTIC_TABS_WEBVIEW_ID,
     configService,
     instanceFlagService,
-    featureStateProvider,
   );
 
   doNotAwait(setWebviewAvailabilityContext(AGENTIC_TABS_WEBVIEW_ID, agenticTabsAvailable));
@@ -211,7 +189,6 @@ const setupPanelWebview = async (
   themePublisher: WebviewThemePublisher,
   webviewMessageRegistry: WebviewMessageRegistry,
   aiContextManager: AIContextManager,
-  featureStateProvider: LanguageServerFeatureStateProvider,
 ): Promise<vscode.Disposable> => {
   const viewId = `gl.webview.${slashToDot(webviewInfo.id)}`;
   const commandId = `${normalizeWebviewStrings(viewId)}.show`;
@@ -229,11 +206,6 @@ const setupPanelWebview = async (
 
   if (CHAT_WEBVIEW_IDS.includes(webviewInfo.id)) {
     controller = new LSDuoChatWebviewController(controllerParams);
-  } else if (webviewInfo.id === AGENTIC_TABS_WEBVIEW_ID) {
-    controller = new AgenticTabsWebviewController({
-      ...controllerParams,
-      featureStateProvider,
-    });
   } else {
     controller = new LsWebviewController(controllerParams);
   }
@@ -289,49 +261,26 @@ export const setupWebviews = async (
   aiContextManager: AIContextManager,
   configService: ExtensionConfigurationService,
   instanceFlagService: InstanceFeatureFlagService,
-  languageServerFeatureStateProvider: LanguageServerFeatureStateProvider,
 ): Promise<vscode.Disposable> => {
   const allInfos = await webviewManager.getWebviewInfos();
   const panelWebviewInfos = allInfos.filter(i => PANEL_WEBVIEW_IDS.includes(i.id));
   const editorWebviewInfos = allInfos.filter(i => EDITOR_WEBVIEW_IDS.includes(i.id));
   const disposables = await Promise.all([
     ...panelWebviewInfos.map(webviewInfo =>
-      setupPanelWebview(
-        webviewInfo,
-        webviewManager,
-        webviewMessageRegistry,
-        aiContextManager,
-        languageServerFeatureStateProvider,
-      ),
+      setupPanelWebview(webviewInfo, webviewManager, webviewMessageRegistry, aiContextManager),
     ),
     ...editorWebviewInfos.map(webviewInfo => setupEditorWebview(webviewInfo, webviewManager)),
     setupKnowledgeGraphWebview(webviewMessageRegistry),
   ]);
 
   // Set initial availability contexts
-  updateWebviewAvailabilityContexts(
-    configService,
-    instanceFlagService,
-    languageServerFeatureStateProvider,
-  );
-
-  const checksDisposable = languageServerFeatureStateProvider.onChange(() => {
-    updateWebviewAvailabilityContexts(
-      configService,
-      instanceFlagService,
-      languageServerFeatureStateProvider,
-    );
-  });
+  updateWebviewAvailabilityContexts(configService, instanceFlagService);
 
   // Listen for configuration changes
   const configDisposable = configService.onChange(() => {
-    updateWebviewAvailabilityContexts(
-      configService,
-      instanceFlagService,
-      languageServerFeatureStateProvider,
-    );
+    updateWebviewAvailabilityContexts(configService, instanceFlagService);
   });
-  disposables.push(configDisposable, checksDisposable);
+  disposables.push(configDisposable);
 
   return new vscode.Disposable(() => disposables.forEach(x => x.dispose()));
 };
