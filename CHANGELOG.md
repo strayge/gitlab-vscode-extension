@@ -1,3 +1,8 @@
+## **pre-release**  [6.70.2](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.70.1...v6.70.2) (2026-02-18)
+### 🔁 Chore
+
+* **deps:** update dependency @gitlab/needle to v2 ([25cc75c](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/25cc75c66e26fbae12c640c1a014ac26873817e4)) by GitLab Renovate Bot
+
 ## **pre-release**  [6.70.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.70.0...v6.70.1) (2026-02-17)
 ### 🐛 Bug Fixes
 
