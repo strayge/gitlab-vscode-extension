@@ -1,6 +1,5 @@
 import {
   AGENT_PLATFORM,
-  AGENT_PLATFORM_GA_ROLLOUT,
   AGENTIC_CHAT,
   AUTHENTICATION,
   CHAT,
@@ -128,11 +127,6 @@ const createMockState = (engaged: boolean): AllFeaturesState => {
         createCheck('agent-platform-disabled-by-user', 'Agent Platform disabled by user'),
       ],
     },
-    [AGENT_PLATFORM_GA_ROLLOUT]: {
-      featureId: AGENT_PLATFORM_GA_ROLLOUT,
-      engagedChecks: [],
-      allChecks: [],
-    },
     [FLOWS]: {
       featureId: FLOWS,
       engagedChecks: engaged
@@ -217,11 +211,6 @@ describe('FeatureStateDiagnosticsRenderer', () => {
     const renderer = new FeatureStateDiagnosticsRenderer();
     const mockEmptyState: AllFeaturesState = {
       [AGENT_PLATFORM]: { featureId: AGENT_PLATFORM, engagedChecks: [], allChecks: [] },
-      [AGENT_PLATFORM_GA_ROLLOUT]: {
-        featureId: AGENT_PLATFORM_GA_ROLLOUT,
-        engagedChecks: [],
-        allChecks: [],
-      },
       [AUTHENTICATION]: { featureId: AUTHENTICATION, engagedChecks: [], allChecks: [] },
       [CHAT]: { featureId: CHAT, engagedChecks: [], allChecks: [] },
       [CHAT_TERMINAL_CONTEXT]: {
