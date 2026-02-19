@@ -1,3 +1,38 @@
+# **release**  [6.71.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.70.2...v6.71.0) (2026-02-19)
+### ✨ Features
+
+* remove ai_duo_agent_platform_ga_rollout feature flag ([fc28909](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/fc28909d8bb86e60d685f827a3b89800bfc310be)) by Andrei Zubov
+
+### 🔁 Chore
+
+* updated display name ([23e2861](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/23e2861cbf364648b6c462d93953460f7d218a6c)) by Donald Cook
+
+
+### Language Server Release [8.66.0...8.67.0](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/compare/v8.66.0...v8.67.0)
+### [8.67.0](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/compare/v8.66.0...v8.67.0) (2026-02-18)
+
+#### ✨ Features
+
+* remove agentic platform ga rollout check ([35bdefd](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/35bdefd926663fb48ccc610c0e51a001f901dc7a)) by Andrei Zubov
+
+#### 🐛 Bug Fixes
+
+* Check Duo Feature Access state only when API is valid ([aee1068](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/aee1068bd86571aa8e4d6a7eb5c18a54a0f504a4)) by Olena Horal-Koretska
+
+#### ⚡ Refactor
+
+* **cli:** duo direct to run anthropic backend ([6ce728a](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/6ce728aa82ccaa02c0af03ad9412b34eafd1ee9a)) by Tomas Vik
+* **cli:** shared CLI options definition ([8d137d4](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/8d137d4b32887760c681dd6b0d53c50358467b55)) by Tomas Vik
+
+#### ✅ Tests
+
+* **cli:** disable glab e2e test for now ([8f2b743](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/8f2b74346e12f3e826b7eaa3079093daf96829c1)) by Tomas Vik
+* increase timeout in integration-persistent-storage test to reduce flakiness ([3d6cc58](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/3d6cc58452139b2153eb91ab0dc88b783a921ec9)) by Tomas Vik
+
+#### 🔁 Chore
+
+* **cli:** update required glab version ([8232728](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/8232728c4b0bd2235dd861b2afb7499f4eaa82ca)) by Tomas Vik
+
 ## **pre-release**  [6.70.2](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.70.1...v6.70.2) (2026-02-18)
 ### 🔁 Chore
 
