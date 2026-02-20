@@ -534,13 +534,7 @@ export const activate = async (context: vscode.ExtensionContext) => {
     context.subscriptions.push(instanceFeatureFlagService);
 
     context.subscriptions.push(
-      await setupWebviews(
-        languageServerManager,
-        webviewMessageRegistry,
-        aiContextManager,
-        extensionConfigurationService,
-        instanceFeatureFlagService,
-      ),
+      await setupWebviews(languageServerManager, webviewMessageRegistry, aiContextManager),
     );
   } catch (e) {
     handleError(new UserFriendlyError('GitLab Language Server failed to start', e));

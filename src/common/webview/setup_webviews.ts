@@ -9,15 +9,8 @@ import {
   AGENT_PLATFORM_DUO_UI_NEXT_WEBVIEW_ID,
   FLOW_BUILDER_WEBVIEW_ID,
 } from '../constants';
-import {
-  InstanceFeatureFlagService,
-  InstanceFeatureFlag,
-} from '../feature_flags/instance_feature_flag_service';
-import { ExtensionConfigurationService } from '../utils/extension_configuration_service';
-import { setWebviewAvailabilityContext } from '../feature_flags/utils';
 
 import { AIContextManager } from '../chat/ai_context_manager';
-import { doNotAwait } from '../utils/do_not_await';
 import { LsWebviewController } from './ls_webview_controller';
 import { WebviewInfo } from './webview_info_provider';
 import { WebviewThemePublisher } from './theme/types';
@@ -69,44 +62,6 @@ const kebabToCamelCase = (str: string) =>
 const slashToDot = (str: string) => str.replace(/\//g, '.');
 
 const normalizeWebviewStrings = (str: string) => slashToDot(kebabToCamelCase(str));
-
-const evaluateWebviewAvailability = (
-  webviewId: string,
-  configService: ExtensionConfigurationService,
-  instanceFlagService: InstanceFeatureFlagService,
-): boolean => {
-  switch (webviewId) {
-    case AGENTIC_TABS_WEBVIEW_ID: {
-      const config = configService.getConfiguration();
-
-      if (!config.duo.agentPlatform.enabled) {
-        return false;
-      }
-
-      return (
-        instanceFlagService.getFlagValue(InstanceFeatureFlag.DuoAgenticChat) ||
-        instanceFlagService.getFlagValue(InstanceFeatureFlag.DuoWorkflow)
-      );
-    }
-
-    default:
-      return true;
-  }
-};
-
-const updateWebviewAvailabilityContexts = (
-  configService: ExtensionConfigurationService,
-  instanceFlagService: InstanceFeatureFlagService,
-): void => {
-  // Update context for agentic-tabs webview
-  const agenticTabsAvailable = evaluateWebviewAvailability(
-    AGENTIC_TABS_WEBVIEW_ID,
-    configService,
-    instanceFlagService,
-  );
-
-  doNotAwait(setWebviewAvailabilityContext(AGENTIC_TABS_WEBVIEW_ID, agenticTabsAvailable));
-};
 
 const setupKnowledgeGraphWebview = async (
   webviewMessageRegistry: WebviewMessageRegistry,
@@ -259,8 +214,6 @@ export const setupWebviews = async (
   webviewManager: WebviewManager,
   webviewMessageRegistry: WebviewMessageRegistry,
   aiContextManager: AIContextManager,
-  configService: ExtensionConfigurationService,
-  instanceFlagService: InstanceFeatureFlagService,
 ): Promise<vscode.Disposable> => {
   const allInfos = await webviewManager.getWebviewInfos();
   const panelWebviewInfos = allInfos.filter(i => PANEL_WEBVIEW_IDS.includes(i.id));
@@ -272,15 +225,6 @@ export const setupWebviews = async (
     ...editorWebviewInfos.map(webviewInfo => setupEditorWebview(webviewInfo, webviewManager)),
     setupKnowledgeGraphWebview(webviewMessageRegistry),
   ]);
-
-  // Set initial availability contexts
-  updateWebviewAvailabilityContexts(configService, instanceFlagService);
-
-  // Listen for configuration changes
-  const configDisposable = configService.onChange(() => {
-    updateWebviewAvailabilityContexts(configService, instanceFlagService);
-  });
-  disposables.push(configDisposable);
 
   return new vscode.Disposable(() => disposables.forEach(x => x.dispose()));
 };

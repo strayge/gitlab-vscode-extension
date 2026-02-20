@@ -9,8 +9,6 @@ import {
 
 import { createFakePartial } from '../test_utils/create_fake_partial';
 import { AIContextManager } from '../chat/ai_context_manager';
-import { ExtensionConfigurationService } from '../utils/extension_configuration_service';
-import { InstanceFeatureFlagService } from '../feature_flags/instance_feature_flag_service';
 import {
   AllFeaturesState,
   LanguageServerFeatureStateProvider,
@@ -80,8 +78,6 @@ interface SetupWebviewsTestContext {
   webviewManager: WebviewManager;
   webviewMessageRegistry: WebviewMessageRegistry;
   aiContextManager: AIContextManager;
-  configService: ExtensionConfigurationService;
-  instanceFlagService: InstanceFeatureFlagService;
   languageServerFeatureStateProvider: LanguageServerFeatureStateProvider;
   webview: vscode.Webview;
   panel: vscode.WebviewPanel | undefined;
@@ -114,23 +110,6 @@ function createTestContext(
     add: jest.fn(),
   });
 
-  const configService = createFakePartial<ExtensionConfigurationService>({
-    getConfiguration: jest.fn().mockReturnValue({
-      duo: {
-        agentPlatform: {
-          enabled: true,
-        },
-      },
-      featureFlags: {},
-    }),
-    onChange: jest.fn().mockReturnValue({ dispose: jest.fn() }),
-  });
-
-  const instanceFlagService = createFakePartial<InstanceFeatureFlagService>({
-    getFlagValue: jest.fn().mockReturnValue(true),
-    getAllFlags: jest.fn().mockReturnValue(new Map()),
-  });
-
   const languageServerFeatureStateProvider = createFakePartial<LanguageServerFeatureStateProvider>({
     onChange: jest.fn().mockReturnValue({ dispose: jest.fn() }),
     state: createFakePartial<AllFeaturesState>({}),
@@ -150,8 +129,6 @@ function createTestContext(
     webviewManager,
     webviewMessageRegistry,
     aiContextManager,
-    configService,
-    instanceFlagService,
     languageServerFeatureStateProvider,
     webview,
     panel,
@@ -164,13 +141,7 @@ function createTestContext(
 }
 
 function callSetupWebviews(ctx: SetupWebviewsTestContext): Promise<vscode.Disposable> {
-  return setupWebviews(
-    ctx.webviewManager,
-    ctx.webviewMessageRegistry,
-    ctx.aiContextManager,
-    ctx.configService,
-    ctx.instanceFlagService,
-  );
+  return setupWebviews(ctx.webviewManager, ctx.webviewMessageRegistry, ctx.aiContextManager);
 }
 
 describe('setupWebviews', () => {
