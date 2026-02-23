@@ -1,3 +1,8 @@
+## **pre-release**  [6.71.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.71.0...v6.71.1) (2026-02-23)
+### 🔁 Chore
+
+* move agentic-platform tab visibility back to package.json ([86cb054](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/86cb054916aac17848907b7f4b7b1710ff5c0691)) by Andrei Zubov
+
 # **release**  [6.71.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.70.2...v6.71.0) (2026-02-19)
 ### ✨ Features
 
