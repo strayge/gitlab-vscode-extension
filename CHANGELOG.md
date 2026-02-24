@@ -1,3 +1,52 @@
+## **release**  [6.71.2](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.71.1...v6.71.2) (2026-02-24)
+### 🔁 Chore
+
+* **deps:** update dependency @gitlab-org/gitlab-lsp to ^8.68.0 ([60cb274](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/60cb2744fbab3e1b5297b7f02aabf7267623fbb4)) by GitLab Renovate Bot
+* **deps:** update dependency lodash to ^4.17.23 ([0a526f4](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/0a526f471e3711568563f36000b04712435ff136)) by GitLab Renovate Bot
+
+
+### Language Server Release [8.67.0...8.68.0](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/compare/v8.67.0...v8.68.0)
+### [8.68.0](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/compare/v8.67.0...v8.68.0) (2026-02-23)
+
+#### ✨ Features
+
+* Add `workflow_definition` param to user quota check ([57d81ae](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/57d81aef2ca49db9c1e03b613860604b2a061ef0)) by Olena Horal-Koretska
+* add new message components for DAP v2 ([a257bc6](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/a257bc6bb73a3970a0ce85199c1d139743832fab)) by Juhee Lee
+* **cli:** add slash command interfaces and service ([e997de5](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/e997de5db44f02af24435bf817b534a1314c1643)) by Anna Springfield
+* **cli:** basic model selection ([2e96b0b](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/2e96b0b838ed3c78dbf8737900260091126be5b4)) by Tomas Vik
+* Show error state in DAP when token gets invalid ([6353c22](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/6353c22b2e48c9e63163c571c4e724d9dceab87e)) by Olena Horal-Koretska
+* **webview:** add webview dev mode ([2a1ec89](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/2a1ec8994ed52561b7866e42f75aa2abad0a965f)) by John Slaughter
+
+#### 🐛 Bug Fixes
+
+* cap additional context id length to prevent GraphQL validation error ([71f3c66](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/71f3c66885c15ee4979bb3c1b63e5bbeeb3bac96)) by ŁUKASZ KORBASIEWICZ
+* **cli:** \x1b\r handled as shift+return ([9907c3d](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/9907c3dbf4aafc0224ce5e0a037dd496d4a343e4)) by Tomas Vik
+* Do not fail all context items when one fails ([32e141b](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/32e141bf98847b7f9f646dc77e1681ae32fceca2)) by Olena Horal-Koretska
+* implement async executor disposal ([f3cc196](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/f3cc196dfff5b69313d6f22af10040e3f98473aa)) by Elwyn Benson
+* Reset chat error on navigation ([b7f5228](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/b7f5228392c29fb00d49630208c673ac20d799dc)) by Olena Horal-Koretska
+* Reset state on FE when BE fails to do so ([461aa14](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/461aa140a9931a396bc479e49b866c56ac7cda7a)) by Olena Horal-Koretska
+
+#### 📝 Documentation
+
+* DI skill ([1b0f118](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/1b0f1189db4752a0f8019cc70c8ced58d74bc616)) by Tomas Vik
+
+#### ⚡ Refactor
+
+* **cli:** introduce RuntimeContext ([3268084](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/3268084cddf13cdd4cb9277ed891fb54636b7c31)) by Tomas Vik
+* **cli:** move backend service registration into BackendConfigAdapter ([d46f1bc](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/d46f1bc997be9ce7a954987c4fdea74c9b458dd8)) by Tomas Vik
+* **cli:** parse and transform cli options usding zod schema ([6092f5b](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/6092f5b814e069c4be70780413dad70bb1770ac5)) by Tomas Vik
+* **cli:** parse backend options separately ([307d84a](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/307d84a9d4ad6457827317c01e2defcf792e5396)) by Tomas Vik
+* **cli:** remove CliRunConfig ([96ffda0](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/96ffda0f2da7bcff793ceaf928d4d535969403d3)) by Tomas Vik
+
+#### ✅ Tests
+
+* **cli:** e2e tests print last 200 log lines on failure ([217c212](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/217c212e7aa04b7f85ee6f2f881e4d869d58ca2d)) by Tomas Vik
+* simplify git integration tests to avoid CI timeouts ([c667999](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/c667999aecd07a87f5f7c0a2ed63a6cccc8ef7a6)) by Tomas Vik
+
+#### 🔁 Chore
+
+* **deps:** update dependency chai to ^6.2.2 ([081d1b6](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/081d1b66b62302e6a71bdbb681b80865484ba463)) by GitLab Renovate Bot
+
 ## **pre-release**  [6.71.1](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.71.0...v6.71.1) (2026-02-23)
 ### 🔁 Chore
 
