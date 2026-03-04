@@ -64,8 +64,8 @@ const verifyCodeSuggestion = async (tab, initialPrompt) => {
  * @param {string} filename Filename of the editor
  * @returns {Promise<void>}
  */
-const waitForEditorTab = async (editorView, filename) => {
-  await browser.waitUntil(
+const waitForEditorTab = (editorView, filename) => {
+  return browser.waitUntil(
     async () => {
       const openTabs = await editorView.getOpenEditorTitles();
       return openTabs.includes(filename);
