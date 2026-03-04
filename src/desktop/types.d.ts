@@ -32,6 +32,8 @@ interface RestMr extends RestIssuable {
   source_project_id: number;
   target_project_id: number;
   source_branch: string;
+  updated_at: string;
+  draft: boolean;
 }
 
 interface RestMrVersion {
