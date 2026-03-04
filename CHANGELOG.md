@@ -1,3 +1,5 @@
+## **release**  [6.71.3](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.71.2...v6.71.3) (2026-03-04)
+
 ## **release**  [6.71.2](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.71.1...v6.71.2) (2026-02-24)
 ### 🔁 Chore
 
