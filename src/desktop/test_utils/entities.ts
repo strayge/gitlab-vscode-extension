@@ -44,6 +44,7 @@ export const mr: RestMr = {
   source_project_id: 9999,
   target_project_id: 9999,
   source_branch: 'feature-a',
+  updated_at: '2021-02-12T12:06:17Z',
 };
 
 export const diffFile: RestDiffFile = {

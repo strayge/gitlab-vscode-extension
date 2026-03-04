@@ -1,4 +1,4 @@
-import assert = require('assert');
+import assert from 'assert';
 import * as vscode from 'vscode';
 import { createStatusBarItem } from '../common/utils/status_bar_item';
 import * as openers from './commands/openers';
@@ -124,6 +124,13 @@ export class StatusBar {
 
   updateMrItem(mr: RestMr | undefined, rootFsPath: string): void {
     if (!this.mrStatusBarItem) return;
+
+    // Handle edge case: mr exists but is missing critical fields
+    if (mr && (!mr.iid || typeof mr.iid !== 'number')) {
+      this.mrStatusBarItem.hide();
+      return;
+    }
+
     this.mrStatusBarItem.show();
 
     if (mr) {
