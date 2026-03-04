@@ -1,3 +1,141 @@
+## **release**  [6.71.4](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.71.3...v6.71.4) (2026-03-04)
+### 🐛 Bug Fixes
+
+* improve MR detection with branch normalization ([ee15d63](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/ee15d634bdf259e5522512a0232bef2da5c97e13)) by Shalik S
+
+### ✅ Tests
+
+* **workflow-agent:** test background diff tab support ([0c2bf88](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/0c2bf88ff8f8e59c814b2af421683fed38c67bd1)) by Tristan Read
+
+### 🔁 Chore
+
+* **deps:** update dependency @gitlab-org/gitlab-lsp to ^8.73.0 ([ca3050b](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/ca3050bb079e8198faae99543445ba71f8b95ab7)) by GitLab Renovate Bot
+* **deps:** update dependency fs-extra to ^11.3.4 ([e78451f](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/e78451ff5eed79ad8aa8418d4b3f5ad2f20b8fbc)) by GitLab Renovate Bot
+
+
+### Language Server Release [8.68.0...8.73.0](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/compare/v8.68.0...v8.73.0)
+### [8.69.0](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/compare/v8.68.0...v8.69.0) (2026-02-24)
+
+#### ✨ Features
+
+* **cli:** glab OAuth credential refresh ([2295b16](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/2295b16471714180ac149c6b83fa76d2d3fee345)) by Tomas Vik
+
+#### 🔁 Chore
+
+* update --model help text to use gitlab_identifier format ([5341658](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/5341658fef82fc996055d33ca66c980b4c62a321)) by Denys Mishunov
+
+
+### [8.70.0](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/compare/v8.69.0...v8.70.0) (2026-02-26)
+
+#### ✨ Features
+
+* **cli:** add '/sessions' for accessing session history ([fb5ea1e](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/fb5ea1ee7731cc91c2a557f1b8eaf8fc537489ba)) by Elwyn Benson
+* **cli:** config screen improvements ([1b3d825](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/1b3d82538822d6934a3abf7419b6e53cd429e509)) by Tomas Vik
+* **cli:** session history data fetching ([e85e9ad](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/e85e9ad05e507e961e246847dc563819e6230195)) by Elwyn Benson
+* **cli:** simplify config screen ([34e299b](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/34e299b7a577377ca6ebd0b983d7e8788602936d)) by Tomas Vik
+
+#### 🐛 Bug Fixes
+
+* **cli:** prevent double key events in selections ([9cc74a7](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/9cc74a7651a7b7a4c243c9bbaf6d9a5d17868f22)) by Elwyn Benson
+* don't consider commands failed for non-zero exit code ([3de5096](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/3de50969e7fe8c2d6b921ab0c248879107d291ff)) by Elwyn Benson
+
+#### ⚡ Refactor
+
+* **cli:** decouple sessions data service from backend ([1a6de62](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/1a6de62cf7204b32afed9355155ff8e594aa39cc)) by Elwyn Benson
+
+#### 🔁 CI
+
+* remove allow_failure from cli-headless-e2e-test ([159406c](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/159406c2ec7146580b8dc44a9f041729a2fca2ee)) by Elwyn Benson
+
+#### 🔁 Chore
+
+* disable tracking for e2e tests ([b1bb788](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/b1bb7887476ded3dd797b13176de949587d0d3a2)) by Andrei Zubov
+* remove agentic_chat_access checker ([11efa7e](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/11efa7ebedb018b82ec5eeb0f4ece2cba95d449a)) by Andrei Zubov
+
+
+### [8.71.0](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/compare/v8.70.0...v8.71.0) (2026-02-26)
+
+#### ✨ Features
+
+* **flow:** add universal component picker with palette/shortcut and edge-drop node placement ([441dc15](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/441dc15e78a5f7d7a08cdfefa33098aa12debc03)) by John Slaughter
+
+#### 🐛 Bug Fixes
+
+* **cli:** don't prevent underscore keypresses ([5f6bbd6](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/5f6bbd607e2d0977615ffd3c1f2aaedf310a9624)) by Elwyn Benson
+* explicitly set credential helper rather than relying on default behaviour ([173ef78](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/173ef78cdea9e50f6caccd4e775ea7a63f0c593f)) by Andrei Zubov
+* **tui:** lag spike on cli start no longer prevents typing ([486a338](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/486a33842a2d190f41c3a8cc3f3d2c602e8386fd)) by Elwyn Benson
+
+#### ⚡ Refactor
+
+* **cli:** move endCursor pagination state from TUI type to controller ([7f51a56](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/7f51a566a91e8d2450e849e4bf88d14ec8a02ed8)) by Elwyn Benson
+* **cli:** move session callback ownership to SessionsHistoryController ([560ccaa](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/560ccaacc07bca08a0a64a4df31eb63490ed3d97)) by Elwyn Benson
+
+#### ✅ Tests
+
+* **tui:** replace jest forceExit with proper cleanup ([96b19f3](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/96b19f322ee72f550d3b985cb4dac5bf20e74d4e)) by Elwyn Benson
+
+#### 🔁 Chore
+
+* Remove legacy response field usage in tests ([618db38](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/618db389c89afe8ebef3f49d1c7907487aebe841)) by Halil Coban
+
+
+### [8.72.0](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/compare/v8.71.0...v8.72.0) (2026-03-03)
+
+#### ✨ Features
+
+* add shell context to Duo CLI sessions ([16714cc](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/16714cc7f849aebb933cabac7038f3baab76c2a6)) by Tomas Vik
+* **cli:** add MCP status indicator ([800d119](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/800d119bf137379930474a8a698fbc0c921eee91)) by Elwyn Benson
+* **cli:** show usage cut off status ([1697572](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/1697572a0862d3690fab455b435d0eafba61ad82)) by Andrei Zubov
+* **dap-v2:** add agent message actions ([7bba1b0](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/7bba1b0bcaf241995570a4957ecd0ca8b5e120d5)) by Juhee Lee
+* **flow:** introduce explicit input schema and visual START node ([3b359b4](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/3b359b48e605b15b9127cea7e0e67a7afe41de8d)) by John Slaughter
+* show selected model in duo cli header ([2bee1af](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/2bee1af3a3f3a6c48f737ecafcea7c10cb54c9f3)) by Andrei Zubov
+* **tui:** add DropdownItem component for slash commands ([fa3dea9](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/fa3dea91effab9efb448e63f09513fa7be2ca67d)) by Anna Springfield
+
+#### 🐛 Bug Fixes
+
+* add "help" command to Duo CLI ([90a45de](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/90a45deca7f552c4a7f15b1da6ddb1be1bc5ba77)) by Andrei Zubov
+* Add workflow_definition to the e2e tests ([8534886](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/85348868dbce8720d9b3ee32114d3217cc38f20f)) by Andras Herczeg
+* **cli:** abort in-flight requests to prevent out-of-order responses ([8291c5b](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/8291c5bc019ead7f2b97152821a095a043dd6af2)) by Elwyn Benson
+* **cli:** duo direct broken due to cyclic DI dependency ([927d713](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/927d7136b4ebc6e7fc5b8691a13e2e7bda58395d)) by Tomas Vik
+* Remove usage quota loading flag ([4229ebb](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/4229ebbfff90cea2ebce6af8da92040cf2a78128)) by Olena Horal-Koretska
+* **tui:** constrain prompt input to viewport height with scrolling ([7d3cef2](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/7d3cef28d2f3a5179f321ba7fd7df832013e34ff)) by Elwyn Benson
+
+#### ⚡ Refactor
+
+* **tui:** extract SearchableList generic component ([0654333](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/06543336802e96668e9b1ff3d9fce261a9c61385)) by Elwyn Benson
+
+#### ✅ Tests
+
+* **cli:** add e2e tests for session lifecycle and navigation ([087887c](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/087887c67398f6d989d340a9031cb35226192b5a)) by Elwyn Benson
+* **cli:** fix flow_definition to work with shell_command ([3c7089c](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/3c7089cea131176bce528615ba35e49ef99af3b7)) by Elwyn Benson
+
+#### 🔁 Chore
+
+* **cli:** add cli-development skill ([1d71f21](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/1d71f2135a29dbef464bb2d598841a1a1a48c55b)) by Tomas Vik
+* **cli:** more verbose type for update checker result ([2364bfd](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/2364bfd9ed5bc484044c6ed1ec325a0eb13238db)) by Tomas Vik
+
+
+### [8.73.0](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/compare/v8.72.0...v8.73.0) (2026-03-04)
+
+#### ✨ Features
+
+* **cli:** Reduce the number of spinners in the welcome screen ([8a7b47c](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/8a7b47cc3e0a3a3db4862c5d14bb0e49acfc0b3c)) by Andrei Zubov
+* **skills:** support Agent Skills as slash commands and additional context ([595fbf9](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/595fbf9214b2f1981f03c19ac3f54a55651a5c40)) by Erran Carey
+* **workflow:** add ai_catalog_item_version_id to WS URL ([bfd71fe](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/bfd71fe8f21a15742f956977effe27597ae78460)) by Igor Drozdov
+
+#### 🐛 Bug Fixes
+
+* **cli:** stability improvements for sessions e2e tests ([c9338dd](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/c9338dd020287916b9ca860c2e2d106024db62fa)) by Elwyn Benson
+
+#### ⚡ Refactor
+
+* use composition over inheritance with Shell context providers ([8decfc4](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/8decfc414aab9f2a56c73531196282e71a901d36)) by Tomas Vik
+
+#### ✅ Tests
+
+* **cli:** add prompt input navigation and editing e2e tests ([ec8b138](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/ec8b13837524be2746dad7eb56ca9eff3978d4ec)) by Elwyn Benson
+* fix flaky did_change_watched_files tests - wait for workspace init ([62268c3](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/62268c3c0f70156cbbf6c438a55c28de9e5bfd9e)) by Elwyn Benson
+
 ## **release**  [6.71.3](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.71.2...v6.71.3) (2026-03-04)
 
 ## **release**  [6.71.2](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.71.1...v6.71.2) (2026-02-24)
