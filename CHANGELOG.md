@@ -1,3 +1,9 @@
+## **pre-release**  [6.71.5](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.71.4...v6.71.5) (2026-03-06)
+### 🔁 Chore
+
+* **deps:** update conventional-changelog-conventionalcommits to ^9.3.0 ([5a7119c](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/5a7119c07b77f0ab2b4984c23552aec9d10ba037)) by GitLab Dependency Bot
+* **deps:** update dependency graphql to ^16.13.1 ([114c15e](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/114c15ea417505e9729d72a5bc3de2b1566d3783)) by GitLab Renovate Bot
+
 ## **release**  [6.71.4](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.71.3...v6.71.4) (2026-03-04)
 ### 🐛 Bug Fixes
 
