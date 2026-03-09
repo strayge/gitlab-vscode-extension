@@ -1,3 +1,51 @@
+## **pre-release**  [6.71.6](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.71.5...v6.71.6) (2026-03-09)
+### 🔁 Chore
+
+* **deps:** update dependency @gitlab-org/gitlab-lsp to ^8.75.0 ([f5b94ff](https://gitlab.com/gitlab-org/gitlab-vscode-extension/commit/f5b94fffaa4fbbb0a15b423179d152b528aa7bb0)) by GitLab Renovate Bot
+
+
+### Language Server Release [8.73.0...8.75.0](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/compare/v8.73.0...v8.75.0)
+### [8.74.0](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/compare/v8.73.0...v8.74.0) (2026-03-05)
+
+#### ✨ Features
+
+* add duoDefaultNamespace from GraphQL ([4217f99](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/4217f9938002b9770c2ebf1756c0e467adea4235)) by Laura Ionel
+* **cli:** --dangerously-skip-permissions flag ([ae6bea6](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/ae6bea60da15647e39b5b79abc0300079d578649)) by Tomas Vik
+* **cli:** add environment data to DAU tracking ([5237c9e](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/5237c9ec3a6cbf781c51816fbdadaa1ec1a7f915)) by Andrei Zubov
+* **cli:** track Duo turn cancellation ([40319d5](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/40319d55bb5ad046fa86845c5f7de441e1530fdd)) by Tomas Vik
+
+#### 🐛 Bug Fixes
+
+* check local duo settings before sending duo checks ([94e63c1](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/94e63c164e12083a76dfedd2bbd469c9091a4ec5)) by Tristan Read
+* **ci:** set integration-test-browser to allow_failure ([b876d2f](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/b876d2fd286c76d5ea602f9b2d5a958982fded9c)) by Tomas Vik
+* **cli:** ensure config page cleans up correctly on exit ([2c880bf](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/2c880bfe130a9d834f757ad96032223e19492908)) by Elwyn Benson
+* **tui:** clear prompt input immediately on submit ([783e121](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/783e1219c335413209473393c3d32cd1bd2d1a47)) by Elwyn Benson
+
+#### ⚡ Refactor
+
+* **cli:** remove run_git_command from anthropic backend ([93d4882](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/93d4882caf7bb19e1f31910164dfa48a78ad5398)) by Tomas Vik
+
+#### ✅ Tests
+
+* **cli:** improve e2e testing utils for debugging ([2813cf2](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/2813cf20172f43f7dea4a27b74754703c8140f6a)) by Tomas Vik
+
+#### 🔁 Chore
+
+* add debug logging to integration browser test ([e1afaea](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/e1afaeac673a36e7b07bda03b2891a01c427663d)) by Tristan Read
+* ensure npm publish uses the gitlab-lsp registry ([15ba372](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/15ba372ab619b7d016954a7fa86c6d7581226f02)) by Tristan Read
+* update security process to handle tags ([58309fd](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/58309fd873a3a9651ae2b7237ffad69646e90ee1)) by Tristan Read
+
+
+### [8.75.0](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/compare/v8.74.0...v8.75.0) (2026-03-05)
+
+#### ✨ Features
+
+* **workflow:** forward aiCatalogItemVersionId to runWorkflow ([fe121ed](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/fe121edcc41c9cfbdb2fc0e8803440beb3605fce)) by Igor Drozdov
+
+#### 🐛 Bug Fixes
+
+* revert "feat: add duoDefaultNamespace from GraphQL" ([64d57b4](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/commit/64d57b444e619e08d0c8a88af90882010dfbae58)) by Tomas Vik
+
 ## **pre-release**  [6.71.5](https://gitlab.com/gitlab-org/gitlab-vscode-extension/compare/v6.71.4...v6.71.5) (2026-03-06)
 ### 🔁 Chore
 
