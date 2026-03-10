@@ -47,6 +47,8 @@ interface RestMrVersion {
 interface RestDiffFile {
   new_path: string;
   old_path: string;
+  a_mode?: string;
+  b_mode?: string;
   deleted_file: boolean;
   new_file: boolean;
   renamed_file: boolean;

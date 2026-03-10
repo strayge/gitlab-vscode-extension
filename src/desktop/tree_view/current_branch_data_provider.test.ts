@@ -1,4 +1,4 @@
-import { Disposable } from 'vscode';
+import { Disposable, TreeItemCheckboxState } from 'vscode';
 import { BranchState, TagState } from '../current_branch_refresher';
 import {
   mr,
@@ -16,6 +16,11 @@ import { createFakePartial } from '../../common/test_utils/create_fake_partial';
 import { CurrentBranchDataProvider } from './current_branch_data_provider';
 import { ItemModel } from './items/item_model';
 import { PipelineItemModel } from './items/pipeline_item_model';
+import { ChangedFileItem } from './items/changed_file_item';
+import { ChangedFolderItem } from './items/changed_folder_item';
+import { mrVersion } from '../test_utils/entities';
+import { ReviewedFilesService } from '../review/reviewed_files';
+import { InMemoryMemento } from '../../../test/integration/test_infrastructure/in_memory_memento';
 
 jest.mock('./items/mr_item_model');
 jest.mock('./items/pipeline_item_model');
@@ -51,13 +56,15 @@ describe('CurrentBranchDataProvider', () => {
   let currentBranchProvider: CurrentBranchDataProvider;
   let pipelineItem: Disposable;
   let mrItem: Disposable;
+  let reviewedFilesService: ReviewedFilesService;
 
   describe('instance', () => {
     beforeEach(async () => {
       jest
         .mocked(getLocalFeatureFlagService)
         .mockReturnValue(createFakePartial<LocalFeatureFlagService>({ isEnabled: () => false }));
-      currentBranchProvider = new CurrentBranchDataProvider();
+      reviewedFilesService = new ReviewedFilesService(new InMemoryMemento());
+      currentBranchProvider = new CurrentBranchDataProvider(reviewedFilesService);
       await currentBranchProvider.refresh(branchState);
       [pipelineItem, mrItem] = (await currentBranchProvider.getChildren(undefined)).filter(
         isItemModel,
@@ -124,6 +131,236 @@ describe('CurrentBranchDataProvider', () => {
         });
         const [, newMrItem] = await currentBranchProvider.getChildren(undefined);
         expect(newMrItem).not.toBe(mrItem);
+      });
+
+      it('persists checkbox changes only for changed file items', async () => {
+        const changedItem = new ChangedFileItem(
+          mr,
+          mrVersion,
+          {
+            old_path: 'src/test.js',
+            new_path: 'src/test.js',
+            a_mode: '100644',
+            b_mode: '100644',
+            new_file: false,
+            deleted_file: false,
+            renamed_file: false,
+            diff: '@@ -1 +1 @@\n-old\n+new\n',
+          },
+          '/repo',
+          () => false,
+        );
+
+        await currentBranchProvider.onDidChangeCheckboxState({
+          items: [
+            [changedItem, 1],
+            [{ label: 'not a changed file' } as never, 1],
+          ],
+        } as never);
+
+        expect(
+          reviewedFilesService.getReviewedState(branchState.projectInRepository, mr, changedItem.file)
+            ?.reviewed,
+        ).toBe(true);
+      });
+
+      it('checking a directory marks all descendant files reviewed', async () => {
+        const folderFiles = [
+          new ChangedFileItem(
+            mr,
+            mrVersion,
+            {
+              old_path: 'folder/a.js',
+              new_path: 'folder/a.js',
+              a_mode: '100644',
+              b_mode: '100644',
+              new_file: false,
+              deleted_file: false,
+              renamed_file: false,
+              diff: '@@ -1 +1 @@\n-old\n+new\n',
+            },
+            '/repo',
+            () => false,
+          ),
+          new ChangedFileItem(
+            mr,
+            mrVersion,
+            {
+              old_path: 'folder/sub/b.js',
+              new_path: 'folder/sub/b.js',
+              a_mode: '100644',
+              b_mode: '100644',
+              new_file: false,
+              deleted_file: false,
+              renamed_file: false,
+              diff: '@@ -1 +1 @@\n-old\n+new\n',
+            },
+            '/repo',
+            () => false,
+          ),
+        ];
+        const folder = new ChangedFolderItem(
+          'folder',
+          [
+            { path: 'a.js', item: folderFiles[0] },
+            { path: 'sub/b.js', item: folderFiles[1] },
+          ],
+          'folder',
+        );
+
+        await currentBranchProvider.onDidChangeCheckboxState({
+          items: [[folder, TreeItemCheckboxState.Checked]],
+        } as never);
+
+        expect(
+          reviewedFilesService.getReviewedState(branchState.projectInRepository, mr, folderFiles[0].file)
+            ?.reviewed,
+        ).toBe(true);
+        expect(
+          reviewedFilesService.getReviewedState(branchState.projectInRepository, mr, folderFiles[1].file)
+            ?.reviewed,
+        ).toBe(true);
+        expect(folderFiles[0].resourceUri?.query).toMatch('reviewed=true');
+        expect(folderFiles[1].resourceUri?.query).toMatch('reviewed=true');
+      });
+
+      it('unchecking a directory marks all descendant files unreviewed', async () => {
+        const folderFiles = [
+          new ChangedFileItem(
+            mr,
+            mrVersion,
+            {
+              old_path: 'folder/a.js',
+              new_path: 'folder/a.js',
+              a_mode: '100644',
+              b_mode: '100644',
+              new_file: false,
+              deleted_file: false,
+              renamed_file: false,
+              diff: '@@ -1 +1 @@\n-old\n+new\n',
+            },
+            '/repo',
+            () => false,
+            true,
+            true,
+          ),
+          new ChangedFileItem(
+            mr,
+            mrVersion,
+            {
+              old_path: 'folder/sub/b.js',
+              new_path: 'folder/sub/b.js',
+              a_mode: '100644',
+              b_mode: '100644',
+              new_file: false,
+              deleted_file: false,
+              renamed_file: false,
+              diff: '@@ -1 +1 @@\n-old\n+new\n',
+            },
+            '/repo',
+            () => false,
+            true,
+            true,
+          ),
+        ];
+        await reviewedFilesService.setReviewed(
+          branchState.projectInRepository,
+          mr,
+          folderFiles[0].file,
+          true,
+        );
+        await reviewedFilesService.setReviewed(
+          branchState.projectInRepository,
+          mr,
+          folderFiles[1].file,
+          true,
+        );
+        const folder = new ChangedFolderItem(
+          'folder',
+          [
+            { path: 'a.js', item: folderFiles[0] },
+            { path: 'sub/b.js', item: folderFiles[1] },
+          ],
+          'folder',
+        );
+
+        await currentBranchProvider.onDidChangeCheckboxState({
+          items: [[folder, TreeItemCheckboxState.Unchecked]],
+        } as never);
+
+        expect(
+          reviewedFilesService.getReviewedState(branchState.projectInRepository, mr, folderFiles[0].file)
+            ?.reviewed,
+        ).toBe(false);
+        expect(
+          reviewedFilesService.getReviewedState(branchState.projectInRepository, mr, folderFiles[1].file)
+            ?.reviewed,
+        ).toBe(false);
+        expect(folderFiles[0].resourceUri?.query).toMatch('reviewed=false');
+        expect(folderFiles[1].resourceUri?.query).toMatch('reviewed=false');
+      });
+
+      it('updates ancestor directory checkbox state immediately when a file changes', async () => {
+        const nestedFile = new ChangedFileItem(
+          mr,
+          mrVersion,
+          {
+            old_path: 'folder/sub/b.js',
+            new_path: 'folder/sub/b.js',
+            a_mode: '100644',
+            b_mode: '100644',
+            new_file: false,
+            deleted_file: false,
+            renamed_file: false,
+            diff: '@@ -1 +1 @@\n-old\n+new\n',
+          },
+          '/repo',
+          () => false,
+        );
+        const topFolder = new ChangedFolderItem(
+          'folder',
+          [{ path: 'sub/b.js', item: nestedFile }],
+          'folder',
+        );
+
+        await currentBranchProvider.onDidChangeCheckboxState({
+          items: [[nestedFile, TreeItemCheckboxState.Checked]],
+        } as never);
+
+        expect(topFolder.checkboxState).toBe(TreeItemCheckboxState.Checked);
+      });
+
+      it('updates all ancestor directories immediately when a deep file changes', async () => {
+        const nestedFile = new ChangedFileItem(
+          mr,
+          mrVersion,
+          {
+            old_path: 'folder/sub/deep/b.js',
+            new_path: 'folder/sub/deep/b.js',
+            a_mode: '100644',
+            b_mode: '100644',
+            new_file: false,
+            deleted_file: false,
+            renamed_file: false,
+            diff: '@@ -1 +1 @@\n-old\n+new\n',
+          },
+          '/repo',
+          () => false,
+        );
+        const rootFolder = new ChangedFolderItem(
+          '',
+          [{ path: 'folder/sub/deep/b.js', item: nestedFile }],
+          '',
+        );
+        const [folder] = rootFolder.getChildren() as ChangedFolderItem[];
+        const [file] = folder.getChildren();
+
+        await currentBranchProvider.onDidChangeCheckboxState({
+          items: [[file, TreeItemCheckboxState.Checked]],
+        } as never);
+
+        expect(folder.checkboxState).toBe(TreeItemCheckboxState.Checked);
+        expect(rootFolder.checkboxState).toBe(TreeItemCheckboxState.Checked);
       });
     });
 

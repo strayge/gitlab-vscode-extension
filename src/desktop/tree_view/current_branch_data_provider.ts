@@ -22,11 +22,14 @@ import { SecurityResultsItemModel } from './items/security/security_results_item
 import { SecurityResultsType } from './items/security/constants';
 
 import { onSidebarViewStateChange } from './sidebar_view_state';
+import { ReviewedFilesService } from '../review/reviewed_files';
+import { ChangedFileItem } from './items/changed_file_item';
+import { ChangedFolderItem } from './items/changed_folder_item';
 
 export class CurrentBranchDataProvider
   implements vscode.TreeDataProvider<ItemModel | vscode.TreeItem>
 {
-  #eventEmitter = new vscode.EventEmitter<void>();
+  #eventEmitter = new vscode.EventEmitter<ItemModel | vscode.TreeItem | undefined>();
 
   onDidChangeTreeData = this.#eventEmitter.event;
 
@@ -40,9 +43,16 @@ export class CurrentBranchDataProvider
 
   #busyJobIds: Set<number> = new Set();
 
-  constructor() {
+  #reviewedFilesService?: ReviewedFilesService;
+
+  constructor(reviewedFilesService?: ReviewedFilesService) {
+    this.#reviewedFilesService = reviewedFilesService;
     onSidebarViewStateChange(() => this.refresh(this.#state), this);
     currentBranchRefresher.onStateChanged(e => this.refresh(e));
+  }
+
+  setReviewedFilesService(reviewedFilesService: ReviewedFilesService) {
+    this.#reviewedFilesService = reviewedFilesService;
   }
 
   createPipelineItem(state: BranchState | TagState) {
@@ -116,7 +126,7 @@ export class CurrentBranchDataProvider
       return this.#mrState.item;
     this.disposeMrItem();
     if (!state.mr) return new vscode.TreeItem('No merge request found');
-    const item = new MrItemModel(state.mr, state.projectInRepository);
+    const item = new MrItemModel(state.mr, state.projectInRepository, this.#reviewedFilesService);
     this.#mrState = { mr: state.mr, item };
     return item;
   }
@@ -181,7 +191,65 @@ export class CurrentBranchDataProvider
 
   refresh(state: TreeState) {
     this.#state = state;
-    this.#eventEmitter.fire();
+    this.#eventEmitter.fire(undefined);
+  }
+
+  async onDidChangeCheckboxState(
+    e: vscode.TreeCheckboxChangeEvent<ItemModel | vscode.TreeItem>,
+  ): Promise<void> {
+    if (!this.#reviewedFilesService || this.#state.type !== 'branch') return;
+    const projectInRepository = this.#state.projectInRepository;
+    const reviewedFilesService = this.#reviewedFilesService;
+    const updates = new Map<ChangedFileItem, vscode.TreeItemCheckboxState>();
+    const itemsToRefresh = new Set<vscode.TreeItem>();
+    const allAncestorFolders = new Set<ChangedFolderItem>();
+
+    const refreshAncestors = (fileItem: ChangedFileItem) => {
+      fileItem.getParentFolders().forEach(parent => {
+        allAncestorFolders.add(parent);
+      });
+    };
+
+    e.items.forEach(([item, checkboxState]) => {
+      if (item instanceof ChangedFileItem) {
+        item.setReviewed(checkboxState === vscode.TreeItemCheckboxState.Checked);
+        updates.set(item, checkboxState);
+        itemsToRefresh.add(item);
+        refreshAncestors(item);
+        return;
+      }
+
+      if (item instanceof ChangedFolderItem) {
+        item.getDescendantFileItems().forEach(fileItem => {
+          fileItem.setReviewed(checkboxState === vscode.TreeItemCheckboxState.Checked);
+          updates.set(fileItem, checkboxState);
+          itemsToRefresh.add(fileItem);
+          refreshAncestors(fileItem);
+        });
+        allAncestorFolders.add(item);
+      }
+    });
+
+    [...allAncestorFolders]
+      .sort((left, right) => left.getParentFolders().length - right.getParentFolders().length)
+      .reverse()
+      .forEach(folder => {
+        folder.refreshCheckboxState();
+        itemsToRefresh.add(folder);
+      });
+
+    itemsToRefresh.forEach(item => this.#eventEmitter.fire(item));
+
+    await Promise.all(
+      [...updates.entries()].map(([item, checkboxState]) =>
+        reviewedFilesService.setReviewed(
+          projectInRepository,
+          item.mr,
+          item.file,
+          checkboxState === vscode.TreeItemCheckboxState.Checked,
+        ),
+      ),
+    );
   }
 
   async withMarkedAsBusy<T>(
@@ -194,7 +262,7 @@ export class CurrentBranchDataProvider
     } else {
       this.#busyJobIds.add(id);
     }
-    this.#eventEmitter.fire();
+    this.#eventEmitter.fire(undefined);
 
     try {
       return await task();
@@ -204,7 +272,7 @@ export class CurrentBranchDataProvider
       } else {
         this.#busyJobIds.delete(id);
       }
-      this.#eventEmitter.fire();
+      this.#eventEmitter.fire(undefined);
     }
   }
 }

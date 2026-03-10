@@ -36,7 +36,13 @@ module.exports = {
   },
   EventEmitter,
   TreeItemCollapsibleState: {
+    None: 'none',
     Collapsed: 'collapsed',
+    Expanded: 'expanded',
+  },
+  TreeItemCheckboxState: {
+    Unchecked: 0,
+    Checked: 1,
   },
   MarkdownString: function MarkdownString(value, supportThemeIcons) {
     this.value = value;
@@ -78,6 +84,11 @@ module.exports = {
     },
     createTextEditorDecorationType: jest.fn(),
     registerWebviewViewProvider: jest.fn(),
+    registerFileDecorationProvider: returnsDisposable(),
+    createTreeView: jest.fn().mockReturnValue({
+      onDidChangeCheckboxState: jest.fn().mockReturnValue({ dispose: jest.fn() }),
+      dispose: jest.fn(),
+    }),
   },
   commands: {
     executeCommand: jest.fn(),

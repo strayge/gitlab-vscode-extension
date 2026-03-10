@@ -1,9 +1,9 @@
-import { TreeItem } from 'vscode';
+import { TreeItem, TreeItemCheckboxState } from 'vscode';
 import { diffFile, mr, mrVersion } from '../../test_utils/entities';
 import { ChangedFileItem } from './changed_file_item';
 import { ChangedFolderItem, FolderTreeItem } from './changed_folder_item';
 
-const createFolderTreeItems = (files: string[]): FolderTreeItem[] =>
+const createFolderTreeItems = (files: string[], reviewedPaths: string[] = []): FolderTreeItem[] =>
   files.map(path => ({
     path,
     item: new ChangedFileItem(
@@ -23,6 +23,8 @@ const createFolderTreeItems = (files: string[]): FolderTreeItem[] =>
       },
       '/repo',
       () => false,
+      true,
+      reviewedPaths.includes(path),
     ),
   }));
 
@@ -100,5 +102,51 @@ describe('ChangedFolderItem', () => {
     const folder5 = folder3[0].getChildren();
     expect(folder5).toHaveLength(1);
     expect(folder5[0]).toStrictEqual(files[1].item);
+  });
+
+  it('checks a directory when all descendant files are reviewed', () => {
+    const files = createFolderTreeItems(['folder/a.js', 'folder/nested/b.js'], [
+      'folder/a.js',
+      'folder/nested/b.js',
+    ]);
+
+    const [folder] = new ChangedFolderItem('', files).getChildren();
+
+    expect(folder.checkboxState).toBe(TreeItemCheckboxState.Checked);
+    expect(folder.resourceUri?.query).toBe('reviewed=true');
+  });
+
+  it('leaves a directory unchecked when descendant file state is mixed', () => {
+    const files = createFolderTreeItems(['folder/a.js', 'folder/nested/b.js'], ['folder/a.js']);
+
+    const [folder] = new ChangedFolderItem('', files).getChildren();
+
+    expect(folder.checkboxState).toBe(TreeItemCheckboxState.Unchecked);
+  });
+
+  it('returns all descendant file items recursively', () => {
+    const files = createFolderTreeItems([
+      'folder/a.js',
+      'folder/nested/b.js',
+      'folder/nested/deeper/c.js',
+    ]);
+
+    const [folder] = new ChangedFolderItem('', files).getChildren();
+
+    expect((folder as ChangedFolderItem).getDescendantFileItems()).toEqual(
+      files.map(file => file.item),
+    );
+  });
+
+  it('tracks parent folders up the tree for descendant files', () => {
+    const files = createFolderTreeItems(['folder/nested/deeper/a.js']);
+
+    const [folder] = new ChangedFolderItem('', files).getChildren();
+    const [file] = (folder as ChangedFolderItem).getChildren();
+
+    expect((file as ChangedFileItem).getParentFolders().map(item => item.label)).toEqual([
+      'folder/nested/deeper',
+      '',
+    ]);
   });
 });

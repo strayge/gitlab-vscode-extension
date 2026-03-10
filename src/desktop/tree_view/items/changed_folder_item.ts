@@ -1,5 +1,12 @@
 import { posix as path } from 'path';
-import { ThemeIcon, TreeItem, TreeItemCollapsibleState, Uri } from 'vscode';
+import {
+  ThemeIcon,
+  TreeItem,
+  TreeItemCheckboxState,
+  TreeItemCollapsibleState,
+  Uri,
+} from 'vscode';
+import { REVIEWED_QUERY_KEY } from '../../constants';
 import { ChangedFileItem } from './changed_file_item';
 
 export type FolderTreeItem = { path: string; item: ChangedFileItem };
@@ -23,12 +30,23 @@ export class ChangedFolderItem extends TreeItem {
 
   #files: FolderTreeItem[];
 
+  #allFilesInFolder: FolderTreeItem[];
+
   #folderPath: string;
 
-  constructor(folderName: string, allFilesInFolder: FolderTreeItem[], folderPath = '') {
+  readonly parentFolder?: ChangedFolderItem;
+
+  constructor(
+    folderName: string,
+    allFilesInFolder: FolderTreeItem[],
+    folderPath = '',
+    parentFolder?: ChangedFolderItem,
+  ) {
     super(folderName, TreeItemCollapsibleState.Expanded);
     this.#folderPath = folderPath;
+    this.parentFolder = parentFolder;
     this.iconPath = ThemeIcon.Folder;
+    this.#allFilesInFolder = allFilesInFolder;
 
     this.#files = allFilesInFolder.filter(isFileItem);
     this.#subfolders = allFilesInFolder.filter(isFolderItem);
@@ -43,10 +61,13 @@ export class ChangedFolderItem extends TreeItem {
         path.join(folderName, subfolderName),
         this.#subfolders.map(relativePath(subfolderName)),
         path.join(folderPath, subfolderName),
+        parentFolder,
       );
     }
 
     this.resourceUri = Uri.file(folderPath);
+    this.#allFilesInFolder.forEach(file => file.item.setParentFolder(this));
+    this.refreshCheckboxState();
   }
 
   getChildren(): TreeItem[] {
@@ -57,9 +78,37 @@ export class ChangedFolderItem extends TreeItem {
             name,
             this.#subfolders.filter(isInFolder(name)).map(relativePath(name)),
             path.join(this.#folderPath, name),
+            this,
           ),
       ),
       ...this.#files.map(file => file.item),
     ];
+  }
+
+  refreshCheckboxState() {
+    const reviewed = this.#allFilesInFolder.every(
+      file => file.item.checkboxState === TreeItemCheckboxState.Checked,
+    )
+      ? TreeItemCheckboxState.Checked
+      : TreeItemCheckboxState.Unchecked;
+    this.checkboxState = reviewed;
+    const params = new URLSearchParams(this.resourceUri?.query ?? '');
+    params.set(REVIEWED_QUERY_KEY, String(reviewed === TreeItemCheckboxState.Checked));
+    this.resourceUri = this.resourceUri?.with({ query: params.toString() });
+  }
+
+  getDescendantFileItems(): ChangedFileItem[] {
+    return this.#allFilesInFolder.map(file => file.item);
+  }
+
+  getParentFolders(): ChangedFolderItem[] {
+    const parents: ChangedFolderItem[] = [];
+    let current = this.parentFolder;
+    while (current) {
+      parents.push(current);
+      current = current.parentFolder;
+    }
+
+    return parents;
   }
 }

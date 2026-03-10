@@ -3,5 +3,8 @@
  * This is achieved by serializing the keys in deterministic order.
  */
 export const jsonStringifyWithSortedKeys = (object: {
-  [k: string | symbol | number]: string | number | symbol | undefined;
-}) => JSON.stringify(object, Object.keys(object).sort());
+  [k: string | symbol | number]: unknown;
+}) =>
+  JSON.stringify(
+    Object.fromEntries(Object.keys(object).sort().map(key => [key, object[key]])),
+  );

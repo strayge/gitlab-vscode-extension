@@ -21,6 +21,7 @@ import { getGitLabService } from '../../gitlab/get_gitlab_service';
 import { mrCache } from '../../gitlab/mr_cache';
 import { log } from '../../../common/log';
 import { MODIFIED } from '../../constants';
+import { ReviewedFilesService, createReviewedFileId } from '../../review/reviewed_files';
 import { findDiffWithPath } from '../../review/utils/find_diff_with_path';
 import { ChangedFolderItem, FolderTreeItem } from './changed_folder_item';
 import { ItemModel } from './item_model';
@@ -86,10 +87,17 @@ export class MrItemModel extends ItemModel {
 
   readonly projectInRepository: ProjectInRepository;
 
-  constructor(mr: RestMr, projectInRepository: ProjectInRepository) {
+  readonly #reviewedFilesService?: ReviewedFilesService;
+
+  constructor(
+    mr: RestMr,
+    projectInRepository: ProjectInRepository,
+    reviewedFilesService?: ReviewedFilesService,
+  ) {
     super();
     this.mr = mr;
     this.projectInRepository = projectInRepository;
+    this.#reviewedFilesService = reviewedFilesService;
   }
 
   getTreeItem(): vscode.TreeItem {
@@ -140,6 +148,13 @@ export class MrItemModel extends ItemModel {
   async getChildren(): Promise<vscode.TreeItem[]> {
     try {
       const { mrVersion } = await mrCache.reloadMr(this.mr, this.projectInRepository);
+      const reviewedFilesState = this.#reviewedFilesService
+        ? await this.#reviewedFilesService.syncWithDiffs(
+            this.projectInRepository,
+            this.mr,
+            mrVersion.diffs,
+          )
+        : undefined;
 
       // don't initialize comments twice
       if (!this.#allUrisWithComments) {
@@ -169,6 +184,7 @@ export class MrItemModel extends ItemModel {
             this.projectInRepository.pointer.repository.rootFsPath,
             hasCommentsFn,
             shownInList,
+            reviewedFilesState?.files[createReviewedFileId(diff)]?.reviewed ?? false,
           ),
         }));
 

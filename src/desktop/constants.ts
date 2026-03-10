@@ -17,6 +17,8 @@ export const WEBVIEW_SECURITY_FINDING = 'gitlab.viewSecurityFinding';
 
 export const CHANGE_TYPE_QUERY_KEY = 'changeType';
 export const HAS_COMMENTS_QUERY_KEY = 'hasComments';
+export const REVIEWED_QUERY_KEY = 'reviewed';
+export const CURRENT_BRANCH_MR_REVIEWED_FILES_STORAGE_KEY = 'currentBranchMrReviewedFiles';
 export const PATCH_TITLE_PREFIX = 'patch: ';
 export const PATCH_FILE_SUFFIX = '.patch';
 

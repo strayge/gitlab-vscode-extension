@@ -9,7 +9,9 @@ import {
   MODIFIED,
   CHANGE_TYPE_QUERY_KEY,
   HAS_COMMENTS_QUERY_KEY,
+  REVIEWED_QUERY_KEY,
 } from '../../constants';
+import type { ChangedFolderItem } from './changed_folder_item';
 
 export type HasCommentsFn = (reviewUri: vscode.Uri) => boolean;
 
@@ -70,6 +72,16 @@ const getBaseAndHeadUri = (
 };
 
 export class ChangedFileItem extends vscode.TreeItem {
+  #parentFolder?: ChangedFolderItem;
+
+  readonly mr: RestMr;
+
+  readonly mrVersion: RestMrVersion;
+
+  readonly file: RestDiffFile;
+
+  readonly repositoryPath: string;
+
   headFileUri: vscode.Uri;
 
   baseFileUri: vscode.Uri;
@@ -81,13 +93,19 @@ export class ChangedFileItem extends vscode.TreeItem {
     repositoryPath: string,
     hasComment: HasCommentsFn,
     shownInList = true,
+    reviewed = false,
   ) {
     super(vscode.Uri.file(file.new_path));
+    this.mr = mr;
+    this.mrVersion = mrVersion;
+    this.file = file;
+    this.repositoryPath = repositoryPath;
     if (shownInList) {
       // we don't need the folder information if the item is in tree view
       this.description = path.dirname(`/${file.new_path}`).split('/').slice(1).join('/');
     }
     this.contextValue = 'changed-file-item';
+    this.setReviewed(reviewed);
     const uris = getBaseAndHeadUri(mr, mrVersion, file, repositoryPath);
     this.headFileUri = uris.headFileUri;
     this.baseFileUri = uris.baseFileUri;
@@ -97,6 +115,7 @@ export class ChangedFileItem extends vscode.TreeItem {
     const query = new URLSearchParams([
       [CHANGE_TYPE_QUERY_KEY, getChangeType(file)],
       [HAS_COMMENTS_QUERY_KEY, String(hasComments)],
+      [REVIEWED_QUERY_KEY, String(reviewed)],
     ]).toString();
     this.resourceUri = this.resourceUri?.with({ query });
 
@@ -117,5 +136,29 @@ export class ChangedFileItem extends vscode.TreeItem {
         ],
       };
     }
+  }
+
+  setParentFolder(parentFolder: ChangedFolderItem) {
+    this.#parentFolder = parentFolder;
+  }
+
+  getParentFolders(): ChangedFolderItem[] {
+    const parents: ChangedFolderItem[] = [];
+    let current = this.#parentFolder;
+    while (current) {
+      parents.push(current);
+      current = current.parentFolder;
+    }
+
+    return parents;
+  }
+
+  setReviewed(reviewed: boolean) {
+    this.checkboxState = reviewed
+      ? vscode.TreeItemCheckboxState.Checked
+      : vscode.TreeItemCheckboxState.Unchecked;
+    const params = new URLSearchParams(this.resourceUri?.query ?? '');
+    params.set(REVIEWED_QUERY_KEY, String(reviewed));
+    this.resourceUri = this.resourceUri?.with({ query: params.toString() });
   }
 }

@@ -5,6 +5,7 @@ import {
   DELETED,
   HAS_COMMENTS_QUERY_KEY,
   MODIFIED,
+  REVIEWED_QUERY_KEY,
   RENAMED,
 } from '../../constants';
 import { toReviewUri } from '../../review/review_uri';
@@ -83,6 +84,22 @@ describe('ChangedFileItem', () => {
     it('indicates there are no comments', () => {
       areThereChanges = false;
       expect(createItem().resourceUri?.query).toMatch(`${HAS_COMMENTS_QUERY_KEY}=false`);
+    });
+  });
+
+  describe('reviewed state', () => {
+    it('adds reviewed metadata and checkbox state for reviewed files', () => {
+      const item = new ChangedFileItem(mr, mrVersion, diffFile, '/repository/fsPath', () => false, true, true);
+
+      expect(item.resourceUri?.query).toMatch(`${REVIEWED_QUERY_KEY}=true`);
+      expect(item.checkboxState).toBe(1);
+    });
+
+    it('marks unreviewed files as unchecked', () => {
+      const item = new ChangedFileItem(mr, mrVersion, diffFile, '/repository/fsPath', () => false, true, false);
+
+      expect(item.resourceUri?.query).toMatch(`${REVIEWED_QUERY_KEY}=false`);
+      expect(item.checkboxState).toBe(0);
     });
   });
 

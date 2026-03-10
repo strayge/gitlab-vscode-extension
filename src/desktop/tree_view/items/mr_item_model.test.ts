@@ -8,7 +8,12 @@ import {
 import * as mrVersion from '../../../../test/integration/fixtures/rest/mr_version.json';
 import { CommentingRangeProvider } from '../../review/commenting_range_provider';
 import { fromReviewUri } from '../../review/review_uri';
-import { DELETED, CHANGE_TYPE_QUERY_KEY, HAS_COMMENTS_QUERY_KEY } from '../../constants';
+import {
+  DELETED,
+  CHANGE_TYPE_QUERY_KEY,
+  HAS_COMMENTS_QUERY_KEY,
+  REVIEWED_QUERY_KEY,
+} from '../../constants';
 import { setSidebarViewState, SidebarViewState } from '../sidebar_view_state';
 import { getGitLabService } from '../../gitlab/get_gitlab_service';
 import { GitLabService } from '../../gitlab/gitlab_service';
@@ -16,6 +21,8 @@ import { createFakePartial } from '../../../common/test_utils/create_fake_partia
 import { ChangedFolderItem } from './changed_folder_item';
 import { ChangedFileItem } from './changed_file_item';
 import { MrItemModel } from './mr_item_model';
+import { ReviewedFilesService } from '../../review/reviewed_files';
+import { InMemoryMemento } from '../../../../test/integration/test_infrastructure/in_memory_memento';
 
 jest.mock('../../gitlab/get_gitlab_service');
 
@@ -28,6 +35,7 @@ describe('MrItemModel', () => {
   let canUserCommentOnMr = false;
   let commentController: vscode.CommentController;
   let gitLabService: GitLabService;
+  let reviewedFilesService: ReviewedFilesService;
 
   const createCommentThreadMock = jest.fn();
 
@@ -38,7 +46,8 @@ describe('MrItemModel', () => {
       canUserCommentOnMr: jest.fn(async () => canUserCommentOnMr),
     });
     jest.mocked(getGitLabService).mockReturnValue(gitLabService);
-    item = new MrItemModel(mr, projectInRepository);
+    reviewedFilesService = new ReviewedFilesService(new InMemoryMemento());
+    item = new MrItemModel(mr, projectInRepository, reviewedFilesService);
     commentThread = {} as vscode.CommentThread;
 
     commentController = createFakePartial<vscode.CommentController>({
@@ -141,6 +150,7 @@ describe('MrItemModel', () => {
     expect(changedItem.resourceUri?.path).toBe('.deleted.yml');
     expect(changedItem.resourceUri?.query).toMatch(`${CHANGE_TYPE_QUERY_KEY}=deleted`);
     expect(changedItem.resourceUri?.query).toMatch(`${HAS_COMMENTS_QUERY_KEY}=false`);
+    expect(changedItem.resourceUri?.query).toMatch(`${REVIEWED_QUERY_KEY}=false`);
   });
 
   it('should return changed file items in tree view', async () => {
@@ -155,6 +165,43 @@ describe('MrItemModel', () => {
     expect(fileItem.resourceUri?.path).toBe('.deleted.yml');
     expect(fileItem.resourceUri?.query).toMatch(`${CHANGE_TYPE_QUERY_KEY}=${DELETED}`);
     expect(fileItem.resourceUri?.query).toMatch(`${HAS_COMMENTS_QUERY_KEY}=false`);
+    expect(fileItem.resourceUri?.query).toMatch(`${REVIEWED_QUERY_KEY}=false`);
+  });
+
+  it('preserves reviewed state for unchanged files', async () => {
+    gitLabService.getMrDiff = jest.fn().mockResolvedValue(mrVersion);
+    await reviewedFilesService.setReviewed(projectInRepository, mr, mrVersion.diffs[0], true);
+
+    await setSidebarViewState(SidebarViewState.ListView);
+    const [, changedItem] = await item.getChildren();
+
+    expect(changedItem.resourceUri?.query).toMatch(`${REVIEWED_QUERY_KEY}=true`);
+  });
+
+  it('clears reviewed state when the same file diff changes', async () => {
+    await reviewedFilesService.setReviewed(projectInRepository, mr, mrVersion.diffs[0], true);
+    gitLabService.getMrDiff = jest.fn().mockResolvedValue({
+      ...mrVersion,
+      diffs: [{ ...mrVersion.diffs[0], diff: '@@ -1 +0,0 @@\n-removed\n' }],
+    });
+
+    await setSidebarViewState(SidebarViewState.ListView);
+    const [, changedItem] = await item.getChildren();
+
+    expect(changedItem.resourceUri?.query).toMatch(`${REVIEWED_QUERY_KEY}=false`);
+  });
+
+  it('clears reviewed state for rename-only invalidation', async () => {
+    await reviewedFilesService.setReviewed(projectInRepository, mr, mrVersion.diffs[1], true);
+    gitLabService.getMrDiff = jest.fn().mockResolvedValue({
+      ...mrVersion,
+      diffs: [{ ...mrVersion.diffs[1], new_path: 'README2.md' }],
+    });
+
+    await setSidebarViewState(SidebarViewState.ListView);
+    const [, changedItem] = await item.getChildren();
+
+    expect(changedItem.resourceUri?.query).toMatch(`${REVIEWED_QUERY_KEY}=false`);
   });
 
   it('should handle error when getting child items', async () => {

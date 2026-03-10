@@ -98,6 +98,8 @@ import {
 } from './commands/mr_discussion_commands';
 import { hasCommentsDecorationProvider } from './review/has_comments_decoration_provider';
 import { changeTypeDecorationProvider } from './review/change_type_decoration_provider';
+import { reviewedFileDecorationProvider } from './review/reviewed_file_decoration_provider';
+import { ReviewedFilesService } from './review/reviewed_files';
 import { checkoutMrBranch } from './commands/checkout_mr_branch';
 import { openInGitLab, copyLinkToClipboard } from './commands/open_in_gitlab';
 import { cloneWiki } from './commands/clone_wiki';
@@ -404,6 +406,7 @@ export const activate = async (context: vscode.ExtensionContext) => {
 
   vscode.window.registerFileDecorationProvider(hasCommentsDecorationProvider);
   vscode.window.registerFileDecorationProvider(changeTypeDecorationProvider);
+  vscode.window.registerFileDecorationProvider(reviewedFileDecorationProvider);
   vscode.authentication.registerAuthenticationProvider(
     'gitlab',
     'GitLab',
@@ -417,8 +420,18 @@ export const activate = async (context: vscode.ExtensionContext) => {
   currentBranchRefresher.init(getProjectRepository());
   context.subscriptions.push(currentBranchRefresher);
 
+  const reviewedFilesService = new ReviewedFilesService(context.workspaceState);
+  currentBranchDataProvider.setReviewedFilesService(reviewedFilesService);
+
   let repositoryClient: RepositoryClient | undefined;
-  vscode.window.registerTreeDataProvider('currentBranchInfo', currentBranchDataProvider);
+  const currentBranchTreeView = vscode.window.createTreeView('currentBranchInfo', {
+    treeDataProvider: currentBranchDataProvider,
+    manageCheckboxStateManually: true,
+  });
+  currentBranchTreeView.onDidChangeCheckboxState(e => {
+    void currentBranchDataProvider.onDidChangeCheckboxState(e);
+  });
+  context.subscriptions.push(currentBranchTreeView);
   registerRepositoryRootProvider(
     issuableController,
     pendingWebviewController,
