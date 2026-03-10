@@ -37,6 +37,8 @@ export const USER_COMMANDS = {
   RETRY_FAILED_COMMENT: 'gl.retryFailedComment',
   SUBMIT_COMMENT_EDIT: 'gl.submitCommentEdit',
   CREATE_COMMENT: 'gl.createComment',
+  APPROVE_MERGE_REQUEST: 'gl.approveMergeRequest',
+  UNAPPROVE_MERGE_REQUEST: 'gl.unapproveMergeRequest',
   CHECKOUT_MR_BRANCH: 'gl.checkoutMrBranch',
   OPEN_IN_GITLAB: 'gl.openInGitLab',
   OPEN_COMMIT_IN_GITLAB: 'gl.openCommitInGitLab',

@@ -182,6 +182,8 @@ import { getClientContext } from './language_server/get_client_context';
 import { openFlowBuilderCommand } from './commands/open_flow_builder';
 import { openCreateNewMr } from './commands/create_mr';
 import { avatarCacheService } from './gitlab/avatar_cache';
+import { approveMergeRequest, unapproveMergeRequest } from './commands/mr_approval';
+import { setIssuableDataProvider } from './tree_view/sidebar_refresh';
 
 const registerCommands = (
   context: vscode.ExtensionContext,
@@ -232,6 +234,8 @@ const registerCommands = (
     [USER_COMMANDS.CANCEL_EDITING_COMMENT]: cancelEdit,
     [USER_COMMANDS.SUBMIT_COMMENT_EDIT]: submitEdit,
     [USER_COMMANDS.CREATE_COMMENT]: createComment,
+    [USER_COMMANDS.APPROVE_MERGE_REQUEST]: approveMergeRequest,
+    [USER_COMMANDS.UNAPPROVE_MERGE_REQUEST]: unapproveMergeRequest,
     [USER_COMMANDS.CHECKOUT_MR_BRANCH]: checkoutMrBranch,
     [USER_COMMANDS.OPEN_IN_GITLAB]: openInGitLab,
     [USER_COMMANDS.COPY_LINK_TO_CLIPBOARD]: copyLinkToClipboard,
@@ -561,6 +565,7 @@ export const activate = async (context: vscode.ExtensionContext) => {
     accountService,
     repositoryClient,
   );
+  setIssuableDataProvider(issuableDataProvider);
   vscode.window.registerTreeDataProvider('issuesAndMrs', issuableDataProvider);
 
   const glVersionProvider = new GitLabInstanceVersionProvider(

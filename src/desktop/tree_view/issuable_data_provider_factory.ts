@@ -8,6 +8,7 @@ import { AccountService } from '../accounts/account_service';
 import { IssuableDataProvider } from './issuable_data_provider';
 import { LSIssuableDataProvider } from './ls_issuable_data_provider';
 import { ItemModel } from './items/item_model';
+import { RefreshableTreeDataProvider } from './sidebar_refresh';
 
 // eslint-disable-next-line @typescript-eslint/no-extraneous-class
 export class IssuableDataProviderFactory {
@@ -15,7 +16,7 @@ export class IssuableDataProviderFactory {
     extensionState: ExtensionState,
     accountService: AccountService,
     repositoryClient?: RepositoryClient,
-  ): vscode.TreeDataProvider<ItemModel | vscode.TreeItem> {
+  ): RefreshableTreeDataProvider {
     const useLanguageServerRepos = getLocalFeatureFlagService().isEnabled(
       FeatureFlag.LsRepositories,
     );

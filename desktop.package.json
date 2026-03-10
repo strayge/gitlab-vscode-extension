@@ -209,6 +209,16 @@
         "category": "GitLab"
       },
       {
+        "command": "gl.approveMergeRequest",
+        "title": "Approve Merge Request",
+        "category": "GitLab"
+      },
+      {
+        "command": "gl.unapproveMergeRequest",
+        "title": "Unapprove Merge Request",
+        "category": "GitLab"
+      },
+      {
         "command": "gl.checkoutMrBranch",
         "title": "Check out Merge Request Branch"
       },
@@ -423,6 +433,14 @@
         },
         {
           "command": "gl.createComment",
+          "when": "false"
+        },
+        {
+          "command": "gl.approveMergeRequest",
+          "when": "false"
+        },
+        {
+          "command": "gl.unapproveMergeRequest",
           "when": "false"
         },
         {
@@ -710,14 +728,34 @@
           "group": "navigation@1"
         },
         {
+          "command": "gl.approveMergeRequest",
+          "when": "view =~ /(issuesAndMrs|currentBranchInfo)/ && viewItem =~ /mr-item-from-/ && viewItem =~ /mr-not-approved/",
+          "group": "navigation@2"
+        },
+        {
+          "command": "gl.unapproveMergeRequest",
+          "when": "view =~ /(issuesAndMrs|currentBranchInfo)/ && viewItem =~ /mr-item-from-/ && viewItem =~ /mr-approved/",
+          "group": "navigation@2"
+        },
+        {
           "command": "gl.openInGitLab",
-          "when": "viewItem =~ /web-openable/ || (view =~ /currentBranchInfo/ && viewItem =~ /with-url/)",
-          "group": "navigation@1"
+          "when": "viewItem =~ /mr-item-from-/",
+          "group": "navigation@3"
         },
         {
           "command": "gl.copyLinkToClipboard",
-          "when": "viewItem =~ /web-openable/ || (view =~ /currentBranchInfo/ && viewItem =~ /with-url/)",
-          "group": "navigation@1"
+          "when": "viewItem =~ /mr-item-from-/",
+          "group": "navigation@4"
+        },
+        {
+          "command": "gl.openInGitLab",
+          "when": "(viewItem =~ /web-openable/ && viewItem !~ /mr-item-from-/) || (view =~ /currentBranchInfo/ && viewItem =~ /with-url/)",
+          "group": "navigation@3"
+        },
+        {
+          "command": "gl.copyLinkToClipboard",
+          "when": "(viewItem =~ /web-openable/ && viewItem !~ /mr-item-from-/) || (view =~ /currentBranchInfo/ && viewItem =~ /with-url/)",
+          "group": "navigation@3"
         },
         {
           "command": "gl.assignProject",

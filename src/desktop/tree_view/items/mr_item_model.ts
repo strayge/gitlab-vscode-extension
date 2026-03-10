@@ -68,6 +68,11 @@ const formatTooltip = (
   return `${iidText} · ${approvalsText} · ${approvalSummary.approvedByCurrentUser ? 'You approved' : 'You have not approved'}`;
 };
 
+const approvalContext = (approvalSummary?: MrApprovalSummary): string => {
+  if (!approvalSummary) return 'approval-unknown';
+  return approvalSummary.approvedByCurrentUser ? 'approved' : 'not-approved';
+};
+
 const uriForDiscussion = (
   rootFsPath: string,
   mr: RestMr,
@@ -141,7 +146,7 @@ export class MrItemModel extends ItemModel {
     item.iconPath = this.#avatarUri ?? new vscode.ThemeIcon('account');
     item.description = formatDescription(state);
     item.tooltip = formatTooltip(iid, this.#approvalSummary);
-    item.contextValue = `web-openable;mr-item-from-${this.isFromFork ? 'fork' : 'same-project'}`;
+    item.contextValue = `web-openable;mr-item-from-${this.isFromFork ? 'fork' : 'same-project'};mr-${approvalContext(this.#approvalSummary)}`;
     return item;
   }
 
