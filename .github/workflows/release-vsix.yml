@@ -1,0 +1,96 @@
+name: Draft VSIX Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  draft-release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Validate tag and derive extension version
+        id: release_version
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          TAG="${GITHUB_REF_NAME}"
+
+          if ! [[ "${TAG}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Tag '${TAG}' must match v<major>.<minor>.<patch>."
+            echo "VS Code extension packaging does not support semver prerelease suffixes like -beta.1."
+            exit 1
+          fi
+
+          echo "tag=${TAG}" >> "${GITHUB_OUTPUT}"
+          echo "version=${TAG#v}" >> "${GITHUB_OUTPUT}"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Inject tag version into package.json
+        env:
+          EXTENSION_VERSION: ${{ steps.release_version.outputs.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          node -e "const fs=require('node:fs'); const packageJsonPath='package.json'; const packageJson=JSON.parse(fs.readFileSync(packageJsonPath, 'utf8')); packageJson.version=process.env.EXTENSION_VERSION; fs.writeFileSync(packageJsonPath, JSON.stringify(packageJson, null, 2) + '\n');"
+
+      - name: Build VSIX
+        run: npm run package
+
+      - name: Generate release notes from tag range
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          CURRENT_TAG="${GITHUB_REF_NAME}"
+          PREVIOUS_TAG="$(git describe --tags --abbrev=0 "${CURRENT_TAG}^" --match 'v*' 2>/dev/null || true)"
+
+          {
+            printf '## Commits\n\n'
+
+            if [ -n "${PREVIOUS_TAG}" ]; then
+              printf '_Changes from `%s` to `%s`._\n\n' "${PREVIOUS_TAG}" "${CURRENT_TAG}"
+              git log --format='- %s' "${PREVIOUS_TAG}..${CURRENT_TAG}"
+            else
+              printf '_Initial tagged release for `%s`._\n\n' "${CURRENT_TAG}"
+              git log --format='- %s' -n 1 "${CURRENT_TAG}"
+            fi
+          } > release-notes.md
+
+      - name: Verify VSIX output exists
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          compgen -G 'dist-desktop/*.vsix' > /dev/null
+
+      - name: Create draft GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          gh release create "${GITHUB_REF_NAME}" dist-desktop/*.vsix \
+            --draft \
+            --title "${GITHUB_REF_NAME}" \
+            --notes-file release-notes.md
