@@ -21,11 +21,13 @@ import { ChangedFolderItem } from './items/changed_folder_item';
 import { mrVersion } from '../test_utils/entities';
 import { ReviewedFilesService } from '../review/reviewed_files';
 import { InMemoryMemento } from '../../../test/integration/test_infrastructure/in_memory_memento';
+import { mrApprovalsService } from '../gitlab/mr_approvals_service';
 
 jest.mock('./items/mr_item_model');
 jest.mock('./items/pipeline_item_model');
 jest.mock('../../common/utils/extension_configuration');
 jest.mock('../../common/feature_flags/local_feature_flag_service');
+jest.mock('../gitlab/mr_approvals_service');
 
 const isItemModel = (object: unknown): object is ItemModel => {
   if (object !== null && typeof object === 'object' && 'dispose' in object) {
@@ -60,6 +62,7 @@ describe('CurrentBranchDataProvider', () => {
 
   describe('instance', () => {
     beforeEach(async () => {
+      jest.mocked(mrApprovalsService.getApprovalSummary).mockResolvedValue(undefined);
       jest
         .mocked(getLocalFeatureFlagService)
         .mockReturnValue(createFakePartial<LocalFeatureFlagService>({ isEnabled: () => false }));

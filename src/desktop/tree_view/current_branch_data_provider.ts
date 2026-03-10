@@ -25,6 +25,7 @@ import { onSidebarViewStateChange } from './sidebar_view_state';
 import { ReviewedFilesService } from '../review/reviewed_files';
 import { ChangedFileItem } from './items/changed_file_item';
 import { ChangedFolderItem } from './items/changed_folder_item';
+import { mrApprovalsService } from '../gitlab/mr_approvals_service';
 
 export class CurrentBranchDataProvider
   implements vscode.TreeDataProvider<ItemModel | vscode.TreeItem>
@@ -121,12 +122,21 @@ export class CurrentBranchDataProvider
     );
   }
 
-  createMrItem(state: BranchState): vscode.TreeItem | ItemModel {
+  async createMrItem(state: BranchState): Promise<vscode.TreeItem | ItemModel> {
     if (!state.userInitiated && this.#mrState && this.#mrState.mr.id === state.mr?.id)
       return this.#mrState.item;
     this.disposeMrItem();
     if (!state.mr) return new vscode.TreeItem('No merge request found');
-    const item = new MrItemModel(state.mr, state.projectInRepository, this.#reviewedFilesService);
+    const approvalSummary = await mrApprovalsService.getApprovalSummary(
+      state.projectInRepository,
+      state.mr,
+    );
+    const item = new MrItemModel(
+      state.mr,
+      state.projectInRepository,
+      this.#reviewedFilesService,
+      approvalSummary,
+    );
     this.#mrState = { mr: state.mr, item };
     return item;
   }
@@ -160,7 +170,7 @@ export class CurrentBranchDataProvider
       return CurrentBranchDataProvider.renderInvalidState(this.#state);
     }
     if (this.#state.type === 'branch') {
-      const mrItem = this.createMrItem(this.#state);
+      const mrItem = await this.createMrItem(this.#state);
       const pipelineItem = this.createPipelineItem(this.#state);
       const closingIssuesItems = CurrentBranchDataProvider.createClosingIssueItems(
         this.#state.projectInRepository.pointer.repository.rootFsPath,
@@ -190,6 +200,9 @@ export class CurrentBranchDataProvider
   }
 
   refresh(state: TreeState) {
+    if (state.type === 'branch' && state.mr) {
+      mrApprovalsService.invalidateMr(state.projectInRepository, state.mr);
+    }
     this.#state = state;
     this.#eventEmitter.fire(undefined);
   }

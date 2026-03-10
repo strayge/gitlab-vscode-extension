@@ -22,6 +22,7 @@ import { mrCache } from '../../gitlab/mr_cache';
 import { log } from '../../../common/log';
 import { MODIFIED } from '../../constants';
 import { ReviewedFilesService, createReviewedFileId } from '../../review/reviewed_files';
+import { MrApprovalSummary } from '../../gitlab/mr_approvals_service';
 import { findDiffWithPath } from '../../review/utils/find_diff_with_path';
 import { ChangedFolderItem, FolderTreeItem } from './changed_folder_item';
 import { ItemModel } from './item_model';
@@ -42,6 +43,29 @@ const nameForStatus = {
   opened: '',
   closed: 'Closed',
   merged: 'Merged',
+};
+
+const formatApprovalMarker = (
+  approvalSummary: MrApprovalSummary,
+): string => {
+  return `${approvalSummary.approvedByCurrentUser ? '✓' : '·'}${approvalSummary.count}`;
+};
+
+const formatDescription = (state: RestMr['state']): string | undefined => nameForStatus[state] || undefined;
+
+const formatLabel = (title: string, approvalSummary?: MrApprovalSummary): string => {
+  if (!approvalSummary) return title;
+  return `${formatApprovalMarker(approvalSummary)} · ${title}`;
+};
+
+const formatTooltip = (
+  iid: number,
+  approvalSummary?: MrApprovalSummary,
+): string | undefined => {
+  const iidText = `!${iid}`;
+  if (!approvalSummary) return iidText;
+  const approvalsText = `${approvalSummary.count} approval${approvalSummary.count === 1 ? '' : 's'}`;
+  return `${iidText} · ${approvalsText} · ${approvalSummary.approvedByCurrentUser ? 'You approved' : 'You have not approved'}`;
 };
 
 const uriForDiscussion = (
@@ -89,27 +113,32 @@ export class MrItemModel extends ItemModel {
 
   readonly #reviewedFilesService?: ReviewedFilesService;
 
+  readonly #approvalSummary?: MrApprovalSummary;
+
   constructor(
     mr: RestMr,
     projectInRepository: ProjectInRepository,
     reviewedFilesService?: ReviewedFilesService,
+    approvalSummary?: MrApprovalSummary,
   ) {
     super();
     this.mr = mr;
     this.projectInRepository = projectInRepository;
     this.#reviewedFilesService = reviewedFilesService;
+    this.#approvalSummary = approvalSummary;
   }
 
   getTreeItem(): vscode.TreeItem {
     const { iid, title, author, state } = this.mr;
     const item = new vscode.TreeItem(
-      `!${iid} · ${title}`,
+      formatLabel(title, this.#approvalSummary),
       vscode.TreeItemCollapsibleState.Collapsed,
     );
     if (author.avatar_url) {
       item.iconPath = vscode.Uri.parse(author.avatar_url);
     }
-    item.description = nameForStatus[state];
+    item.description = formatDescription(state);
+    item.tooltip = formatTooltip(iid, this.#approvalSummary);
     item.contextValue = `web-openable;mr-item-from-${this.isFromFork ? 'fork' : 'same-project'}`;
     return item;
   }

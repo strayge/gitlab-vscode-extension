@@ -1,7 +1,15 @@
 import * as vscode from 'vscode';
-import { customQuery, projectInRepository } from '../../test_utils/entities';
+import { CustomQueryType } from '../../../common/gitlab/custom_query_type';
+import { createFakePartial } from '../../../common/test_utils/create_fake_partial';
+import { mr, customQuery, projectInRepository } from '../../test_utils/entities';
+import { getGitLabService } from '../../gitlab/get_gitlab_service';
+import { GitLabService } from '../../gitlab/gitlab_service';
+import { mrApprovalsService } from '../../gitlab/mr_approvals_service';
+import { ItemModel } from './item_model';
 
 import { CustomQueryItemModel } from './custom_query_item_model';
+
+jest.mock('../../gitlab/get_gitlab_service');
 
 describe('CustomQueryItem', () => {
   let item: vscode.TreeItem;
@@ -17,6 +25,31 @@ describe('CustomQueryItem', () => {
 
     it('should have filter icon', () => {
       expect(item.iconPath).toEqual(new vscode.ThemeIcon('filter'));
+    });
+  });
+
+  describe('MR query children', () => {
+    beforeEach(() => {
+      mrApprovalsService.clear();
+      jest.mocked(getGitLabService).mockReturnValue(
+        createFakePartial<GitLabService>({
+          getIssuables: jest.fn().mockResolvedValue([mr]),
+        }),
+      );
+    });
+
+    it('adds approval description to MR items', async () => {
+      const mrQuery = { ...customQuery, type: CustomQueryType.MR };
+      jest.spyOn(mrApprovalsService, 'getApprovalSummaries').mockResolvedValue(
+        new Map([[mr.id, { count: 2, approvedByCurrentUser: true }]]),
+      );
+
+      const [mrItemModel] = await new CustomQueryItemModel(mrQuery, projectInRepository).getChildren();
+      const mrTreeItem = (mrItemModel as ItemModel).getTreeItem();
+
+      expect(mrTreeItem.label).toBe('✓2 · Issuable Title');
+      expect(mrTreeItem.description).toBeUndefined();
+      expect(mrTreeItem.tooltip).toBe('!2000 · 2 approvals · You approved');
     });
   });
 });

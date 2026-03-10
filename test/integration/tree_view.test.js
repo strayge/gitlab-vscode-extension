@@ -9,6 +9,18 @@ const userResponse = require('./fixtures/rest/user.json');
 const { getServer, createQueryJsonEndpoint } = require('./test_infrastructure/mock_server');
 const { GITLAB_URL } = require('./test_infrastructure/constants');
 
+const approvalsResponse = {
+  approved_by: [
+    { user: userResponse, approved_at: '2024-01-01T00:00:00Z' },
+    {
+      user: { ...userResponse, id: 999, username: 'reviewer' },
+      approved_at: '2024-01-02T00:00:00Z',
+    },
+  ],
+  approvals_required: 2,
+  approvals_left: 0,
+};
+
 describe('GitLab tree view', () => {
   let server;
   let dataProvider;
@@ -74,6 +86,9 @@ describe('GitLab tree view', () => {
         '?scope=assigned_to_me&state=all&author_id=7237201&assignee_id=7237201&wip=yes&labels=frontend,backend&milestone=13.6&search=query&created_before=2020-10-11T03:45:40Z&created_after=2018-11-01T03:45:40Z&updated_before=2020-10-30T03:45:40Z&updated_after=2018-11-01T03:45:40Z&order_by=updated_at&sort=asc&per_page=30':
           [{ ...openMergeRequestResponse, title: 'Custom Query MR' }],
       }),
+      createQueryJsonEndpoint('/projects/278964/merge_requests/33824/approvals', {
+        '': approvalsResponse,
+      }),
       createQueryJsonEndpoint('/projects/278964/issues', {
         '?scope=assigned_to_me&state=opened': [openIssueResponse],
         '?scope=assigned_to_me&state=opened&confidential=true&not[labels]=backstage&not[milestone]=13.5&not[author_username]=johndoe&not[assignee_username]=johndoe&not[search]=bug&not[in]=description':
@@ -130,18 +145,21 @@ describe('GitLab tree view', () => {
     assert.strictEqual(mergeRequestsAssignedToMe.length, 1);
     const mrItemModel = mergeRequestsAssignedToMe[0];
     const mrItem = getTreeItem(mrItemModel);
-    assert.strictEqual(mrItem.label, '!33824 · Web IDE - remove unused actions (mappings)');
+    assert.strictEqual(mrItem.label, '✓2 · Web IDE - remove unused actions (mappings)');
     assert.strictEqual(
       mrItem.iconPath.toString(true),
       `${GITLAB_URL}/uploads/-/system/user/avatar/2398164/avatar.png`,
     );
+    assert.strictEqual(mrItem.description, undefined);
+    assert.strictEqual(mrItem.tooltip, '!33824 · 2 approvals · You approved');
   });
 
   it('handles full custom query for MR', async () => {
     const customMergeRequests = await openCategory('Custom GitLab Query for MR');
 
     assert.strictEqual(customMergeRequests.length, 1);
-    assert.strictEqual(getTreeItem(customMergeRequests[0]).label, '!33824 · Custom Query MR');
+    assert.strictEqual(getTreeItem(customMergeRequests[0]).label, '✓2 · Custom Query MR');
+    assert.strictEqual(getTreeItem(customMergeRequests[0]).description, undefined);
   });
 
   it('handles full custom query for issues', async () => {

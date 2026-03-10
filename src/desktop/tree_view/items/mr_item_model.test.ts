@@ -23,6 +23,7 @@ import { ChangedFileItem } from './changed_file_item';
 import { MrItemModel } from './mr_item_model';
 import { ReviewedFilesService } from '../../review/reviewed_files';
 import { InMemoryMemento } from '../../../../test/integration/test_infrastructure/in_memory_memento';
+import { MrApprovalSummary } from '../../gitlab/mr_approvals_service';
 
 jest.mock('../../gitlab/get_gitlab_service');
 
@@ -36,6 +37,7 @@ describe('MrItemModel', () => {
   let commentController: vscode.CommentController;
   let gitLabService: GitLabService;
   let reviewedFilesService: ReviewedFilesService;
+  let approvalSummary: MrApprovalSummary | undefined;
 
   const createCommentThreadMock = jest.fn();
 
@@ -47,7 +49,8 @@ describe('MrItemModel', () => {
     });
     jest.mocked(getGitLabService).mockReturnValue(gitLabService);
     reviewedFilesService = new ReviewedFilesService(new InMemoryMemento());
-    item = new MrItemModel(mr, projectInRepository, reviewedFilesService);
+    approvalSummary = undefined;
+    item = new MrItemModel(mr, projectInRepository, reviewedFilesService, approvalSummary);
     commentThread = {} as vscode.CommentThread;
 
     commentController = createFakePartial<vscode.CommentController>({
@@ -75,6 +78,56 @@ describe('MrItemModel', () => {
 
     it('should hide other status', () => {
       expect(item.getTreeItem().description).toBeFalsy();
+    });
+
+    it('shows compact approval marker for approved current user', () => {
+      item = new MrItemModel(
+        mr,
+        projectInRepository,
+        undefined,
+        { count: 3, approvedByCurrentUser: true },
+      );
+
+      expect(item.getTreeItem().label).toBe('✓3 · Issuable Title');
+      expect(item.getTreeItem().description).toBeUndefined();
+      expect(item.getTreeItem().tooltip).toBe('!2000 · 3 approvals · You approved');
+    });
+
+    it('shows compact approval marker for not approved current user', () => {
+      item = new MrItemModel(
+        mr,
+        projectInRepository,
+        undefined,
+        { count: 3, approvedByCurrentUser: false },
+      );
+
+      expect(item.getTreeItem().label).toBe('·3 · Issuable Title');
+      expect(item.getTreeItem().description).toBeUndefined();
+      expect(item.getTreeItem().tooltip).toBe('!2000 · 3 approvals · You have not approved');
+    });
+
+    it('appends approval marker to merged status', () => {
+      item = new MrItemModel(
+        { ...mr, state: 'merged' },
+        projectInRepository,
+        undefined,
+        { count: 3, approvedByCurrentUser: true },
+      );
+
+      expect(item.getTreeItem().label).toBe('✓3 · Issuable Title');
+      expect(item.getTreeItem().description).toBe('Merged');
+    });
+
+    it('appends approval marker to closed status', () => {
+      item = new MrItemModel(
+        { ...mr, state: 'closed' },
+        projectInRepository,
+        undefined,
+        { count: 2, approvedByCurrentUser: false },
+      );
+
+      expect(item.getTreeItem().label).toBe('·2 · Issuable Title');
+      expect(item.getTreeItem().description).toBe('Closed');
     });
   });
 

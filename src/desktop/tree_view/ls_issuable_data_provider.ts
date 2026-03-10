@@ -11,6 +11,7 @@ import { RepositoryStateTranslator } from './repository_state_translator';
 import { ProjectItemModel } from './items/project_item_model';
 import { MultipleProjectsItem } from './items/multiple_projects_item';
 import { NoProjectItem } from './items/no_project_item';
+import { mrApprovalsService } from '../gitlab/mr_approvals_service';
 
 /**
  * Language Server-powered IssuableDataProvider that uses the translator
@@ -125,6 +126,7 @@ export class LSIssuableDataProvider implements TreeDataProvider<ItemModel | Tree
   }
 
   refresh(): void {
+    mrApprovalsService.clear();
     this.#eventEmitter.fire();
   }
 

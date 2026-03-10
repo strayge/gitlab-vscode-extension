@@ -36,6 +36,17 @@ interface RestMr extends RestIssuable {
   draft: boolean;
 }
 
+interface RestMrApproval {
+  user: RestUser;
+  approved_at: string;
+}
+
+interface RestMrApprovals {
+  approved_by: RestMrApproval[];
+  approvals_required: number;
+  approvals_left: number;
+}
+
 interface RestMrVersion {
   id: number;
   head_commit_sha: string;

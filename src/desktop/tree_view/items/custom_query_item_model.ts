@@ -4,6 +4,7 @@ import { CustomQuery } from '../../../common/gitlab/custom_query';
 import { CustomQueryType } from '../../../common/gitlab/custom_query_type';
 import { ProjectInRepository } from '../../gitlab/new_project';
 import { getGitLabService } from '../../gitlab/get_gitlab_service';
+import { mrApprovalsService } from '../../gitlab/mr_approvals_service';
 import { ErrorItem } from './error_item';
 import { MrItemModel } from './mr_item_model';
 import { ExternalUrlItem } from './external_url_item';
@@ -44,11 +45,20 @@ export class CustomQueryItemModel extends ItemModel {
     const { MR, ISSUE, SNIPPET, EPIC, VULNERABILITY } = CustomQueryType;
     switch (this.#customQuery.type) {
       case MR: {
-        const mrModels = issues.map(
-          (mr: RestIssuable) => new MrItemModel(mr as RestMr, this.#projectInRepository),
+        const approvalSummaries = await mrApprovalsService.getApprovalSummaries(
+          this.#projectInRepository,
+          issues as RestMr[],
         );
-        this.setDisposableChildren(mrModels);
-        return mrModels;
+        const mrModelsWithApprovals = issues.map((mr: RestIssuable) =>
+          new MrItemModel(
+            mr as RestMr,
+            this.#projectInRepository,
+            undefined,
+            approvalSummaries.get(mr.id),
+          ),
+        );
+        this.setDisposableChildren(mrModelsWithApprovals);
+        return mrModelsWithApprovals;
       }
       case ISSUE:
         return issues.map(
