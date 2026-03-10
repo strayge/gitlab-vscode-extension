@@ -11,6 +11,29 @@ import { ExternalUrlItem } from './external_url_item';
 import { IssueItem } from './issue_item';
 import { VulnerabilityItem } from './vulnerability_item';
 import { ItemModel } from './item_model';
+import { avatarCacheService } from '../../gitlab/avatar_cache';
+
+const resolveAvatarUris = async (mrs: RestMr[], concurrency = 5): Promise<Map<number, vscode.Uri>> => {
+  const avatarUris = new Map<number, vscode.Uri>();
+
+  for (let i = 0; i < mrs.length; i += concurrency) {
+    const chunk = mrs.slice(i, i + concurrency);
+    const resolvedChunk = await Promise.all(
+      chunk.map(async mr => {
+        const avatarUrl = mr.author.avatar_url;
+        if (!avatarUrl) return { id: mr.id, avatarUri: undefined };
+
+        return { id: mr.id, avatarUri: await avatarCacheService.getAvatarUri(avatarUrl) };
+      }),
+    );
+
+    resolvedChunk.forEach(({ id, avatarUri }) => {
+      if (avatarUri) avatarUris.set(id, avatarUri);
+    });
+  }
+
+  return avatarUris;
+};
 
 export class CustomQueryItemModel extends ItemModel {
   #projectInRepository: ProjectInRepository;
@@ -45,16 +68,19 @@ export class CustomQueryItemModel extends ItemModel {
     const { MR, ISSUE, SNIPPET, EPIC, VULNERABILITY } = CustomQueryType;
     switch (this.#customQuery.type) {
       case MR: {
+        const mergeRequests = issues as RestMr[];
         const approvalSummaries = await mrApprovalsService.getApprovalSummaries(
           this.#projectInRepository,
-          issues as RestMr[],
+          mergeRequests,
         );
-        const mrModelsWithApprovals = issues.map((mr: RestIssuable) =>
+        const avatarUris = await resolveAvatarUris(mergeRequests);
+        const mrModelsWithApprovals = mergeRequests.map((mr: RestMr) =>
           new MrItemModel(
-            mr as RestMr,
+            mr,
             this.#projectInRepository,
             undefined,
             approvalSummaries.get(mr.id),
+            avatarUris.get(mr.id),
           ),
         );
         this.setDisposableChildren(mrModelsWithApprovals);

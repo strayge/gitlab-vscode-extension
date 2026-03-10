@@ -107,6 +107,8 @@ const uriForDiscussion = (
 export class MrItemModel extends ItemModel {
   #allUrisWithComments?: string[];
 
+  readonly #avatarUri?: vscode.Uri;
+
   readonly mr: RestMr;
 
   readonly projectInRepository: ProjectInRepository;
@@ -120,23 +122,23 @@ export class MrItemModel extends ItemModel {
     projectInRepository: ProjectInRepository,
     reviewedFilesService?: ReviewedFilesService,
     approvalSummary?: MrApprovalSummary,
+    avatarUri?: vscode.Uri,
   ) {
     super();
     this.mr = mr;
     this.projectInRepository = projectInRepository;
     this.#reviewedFilesService = reviewedFilesService;
     this.#approvalSummary = approvalSummary;
+    this.#avatarUri = avatarUri;
   }
 
   getTreeItem(): vscode.TreeItem {
-    const { iid, title, author, state } = this.mr;
+    const { iid, title, state } = this.mr;
     const item = new vscode.TreeItem(
       formatLabel(title, this.#approvalSummary),
       vscode.TreeItemCollapsibleState.Collapsed,
     );
-    if (author.avatar_url) {
-      item.iconPath = vscode.Uri.parse(author.avatar_url);
-    }
+    item.iconPath = this.#avatarUri ?? new vscode.ThemeIcon('account');
     item.description = formatDescription(state);
     item.tooltip = formatTooltip(iid, this.#approvalSummary);
     item.contextValue = `web-openable;mr-item-from-${this.isFromFork ? 'fork' : 'same-project'}`;

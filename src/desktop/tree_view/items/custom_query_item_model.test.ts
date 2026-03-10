@@ -5,11 +5,13 @@ import { mr, customQuery, projectInRepository } from '../../test_utils/entities'
 import { getGitLabService } from '../../gitlab/get_gitlab_service';
 import { GitLabService } from '../../gitlab/gitlab_service';
 import { mrApprovalsService } from '../../gitlab/mr_approvals_service';
+import { avatarCacheService } from '../../gitlab/avatar_cache';
 import { ItemModel } from './item_model';
 
 import { CustomQueryItemModel } from './custom_query_item_model';
 
 jest.mock('../../gitlab/get_gitlab_service');
+jest.mock('../../gitlab/avatar_cache');
 
 describe('CustomQueryItem', () => {
   let item: vscode.TreeItem;
@@ -31,6 +33,7 @@ describe('CustomQueryItem', () => {
   describe('MR query children', () => {
     beforeEach(() => {
       mrApprovalsService.clear();
+      jest.mocked(avatarCacheService.getAvatarUri).mockResolvedValue(undefined);
       jest.mocked(getGitLabService).mockReturnValue(
         createFakePartial<GitLabService>({
           getIssuables: jest.fn().mockResolvedValue([mr]),
@@ -50,6 +53,17 @@ describe('CustomQueryItem', () => {
       expect(mrTreeItem.label).toBe('✓2 · Issuable Title');
       expect(mrTreeItem.description).toBeUndefined();
       expect(mrTreeItem.tooltip).toBe('!2000 · 2 approvals · You approved');
+    });
+
+    it('resolves cached avatar uris for MR query items', async () => {
+      const mrQuery = { ...customQuery, type: CustomQueryType.MR };
+      const avatarUri = vscode.Uri.file('/tmp/avatar.png');
+      jest.mocked(avatarCacheService.getAvatarUri).mockResolvedValue(avatarUri);
+
+      const [mrItemModel] = await new CustomQueryItemModel(mrQuery, projectInRepository).getChildren();
+
+      expect(avatarCacheService.getAvatarUri).toHaveBeenCalledWith(mr.author.avatar_url);
+      expect((mrItemModel as ItemModel).getTreeItem().iconPath).toEqual(avatarUri);
     });
   });
 });

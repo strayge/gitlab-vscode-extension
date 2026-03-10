@@ -66,6 +66,20 @@ describe('MrItemModel', () => {
   });
 
   describe('MR item description', () => {
+    it('uses provided avatar uri for the MR icon', () => {
+      const avatarUri = vscode.Uri.file('/tmp/avatar.png');
+
+      item = new MrItemModel(mr, projectInRepository, undefined, undefined, avatarUri);
+
+      expect(item.getTreeItem().iconPath).toEqual(avatarUri);
+    });
+
+    it('falls back to account icon when cached avatar uri is unavailable', () => {
+      item = new MrItemModel(mr, projectInRepository);
+
+      expect(item.getTreeItem().iconPath).toEqual(new vscode.ThemeIcon('account'));
+    });
+
     it('should show Closed status', () => {
       item = new MrItemModel({ ...mr, state: 'closed' }, projectInRepository);
       expect(item.getTreeItem().description).toBe('Closed');

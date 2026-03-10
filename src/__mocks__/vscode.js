@@ -119,6 +119,9 @@ module.exports = {
       writeFile: jest.fn(),
     },
   },
+  ExtensionMode: {
+    Production: 1,
+  },
   UIKind: {
     Desktop: 1,
     Web: 2,

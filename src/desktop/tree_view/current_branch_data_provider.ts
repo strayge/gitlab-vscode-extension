@@ -26,6 +26,7 @@ import { ReviewedFilesService } from '../review/reviewed_files';
 import { ChangedFileItem } from './items/changed_file_item';
 import { ChangedFolderItem } from './items/changed_folder_item';
 import { mrApprovalsService } from '../gitlab/mr_approvals_service';
+import { avatarCacheService } from '../gitlab/avatar_cache';
 
 export class CurrentBranchDataProvider
   implements vscode.TreeDataProvider<ItemModel | vscode.TreeItem>
@@ -131,11 +132,15 @@ export class CurrentBranchDataProvider
       state.projectInRepository,
       state.mr,
     );
+    const avatarUri = state.mr.author.avatar_url
+      ? await avatarCacheService.getAvatarUri(state.mr.author.avatar_url)
+      : undefined;
     const item = new MrItemModel(
       state.mr,
       state.projectInRepository,
       this.#reviewedFilesService,
       approvalSummary,
+      avatarUri,
     );
     this.#mrState = { mr: state.mr, item };
     return item;

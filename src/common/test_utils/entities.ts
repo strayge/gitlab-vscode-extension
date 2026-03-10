@@ -58,6 +58,7 @@ export const gitlabPlatformForProject: GitLabPlatformForProject = {
 export const createExtensionContext = (): vscode.ExtensionContext =>
   createFakePartial<vscode.ExtensionContext>({
     globalState: new InMemoryMemento(),
+    globalStorageUri: vscode.Uri.file('/test/global-storage'),
     workspaceState: new InMemoryMemento(),
     secrets: new SecretStorage(),
     extensionPath: '',

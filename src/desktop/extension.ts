@@ -181,6 +181,7 @@ import { IssuableDataProviderFactory } from './tree_view/issuable_data_provider_
 import { getClientContext } from './language_server/get_client_context';
 import { openFlowBuilderCommand } from './commands/open_flow_builder';
 import { openCreateNewMr } from './commands/create_mr';
+import { avatarCacheService } from './gitlab/avatar_cache';
 
 const registerCommands = (
   context: vscode.ExtensionContext,
@@ -345,6 +346,7 @@ export const activate = async (context: vscode.ExtensionContext) => {
   await logNetworkConfiguration();
 
   contextUtils.init(context);
+  avatarCacheService.init(context);
 
   vscode.workspace.registerFileSystemProvider(
     REVIEW_URI_SCHEME,
