@@ -118,7 +118,7 @@ import {
   runWithValidProjectFile,
 } from './commands/run_with_valid_project';
 import { triggerPipelineAction } from './commands/trigger_pipeline_action';
-import { setSidebarViewState, SidebarViewState } from './tree_view/sidebar_view_state';
+import { initSidebarViewState, setSidebarViewState, SidebarViewState } from './tree_view/sidebar_view_state';
 import {
   getProjectRepository,
   setGlobalProjectRepository,
@@ -347,6 +347,7 @@ export const activate = async (context: vscode.ExtensionContext) => {
 
   contextUtils.init(context);
   avatarCacheService.init(context);
+  await initSidebarViewState(context);
 
   vscode.workspace.registerFileSystemProvider(
     REVIEW_URI_SCHEME,
@@ -594,7 +595,6 @@ export const activate = async (context: vscode.ExtensionContext) => {
   doNotAwait(
     Promise.all([
       vscode.commands.executeCommand(USER_COMMANDS.VALIDATE_ACCOUNTS, true),
-      setSidebarViewState(SidebarViewState.ListView),
       gitExtensionWrapper.init(),
       projectRepository.init(),
       currentBranchRefresher.refresh(),
