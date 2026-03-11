@@ -47,6 +47,11 @@ export const mr: RestMr = {
   updated_at: '2021-02-12T12:06:17Z',
 };
 
+export const mrDiscussionSummary = {
+  resolvedCount: 1,
+  totalCount: 3,
+};
+
 export const diffFile: RestDiffFile = {
   old_path: 'old_file.js',
   new_path: 'new_file.js',

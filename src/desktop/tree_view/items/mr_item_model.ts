@@ -23,6 +23,7 @@ import { log } from '../../../common/log';
 import { MODIFIED } from '../../constants';
 import { ReviewedFilesService, createReviewedFileId } from '../../review/reviewed_files';
 import { MrApprovalSummary } from '../../gitlab/mr_approvals_service';
+import { MrDiscussionSummary } from '../../gitlab/mr_discussion_summary_service';
 import { findDiffWithPath } from '../../review/utils/find_diff_with_path';
 import { ChangedFolderItem, FolderTreeItem } from './changed_folder_item';
 import { ItemModel } from './item_model';
@@ -61,11 +62,22 @@ const formatLabel = (title: string, approvalSummary?: MrApprovalSummary): string
 const formatTooltip = (
   iid: number,
   approvalSummary?: MrApprovalSummary,
+  discussionSummary?: MrDiscussionSummary,
 ): string | undefined => {
   const iidText = `!${iid}`;
-  if (!approvalSummary) return iidText;
-  const approvalsText = `${approvalSummary.count} approval${approvalSummary.count === 1 ? '' : 's'}`;
-  return `${iidText} · ${approvalsText} · ${approvalSummary.approvedByCurrentUser ? 'You approved' : 'You have not approved'}`;
+  const approvalsText = approvalSummary
+    ? `${approvalSummary.count} approval${approvalSummary.count === 1 ? '' : 's'}`
+    : undefined;
+  const approvalStatusText = approvalSummary
+    ? approvalSummary.approvedByCurrentUser
+      ? 'You approved'
+      : 'You have not approved'
+    : undefined;
+  const discussionText = discussionSummary
+    ? `${discussionSummary.resolvedCount} / ${discussionSummary.totalCount} discussed`
+    : undefined;
+
+  return [iidText, approvalsText, approvalStatusText, discussionText].filter(Boolean).join(' · ');
 };
 
 const approvalContext = (approvalSummary?: MrApprovalSummary): string => {
@@ -122,11 +134,14 @@ export class MrItemModel extends ItemModel {
 
   readonly #approvalSummary?: MrApprovalSummary;
 
+  readonly #discussionSummary?: MrDiscussionSummary;
+
   constructor(
     mr: RestMr,
     projectInRepository: ProjectInRepository,
     reviewedFilesService?: ReviewedFilesService,
     approvalSummary?: MrApprovalSummary,
+    discussionSummary?: MrDiscussionSummary,
     avatarUri?: vscode.Uri,
   ) {
     super();
@@ -134,6 +149,7 @@ export class MrItemModel extends ItemModel {
     this.projectInRepository = projectInRepository;
     this.#reviewedFilesService = reviewedFilesService;
     this.#approvalSummary = approvalSummary;
+    this.#discussionSummary = discussionSummary;
     this.#avatarUri = avatarUri;
   }
 
@@ -145,7 +161,7 @@ export class MrItemModel extends ItemModel {
     );
     item.iconPath = this.#avatarUri ?? new vscode.ThemeIcon('account');
     item.description = formatDescription(state);
-    item.tooltip = formatTooltip(iid, this.#approvalSummary);
+    item.tooltip = formatTooltip(iid, this.#approvalSummary, this.#discussionSummary);
     item.contextValue = `web-openable;mr-item-from-${this.isFromFork ? 'fork' : 'same-project'};mr-${approvalContext(this.#approvalSummary)}`;
     return item;
   }

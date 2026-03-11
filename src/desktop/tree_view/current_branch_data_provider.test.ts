@@ -24,12 +24,14 @@ import { ReviewedFilesService } from '../review/reviewed_files';
 import { InMemoryMemento } from '../../../test/integration/test_infrastructure/in_memory_memento';
 import { mrApprovalsService } from '../gitlab/mr_approvals_service';
 import { avatarCacheService } from '../gitlab/avatar_cache';
+import { mrDiscussionSummaryService } from '../gitlab/mr_discussion_summary_service';
 
 jest.mock('./items/mr_item_model');
 jest.mock('./items/pipeline_item_model');
 jest.mock('../../common/utils/extension_configuration');
 jest.mock('../../common/feature_flags/local_feature_flag_service');
 jest.mock('../gitlab/mr_approvals_service');
+jest.mock('../gitlab/mr_discussion_summary_service');
 jest.mock('../gitlab/avatar_cache');
 
 const isItemModel = (object: unknown): object is ItemModel => {
@@ -66,6 +68,7 @@ describe('CurrentBranchDataProvider', () => {
   describe('instance', () => {
     beforeEach(async () => {
       jest.mocked(mrApprovalsService.getApprovalSummary).mockResolvedValue(undefined);
+      jest.mocked(mrDiscussionSummaryService.getDiscussionSummary).mockResolvedValue(undefined);
       jest.mocked(avatarCacheService.getAvatarUri).mockResolvedValue(undefined);
       jest
         .mocked(getLocalFeatureFlagService)
@@ -137,6 +140,24 @@ describe('CurrentBranchDataProvider', () => {
         await currentBranchProvider.createMrItem(branchState);
 
         expect(avatarCacheService.getAvatarUri).toHaveBeenCalledWith(branchState.mr!.author.avatar_url);
+      });
+
+      it('loads discussion summary before creating the MR item', async () => {
+        await currentBranchProvider.createMrItem(branchState);
+
+        expect(mrDiscussionSummaryService.getDiscussionSummary).toHaveBeenCalledWith(
+          branchState.projectInRepository,
+          branchState.mr,
+        );
+      });
+
+      it('invalidates discussion summary when branch state refreshes with an MR', () => {
+        currentBranchProvider.refresh(branchState);
+
+        expect(mrDiscussionSummaryService.invalidateMr).toHaveBeenCalledWith(
+          branchState.projectInRepository,
+          branchState.mr,
+        );
       });
 
       it('if the MR is different, even automatic (not user initiated) refresh triggers rerender', async () => {

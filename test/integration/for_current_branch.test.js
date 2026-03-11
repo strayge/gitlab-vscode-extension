@@ -11,6 +11,15 @@ const openIssueResponse = require('./fixtures/rest/open_issue.json');
 const pipelinesResponse = require('./fixtures/rest/pipelines.json');
 const openMergeRequestResponse = require('./fixtures/rest/open_mr.json');
 const securtyFindingsResponse = require('./fixtures/graphql/security_findings.json');
+
+const mrDiscussionCounts = {
+  project: {
+    mergeRequest: {
+      resolvedDiscussionsCount: 2,
+      resolvableDiscussionsCount: 2,
+    },
+  },
+};
 const {
   getServer,
   createQueryJsonEndpoint,
@@ -49,6 +58,12 @@ describe('GitLab tree view for current branch', () => {
   const getMRSecurityReportQuery = graphql.query('getMRSecurityReport', () =>
     HttpResponse.json({ data: securtyFindingsResponse }),
   );
+  const getMrDiscussionCountsQuery = graphql.query('GetMrDiscussionCounts', ({ variables }) => {
+    if (variables.namespaceWithPath === 'gitlab-org/gitlab' && variables.iid === '33824') {
+      return HttpResponse.json({ data: mrDiscussionCounts });
+    }
+    return HttpResponse.json({ data: { project: null } });
+  });
 
   beforeEach(() => {
     dataProvider = new CurrentBranchDataProvider();
@@ -62,18 +77,25 @@ describe('GitLab tree view for current branch', () => {
   });
 
   it('shows detached pipeline and mr for the current branch', async () => {
-    server = getServer([pipelinesForMrEndpoint, mrEndpoint, getMRSecurityReportQuery]);
+    server = getServer([
+      pipelinesForMrEndpoint,
+      mrEndpoint,
+      getMRSecurityReportQuery,
+      getMrDiscussionCountsQuery,
+    ]);
     await refresher.refresh();
     const forCurrentBranch = await dataProvider.getChildren();
+    const treeItems = forCurrentBranch.map(i => dataProvider.getTreeItem(i));
     assert.deepStrictEqual(
-      forCurrentBranch.map(i => dataProvider.getTreeItem(i).label),
+      treeItems.map(i => i.label),
       [
         'Pipeline #47',
-        '!33824 · Web IDE - remove unused actions (mappings)',
+        'Web IDE - remove unused actions (mappings)',
         'No closing issue found',
         'Security scanning',
       ],
     );
+    assert.strictEqual(treeItems[1].tooltip, '!33824 · 2 / 2 discussed');
   });
 
   it('shows standard pipeline, mr and closing issue for the current branch', async () => {
@@ -83,18 +105,21 @@ describe('GitLab tree view for current branch', () => {
       issueEndpoint,
       closingIssuesEndpoint,
       getMRSecurityReportQuery,
+      getMrDiscussionCountsQuery,
     ]);
     await refresher.refresh();
     const forCurrentBranch = await dataProvider.getChildren();
+    const treeItems = forCurrentBranch.map(i => dataProvider.getTreeItem(i));
     assert.deepStrictEqual(
-      forCurrentBranch.map(i => dataProvider.getTreeItem(i).label),
+      treeItems.map(i => i.label),
       [
         'Pipeline #47',
-        '!33824 · Web IDE - remove unused actions (mappings)',
+        'Web IDE - remove unused actions (mappings)',
         '#219925 · Change primary button for editing on files',
         'Security scanning',
       ],
     );
+    assert.strictEqual(treeItems[1].tooltip, '!33824 · 2 / 2 discussed');
   });
 
   it('handles error for pipeline API request', async () => {
@@ -103,6 +128,7 @@ describe('GitLab tree view for current branch', () => {
       issueEndpoint,
       closingIssuesEndpoint,
       getMRSecurityReportQuery,
+      getMrDiscussionCountsQuery,
     ]);
     await refresher.refresh();
     const forCurrentBranch = await dataProvider.getChildren();
@@ -110,7 +136,7 @@ describe('GitLab tree view for current branch', () => {
       forCurrentBranch.map(i => dataProvider.getTreeItem(i).label),
       [
         'No pipeline found',
-        '!33824 · Web IDE - remove unused actions (mappings)',
+        'Web IDE - remove unused actions (mappings)',
         '#219925 · Change primary button for editing on files',
         'Security scanning',
       ],
@@ -133,14 +159,19 @@ describe('GitLab tree view for current branch', () => {
   });
 
   it('handles error for issue API request', async () => {
-    server = getServer([pipelinesEndpoint, mrEndpoint, getMRSecurityReportQuery]);
+    server = getServer([
+      pipelinesEndpoint,
+      mrEndpoint,
+      getMRSecurityReportQuery,
+      getMrDiscussionCountsQuery,
+    ]);
     await refresher.refresh();
     const forCurrentBranch = await dataProvider.getChildren();
     assert.deepStrictEqual(
       forCurrentBranch.map(i => dataProvider.getTreeItem(i).label),
       [
         'Pipeline #47',
-        '!33824 · Web IDE - remove unused actions (mappings)',
+        'Web IDE - remove unused actions (mappings)',
         'No closing issue found',
         'Security scanning',
       ],

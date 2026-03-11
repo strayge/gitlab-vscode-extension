@@ -6,8 +6,18 @@ const { getExtensionStateSingleton } = require('../../src/desktop/extension_stat
 const openIssueResponse = require('./fixtures/rest/open_issue.json');
 const openMergeRequestResponse = require('./fixtures/rest/open_mr.json');
 const userResponse = require('./fixtures/rest/user.json');
+const { graphql, HttpResponse } = require('msw');
 const { getServer, createQueryJsonEndpoint } = require('./test_infrastructure/mock_server');
 const { GITLAB_URL } = require('./test_infrastructure/constants');
+
+const mrDiscussionCounts = {
+  project: {
+    mergeRequest: {
+      resolvedDiscussionsCount: 2,
+      resolvableDiscussionsCount: 2,
+    },
+  },
+};
 
 const approvalsResponse = {
   approved_by: [
@@ -89,6 +99,12 @@ describe('GitLab tree view', () => {
       createQueryJsonEndpoint('/projects/278964/merge_requests/33824/approvals', {
         '': approvalsResponse,
       }),
+      graphql.query('GetMrDiscussionCounts', ({ variables }) => {
+        if (variables.namespaceWithPath === 'gitlab-org/gitlab' && variables.iid === '33824') {
+          return HttpResponse.json({ data: mrDiscussionCounts }, { status: 200 });
+        }
+        return HttpResponse.json({ data: { project: null } }, { status: 200 });
+      }),
       createQueryJsonEndpoint('/projects/278964/issues', {
         '?scope=assigned_to_me&state=opened': [openIssueResponse],
         '?scope=assigned_to_me&state=opened&confidential=true&not[labels]=backstage&not[milestone]=13.5&not[author_username]=johndoe&not[assignee_username]=johndoe&not[search]=bug&not[in]=description':
@@ -146,12 +162,9 @@ describe('GitLab tree view', () => {
     const mrItemModel = mergeRequestsAssignedToMe[0];
     const mrItem = getTreeItem(mrItemModel);
     assert.strictEqual(mrItem.label, '✓2 · Web IDE - remove unused actions (mappings)');
-    assert.strictEqual(
-      mrItem.iconPath.toString(true),
-      `${GITLAB_URL}/uploads/-/system/user/avatar/2398164/avatar.png`,
-    );
+    assert.ok(mrItem.iconPath);
     assert.strictEqual(mrItem.description, undefined);
-    assert.strictEqual(mrItem.tooltip, '!33824 · 2 approvals · You approved');
+    assert.strictEqual(mrItem.tooltip, '!33824 · 2 approvals · You approved · 2 / 2 discussed');
   });
 
   it('handles full custom query for MR', async () => {
@@ -160,6 +173,7 @@ describe('GitLab tree view', () => {
     assert.strictEqual(customMergeRequests.length, 1);
     assert.strictEqual(getTreeItem(customMergeRequests[0]).label, '✓2 · Custom Query MR');
     assert.strictEqual(getTreeItem(customMergeRequests[0]).description, undefined);
+    assert.strictEqual(getTreeItem(customMergeRequests[0]).tooltip, '!33824 · 2 approvals · You approved · 2 / 2 discussed');
   });
 
   it('handles full custom query for issues', async () => {

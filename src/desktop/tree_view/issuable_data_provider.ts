@@ -9,6 +9,7 @@ import { MultipleProjectsItem } from './items/multiple_projects_item';
 import { NoProjectItem } from './items/no_project_item';
 import { ProjectItemModel } from './items/project_item_model';
 import { mrApprovalsService } from '../gitlab/mr_approvals_service';
+import { mrDiscussionSummaryService } from '../gitlab/mr_discussion_summary_service';
 
 export class IssuableDataProvider implements vscode.TreeDataProvider<ItemModel | vscode.TreeItem> {
   #eventEmitter = new vscode.EventEmitter<void>();
@@ -59,6 +60,7 @@ export class IssuableDataProvider implements vscode.TreeDataProvider<ItemModel |
 
   refresh(): void {
     mrApprovalsService.clear();
+    mrDiscussionSummaryService.clear();
     this.#eventEmitter.fire();
   }
 }

@@ -24,6 +24,7 @@ import { MrItemModel } from './mr_item_model';
 import { ReviewedFilesService } from '../../review/reviewed_files';
 import { InMemoryMemento } from '../../../../test/integration/test_infrastructure/in_memory_memento';
 import { MrApprovalSummary } from '../../gitlab/mr_approvals_service';
+import { MrDiscussionSummary } from '../../gitlab/mr_discussion_summary_service';
 
 jest.mock('../../gitlab/get_gitlab_service');
 
@@ -38,6 +39,7 @@ describe('MrItemModel', () => {
   let gitLabService: GitLabService;
   let reviewedFilesService: ReviewedFilesService;
   let approvalSummary: MrApprovalSummary | undefined;
+  let discussionSummary: MrDiscussionSummary | undefined;
 
   const createCommentThreadMock = jest.fn();
 
@@ -50,7 +52,14 @@ describe('MrItemModel', () => {
     jest.mocked(getGitLabService).mockReturnValue(gitLabService);
     reviewedFilesService = new ReviewedFilesService(new InMemoryMemento());
     approvalSummary = undefined;
-    item = new MrItemModel(mr, projectInRepository, reviewedFilesService, approvalSummary);
+    discussionSummary = undefined;
+    item = new MrItemModel(
+      mr,
+      projectInRepository,
+      reviewedFilesService,
+      approvalSummary,
+      discussionSummary,
+    );
     commentThread = {} as vscode.CommentThread;
 
     commentController = createFakePartial<vscode.CommentController>({
@@ -69,7 +78,7 @@ describe('MrItemModel', () => {
     it('uses provided avatar uri for the MR icon', () => {
       const avatarUri = vscode.Uri.file('/tmp/avatar.png');
 
-      item = new MrItemModel(mr, projectInRepository, undefined, undefined, avatarUri);
+      item = new MrItemModel(mr, projectInRepository, undefined, undefined, undefined, avatarUri);
 
       expect(item.getTreeItem().iconPath).toEqual(avatarUri);
     });
@@ -118,6 +127,30 @@ describe('MrItemModel', () => {
       expect(item.getTreeItem().label).toBe('·3 · Issuable Title');
       expect(item.getTreeItem().description).toBeUndefined();
       expect(item.getTreeItem().tooltip).toBe('!2000 · 3 approvals · You have not approved');
+    });
+
+    it('shows discussion progress in tooltip without approvals', () => {
+      item = new MrItemModel(
+        mr,
+        projectInRepository,
+        undefined,
+        undefined,
+        { resolvedCount: 1, totalCount: 3 },
+      );
+
+      expect(item.getTreeItem().tooltip).toBe('!2000 · 1 / 3 discussed');
+    });
+
+    it('appends discussion progress to approval tooltip', () => {
+      item = new MrItemModel(
+        mr,
+        projectInRepository,
+        undefined,
+        { count: 3, approvedByCurrentUser: true },
+        { resolvedCount: 1, totalCount: 3 },
+      );
+
+      expect(item.getTreeItem().tooltip).toBe('!2000 · 3 approvals · You approved · 1 / 3 discussed');
     });
 
     it('appends approval marker to merged status', () => {

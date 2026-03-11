@@ -12,6 +12,7 @@ import { IssueItem } from './issue_item';
 import { VulnerabilityItem } from './vulnerability_item';
 import { ItemModel } from './item_model';
 import { avatarCacheService } from '../../gitlab/avatar_cache';
+import { mrDiscussionSummaryService } from '../../gitlab/mr_discussion_summary_service';
 
 const resolveAvatarUris = async (mrs: RestMr[], concurrency = 5): Promise<Map<number, vscode.Uri>> => {
   const avatarUris = new Map<number, vscode.Uri>();
@@ -69,10 +70,10 @@ export class CustomQueryItemModel extends ItemModel {
     switch (this.#customQuery.type) {
       case MR: {
         const mergeRequests = issues as RestMr[];
-        const approvalSummaries = await mrApprovalsService.getApprovalSummaries(
-          this.#projectInRepository,
-          mergeRequests,
-        );
+        const [approvalSummaries, discussionSummaries] = await Promise.all([
+          mrApprovalsService.getApprovalSummaries(this.#projectInRepository, mergeRequests),
+          mrDiscussionSummaryService.getDiscussionSummaries(this.#projectInRepository, mergeRequests),
+        ]);
         const avatarUris = await resolveAvatarUris(mergeRequests);
         const mrModelsWithApprovals = mergeRequests.map((mr: RestMr) =>
           new MrItemModel(
@@ -80,6 +81,7 @@ export class CustomQueryItemModel extends ItemModel {
             this.#projectInRepository,
             undefined,
             approvalSummaries.get(mr.id),
+            discussionSummaries.get(mr.id),
             avatarUris.get(mr.id),
           ),
         );

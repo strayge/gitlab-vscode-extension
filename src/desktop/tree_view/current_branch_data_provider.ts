@@ -27,6 +27,7 @@ import { ChangedFileItem } from './items/changed_file_item';
 import { ChangedFolderItem } from './items/changed_folder_item';
 import { mrApprovalsService } from '../gitlab/mr_approvals_service';
 import { avatarCacheService } from '../gitlab/avatar_cache';
+import { mrDiscussionSummaryService } from '../gitlab/mr_discussion_summary_service';
 
 export class CurrentBranchDataProvider
   implements vscode.TreeDataProvider<ItemModel | vscode.TreeItem>
@@ -128,10 +129,10 @@ export class CurrentBranchDataProvider
       return this.#mrState.item;
     this.disposeMrItem();
     if (!state.mr) return new vscode.TreeItem('No merge request found');
-    const approvalSummary = await mrApprovalsService.getApprovalSummary(
-      state.projectInRepository,
-      state.mr,
-    );
+    const [approvalSummary, discussionSummary] = await Promise.all([
+      mrApprovalsService.getApprovalSummary(state.projectInRepository, state.mr),
+      mrDiscussionSummaryService.getDiscussionSummary(state.projectInRepository, state.mr),
+    ]);
     const avatarUri = state.mr.author.avatar_url
       ? await avatarCacheService.getAvatarUri(state.mr.author.avatar_url)
       : undefined;
@@ -140,6 +141,7 @@ export class CurrentBranchDataProvider
       state.projectInRepository,
       this.#reviewedFilesService,
       approvalSummary,
+      discussionSummary,
       avatarUri,
     );
     this.#mrState = { mr: state.mr, item };
@@ -207,6 +209,7 @@ export class CurrentBranchDataProvider
   refresh(state: TreeState) {
     if (state.type === 'branch' && state.mr) {
       mrApprovalsService.invalidateMr(state.projectInRepository, state.mr);
+      mrDiscussionSummaryService.invalidateMr(state.projectInRepository, state.mr);
     }
     this.#state = state;
     this.#eventEmitter.fire(undefined);

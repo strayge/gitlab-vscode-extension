@@ -84,7 +84,7 @@ describe('MR Review', () => {
 
   it('shows MR item with changed files', async () => {
     const mrItem = getTreeItem(mrItemModel);
-    assert.strictEqual(mrItem.label, '!33824 · Web IDE - remove unused actions (mappings)');
+    assert.strictEqual(mrItem.label, 'Web IDE - remove unused actions (mappings)');
 
     const mrContent = await dataProvider.getChildren(mrItemModel);
     assert.strictEqual(getTreeItem(mrContent[0]).label, 'Overview');
@@ -133,7 +133,7 @@ describe('MR Review', () => {
 
     it('loads MR discussions', async () => {
       const mrItem = getTreeItem(mrItemModel);
-      assert.strictEqual(mrItem.label, '!33824 · Web IDE - remove unused actions (mappings)');
+      assert.strictEqual(mrItem.label, 'Web IDE - remove unused actions (mappings)');
 
       await dataProvider.getChildren(mrItemModel);
 
@@ -170,7 +170,7 @@ describe('MR Review', () => {
     before(async () => {
       assert.strictEqual(
         getTreeItem(mrItemModel).label,
-        '!33824 · Web IDE - remove unused actions (mappings)',
+        'Web IDE - remove unused actions (mappings)',
       );
 
       const mrContent = await dataProvider.getChildren(mrItemModel);
