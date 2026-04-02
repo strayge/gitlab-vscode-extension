@@ -156,10 +156,11 @@ describe('MR discussion commands', () => {
       });
 
       it.each`
-        scenario            | filePath           | fileCommit                         | lineNumber | expectedOldLine | expectedNewLine
-        ${'old line'}       | ${mrDiff.old_path} | ${customMrVersion.base_commit_sha} | ${2}       | ${2}            | ${undefined}
-        ${'new line'}       | ${mrDiff.new_path} | ${customMrVersion.head_commit_sha} | ${7}       | ${undefined}    | ${7}
-        ${'unchanged line'} | ${mrDiff.old_path} | ${customMrVersion.base_commit_sha} | ${4}       | ${4}            | ${2}
+        scenario                        | filePath           | fileCommit                         | lineNumber | expectedOldLine | expectedNewLine
+        ${'old line'}                   | ${mrDiff.old_path} | ${customMrVersion.base_commit_sha} | ${2}       | ${2}            | ${undefined}
+        ${'new line'}                   | ${mrDiff.new_path} | ${customMrVersion.head_commit_sha} | ${7}       | ${undefined}    | ${7}
+        ${'unchanged line on old side'} | ${mrDiff.old_path} | ${customMrVersion.base_commit_sha} | ${4}       | ${4}            | ${2}
+        ${'unchanged line on new side'} | ${mrDiff.new_path} | ${customMrVersion.head_commit_sha} | ${2}       | ${4}            | ${2}
       `(
         'creates thread correctly for $scenario',
         async ({ filePath, fileCommit, lineNumber, expectedOldLine, expectedNewLine }) => {

@@ -64,19 +64,29 @@ describe('CommentingRangeProvider', () => {
     ]);
   });
 
-  const threeNewLinesHunk = ['@@ -0,0 +1,3 @@', '+new file 2', '+', '+12', ''].join('\n');
-
-  it('shows correct commenting ranges for a new file', () => {
-    commentingRangeProvider = new CommentingRangeProvider(mr, {
-      ...mrVersion,
-      diffs: [{ ...diffFile, diff: threeNewLinesHunk }],
-    });
-
-    const ranges = commentingRangeProvider.provideCommentingRanges({
+  it('returns full range (all lines in the document) for new file', () => {
+    const testDocument = {
       uri: newFileUri,
-    } as vscode.TextDocument);
+      lineCount: 150,
+      lineAt: () => ({
+        isEmptyOrWhitespace: false,
+      }),
+    } as unknown as vscode.TextDocument;
+    expect(commentingRangeProvider.provideCommentingRanges(testDocument)).toEqual([
+      new vscode.Range(new vscode.Position(0, 0), new vscode.Position(149, 0)),
+    ]);
+  });
 
-    // VS Code indexes lines starting with zero
-    expect(ranges.map(r => r.start.line)).toEqual([0, 1, 2]);
+  it('returns range without the last line for new file if the last line is empty', () => {
+    const testDocument = {
+      uri: newFileUri,
+      lineCount: 150,
+      lineAt: () => ({
+        isEmptyOrWhitespace: true,
+      }),
+    } as unknown as vscode.TextDocument;
+    expect(commentingRangeProvider.provideCommentingRanges(testDocument)).toEqual([
+      new vscode.Range(new vscode.Position(0, 0), new vscode.Position(148, 0)),
+    ]);
   });
 });

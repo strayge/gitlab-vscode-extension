@@ -1,5 +1,9 @@
 import { diffFile, mrVersion } from '../test_utils/entities';
-import { getAddedLinesForFile, getNewLineForOldUnchangedLine } from './diff_line_count';
+import {
+  getAddedLinesForFile,
+  getNewLineForOldUnchangedLine,
+  getOldLineForNewUnchangedLine,
+} from './diff_line_count';
 
 describe('diff_line_count', () => {
   const sevenNewLinesHunk = [
@@ -203,6 +207,71 @@ describe('diff_line_count', () => {
       ].join('\n');
 
       expect(getNewLineForOldUnchangedLine(testVersion(hunk), diffFile.old_path, 1)).toBe(
+        undefined,
+      );
+    });
+  });
+
+  describe('getOldLineForNewUnchangedLine', () => {
+    const testMrVersion = testVersion(multiHunk);
+
+    it('returns undefined when diff file is not found', () => {
+      expect(getOldLineForNewUnchangedLine(testMrVersion, 'non/existent/path.js', 1)).toBe(
+        undefined,
+      );
+    });
+
+    it('returns undefined when the new line has been added', () => {
+      const hunk = [
+        '@@ -6,2 +6,3 @@',
+        ' unchanged line 6',
+        '+added line 6.1',
+        ' unchanged line 7 (new index 8)',
+      ].join('\n');
+      expect(getOldLineForNewUnchangedLine(testVersion(hunk), diffFile.new_path, 7)).toBe(
+        undefined,
+      );
+    });
+
+    it('returns old line index that has been parsed from the diff hunks', () => {
+      const hunk = [
+        '@@ -6,2 +6,3 @@',
+        ' unchanged line 6',
+        '+added line 6.1',
+        ' unchanged line 7 (new index 8)',
+      ].join('\n');
+      expect(getOldLineForNewUnchangedLine(testVersion(hunk), diffFile.new_path, 8)).toBe(7);
+    });
+
+    it('returns the same line number when the new line precedes all changes (all hunks)', () => {
+      const hunk = ['@@ -6,1 +6,1 @@', ' unchanged line 6'].join('\n');
+      expect(getOldLineForNewUnchangedLine(testVersion(hunk), diffFile.new_path, 1)).toBe(1);
+    });
+
+    it('extrapolates the last unchanged line indexes', () => {
+      const hunk = [
+        '@@ -6,2 +6,3 @@',
+        ' unchanged line 6',
+        '+added line 6.1',
+        ' unchanged line 7 (new index 8)',
+      ].join('\n');
+      expect(getOldLineForNewUnchangedLine(testVersion(hunk), diffFile.new_path, 8)).toBe(7);
+      expect(getOldLineForNewUnchangedLine(testVersion(hunk), diffFile.new_path, 1000)).toBe(999);
+    });
+
+    it('returns undefined if the last line in the diff is not unchanged', () => {
+      expect(getOldLineForNewUnchangedLine(testMrVersion, diffFile.new_path, 99)).toBe(undefined);
+    });
+
+    it('returns undefined if the first line in the diff is not unchanged', () => {
+      const hunk = [
+        '@@ -1,2 +1,3 @@',
+        '+added line 1',
+        ' unchanged line 1 (new index 2)',
+        ' unchanged line 2 (new index 3)',
+      ].join('\n');
+
+      expect(getOldLineForNewUnchangedLine(testVersion(hunk), diffFile.new_path, 1)).toBe(
         undefined,
       );
     });

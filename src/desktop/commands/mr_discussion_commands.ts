@@ -1,7 +1,10 @@
 import assert from 'assert';
 import * as vscode from 'vscode';
 import { FAILED_COMMENT_CONTEXT } from '../constants';
-import { getNewLineForOldUnchangedLine } from '../git/diff_line_count';
+import {
+  getNewLineForOldUnchangedLine,
+  getOldLineForNewUnchangedLine,
+} from '../git/diff_line_count';
 import { getGitLabService } from '../gitlab/get_gitlab_service';
 import { getProjectRepository } from '../gitlab/gitlab_project_repository';
 import { mrCache } from '../gitlab/mr_cache';
@@ -38,7 +41,13 @@ const createNewComment = async (
         // the new line index for unchanged line.
         newLine: getNewLineForOldUnchangedLine(mrVersion, path, getLineNumber(thread)),
       }
-    : { newLine: getLineNumber(thread) };
+    : {
+        newLine: getLineNumber(thread),
+        // we let user comment on any line on the new version of the diff
+        // this means some of the lines might be unchanged
+        // we need to compute the old line index for unchanged line.
+        oldLine: getOldLineForNewUnchangedLine(mrVersion, path, getLineNumber(thread)),
+      };
   const discussion = await getGitLabService(projectInRepository).createDiffNote(mrId, text, {
     baseSha: mrVersion.base_commit_sha,
     headSha: mrVersion.head_commit_sha,

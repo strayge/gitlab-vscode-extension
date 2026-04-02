@@ -118,7 +118,7 @@ const connectHunks = (parsedHunks: HunkLine[][]): HunkLine[] =>
       ]);
 
 const addUnchangedLinesToBeginning = (lines: HunkLine[]): HunkLine[] => {
-  if (isEmpty(lines) || first(lines)?.oldLine === 1) return lines;
+  if (isEmpty(lines) || first(lines)?.oldLine === 1 || first(lines)?.newLine === 1) return lines;
   return connectHunks([[{ type: UNCHANGED, oldLine: 1, newLine: 1 }], lines]);
 };
 
@@ -141,4 +141,25 @@ export const getNewLineForOldUnchangedLine = (
   const linesFromBeginning = addUnchangedLinesToBeginning(connectedHunks);
   const allDiffLines = ensureOldLineIsPresent(linesFromBeginning, oldLine);
   return allDiffLines.find(l => l.oldLine === oldLine)?.newLine;
+};
+
+const ensureNewLineIsPresent = (lines: HunkLine[], newLine: number): HunkLine[] => {
+  const lastLine = last(lines);
+  if (!lastLine?.newLine || lastLine.newLine >= newLine) return lines;
+  if (lastLine.type !== UNCHANGED) return lines;
+  return connectHunks([
+    lines,
+    [{ type: UNCHANGED, oldLine: newLine - newLineOffset(lastLine), newLine }],
+  ]);
+};
+
+export const getOldLineForNewUnchangedLine = (
+  mrVersion: RestMrVersion,
+  newPath: string,
+  newLine: number,
+): number | undefined => {
+  const connectedHunks = connectHunks(getHunksForFile(mrVersion, { newPath }));
+  const linesFromBeginning = addUnchangedLinesToBeginning(connectedHunks);
+  const allDiffLines = ensureNewLineIsPresent(linesFromBeginning, newLine);
+  return allDiffLines.find(l => l.newLine === newLine)?.oldLine;
 };
