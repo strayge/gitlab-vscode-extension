@@ -38,7 +38,9 @@ export class GitLabCommentThread {
     this.#vsThread.comments = gqlDiscussion.notes.nodes.map(note =>
       GitLabComment.fromGqlNote(note, this),
     );
-    this.#vsThread.collapsibleState = vscode.CommentThreadCollapsibleState.Expanded;
+    this.#vsThread.collapsibleState = gqlDiscussion.resolved
+      ? vscode.CommentThreadCollapsibleState.Collapsed
+      : vscode.CommentThreadCollapsibleState.Expanded;
     this.#vsThread.canReply = firstNoteFrom(gqlDiscussion).userPermissions.createNote;
     this.#vsThread.state = gqlDiscussion.resolved
       ? vscode.CommentThreadState.Resolved

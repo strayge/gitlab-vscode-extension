@@ -59,8 +59,14 @@ describe('GitLabCommentThread', () => {
     createGitLabCommentThread(discussionOnDiff as GqlTextDiffDiscussion);
   });
 
-  it('sets collapsible state on the VS thread', () => {
+  it('expands unresolved discussions', () => {
     expect(vsCommentThread.collapsibleState).toBe(vscode.CommentThreadCollapsibleState.Expanded);
+  });
+
+  it('collapses resolved discussions', () => {
+    createGitLabCommentThread({ ...(discussionOnDiff as GqlTextDiffDiscussion), resolved: true });
+
+    expect(vsCommentThread.collapsibleState).toBe(vscode.CommentThreadCollapsibleState.Collapsed);
   });
 
   describe('allowing replies to the thread', () => {
