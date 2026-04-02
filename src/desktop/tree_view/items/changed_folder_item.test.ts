@@ -1,4 +1,5 @@
 import { TreeItem, TreeItemCheckboxState } from 'vscode';
+import { DISCUSSION_STATE_NONE } from '../../constants';
 import { diffFile, mr, mrVersion } from '../../test_utils/entities';
 import { ChangedFileItem } from './changed_file_item';
 import { ChangedFolderItem, FolderTreeItem } from './changed_folder_item';
@@ -22,7 +23,7 @@ const createFolderTreeItems = (files: string[], reviewedPaths: string[] = []): F
         new_path: path,
       },
       '/repo',
-      () => false,
+      () => DISCUSSION_STATE_NONE,
       true,
       reviewedPaths.includes(path),
     ),

@@ -20,14 +20,20 @@ import { ProjectInRepository } from '../../gitlab/new_project';
 import { getGitLabService } from '../../gitlab/get_gitlab_service';
 import { mrCache } from '../../gitlab/mr_cache';
 import { log } from '../../../common/log';
-import { MODIFIED } from '../../constants';
+import {
+  MODIFIED,
+  DISCUSSION_STATE_NONE,
+  DISCUSSION_STATE_RESOLVED,
+  DISCUSSION_STATE_UNRESOLVED,
+  type DiscussionState,
+} from '../../constants';
 import { ReviewedFilesService, createReviewedFileId } from '../../review/reviewed_files';
 import { MrApprovalSummary } from '../../gitlab/mr_approvals_service';
 import { MrDiscussionSummary } from '../../gitlab/mr_discussion_summary_service';
 import { findDiffWithPath } from '../../review/utils/find_diff_with_path';
 import { ChangedFolderItem, FolderTreeItem } from './changed_folder_item';
 import { ItemModel } from './item_model';
-import { ChangedFileItem, HasCommentsFn, getChangeType } from './changed_file_item';
+import { ChangedFileItem, DiscussionStateFn, getChangeType } from './changed_file_item';
 
 const isTextDiffDiscussion = (discussion: GqlDiscussion): discussion is GqlTextDiffDiscussion => {
   const firstNote = discussion.notes.nodes[0];
@@ -39,6 +45,13 @@ const firstNoteFrom = (discussion: GqlTextDiffDiscussion): GqlTextDiffNote => {
   assert(note, 'discussion should contain at least one note');
   return note;
 };
+
+const normalizeDiscussionPath = (path: string): string => path.replace(/^\/+/, '');
+
+const discussionStateFrom = (discussion: GqlTextDiffDiscussion): DiscussionState =>
+  discussion.resolvable && !discussion.resolved
+    ? DISCUSSION_STATE_UNRESOLVED
+    : DISCUSSION_STATE_RESOLVED;
 
 const nameForStatus = {
   opened: '',
@@ -122,7 +135,7 @@ const uriForDiscussion = (
 };
 
 export class MrItemModel extends ItemModel {
-  #allUrisWithComments?: string[];
+  #discussionStatesByPath?: Map<string, DiscussionState>;
 
   readonly #avatarUri?: vscode.Uri;
 
@@ -209,22 +222,33 @@ export class MrItemModel extends ItemModel {
         : undefined;
 
       // don't initialize comments twice
-      if (!this.#allUrisWithComments) {
+      if (!this.#discussionStatesByPath) {
         const discussions = await this.#getMrDiscussions();
         await this.#addAllCommentsToVsCode(mrVersion, discussions);
 
-        this.#allUrisWithComments = discussions.map(d =>
-          uriForDiscussion(
-            this.projectInRepository.pointer.repository.rootFsPath,
-            this.mr,
-            d,
-            mrVersion,
-          ).toString(),
-        );
+        this.#discussionStatesByPath = new Map();
+        discussions.forEach(discussion => {
+          const discussionPath = normalizeDiscussionPath(
+            uriForDiscussion(
+              this.projectInRepository.pointer.repository.rootFsPath,
+              this.mr,
+              discussion,
+              mrVersion,
+            ).path,
+          );
+          const currentState = this.#discussionStatesByPath?.get(discussionPath);
+          const nextState = discussionStateFrom(discussion);
+
+          this.#discussionStatesByPath?.set(
+            discussionPath,
+            currentState === DISCUSSION_STATE_UNRESOLVED ? currentState : nextState,
+          );
+        });
       }
 
-      const hasCommentsFn: HasCommentsFn = uri =>
-        (this.#allUrisWithComments as string[]).includes(uri.toString());
+      const discussionStateFn: DiscussionStateFn = uri =>
+        this.#discussionStatesByPath?.get(normalizeDiscussionPath(uri.path)) ??
+        DISCUSSION_STATE_NONE;
 
       const createChangedFiles = (shownInList: boolean): FolderTreeItem[] =>
         mrVersion.diffs.map(diff => ({
@@ -234,7 +258,7 @@ export class MrItemModel extends ItemModel {
             mrVersion as RestMrVersion,
             diff,
             this.projectInRepository.pointer.repository.rootFsPath,
-            hasCommentsFn,
+            discussionStateFn,
             shownInList,
             reviewedFilesState?.files[createReviewedFileId(diff)]?.reviewed ?? false,
           ),

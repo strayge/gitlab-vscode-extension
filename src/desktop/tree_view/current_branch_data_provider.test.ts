@@ -25,6 +25,7 @@ import { InMemoryMemento } from '../../../test/integration/test_infrastructure/i
 import { mrApprovalsService } from '../gitlab/mr_approvals_service';
 import { avatarCacheService } from '../gitlab/avatar_cache';
 import { mrDiscussionSummaryService } from '../gitlab/mr_discussion_summary_service';
+import { DISCUSSION_STATE_NONE } from '../constants';
 
 jest.mock('./items/mr_item_model');
 jest.mock('./items/pipeline_item_model');
@@ -185,7 +186,7 @@ describe('CurrentBranchDataProvider', () => {
             diff: '@@ -1 +1 @@\n-old\n+new\n',
           },
           '/repo',
-          () => false,
+          () => DISCUSSION_STATE_NONE,
         );
 
         await currentBranchProvider.onDidChangeCheckboxState({
@@ -217,7 +218,7 @@ describe('CurrentBranchDataProvider', () => {
               diff: '@@ -1 +1 @@\n-old\n+new\n',
             },
             '/repo',
-            () => false,
+            () => DISCUSSION_STATE_NONE,
           ),
           new ChangedFileItem(
             mr,
@@ -233,7 +234,7 @@ describe('CurrentBranchDataProvider', () => {
               diff: '@@ -1 +1 @@\n-old\n+new\n',
             },
             '/repo',
-            () => false,
+            () => DISCUSSION_STATE_NONE,
           ),
         ];
         const folder = new ChangedFolderItem(
@@ -277,7 +278,7 @@ describe('CurrentBranchDataProvider', () => {
               diff: '@@ -1 +1 @@\n-old\n+new\n',
             },
             '/repo',
-            () => false,
+            () => DISCUSSION_STATE_NONE,
             true,
             true,
           ),
@@ -295,7 +296,7 @@ describe('CurrentBranchDataProvider', () => {
               diff: '@@ -1 +1 @@\n-old\n+new\n',
             },
             '/repo',
-            () => false,
+            () => DISCUSSION_STATE_NONE,
             true,
             true,
           ),
@@ -352,7 +353,7 @@ describe('CurrentBranchDataProvider', () => {
             diff: '@@ -1 +1 @@\n-old\n+new\n',
           },
           '/repo',
-          () => false,
+          () => DISCUSSION_STATE_NONE,
         );
         const topFolder = new ChangedFolderItem(
           'folder',
@@ -382,7 +383,7 @@ describe('CurrentBranchDataProvider', () => {
             diff: '@@ -1 +1 @@\n-old\n+new\n',
           },
           '/repo',
-          () => false,
+          () => DISCUSSION_STATE_NONE,
         );
         const rootFolder = new ChangedFolderItem(
           '',

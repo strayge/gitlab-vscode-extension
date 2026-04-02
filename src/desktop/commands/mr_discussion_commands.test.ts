@@ -14,18 +14,38 @@ import { getGitLabService } from '../gitlab/get_gitlab_service';
 import { getProjectRepository, GitLabProjectRepository } from '../gitlab/gitlab_project_repository';
 import { createFakePartial } from '../../common/test_utils/create_fake_partial';
 import { GitLabService } from '../gitlab/gitlab_service';
+import { refreshSidebarTrees } from '../tree_view/sidebar_refresh';
 import {
   deleteComment,
   createComment,
   retryFailedComment,
   CommentWithThread,
+  toggleResolved,
 } from './mr_discussion_commands';
 
 jest.mock('../gitlab/mr_cache');
 jest.mock('../gitlab/get_gitlab_service');
 jest.mock('../gitlab/gitlab_project_repository');
+jest.mock('../tree_view/sidebar_refresh');
 
 describe('MR discussion commands', () => {
+  describe('toggleResolved', () => {
+    it('refreshes the sidebar after toggling discussion state', async () => {
+      const mockedGitLabThread = {
+        toggleResolved: jest.fn().mockResolvedValue(undefined),
+      } as unknown as GitLabCommentThread;
+      const comment = GitLabComment.fromGqlNote(noteOnDiff as GqlTextDiffNote, mockedGitLabThread);
+      const mockedVsThread = {
+        comments: [comment],
+      } as unknown as vscode.CommentThread;
+
+      await toggleResolved(mockedVsThread);
+
+      expect(comment.thread.toggleResolved).toHaveBeenCalled();
+      expect(refreshSidebarTrees).toHaveBeenCalled();
+    });
+  });
+
   describe('deleteComment', () => {
     let mockedComment: GitLabComment;
 

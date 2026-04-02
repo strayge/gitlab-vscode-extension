@@ -16,11 +16,19 @@ export const WEBVIEW_PENDING_JOB = 'gitlab.waitForPendingJob';
 export const WEBVIEW_SECURITY_FINDING = 'gitlab.viewSecurityFinding';
 
 export const CHANGE_TYPE_QUERY_KEY = 'changeType';
-export const HAS_COMMENTS_QUERY_KEY = 'hasComments';
+export const DISCUSSION_STATE_QUERY_KEY = 'discussionState';
+export const DISCUSSION_STATE_NONE = 'none' as const;
+export const DISCUSSION_STATE_RESOLVED = 'resolved' as const;
+export const DISCUSSION_STATE_UNRESOLVED = 'unresolved' as const;
 export const REVIEWED_QUERY_KEY = 'reviewed';
 export const CURRENT_BRANCH_MR_REVIEWED_FILES_STORAGE_KEY = 'currentBranchMrReviewedFiles';
 export const PATCH_TITLE_PREFIX = 'patch: ';
 export const PATCH_FILE_SUFFIX = '.patch';
+
+export type DiscussionState =
+  | typeof DISCUSSION_STATE_NONE
+  | typeof DISCUSSION_STATE_RESOLVED
+  | typeof DISCUSSION_STATE_UNRESOLVED;
 
 export const OAUTH_REDIRECT_URI = `${vscode.env.uriScheme}://gitlab.gitlab-workflow/authentication`;
 

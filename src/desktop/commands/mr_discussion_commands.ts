@@ -11,6 +11,7 @@ import { mrCache } from '../gitlab/mr_cache';
 import { GitLabComment } from '../review/gitlab_comment';
 import { GitLabCommentThread } from '../review/gitlab_comment_thread';
 import { fromReviewUri } from '../review/review_uri';
+import { refreshSidebarTrees } from '../tree_view/sidebar_refresh';
 import { findFileInDiffs } from '../utils/find_file_in_diffs';
 
 const getLineNumber = (thread: vscode.CommentThread) => thread.range.start.line + 1;
@@ -84,7 +85,8 @@ export const toggleResolved = async (vsThread: vscode.CommentThread): Promise<vo
   assert(firstComment instanceof GitLabComment);
   const gitlabThread = firstComment.thread;
 
-  return gitlabThread.toggleResolved();
+  await gitlabThread.toggleResolved();
+  await refreshSidebarTrees();
 };
 
 export const deleteComment = async (comment: GitLabComment): Promise<void> => {

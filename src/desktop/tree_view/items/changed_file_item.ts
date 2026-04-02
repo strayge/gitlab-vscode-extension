@@ -8,12 +8,22 @@ import {
   RENAMED,
   MODIFIED,
   CHANGE_TYPE_QUERY_KEY,
-  HAS_COMMENTS_QUERY_KEY,
+  DISCUSSION_STATE_QUERY_KEY,
+  DISCUSSION_STATE_NONE,
+  DISCUSSION_STATE_RESOLVED,
+  DISCUSSION_STATE_UNRESOLVED,
   REVIEWED_QUERY_KEY,
+  type DiscussionState,
 } from '../../constants';
 import type { ChangedFolderItem } from './changed_folder_item';
 
-export type HasCommentsFn = (reviewUri: vscode.Uri) => boolean;
+export type DiscussionStateFn = (reviewUri: vscode.Uri) => DiscussionState;
+
+const combineDiscussionStates = (...states: DiscussionState[]): DiscussionState => {
+  if (states.includes(DISCUSSION_STATE_UNRESOLVED)) return DISCUSSION_STATE_UNRESOLVED;
+  if (states.includes(DISCUSSION_STATE_RESOLVED)) return DISCUSSION_STATE_RESOLVED;
+  return DISCUSSION_STATE_NONE;
+};
 
 export const getChangeType = (file: RestDiffFile): ChangeType => {
   if (file.new_file) return ADDED;
@@ -91,7 +101,7 @@ export class ChangedFileItem extends vscode.TreeItem {
     mrVersion: RestMrVersion,
     file: RestDiffFile,
     repositoryPath: string,
-    hasComment: HasCommentsFn,
+    discussionStateFor: DiscussionStateFn,
     shownInList = true,
     reviewed = false,
   ) {
@@ -111,10 +121,13 @@ export class ChangedFileItem extends vscode.TreeItem {
     this.baseFileUri = uris.baseFileUri;
     const headIsEmpty = isEmptyFileUri(uris.headFileUri);
     const baseIsEmpty = isEmptyFileUri(uris.baseFileUri);
-    const hasComments = hasComment(this.baseFileUri) || hasComment(this.headFileUri);
+    const discussionState = combineDiscussionStates(
+      discussionStateFor(this.baseFileUri),
+      discussionStateFor(this.headFileUri),
+    );
     const query = new URLSearchParams([
       [CHANGE_TYPE_QUERY_KEY, getChangeType(file)],
-      [HAS_COMMENTS_QUERY_KEY, String(hasComments)],
+      [DISCUSSION_STATE_QUERY_KEY, discussionState],
       [REVIEWED_QUERY_KEY, String(reviewed)],
     ]).toString();
     this.resourceUri = this.resourceUri?.with({ query });

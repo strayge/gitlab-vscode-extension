@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import { mr, projectInRepository } from '../../test_utils/entities';
 import {
+  noteOnDiff,
   discussionOnDiff,
   noteOnDiffBody,
   multipleNotes,
@@ -10,8 +11,10 @@ import { CommentingRangeProvider } from '../../review/commenting_range_provider'
 import { fromReviewUri } from '../../review/review_uri';
 import {
   DELETED,
-  CHANGE_TYPE_QUERY_KEY,
-  HAS_COMMENTS_QUERY_KEY,
+   CHANGE_TYPE_QUERY_KEY,
+  DISCUSSION_STATE_NONE,
+  DISCUSSION_STATE_QUERY_KEY,
+  DISCUSSION_STATE_UNRESOLVED,
   REVIEWED_QUERY_KEY,
 } from '../../constants';
 import { setSidebarViewState, SidebarViewState } from '../sidebar_view_state';
@@ -273,7 +276,9 @@ describe('MrItemModel', () => {
     const [, changedItem] = await item.getChildren();
     expect(changedItem.resourceUri?.path).toBe('.deleted.yml');
     expect(changedItem.resourceUri?.query).toMatch(`${CHANGE_TYPE_QUERY_KEY}=deleted`);
-    expect(changedItem.resourceUri?.query).toMatch(`${HAS_COMMENTS_QUERY_KEY}=false`);
+    expect(changedItem.resourceUri?.query).toMatch(
+      `${DISCUSSION_STATE_QUERY_KEY}=${DISCUSSION_STATE_NONE}`,
+    );
     expect(changedItem.resourceUri?.query).toMatch(`${REVIEWED_QUERY_KEY}=false`);
   });
 
@@ -288,8 +293,47 @@ describe('MrItemModel', () => {
     expect(fileItem).toBeInstanceOf(ChangedFileItem);
     expect(fileItem.resourceUri?.path).toBe('.deleted.yml');
     expect(fileItem.resourceUri?.query).toMatch(`${CHANGE_TYPE_QUERY_KEY}=${DELETED}`);
-    expect(fileItem.resourceUri?.query).toMatch(`${HAS_COMMENTS_QUERY_KEY}=false`);
+    expect(fileItem.resourceUri?.query).toMatch(
+      `${DISCUSSION_STATE_QUERY_KEY}=${DISCUSSION_STATE_NONE}`,
+    );
     expect(fileItem.resourceUri?.query).toMatch(`${REVIEWED_QUERY_KEY}=false`);
+  });
+
+  it('marks files with unresolved diff discussions', async () => {
+    gitLabService.getMrDiff = jest.fn().mockResolvedValue(mrVersion);
+    gitLabService.getDiscussions = jest.fn().mockResolvedValue([
+      {
+        ...discussionOnDiff,
+        notes: {
+          ...discussionOnDiff.notes,
+          nodes: [
+            {
+              ...noteOnDiff,
+              position: {
+                ...noteOnDiff.position,
+                filePath: 'src/test.js',
+                oldPath: 'src/test.js',
+                newPath: 'src/test.js',
+                oldLine: 13,
+                newLine: 13,
+              },
+            },
+          ],
+        },
+      },
+    ]);
+
+    await setSidebarViewState(SidebarViewState.ListView);
+    const changedItems = await item.getChildren();
+    const changedItem = changedItems.find(
+      child =>
+        child instanceof ChangedFileItem &&
+        child.resourceUri?.query.includes(
+          `${DISCUSSION_STATE_QUERY_KEY}=${DISCUSSION_STATE_UNRESOLVED}`,
+        ),
+    ) as ChangedFileItem | undefined;
+
+    expect(changedItem).toBeDefined();
   });
 
   it('preserves reviewed state for unchanged files', async () => {

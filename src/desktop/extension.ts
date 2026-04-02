@@ -96,8 +96,8 @@ import {
   cancelFailedComment,
   retryFailedComment,
 } from './commands/mr_discussion_commands';
-import { hasCommentsDecorationProvider } from './review/has_comments_decoration_provider';
 import { changeTypeDecorationProvider } from './review/change_type_decoration_provider';
+import { discussionDecorationProvider } from './review/discussion_decoration_provider';
 import { reviewedFileDecorationProvider } from './review/reviewed_file_decoration_provider';
 import { ReviewedFilesService } from './review/reviewed_files';
 import { checkoutMrBranch } from './commands/checkout_mr_branch';
@@ -411,8 +411,8 @@ export const activate = async (context: vscode.ExtensionContext) => {
     new ProtectedBranchManager(context, gitExtensionWrapper, getProjectRepository()),
   );
 
-  vscode.window.registerFileDecorationProvider(hasCommentsDecorationProvider);
   vscode.window.registerFileDecorationProvider(changeTypeDecorationProvider);
+  vscode.window.registerFileDecorationProvider(discussionDecorationProvider);
   vscode.window.registerFileDecorationProvider(reviewedFileDecorationProvider);
   vscode.authentication.registerAuthenticationProvider(
     'gitlab',
