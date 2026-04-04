@@ -2,36 +2,39 @@ import * as vscode from 'vscode';
 import { handleError } from '../../../common/errors/handle_error';
 import { CustomQuery } from '../../../common/gitlab/custom_query';
 import { CustomQueryType } from '../../../common/gitlab/custom_query_type';
-import { ProjectInRepository } from '../../gitlab/new_project';
+import { avatarCacheService } from '../../gitlab/avatar_cache';
 import { getGitLabService } from '../../gitlab/get_gitlab_service';
 import { mrApprovalsService } from '../../gitlab/mr_approvals_service';
-import { ErrorItem } from './error_item';
-import { MrItemModel } from './mr_item_model';
-import { ExternalUrlItem } from './external_url_item';
-import { IssueItem } from './issue_item';
-import { VulnerabilityItem } from './vulnerability_item';
-import { ItemModel } from './item_model';
-import { avatarCacheService } from '../../gitlab/avatar_cache';
 import { mrDiscussionSummaryService } from '../../gitlab/mr_discussion_summary_service';
+import { ProjectInRepository } from '../../gitlab/new_project';
+import { ErrorItem } from './error_item';
+import { ExternalUrlItem } from './external_url_item';
+import { ItemModel } from './item_model';
+import { IssueItem } from './issue_item';
+import { MrItemModel } from './mr_item_model';
+import { VulnerabilityItem } from './vulnerability_item';
 
 const resolveAvatarUris = async (mrs: RestMr[], concurrency = 5): Promise<Map<number, vscode.Uri>> => {
   const avatarUris = new Map<number, vscode.Uri>();
 
-  for (let i = 0; i < mrs.length; i += concurrency) {
-    const chunk = mrs.slice(i, i + concurrency);
-    const resolvedChunk = await Promise.all(
-      chunk.map(async mr => {
-        const avatarUrl = mr.author.avatar_url;
-        if (!avatarUrl) return { id: mr.id, avatarUri: undefined };
+  let nextIndex = 0;
+  const worker = async (): Promise<void> => {
+    const mr = mrs[nextIndex];
+    nextIndex += 1;
+    if (!mr) return;
 
-        return { id: mr.id, avatarUri: await avatarCacheService.getAvatarUri(avatarUrl) };
-      }),
-    );
+    const avatarUrl = mr.author.avatar_url;
+    if (avatarUrl) {
+      const avatarUri = await avatarCacheService.getAvatarUri(avatarUrl);
+      if (avatarUri) avatarUris.set(mr.id, avatarUri);
+    }
 
-    resolvedChunk.forEach(({ id, avatarUri }) => {
-      if (avatarUri) avatarUris.set(id, avatarUri);
-    });
-  }
+    await worker();
+  };
+
+  await Promise.all(
+    Array.from({ length: Math.min(concurrency, mrs.length) }, async () => worker()),
+  );
 
   return avatarUris;
 };

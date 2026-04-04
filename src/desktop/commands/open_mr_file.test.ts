@@ -32,6 +32,7 @@ describe('openMrFile', () => {
       VS_COMMANDS.OPEN,
       vscode.Uri.file('/new_file.js'),
     );
+    expect(vscode.commands.executeCommand).toHaveBeenCalledWith('mrDiscussions.focus');
   });
 
   it("calls shows information message when the file doesn't exist", async () => {

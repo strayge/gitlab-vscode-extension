@@ -64,18 +64,22 @@ export class MrDiscussionSummaryService {
     concurrency = 5,
   ): Promise<Map<number, MrDiscussionSummary>> {
     const summaries = new Map<number, MrDiscussionSummary>();
-    for (let i = 0; i < mrs.length; i += concurrency) {
-      const chunk = mrs.slice(i, i + concurrency);
-      const chunkSummaries = await Promise.all(
-        chunk.map(async mr => ({
-          mr,
-          summary: await this.getDiscussionSummary(projectInRepository, mr),
-        })),
-      );
-      chunkSummaries.forEach(({ mr, summary }) => {
-        if (summary) summaries.set(mr.id, summary);
-      });
-    }
+    let nextIndex = 0;
+    const worker = async (): Promise<void> => {
+      const mr = mrs[nextIndex];
+      nextIndex += 1;
+      if (!mr) return;
+
+      const summary = await this.getDiscussionSummary(projectInRepository, mr);
+      if (summary) summaries.set(mr.id, summary);
+
+      await worker();
+    };
+
+    await Promise.all(
+      Array.from({ length: Math.min(concurrency, mrs.length) }, async () => worker()),
+    );
+
     return summaries;
   }
 

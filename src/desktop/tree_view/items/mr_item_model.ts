@@ -81,11 +81,12 @@ const formatTooltip = (
   const approvalsText = approvalSummary
     ? `${approvalSummary.count} approval${approvalSummary.count === 1 ? '' : 's'}`
     : undefined;
-  const approvalStatusText = approvalSummary
-    ? approvalSummary.approvedByCurrentUser
+  let approvalStatusText: string | undefined;
+  if (approvalSummary) {
+    approvalStatusText = approvalSummary.approvedByCurrentUser
       ? 'You approved'
-      : 'You have not approved'
-    : undefined;
+      : 'You have not approved';
+  }
   const discussionText = discussionSummary
     ? `${discussionSummary.resolvedCount} / ${discussionSummary.totalCount} discussed`
     : undefined;
@@ -133,6 +134,13 @@ const uriForDiscussion = (
     changeType,
   });
 };
+
+const createGitLabCommentThread = (
+  vsThread: vscode.CommentThread,
+  discussion: GqlTextDiffDiscussion,
+  gitlabService: ReturnType<typeof getGitLabService>,
+  mr: RestMr,
+): GitLabCommentThread => new GitLabCommentThread(vsThread, discussion, gitlabService, mr);
 
 export class MrItemModel extends ItemModel {
   #discussionStatesByPath?: Map<string, DiscussionState>;
@@ -304,7 +312,7 @@ export class MrItemModel extends ItemModel {
         // create empty thread to be able to create comments
         [],
       );
-      return new GitLabCommentThread(
+      createGitLabCommentThread(
         vsThread,
         discussion,
         getGitLabService(this.projectInRepository),

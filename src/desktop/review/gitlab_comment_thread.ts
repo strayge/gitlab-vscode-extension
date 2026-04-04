@@ -4,6 +4,7 @@ import { GitLabService } from '../gitlab/gitlab_service';
 import { GqlTextDiffDiscussion } from '../gitlab/graphql/get_discussions';
 import { GqlNote, GqlTextDiffNote } from '../gitlab/graphql/shared';
 import { GitLabComment } from './gitlab_comment';
+import { commentThreadRegistry } from './comment_thread_registry';
 
 const firstNoteFrom = (discussion: GqlTextDiffDiscussion): GqlTextDiffNote => {
   const note = discussion.notes.nodes[0];
@@ -46,6 +47,7 @@ export class GitLabCommentThread {
       ? vscode.CommentThreadState.Resolved
       : vscode.CommentThreadState.Unresolved;
     this.#updateThreadContext();
+    commentThreadRegistry.register(gqlDiscussion.replyId, this.#vsThread);
   }
 
   async toggleResolved(): Promise<void> {
@@ -76,6 +78,7 @@ export class GitLabCommentThread {
       return true;
     });
     if (this.#vsThread.comments.length === 0) {
+      commentThreadRegistry.unregister(this.#gqlDiscussion.replyId);
       this.#vsThread.dispose();
     }
   }

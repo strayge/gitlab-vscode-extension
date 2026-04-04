@@ -180,15 +180,32 @@ import { logNetworkConfiguration } from './gitlab/http/log_network_options';
 import { IssuableDataProviderFactory } from './tree_view/issuable_data_provider_factory';
 import { getClientContext } from './language_server/get_client_context';
 import { openFlowBuilderCommand } from './commands/open_flow_builder';
+import { openChangedFileDiff } from './commands/open_changed_file_diff';
 import { openCreateNewMr } from './commands/create_mr';
 import { avatarCacheService } from './gitlab/avatar_cache';
 import { approveMergeRequest, unapproveMergeRequest } from './commands/mr_approval';
-import { setIssuableDataProvider } from './tree_view/sidebar_refresh';
+import {
+  openMrDiscussionDiff,
+  resolveMrDiscussion,
+  unresolveMrDiscussion,
+} from './commands/mr_discussions_tree_commands';
+import {
+  setCurrentBranchDataProvider,
+  setIssuableDataProvider,
+  setMrDiscussionsDataProvider,
+} from './tree_view/sidebar_refresh';
+import { MrDiscussionsDataProvider } from './tree_view/mr_discussions_data_provider';
+import { MrDiscussionFileGroupItem } from './tree_view/items/mr_discussion_file_group_item';
+import { MrDiscussionsViewOptionsStore } from './tree_view/mr_discussions_view_options';
+import { MrDiscussionsTreeViewController } from './tree_view/mr_discussions_tree_view_controller';
 
 const registerCommands = (
   context: vscode.ExtensionContext,
   languageServerManager: LanguageServerManager | undefined,
   workspaceAccountManager: WorkspaceAccountManager,
+  mrDiscussionsDataProvider: MrDiscussionsDataProvider,
+  mrDiscussionsTreeViewController: MrDiscussionsTreeViewController,
+  mrDiscussionsViewOptionsStore: MrDiscussionsViewOptionsStore,
   repositoryClient?: RepositoryClient,
 ) => {
   const authenticateCommand = new AuthenticateCommand(gitExtensionWrapper, accountService);
@@ -255,7 +272,20 @@ const registerCommands = (
       });
     },
     [USER_COMMANDS.OPEN_MR_FILE]: openMrFile,
+    [USER_COMMANDS.OPEN_CHANGED_FILE_DIFF]: openChangedFileDiff,
+    [USER_COMMANDS.OPEN_MR_DISCUSSION_DIFF]: openMrDiscussionDiff,
+    [USER_COMMANDS.TOGGLE_MR_DISCUSSIONS_GROUPING]: () =>
+      mrDiscussionsViewOptionsStore.toggleGrouping(),
+    [USER_COMMANDS.TOGGLE_MR_DISCUSSIONS_SORT]: () => mrDiscussionsViewOptionsStore.toggleSort(),
+    [USER_COMMANDS.TOGGLE_MR_DISCUSSIONS_SHOW_RESOLVED]: () =>
+      mrDiscussionsViewOptionsStore.toggleShowResolved(),
+    [USER_COMMANDS.EXPAND_ALL_MR_DISCUSSIONS]: () =>
+      mrDiscussionsTreeViewController.setAllFileGroupsExpanded(true),
+    [USER_COMMANDS.COLLAPSE_ALL_MR_DISCUSSIONS]: () =>
+      mrDiscussionsTreeViewController.setAllFileGroupsExpanded(false),
     [USER_COMMANDS.SELECT_PROJECT_FOR_REPOSITORY]: selectProjectForRepository,
+    [USER_COMMANDS.RESOLVE_MR_DISCUSSION]: resolveMrDiscussion,
+    [USER_COMMANDS.UNRESOLVE_MR_DISCUSSION]: unresolveMrDiscussion,
 
     [USER_COMMANDS.SELECT_PROJECT]:
       useLanguageServerRepos && repositoryClient
@@ -429,16 +459,62 @@ export const activate = async (context: vscode.ExtensionContext) => {
 
   const reviewedFilesService = new ReviewedFilesService(context.workspaceState);
   currentBranchDataProvider.setReviewedFilesService(reviewedFilesService);
+  const mrDiscussionsDataProvider = new MrDiscussionsDataProvider();
+  const mrDiscussionsViewOptionsStore = new MrDiscussionsViewOptionsStore(context.workspaceState);
 
   let repositoryClient: RepositoryClient | undefined;
   const currentBranchTreeView = vscode.window.createTreeView('currentBranchInfo', {
     treeDataProvider: currentBranchDataProvider,
     manageCheckboxStateManually: true,
   });
+  setCurrentBranchDataProvider(currentBranchDataProvider);
   currentBranchTreeView.onDidChangeCheckboxState(e => {
-    void currentBranchDataProvider.onDidChangeCheckboxState(e);
+    doNotAwait(currentBranchDataProvider.onDidChangeCheckboxState(e));
   });
   context.subscriptions.push(currentBranchTreeView);
+  const mrDiscussionsTreeView = vscode.window.createTreeView('mrDiscussions', {
+    treeDataProvider: mrDiscussionsDataProvider,
+  });
+  const mrDiscussionsTreeViewController = new MrDiscussionsTreeViewController(
+    mrDiscussionsTreeView,
+    mrDiscussionsDataProvider,
+  );
+  mrDiscussionsDataProvider.setViewBadgeUpdate(unresolvedCount => {
+    mrDiscussionsTreeView.badge = unresolvedCount
+      ? { value: unresolvedCount, tooltip: `${unresolvedCount} unresolved discussions` }
+      : undefined;
+  });
+  const syncMrDiscussionViewContexts = () => {
+    const options = mrDiscussionsViewOptionsStore.value;
+    void vscode.commands.executeCommand('setContext', 'gitlab.mrDiscussions.grouping', options.grouping);
+    void vscode.commands.executeCommand('setContext', 'gitlab.mrDiscussions.sort', options.sort);
+    void vscode.commands.executeCommand(
+      'setContext',
+      'gitlab.mrDiscussions.showResolved',
+      options.showResolved,
+    );
+  };
+  mrDiscussionsViewOptionsStore.onDidChange(options => {
+    mrDiscussionsDataProvider.setViewOptions(options);
+    syncMrDiscussionViewContexts();
+  });
+  mrDiscussionsDataProvider.setViewOptions(mrDiscussionsViewOptionsStore.value);
+  syncMrDiscussionViewContexts();
+  mrDiscussionsTreeView.onDidExpandElement(({ element }) => {
+    if (element instanceof MrDiscussionFileGroupItem) {
+      mrDiscussionsDataProvider.setFileGroupExpanded(element, true);
+    }
+  });
+  mrDiscussionsTreeView.onDidCollapseElement(({ element }) => {
+    if (element instanceof MrDiscussionFileGroupItem) {
+      mrDiscussionsDataProvider.setFileGroupExpanded(element, false);
+    }
+  });
+  context.subscriptions.push(
+    mrDiscussionsTreeView,
+    mrDiscussionsDataProvider,
+    mrDiscussionsViewOptionsStore,
+  );
   registerRepositoryRootProvider(
     issuableController,
     pendingWebviewController,
@@ -566,6 +642,7 @@ export const activate = async (context: vscode.ExtensionContext) => {
     repositoryClient,
   );
   setIssuableDataProvider(issuableDataProvider);
+  setMrDiscussionsDataProvider(mrDiscussionsDataProvider);
   vscode.window.registerTreeDataProvider('issuesAndMrs', issuableDataProvider);
 
   const glVersionProvider = new GitLabInstanceVersionProvider(
@@ -594,7 +671,15 @@ export const activate = async (context: vscode.ExtensionContext) => {
   );
   diagnosticsService.addRenderer(new DesktopSettingsStateDiagnosticsRenderer());
 
-  registerCommands(context, languageServerManager, getWorkspaceAccountManager(), repositoryClient);
+  registerCommands(
+    context,
+    languageServerManager,
+    getWorkspaceAccountManager(),
+    mrDiscussionsDataProvider,
+    mrDiscussionsTreeViewController,
+    mrDiscussionsViewOptionsStore,
+    repositoryClient,
+  );
 
   // we don't want to hold the extension startup by waiting on VS Code and GitLab API
   doNotAwait(

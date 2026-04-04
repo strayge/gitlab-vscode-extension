@@ -11,6 +11,9 @@ import { createFakePartial } from '../../common/test_utils/create_fake_partial';
 import { cancelFailedComment, CommentWithThread } from '../commands/mr_discussion_commands';
 import { GitLabComment } from './gitlab_comment';
 import { GitLabCommentThread } from './gitlab_comment_thread';
+import { commentThreadRegistry } from './comment_thread_registry';
+
+jest.mock('./comment_thread_registry');
 
 describe('GitLabCommentThread', () => {
   let gitlabCommentThread: GitLabCommentThread;
@@ -56,6 +59,8 @@ describe('GitLabCommentThread', () => {
   };
 
   beforeEach(() => {
+    jest.mocked(commentThreadRegistry.register).mockReset();
+    jest.mocked(commentThreadRegistry.unregister).mockReset();
     createGitLabCommentThread(discussionOnDiff as GqlTextDiffDiscussion);
   });
 

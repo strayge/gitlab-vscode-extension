@@ -14,13 +14,14 @@ import { getGitLabService } from '../gitlab/get_gitlab_service';
 import { getProjectRepository, GitLabProjectRepository } from '../gitlab/gitlab_project_repository';
 import { createFakePartial } from '../../common/test_utils/create_fake_partial';
 import { GitLabService } from '../gitlab/gitlab_service';
-import { refreshSidebarTrees } from '../tree_view/sidebar_refresh';
+import { refreshCurrentBranchTree, refreshMrDiscussionViews } from '../tree_view/sidebar_refresh';
 import {
   deleteComment,
   createComment,
   retryFailedComment,
   CommentWithThread,
   toggleResolved,
+  submitEdit,
 } from './mr_discussion_commands';
 
 jest.mock('../gitlab/mr_cache');
@@ -30,7 +31,7 @@ jest.mock('../tree_view/sidebar_refresh');
 
 describe('MR discussion commands', () => {
   describe('toggleResolved', () => {
-    it('refreshes the sidebar after toggling discussion state', async () => {
+    it('refreshes GitLab comments after toggling discussion state', async () => {
       const mockedGitLabThread = {
         toggleResolved: jest.fn().mockResolvedValue(undefined),
       } as unknown as GitLabCommentThread;
@@ -42,7 +43,8 @@ describe('MR discussion commands', () => {
       await toggleResolved(mockedVsThread);
 
       expect(comment.thread.toggleResolved).toHaveBeenCalled();
-      expect(refreshSidebarTrees).toHaveBeenCalled();
+      expect(refreshMrDiscussionViews).toHaveBeenCalled();
+      expect(refreshCurrentBranchTree).toHaveBeenCalled();
     });
   });
 
@@ -67,6 +69,8 @@ describe('MR discussion commands', () => {
       await deleteComment(mockedComment);
 
       expect(mockedComment.thread.deleteComment).toHaveBeenCalledWith(mockedComment);
+      expect(refreshMrDiscussionViews).toHaveBeenCalled();
+      expect(refreshCurrentBranchTree).toHaveBeenCalled();
       expect(vscode.window.showWarningMessage).toHaveBeenCalledWith(
         'Delete comment?',
         { modal: true },
@@ -80,6 +84,22 @@ describe('MR discussion commands', () => {
       await deleteComment(mockedComment);
 
       expect(mockedComment.thread.deleteComment).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('submitEdit', () => {
+    it('refreshes the sidebar after editing a comment', async () => {
+      const comment = {
+        thread: {
+          submitEdit: jest.fn().mockResolvedValue(undefined),
+        },
+      } as unknown as GitLabComment;
+
+      await submitEdit(comment);
+
+      expect(comment.thread.submitEdit).toHaveBeenCalledWith(comment);
+      expect(refreshMrDiscussionViews).toHaveBeenCalled();
+      expect(refreshCurrentBranchTree).toHaveBeenCalled();
     });
   });
 
@@ -103,6 +123,8 @@ describe('MR discussion commands', () => {
         });
 
         expect(comment.thread.reply).toHaveBeenCalledWith('reply text');
+        expect(refreshMrDiscussionViews).toHaveBeenCalled();
+        expect(refreshCurrentBranchTree).toHaveBeenCalled();
       });
     });
 
@@ -200,6 +222,8 @@ describe('MR discussion commands', () => {
             oldLine: expectedOldLine,
             newLine: expectedNewLine,
           });
+          expect(refreshMrDiscussionViews).toHaveBeenCalled();
+          expect(refreshCurrentBranchTree).toHaveBeenCalled();
         },
       );
 

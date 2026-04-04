@@ -18,6 +18,7 @@ const tryToOpen = async (filePath: string): Promise<boolean> => {
     return false;
   }
   await vscode.commands.executeCommand(VS_COMMANDS.OPEN, vscode.Uri.file(filePath));
+  await vscode.commands.executeCommand('mrDiscussions.focus');
   return true;
 };
 

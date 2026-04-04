@@ -2,6 +2,7 @@ import * as vscode from 'vscode';
 import { Disposable, TreeItemCheckboxState } from 'vscode';
 import { BranchState, TagState } from '../current_branch_refresher';
 import {
+  mrVersion,
   mr,
   pipeline,
   job,
@@ -14,18 +15,17 @@ import {
   LocalFeatureFlagService,
 } from '../../common/feature_flags/local_feature_flag_service';
 import { createFakePartial } from '../../common/test_utils/create_fake_partial';
+import { DISCUSSION_STATE_NONE } from '../constants';
+import { ReviewedFilesService } from '../review/reviewed_files';
+import { avatarCacheService } from '../gitlab/avatar_cache';
+import { mrApprovalsService } from '../gitlab/mr_approvals_service';
+import { mrDiscussionSummaryService } from '../gitlab/mr_discussion_summary_service';
+import { InMemoryMemento } from '../../../test/integration/test_infrastructure/in_memory_memento';
 import { CurrentBranchDataProvider } from './current_branch_data_provider';
-import { ItemModel } from './items/item_model';
-import { PipelineItemModel } from './items/pipeline_item_model';
 import { ChangedFileItem } from './items/changed_file_item';
 import { ChangedFolderItem } from './items/changed_folder_item';
-import { mrVersion } from '../test_utils/entities';
-import { ReviewedFilesService } from '../review/reviewed_files';
-import { InMemoryMemento } from '../../../test/integration/test_infrastructure/in_memory_memento';
-import { mrApprovalsService } from '../gitlab/mr_approvals_service';
-import { avatarCacheService } from '../gitlab/avatar_cache';
-import { mrDiscussionSummaryService } from '../gitlab/mr_discussion_summary_service';
-import { DISCUSSION_STATE_NONE } from '../constants';
+import { ItemModel } from './items/item_model';
+import { PipelineItemModel } from './items/pipeline_item_model';
 
 jest.mock('./items/mr_item_model');
 jest.mock('./items/pipeline_item_model');
@@ -118,6 +118,12 @@ describe('CurrentBranchDataProvider', () => {
         currentBranchProvider.refresh({ ...branchState, userInitiated: false });
         const [, newMrItem] = await currentBranchProvider.getChildren(undefined);
         expect(newMrItem).toBe(mrItem);
+      });
+
+      it('recreates the mr item for lightweight same-state refreshes', async () => {
+        currentBranchProvider.refresh();
+        const [, newMrItem] = await currentBranchProvider.getChildren(undefined);
+        expect(newMrItem).not.toBe(mrItem);
       });
     });
 

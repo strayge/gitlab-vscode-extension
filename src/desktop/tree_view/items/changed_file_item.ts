@@ -2,6 +2,7 @@ import { posix as path } from 'path';
 import * as vscode from 'vscode';
 import { isEmptyFileUri, toReviewUri, ChangeType } from '../../review/review_uri';
 import { VS_COMMANDS } from '../../../common/command_names';
+import { USER_COMMANDS } from '../../command_names';
 import {
   ADDED,
   DELETED,
@@ -141,12 +142,8 @@ export class ChangedFileItem extends vscode.TreeItem {
     } else {
       this.command = {
         title: 'Show changes',
-        command: VS_COMMANDS.DIFF,
-        arguments: [
-          this.baseFileUri,
-          this.headFileUri,
-          `${path.basename(file.new_path)} (!${mr.iid})`,
-        ],
+        command: USER_COMMANDS.OPEN_CHANGED_FILE_DIFF,
+        arguments: [this],
       };
     }
   }

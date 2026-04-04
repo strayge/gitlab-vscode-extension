@@ -153,12 +153,54 @@
           "dark": "assets/images/dark/refresh.svg"
         }
       },
-      {
-        "command": "gl.openMrFile",
-        "title": "Open Changed File in Local Project",
-        "category": "GitLab",
-        "icon": "$(go-to-file)"
-      },
+        {
+          "command": "gl.openMrFile",
+          "title": "Open Changed File in Local Project",
+          "category": "GitLab",
+          "icon": "$(go-to-file)"
+        },
+        {
+          "command": "gl.openChangedFileDiff",
+          "title": "Open Merge Request Diff",
+          "category": "GitLab",
+          "icon": "$(diff-single)"
+        },
+        {
+          "command": "gl.openMrDiscussionDiff",
+          "title": "Open Merge Request Diff",
+          "category": "GitLab",
+          "icon": "$(diff-single)"
+        },
+        {
+          "command": "gl.toggleMrDiscussionsGrouping",
+          "title": "Toggle Discussion Grouping",
+          "category": "GitLab",
+          "icon": "$(list-tree)"
+        },
+        {
+          "command": "gl.toggleMrDiscussionsSort",
+          "title": "Toggle Discussion Sort",
+          "category": "GitLab",
+          "icon": "$(sort-precedence)"
+        },
+        {
+          "command": "gl.toggleMrDiscussionsShowResolved",
+          "title": "Toggle Resolved Discussions",
+          "category": "GitLab",
+          "icon": "$(eye)"
+        },
+        {
+          "command": "gl.expandAllMrDiscussions",
+          "title": "Expand All Discussions",
+          "category": "GitLab",
+          "icon": "$(expand-all)"
+        },
+        {
+          "command": "gl.collapseAllMrDiscussions",
+          "title": "Collapse All Discussions",
+          "category": "GitLab",
+          "icon": "$(collapse-all)"
+        },
       {
         "command": "gl.resolveThread",
         "title": "Resolve Thread",
@@ -168,6 +210,18 @@
       {
         "command": "gl.unresolveThread",
         "title": "Unresolve Thread",
+        "category": "GitLab",
+        "icon": "$(pass-filled)"
+      },
+      {
+        "command": "gl.resolveMrDiscussion",
+        "title": "Resolve Discussion",
+        "category": "GitLab",
+        "icon": "$(pass)"
+      },
+      {
+        "command": "gl.unresolveMrDiscussion",
+        "title": "Unresolve Discussion",
         "category": "GitLab",
         "icon": "$(pass-filled)"
       },
@@ -492,7 +546,19 @@
           "when": "false"
         },
         {
+          "command": "gl.openMrDiscussionDiff",
+          "when": "false"
+        },
+        {
           "command": "gl.openInGitLab",
+          "when": "false"
+        },
+        {
+          "command": "gl.resolveMrDiscussion",
+          "when": "false"
+        },
+        {
+          "command": "gl.unresolveMrDiscussion",
           "when": "false"
         },
         {
@@ -697,8 +763,48 @@
         },
         {
           "command": "gl.refreshSidebar",
-          "when": "view =~ /(currentBranchInfo|issuesAndMrs)/",
+          "when": "view =~ /(currentBranchInfo|issuesAndMrs|mrDiscussions)/",
           "group": "navigation@2"
+        },
+        {
+          "command": "gl.toggleMrDiscussionsGrouping",
+          "when": "view == mrDiscussions && gitlab.mrDiscussions.grouping == file",
+          "group": "navigation@3"
+        },
+        {
+          "command": "gl.toggleMrDiscussionsGrouping",
+          "when": "view == mrDiscussions && gitlab.mrDiscussions.grouping == flat",
+          "group": "navigation@3"
+        },
+        {
+          "command": "gl.toggleMrDiscussionsSort",
+          "when": "view == mrDiscussions && gitlab.mrDiscussions.sort == line",
+          "group": "navigation@4"
+        },
+        {
+          "command": "gl.toggleMrDiscussionsSort",
+          "when": "view == mrDiscussions && gitlab.mrDiscussions.sort == updated",
+          "group": "navigation@4"
+        },
+        {
+          "command": "gl.toggleMrDiscussionsShowResolved",
+          "when": "view == mrDiscussions && gitlab.mrDiscussions.showResolved",
+          "group": "navigation@5"
+        },
+        {
+          "command": "gl.toggleMrDiscussionsShowResolved",
+          "when": "view == mrDiscussions && !gitlab.mrDiscussions.showResolved",
+          "group": "navigation@5"
+        },
+        {
+          "command": "gl.expandAllMrDiscussions",
+          "when": "view == mrDiscussions && gitlab.mrDiscussions.grouping == file",
+          "group": "navigation@6"
+        },
+        {
+          "command": "gl.collapseAllMrDiscussions",
+          "when": "view == mrDiscussions && gitlab.mrDiscussions.grouping == file",
+          "group": "navigation@7"
         },
         {
           "command": "gl.runSecurityScanViewAction",
@@ -802,6 +908,31 @@
         {
           "command": "gl.waitForPendingJob",
           "when": "view =~ /currentBranchInfo/ && viewItem =~ /pending-job/",
+          "group": "navigation@2"
+        },
+        {
+          "command": "gl.openMrDiscussionDiff",
+          "when": "view == mrDiscussions && viewItem =~ /mr-discussion-(file-group|row)/",
+          "group": "inline"
+        },
+        {
+          "command": "gl.openInGitLab",
+          "when": "view == mrDiscussions && viewItem == mr-discussion-row",
+          "group": "navigation@1"
+        },
+        {
+          "command": "gl.openInGitLab",
+          "when": "view == mrDiscussions && viewItem =~ /mr-discussion-row;/",
+          "group": "navigation@1"
+        },
+        {
+          "command": "gl.resolveMrDiscussion",
+          "when": "view == mrDiscussions && viewItem =~ /mr-discussion-unresolved/",
+          "group": "navigation@2"
+        },
+        {
+          "command": "gl.unresolveMrDiscussion",
+          "when": "view == mrDiscussions && viewItem =~ /mr-discussion-resolved/",
           "group": "navigation@2"
         }
       ],
@@ -929,6 +1060,13 @@
       ]
     },
     "viewsContainers": {
+      "panel": [
+        {
+          "id": "gitlab-review-panel",
+          "title": "GitLab Comments",
+          "icon": "$(comment-discussion)"
+        }
+      ],
       "activitybar": [
         {
           "id": "gitlab-workflow",
@@ -962,6 +1100,13 @@
           "id": "currentBranchInfo",
           "name": "For current branch",
           "when": "gitlab:validState"
+        }
+      ],
+      "gitlab-review-panel": [
+        {
+          "id": "mrDiscussions",
+          "name": "Comments",
+          "visibility": "hidden"
         }
       ],
       "gitlab-duo": [
@@ -1002,12 +1147,27 @@
         "when": "gitlab:noAccount"
       },
       {
+        "view": "mrDiscussions",
+        "contents": "Welcome to the GitLab extension! \n [Authenticate to GitLab instance](command:gl.authenticate)\nTo learn more, read [the setup information](https://gitlab.com/gitlab-org/gitlab-vscode-extension#setup) for this extension.",
+        "when": "gitlab:noAccount"
+      },
+      {
         "view": "issuesAndMrs",
         "contents": "No Git repository available. To learn how to fix this, check the Source Control tab.\n[Open Source Control](command:workbench.view.scm)",
         "when": "!gitlab:openRepositoryCount"
       },
       {
+        "view": "mrDiscussions",
+        "contents": "No Git repository available. To learn how to fix this, check the Source Control tab.\n[Open Source Control](command:workbench.view.scm)",
+        "when": "!gitlab:openRepositoryCount"
+      },
+      {
         "view": "issuesAndMrs",
+        "contents": "Multiple GitLab accounts found for this workspace.\n[Select an account](command:gl.selectWorkspaceAccount)",
+        "when": "gitlab:shouldSelectAccount"
+      },
+      {
+        "view": "mrDiscussions",
         "contents": "Multiple GitLab accounts found for this workspace.\n[Select an account](command:gl.selectWorkspaceAccount)",
         "when": "gitlab:shouldSelectAccount"
       },

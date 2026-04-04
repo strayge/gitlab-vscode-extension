@@ -1,13 +1,13 @@
 import { createFakePartial } from '../../common/test_utils/create_fake_partial';
-import { mr, projectInRepository } from '../test_utils/entities';
-import { getGitLabService } from './get_gitlab_service';
-import { GitLabService } from './gitlab_service';
-import { MrDiscussionSummaryService } from './mr_discussion_summary_service';
 import {
   discussionOnDiff,
   multipleNotes,
   systemNote,
 } from '../../../test/integration/fixtures/graphql/discussions';
+import { mr, projectInRepository } from '../test_utils/entities';
+import { getGitLabService } from './get_gitlab_service';
+import { GitLabService } from './gitlab_service';
+import { MrDiscussionSummaryService } from './mr_discussion_summary_service';
 
 jest.mock('./get_gitlab_service');
 

@@ -3,9 +3,15 @@ import { MrItemModel } from '../tree_view/items/mr_item_model';
 import { IssueItem } from '../tree_view/items/issue_item';
 import { JobItemModel } from '../tree_view/items/job_item_model';
 import { PipelineItemModel } from '../tree_view/items/pipeline_item_model';
+import { MrDiscussionRowItem } from '../tree_view/items/mr_discussion_row_item';
 import { openUrl } from './openers';
 
-type WebUrlOpenable = IssueItem | MrItemModel | JobItemModel | PipelineItemModel;
+type WebUrlOpenable =
+  | IssueItem
+  | MrItemModel
+  | JobItemModel
+  | PipelineItemModel
+  | MrDiscussionRowItem;
 
 const getWebUrl = (item: WebUrlOpenable): string => {
   switch (true) {
@@ -17,6 +23,8 @@ const getWebUrl = (item: WebUrlOpenable): string => {
       return item.job.target_url ?? item.job.web_url ?? '';
     case item instanceof PipelineItemModel:
       return item.pipeline.web_url;
+    case item instanceof MrDiscussionRowItem:
+      return item.discussionWebUrl;
     default:
       throw new Error('Invalid item type');
   }

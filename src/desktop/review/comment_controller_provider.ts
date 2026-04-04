@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { commentThreadRegistry } from './comment_thread_registry';
 
 export class CommentControllerProvider {
   controllers: Record<string, vscode.CommentController | undefined> = {};
@@ -17,6 +18,7 @@ export class CommentControllerProvider {
   ): vscode.CommentController {
     const existingController = this.controllers[mrFullReference];
     if (existingController) {
+      commentThreadRegistry.clear();
       existingController.dispose();
     }
     const controller = vscode.comments.createCommentController(

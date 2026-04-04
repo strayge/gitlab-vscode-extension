@@ -11,7 +11,7 @@ import { CommentingRangeProvider } from '../../review/commenting_range_provider'
 import { fromReviewUri } from '../../review/review_uri';
 import {
   DELETED,
-   CHANGE_TYPE_QUERY_KEY,
+  CHANGE_TYPE_QUERY_KEY,
   DISCUSSION_STATE_NONE,
   DISCUSSION_STATE_QUERY_KEY,
   DISCUSSION_STATE_UNRESOLVED,
@@ -21,13 +21,13 @@ import { setSidebarViewState, SidebarViewState } from '../sidebar_view_state';
 import { getGitLabService } from '../../gitlab/get_gitlab_service';
 import { GitLabService } from '../../gitlab/gitlab_service';
 import { createFakePartial } from '../../../common/test_utils/create_fake_partial';
-import { ChangedFolderItem } from './changed_folder_item';
-import { ChangedFileItem } from './changed_file_item';
-import { MrItemModel } from './mr_item_model';
 import { ReviewedFilesService } from '../../review/reviewed_files';
 import { InMemoryMemento } from '../../../../test/integration/test_infrastructure/in_memory_memento';
 import { MrApprovalSummary } from '../../gitlab/mr_approvals_service';
 import { MrDiscussionSummary } from '../../gitlab/mr_discussion_summary_service';
+import { ChangedFileItem } from './changed_file_item';
+import { ChangedFolderItem } from './changed_folder_item';
+import { MrItemModel } from './mr_item_model';
 
 jest.mock('../../gitlab/get_gitlab_service');
 

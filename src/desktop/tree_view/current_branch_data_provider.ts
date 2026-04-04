@@ -11,23 +11,20 @@ import {
   currentBranchRefresher,
 } from '../current_branch_refresher';
 import { DetachedHeadError } from '../errors/detached_head_error';
+import { avatarCacheService } from '../gitlab/avatar_cache';
+import { mrApprovalsService } from '../gitlab/mr_approvals_service';
+import { mrDiscussionSummaryService } from '../gitlab/mr_discussion_summary_service';
+import { ReviewedFilesService } from '../review/reviewed_files';
+import { ChangedFileItem } from './items/changed_file_item';
+import { ChangedFolderItem } from './items/changed_folder_item';
 import { ErrorItem } from './items/error_item';
 import { ItemModel } from './items/item_model';
 import { MrItemModel } from './items/mr_item_model';
 import { IssueItem } from './items/issue_item';
 import { PipelineRootItemModel } from './items/pipeline_root_item_model';
-
 import { SecurityResultsItemModel } from './items/security/security_results_item_model';
-
 import { SecurityResultsType } from './items/security/constants';
-
 import { onSidebarViewStateChange } from './sidebar_view_state';
-import { ReviewedFilesService } from '../review/reviewed_files';
-import { ChangedFileItem } from './items/changed_file_item';
-import { ChangedFolderItem } from './items/changed_folder_item';
-import { mrApprovalsService } from '../gitlab/mr_approvals_service';
-import { avatarCacheService } from '../gitlab/avatar_cache';
-import { mrDiscussionSummaryService } from '../gitlab/mr_discussion_summary_service';
 
 export class CurrentBranchDataProvider
   implements vscode.TreeDataProvider<ItemModel | vscode.TreeItem>
@@ -47,6 +44,8 @@ export class CurrentBranchDataProvider
   #busyJobIds: Set<number> = new Set();
 
   #reviewedFilesService?: ReviewedFilesService;
+
+  #forceRecreateMrItem = false;
 
   constructor(reviewedFilesService?: ReviewedFilesService) {
     this.#reviewedFilesService = reviewedFilesService;
@@ -125,9 +124,10 @@ export class CurrentBranchDataProvider
   }
 
   async createMrItem(state: BranchState): Promise<vscode.TreeItem | ItemModel> {
-    if (!state.userInitiated && this.#mrState && this.#mrState.mr.id === state.mr?.id)
+    if (!this.#forceRecreateMrItem && !state.userInitiated && this.#mrState && this.#mrState.mr.id === state.mr?.id)
       return this.#mrState.item;
     this.disposeMrItem();
+    this.#forceRecreateMrItem = false;
     if (!state.mr) return new vscode.TreeItem('No merge request found');
     const [approvalSummary, discussionSummary] = await Promise.all([
       mrApprovalsService.getApprovalSummary(state.projectInRepository, state.mr),
@@ -206,10 +206,13 @@ export class CurrentBranchDataProvider
     return item;
   }
 
-  refresh(state: TreeState) {
+  refresh(state: TreeState = this.#state) {
     if (state.type === 'branch' && state.mr) {
       mrApprovalsService.invalidateMr(state.projectInRepository, state.mr);
       mrDiscussionSummaryService.invalidateMr(state.projectInRepository, state.mr);
+      if (this.#state.type === 'branch' && this.#state.mr?.id === state.mr.id && state === this.#state) {
+        this.#forceRecreateMrItem = true;
+      }
     }
     this.#state = state;
     this.#eventEmitter.fire(undefined);
@@ -219,7 +222,7 @@ export class CurrentBranchDataProvider
     e: vscode.TreeCheckboxChangeEvent<ItemModel | vscode.TreeItem>,
   ): Promise<void> {
     if (!this.#reviewedFilesService || this.#state.type !== 'branch') return;
-    const projectInRepository = this.#state.projectInRepository;
+    const { projectInRepository } = this.#state;
     const reviewedFilesService = this.#reviewedFilesService;
     const updates = new Map<ChangedFileItem, vscode.TreeItemCheckboxState>();
     const itemsToRefresh = new Set<vscode.TreeItem>();

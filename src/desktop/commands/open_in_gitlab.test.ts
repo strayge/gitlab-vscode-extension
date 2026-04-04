@@ -4,6 +4,9 @@ import { IssueItem } from '../tree_view/items/issue_item';
 import { MrItemModel } from '../tree_view/items/mr_item_model';
 import { PipelineItemModel } from '../tree_view/items/pipeline_item_model';
 import { JobItemModel } from '../tree_view/items/job_item_model';
+import { MrDiscussionRowItem } from '../tree_view/items/mr_discussion_row_item';
+import { discussionOnDiff } from '../../../test/integration/fixtures/graphql/discussions';
+import { toReviewUri } from '../review/review_uri';
 import { openInGitLab, copyLinkToClipboard } from './open_in_gitlab';
 import * as openers from './openers';
 
@@ -32,6 +35,38 @@ describe('open in gitlab command', () => {
     const jobModel = new JobItemModel(projectInRepository, job);
     await openInGitLab(jobModel);
     expect(openUrlSpy).toHaveBeenCalledWith(job.web_url);
+  });
+
+  it('correctly opens MR discussion row', async () => {
+    const baseFileUri = toReviewUri({
+      repositoryRoot: projectInRepository.pointer.repository.rootFsPath,
+      projectId: mr.project_id,
+      mrId: mr.id,
+      path: 'old_file.js',
+      exists: true,
+      commit: 'base',
+      changeType: 'modified',
+    });
+    const headFileUri = toReviewUri({
+      repositoryRoot: projectInRepository.pointer.repository.rootFsPath,
+      projectId: mr.project_id,
+      mrId: mr.id,
+      path: 'new_file.js',
+      exists: true,
+      commit: 'head',
+      changeType: 'modified',
+    });
+    const discussionItem = new MrDiscussionRowItem(
+      mr,
+      'new_file.js',
+      discussionOnDiff as never,
+      baseFileUri,
+      headFileUri,
+    );
+
+    await openInGitLab(discussionItem);
+
+    expect(openUrlSpy).toHaveBeenCalledWith(discussionOnDiff.notes.nodes[0].url);
   });
 
   it('correctly copies issue link', async () => {

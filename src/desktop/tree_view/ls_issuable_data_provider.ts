@@ -5,13 +5,14 @@ import { RepositoryClient } from '../../common/language_server/repository_client
 import { log } from '../../common/log';
 import { gitExtensionWrapper } from '../git/git_extension_wrapper';
 import { AccountService } from '../accounts/account_service';
+import { mrApprovalsService } from '../gitlab/mr_approvals_service';
+import { mrDiscussionSummaryService } from '../gitlab/mr_discussion_summary_service';
 import { onSidebarViewStateChange } from './sidebar_view_state';
 import { ItemModel } from './items/item_model';
 import { RepositoryStateTranslator } from './repository_state_translator';
 import { ProjectItemModel } from './items/project_item_model';
 import { MultipleProjectsItem } from './items/multiple_projects_item';
 import { NoProjectItem } from './items/no_project_item';
-import { mrApprovalsService } from '../gitlab/mr_approvals_service';
 
 /**
  * Language Server-powered IssuableDataProvider that uses the translator
@@ -127,6 +128,7 @@ export class LSIssuableDataProvider implements TreeDataProvider<ItemModel | Tree
 
   refresh(): void {
     mrApprovalsService.clear();
+    mrDiscussionSummaryService.clear();
     this.#eventEmitter.fire();
   }
 

@@ -2,14 +2,14 @@ import * as vscode from 'vscode';
 import { ExtensionState } from '../extension_state';
 import { gitExtensionWrapper } from '../git/git_extension_wrapper';
 import { getProjectRepository } from '../gitlab/gitlab_project_repository';
+import { mrApprovalsService } from '../gitlab/mr_approvals_service';
+import { mrDiscussionSummaryService } from '../gitlab/mr_discussion_summary_service';
 import { extensionConfigurationService } from '../../common/utils/extension_configuration_service';
 import { onSidebarViewStateChange } from './sidebar_view_state';
 import { ItemModel } from './items/item_model';
 import { MultipleProjectsItem } from './items/multiple_projects_item';
 import { NoProjectItem } from './items/no_project_item';
 import { ProjectItemModel } from './items/project_item_model';
-import { mrApprovalsService } from '../gitlab/mr_approvals_service';
-import { mrDiscussionSummaryService } from '../gitlab/mr_discussion_summary_service';
 
 export class IssuableDataProvider implements vscode.TreeDataProvider<ItemModel | vscode.TreeItem> {
   #eventEmitter = new vscode.EventEmitter<void>();

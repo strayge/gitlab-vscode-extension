@@ -1,3 +1,4 @@
+import * as vscode from 'vscode';
 import {
   DISCUSSION_STATE_QUERY_KEY,
   DISCUSSION_STATE_NONE,
@@ -5,8 +6,6 @@ import {
   DISCUSSION_STATE_UNRESOLVED,
   type DiscussionState,
 } from '../constants';
-
-import * as vscode from 'vscode';
 
 const RESOLVED_DISCUSSION_BADGE = '🗹';
 const UNRESOLVED_DISCUSSION_BADGE = '🗨';

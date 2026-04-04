@@ -1,4 +1,3 @@
-import * as vscode from 'vscode';
 import { ExtensionState } from '../extension_state';
 import { RepositoryClient } from '../../common/language_server/repository_client';
 import { FeatureFlag } from '../../common/feature_flags/constants';
@@ -7,7 +6,6 @@ import { log } from '../../common/log';
 import { AccountService } from '../accounts/account_service';
 import { IssuableDataProvider } from './issuable_data_provider';
 import { LSIssuableDataProvider } from './ls_issuable_data_provider';
-import { ItemModel } from './items/item_model';
 import { RefreshableTreeDataProvider } from './sidebar_refresh';
 
 // eslint-disable-next-line @typescript-eslint/no-extraneous-class

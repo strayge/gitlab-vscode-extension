@@ -11,7 +11,7 @@ import { mrCache } from '../gitlab/mr_cache';
 import { GitLabComment } from '../review/gitlab_comment';
 import { GitLabCommentThread } from '../review/gitlab_comment_thread';
 import { fromReviewUri } from '../review/review_uri';
-import { refreshSidebarTrees } from '../tree_view/sidebar_refresh';
+import { refreshCurrentBranchTree, refreshMrDiscussionViews } from '../tree_view/sidebar_refresh';
 import { findFileInDiffs } from '../utils/find_file_in_diffs';
 
 const getLineNumber = (thread: vscode.CommentThread) => thread.range.start.line + 1;
@@ -86,7 +86,13 @@ export const toggleResolved = async (vsThread: vscode.CommentThread): Promise<vo
   const gitlabThread = firstComment.thread;
 
   await gitlabThread.toggleResolved();
-  await refreshSidebarTrees();
+  refreshMrDiscussionViews();
+  refreshCurrentBranchTree();
+};
+
+const refreshAfterCommentMutation = (): void => {
+  refreshMrDiscussionViews();
+  refreshCurrentBranchTree();
 };
 
 export const deleteComment = async (comment: GitLabComment): Promise<void> => {
@@ -97,9 +103,11 @@ export const deleteComment = async (comment: GitLabComment): Promise<void> => {
     DELETE_ACTION,
   );
   if (shouldDelete !== DELETE_ACTION) {
-    return undefined;
+    return;
   }
-  return comment.thread.deleteComment(comment);
+
+  await comment.thread.deleteComment(comment);
+  refreshAfterCommentMutation();
 };
 
 export const editComment = (comment: GitLabComment): void => {
@@ -115,8 +123,10 @@ export const cancelFailedComment = (comment: CommentWithThread): void => {
   thread.dispose();
 };
 
-export const submitEdit = async (comment: GitLabComment): Promise<void> =>
-  comment.thread.submitEdit(comment);
+export const submitEdit = async (comment: GitLabComment): Promise<void> => {
+  await comment.thread.submitEdit(comment);
+  refreshAfterCommentMutation();
+};
 
 export const createComment = async ({
   text,
@@ -129,6 +139,7 @@ export const createComment = async ({
   if (!firstComment || firstComment.contextValue?.match(FAILED_COMMENT_CONTEXT)) {
     try {
       await createNewComment(text, thread);
+      refreshAfterCommentMutation();
       return;
     } catch (e) {
       addFailedCommentToThread(text, thread);
@@ -139,6 +150,7 @@ export const createComment = async ({
   const gitlabThread = firstComment.thread;
 
   await gitlabThread.reply(text);
+  refreshAfterCommentMutation();
 };
 
 export const retryFailedComment = async (comment: CommentWithThread): Promise<void> => {
