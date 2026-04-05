@@ -40,7 +40,7 @@ describe('validateAccounts', () => {
   });
 
   describe('with invalid account', () => {
-    let error: FetchError;
+    let error: Error;
     beforeEach(() => {
       jest.mocked(RefreshingGitLabService).mockReturnValue(
         createFakePartial<RefreshingGitLabService>({
@@ -72,6 +72,41 @@ describe('validateAccounts', () => {
           .mockResolvedValue('Delete Account' as unknown as vscode.MessageItem);
         await validateAccounts();
         expect(accountService.removeAccount).toHaveBeenCalledWith(patAccount.id);
+      });
+    });
+
+    describe('with temporary connectivity error', () => {
+      beforeEach(() => {
+        error = Object.assign(new Error('getaddrinfo EAI_AGAIN gitlab.com'), { code: 'EAI_AGAIN' });
+      });
+
+      it('does not show popup UI during startup validation', async () => {
+        mockedAccounts = [patAccount];
+
+        await validateAccounts(true);
+
+        expect(vscode.window.showErrorMessage).not.toHaveBeenCalled();
+        expect(accountService.removeAccount).not.toHaveBeenCalled();
+      });
+
+      it('shows softer messaging and only non-destructive actions during manual validation', async () => {
+        mockedAccounts = [patAccount];
+
+        await validateAccounts();
+
+        expect(vscode.window.showErrorMessage).toHaveBeenCalledWith(
+          expect.stringMatching(/temporary network or VPN issue/),
+          'Show Logs',
+        );
+        expect(accountService.removeAccount).not.toHaveBeenCalled();
+      });
+
+      it('does not show success message after connectivity error is acknowledged manually', async () => {
+        mockedAccounts = [patAccount];
+
+        await validateAccounts();
+
+        expect(vscode.window.showInformationMessage).not.toHaveBeenCalledWith('All accounts are valid!');
       });
     });
 

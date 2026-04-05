@@ -3,7 +3,7 @@ import { currentUserRequest } from '../../common/gitlab/api/get_current_user';
 import { accountService } from '../accounts/account_service';
 import { RefreshingGitLabService } from '../gitlab/refreshing_gitlab_service';
 import { Account } from '../../common/platform/gitlab_account';
-import { FetchError } from '../../common/errors/fetch_error';
+import { FetchError, isTemporaryConnectivityError } from '../../common/errors/fetch_error';
 import { log } from '../../common/log';
 import { USER_COMMANDS as DESKTOP_COMMANDS } from '../command_names';
 import { USER_COMMANDS as COMMON_COMMANDS } from '../../common/command_names';
@@ -14,10 +14,16 @@ const IGNORE = 'Ignore Error';
 /** ignored accounts are stored in memory and so after extension restarts, user needs to ignore them again */
 const ignoredAccounts: string[] = [];
 
-type AccountStatus = 'valid' | 'ignored' | 'invalid';
+type AccountStatus = 'valid' | 'ignored' | 'invalid' | 'unreachable';
+
+const SHOW_LOGS = 'Show Logs';
+
+const connectivityFailureMessage = (account: Account) =>
+  `Account validation for username ${account.username} on instance ${account.instanceUrl} failed. The extension can't connect right now. This may be a temporary network issue.`;
 
 const validateAccount = async (
   account: Account,
+  showOnlyErrors: boolean,
 ): Promise<{ account: Account; status: AccountStatus }> => {
   const service = new RefreshingGitLabService(account);
   try {
@@ -42,8 +48,23 @@ const validateAccount = async (
       }
       return { account, status: 'invalid' };
     }
+
+    if (isTemporaryConnectivityError(e)) {
+      const message = connectivityFailureMessage(account);
+
+      log.error(message, e);
+      if (showOnlyErrors) {
+        return { account, status: 'unreachable' };
+      }
+
+      const response = await vscode.window.showErrorMessage(message, SHOW_LOGS);
+      if (response === SHOW_LOGS) {
+        await vscode.commands.executeCommand(COMMON_COMMANDS.SHOW_LOGS);
+      }
+      return { account, status: 'unreachable' };
+    }
+
     const DELETE_ACCOUNT = 'Delete Account';
-    const SHOW_LOGS = 'Show Logs';
     const message = `Account validation for username ${account.username} on instance ${account.instanceUrl} failed. The extension can't connect to the instance.`;
 
     log.error(message, e);
@@ -68,7 +89,9 @@ const validateAccount = async (
  */
 export const validateAccounts = async (showOnlyErrors = false) => {
   const accounts = accountService.getAllAccounts();
-  const accountsWithStatus = await Promise.all(accounts.map(validateAccount));
+  const accountsWithStatus = await Promise.all(
+    accounts.map(account => validateAccount(account, showOnlyErrors)),
+  );
 
   if (showOnlyErrors) {
     return;

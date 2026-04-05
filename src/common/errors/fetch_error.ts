@@ -62,6 +62,62 @@ export class FetchError extends Error implements ResponseError, DetailedError {
   }
 }
 
+const CONNECTIVITY_ERROR_CODES = new Set([
+  'ECONNABORTED',
+  'ECONNREFUSED',
+  'ECONNRESET',
+  'EHOSTUNREACH',
+  'ENETDOWN',
+  'ENETUNREACH',
+  'ENOTFOUND',
+  'EAI_AGAIN',
+  'ETIMEDOUT',
+]);
+
+const CONNECTIVITY_ERROR_TYPES = new Set(['request-timeout']);
+
+const hasConnectivityErrorCode = (value: unknown): boolean => {
+  if (!value || typeof value !== 'object' || !('code' in value)) {
+    return false;
+  }
+
+  return typeof value.code === 'string' && CONNECTIVITY_ERROR_CODES.has(value.code);
+};
+
+const hasConnectivityErrorType = (value: unknown): boolean => {
+  if (!value || typeof value !== 'object' || !('type' in value)) {
+    return false;
+  }
+
+  return typeof value.type === 'string' && CONNECTIVITY_ERROR_TYPES.has(value.type);
+};
+
+export const isTemporaryConnectivityError = (error: unknown): boolean => {
+  if (error instanceof TimeoutError) {
+    return true;
+  }
+
+  if (!(error instanceof Error)) {
+    return false;
+  }
+
+  if (
+    hasConnectivityErrorCode(error) ||
+    hasConnectivityErrorCode(error.cause) ||
+    hasConnectivityErrorType(error) ||
+    hasConnectivityErrorType(error.cause)
+  ) {
+    return true;
+  }
+
+  const message = error.message.toLowerCase();
+  return (
+    message.includes('getaddrinfo') ||
+    message.includes('network timeout at:') ||
+    [...CONNECTIVITY_ERROR_CODES].some(code => message.includes(code.toLowerCase()))
+  );
+};
+
 export const isMissingDefaultDuoGroupError = (error: unknown) => {
   const isFetchError = error instanceof FetchError;
 
