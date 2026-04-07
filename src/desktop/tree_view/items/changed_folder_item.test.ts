@@ -117,6 +117,14 @@ describe('ChangedFolderItem', () => {
     expect(folder.resourceUri?.query).toBe('reviewed=true');
   });
 
+  it('sets context for folder actions', () => {
+    const files = createFolderTreeItems(['folder/a.js']);
+
+    const [folder] = new ChangedFolderItem('', files).getChildren();
+
+    expect(folder.contextValue).toBe('changed-folder-item');
+  });
+
   it('leaves a directory unchecked when descendant file state is mixed', () => {
     const files = createFolderTreeItems(['folder/a.js', 'folder/nested/b.js'], ['folder/a.js']);
 

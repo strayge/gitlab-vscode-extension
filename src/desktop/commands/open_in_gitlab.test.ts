@@ -1,14 +1,18 @@
 import * as vscode from 'vscode';
-import { mr, pipeline, job, issue, projectInRepository } from '../test_utils/entities';
+import { mr, mrVersion, pipeline, job, issue, projectInRepository } from '../test_utils/entities';
 import { IssueItem } from '../tree_view/items/issue_item';
 import { MrItemModel } from '../tree_view/items/mr_item_model';
 import { PipelineItemModel } from '../tree_view/items/pipeline_item_model';
 import { JobItemModel } from '../tree_view/items/job_item_model';
 import { MrDiscussionRowItem } from '../tree_view/items/mr_discussion_row_item';
+import { ChangedFileItem } from '../tree_view/items/changed_file_item';
+import { ChangedFolderItem } from '../tree_view/items/changed_folder_item';
 import { discussionOnDiff } from '../../../test/integration/fixtures/graphql/discussions';
 import { toReviewUri } from '../review/review_uri';
 import { openInGitLab, copyLinkToClipboard } from './open_in_gitlab';
 import * as openers from './openers';
+import { DISCUSSION_STATE_NONE } from '../constants';
+import { diffFile } from '../test_utils/entities';
 
 const openUrlSpy = jest.spyOn(openers, 'openUrl');
 
@@ -95,5 +99,50 @@ describe('open in gitlab command', () => {
     const clipboardSpy = jest.spyOn(vscode.env.clipboard, 'writeText');
     await copyLinkToClipboard(jobModel);
     expect(clipboardSpy).toHaveBeenCalledWith(job.web_url);
+  });
+
+  it('correctly opens changed file in GitLab changes view', async () => {
+    const item = new ChangedFileItem(
+      mr,
+      mrVersion,
+      { ...diffFile, file_hash: 'abc123', old_path: 'a.py', new_path: 'a.py' },
+      '/repo',
+      () => DISCUSSION_STATE_NONE,
+    );
+
+    await openInGitLab(item);
+
+    expect(openUrlSpy).toHaveBeenCalledWith(`${mr.web_url}/diffs?file=abc123`);
+  });
+
+  it('correctly copies changed file link to clipboard', async () => {
+    const item = new ChangedFileItem(
+      mr,
+      mrVersion,
+      { ...diffFile, file_hash: 'abc123', old_path: 'a.py', new_path: 'a.py' },
+      '/repo',
+      () => DISCUSSION_STATE_NONE,
+    );
+    const clipboardSpy = jest.spyOn(vscode.env.clipboard, 'writeText');
+
+    await copyLinkToClipboard(item);
+
+    expect(clipboardSpy).toHaveBeenCalledWith(`${mr.web_url}/diffs?file=abc123`);
+  });
+
+  it('copies folder path when leaked open in GitLab runs on a folder item', async () => {
+    const fileItem = new ChangedFileItem(
+      mr,
+      mrVersion,
+      { ...diffFile, old_path: 'folder/a.py', new_path: 'folder/a.py' },
+      '/repo',
+      () => DISCUSSION_STATE_NONE,
+    );
+    const [folder] = new ChangedFolderItem('', [{ path: 'folder/a.py', item: fileItem }]).getChildren();
+    const clipboardSpy = jest.spyOn(vscode.env.clipboard, 'writeText');
+
+    await openInGitLab(folder as ChangedFolderItem);
+
+    expect(clipboardSpy).toHaveBeenCalledWith('folder');
   });
 });

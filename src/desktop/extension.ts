@@ -102,6 +102,7 @@ import { reviewedFileDecorationProvider } from './review/reviewed_file_decoratio
 import { ReviewedFilesService } from './review/reviewed_files';
 import { checkoutMrBranch } from './commands/checkout_mr_branch';
 import { openInGitLab, copyLinkToClipboard } from './commands/open_in_gitlab';
+import { copyPathToClipboard } from './commands/copy_path_to_clipboard';
 import { cloneWiki } from './commands/clone_wiki';
 import { createSnippetPatch } from './commands/create_snippet_patch';
 import { downloadArtifacts } from './commands/download_artifact';
@@ -256,6 +257,7 @@ const registerCommands = (
     [USER_COMMANDS.CHECKOUT_MR_BRANCH]: checkoutMrBranch,
     [USER_COMMANDS.OPEN_IN_GITLAB]: openInGitLab,
     [USER_COMMANDS.COPY_LINK_TO_CLIPBOARD]: copyLinkToClipboard,
+    [USER_COMMANDS.COPY_PATH_TO_CLIPBOARD]: copyPathToClipboard,
     [USER_COMMANDS.CLONE_WIKI]: cloneWiki,
     [USER_COMMANDS.CREATE_SNIPPET_PATCH]: runWithValidProject(createSnippetPatch),
     [USER_COMMANDS.APPLY_SNIPPET_PATCH]: runWithValidProject(applySnippetPatch),

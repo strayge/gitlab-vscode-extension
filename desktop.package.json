@@ -153,54 +153,58 @@
           "dark": "assets/images/dark/refresh.svg"
         }
       },
-        {
-          "command": "gl.openMrFile",
-          "title": "Open Changed File in Local Project",
-          "category": "GitLab",
-          "icon": "$(go-to-file)"
-        },
-        {
-          "command": "gl.openChangedFileDiff",
-          "title": "Open Merge Request Diff",
-          "category": "GitLab",
-          "icon": "$(diff-single)"
-        },
-        {
-          "command": "gl.openMrDiscussionDiff",
-          "title": "Open Merge Request Diff",
-          "category": "GitLab",
-          "icon": "$(diff-single)"
-        },
-        {
-          "command": "gl.toggleMrDiscussionsGrouping",
-          "title": "Toggle Discussion Grouping",
-          "category": "GitLab",
-          "icon": "$(list-tree)"
-        },
-        {
-          "command": "gl.toggleMrDiscussionsSort",
-          "title": "Toggle Discussion Sort",
-          "category": "GitLab",
-          "icon": "$(sort-precedence)"
-        },
-        {
-          "command": "gl.toggleMrDiscussionsShowResolved",
-          "title": "Toggle Resolved Discussions",
-          "category": "GitLab",
-          "icon": "$(eye)"
-        },
-        {
-          "command": "gl.expandAllMrDiscussions",
-          "title": "Expand All Discussions",
-          "category": "GitLab",
-          "icon": "$(expand-all)"
-        },
-        {
-          "command": "gl.collapseAllMrDiscussions",
-          "title": "Collapse All Discussions",
-          "category": "GitLab",
-          "icon": "$(collapse-all)"
-        },
+      {
+        "command": "gl.openMrFile",
+        "title": "Open Changed File in Local Project",
+        "category": "GitLab",
+        "icon": "$(go-to-file)"
+      },
+      {
+        "command": "gl.copyPathToClipboard",
+        "title": "Copy path"
+      },
+      {
+        "command": "gl.openChangedFileDiff",
+        "title": "Open Merge Request Diff",
+        "category": "GitLab",
+        "icon": "$(diff-single)"
+      },
+      {
+        "command": "gl.openMrDiscussionDiff",
+        "title": "Open Merge Request Diff",
+        "category": "GitLab",
+        "icon": "$(diff-single)"
+      },
+      {
+        "command": "gl.toggleMrDiscussionsGrouping",
+        "title": "Toggle Discussion Grouping",
+        "category": "GitLab",
+        "icon": "$(list-tree)"
+      },
+      {
+        "command": "gl.toggleMrDiscussionsSort",
+        "title": "Toggle Discussion Sort",
+        "category": "GitLab",
+        "icon": "$(sort-precedence)"
+      },
+      {
+        "command": "gl.toggleMrDiscussionsShowResolved",
+        "title": "Toggle Resolved Discussions",
+        "category": "GitLab",
+        "icon": "$(eye)"
+      },
+      {
+        "command": "gl.expandAllMrDiscussions",
+        "title": "Expand All Discussions",
+        "category": "GitLab",
+        "icon": "$(expand-all)"
+      },
+      {
+        "command": "gl.collapseAllMrDiscussions",
+        "title": "Collapse All Discussions",
+        "category": "GitLab",
+        "icon": "$(collapse-all)"
+      },
       {
         "command": "gl.resolveThread",
         "title": "Resolve Thread",
@@ -546,6 +550,10 @@
           "when": "false"
         },
         {
+          "command": "gl.copyPathToClipboard",
+          "when": "false"
+        },
+        {
           "command": "gl.openMrDiscussionDiff",
           "when": "false"
         },
@@ -825,8 +833,23 @@
       "view/item/context": [
         {
           "command": "gl.openMrFile",
-          "when": "viewItem == changed-file-item",
+          "when": "view =~ /issuesAndMrs/ && viewItem =~ /changed-file-item/",
           "group": "inline"
+        },
+        {
+          "command": "gl.openMrFile",
+          "when": "view =~ /issuesAndMrs/ && viewItem =~ /changed-file-item/",
+          "group": "navigation@1"
+        },
+        {
+          "command": "gl.copyPathToClipboard",
+          "when": "view =~ /issuesAndMrs/ && viewItem =~ /changed-file-item/",
+          "group": "navigation@2"
+        },
+        {
+          "command": "gl.copyPathToClipboard",
+          "when": "view =~ /issuesAndMrs/ && viewItem =~ /changed-folder-item/",
+          "group": "navigation@1"
         },
         {
           "command": "gl.checkoutMrBranch",
@@ -845,22 +868,22 @@
         },
         {
           "command": "gl.openInGitLab",
-          "when": "viewItem =~ /mr-item-from-/",
+          "when": "viewItem =~ /mr-item-from-/ && !(viewItem =~ /changed-file-item/) && !(viewItem =~ /changed-folder-item/)",
           "group": "navigation@3"
         },
         {
           "command": "gl.copyLinkToClipboard",
-          "when": "viewItem =~ /mr-item-from-/",
+          "when": "viewItem =~ /mr-item-from-/ && !(viewItem =~ /changed-file-item/) && !(viewItem =~ /changed-folder-item/)",
           "group": "navigation@4"
         },
         {
           "command": "gl.openInGitLab",
-          "when": "(viewItem =~ /web-openable/ && viewItem !~ /mr-item-from-/) || (view =~ /currentBranchInfo/ && viewItem =~ /with-url/)",
+          "when": "((viewItem =~ /web-openable/ && !(viewItem =~ /mr-item-from-/)) || (view =~ /currentBranchInfo/ && viewItem =~ /with-url/)) && !(viewItem =~ /changed-file-item/) && !(viewItem =~ /changed-folder-item/)",
           "group": "navigation@3"
         },
         {
           "command": "gl.copyLinkToClipboard",
-          "when": "(viewItem =~ /web-openable/ && viewItem !~ /mr-item-from-/) || (view =~ /currentBranchInfo/ && viewItem =~ /with-url/)",
+          "when": "((viewItem =~ /web-openable/ && !(viewItem =~ /mr-item-from-/)) || (view =~ /currentBranchInfo/ && viewItem =~ /with-url/)) && !(viewItem =~ /changed-file-item/) && !(viewItem =~ /changed-folder-item/)",
           "group": "navigation@3"
         },
         {

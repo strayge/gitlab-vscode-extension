@@ -46,6 +46,7 @@ export class ChangedFolderItem extends TreeItem {
     this.#folderPath = folderPath;
     this.parentFolder = parentFolder;
     this.iconPath = ThemeIcon.Folder;
+    this.contextValue = 'changed-folder-item';
     this.#allFilesInFolder = allFilesInFolder;
 
     this.#files = allFilesInFolder.filter(isFileItem);

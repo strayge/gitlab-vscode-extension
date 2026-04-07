@@ -49,6 +49,7 @@ export const USER_COMMANDS = {
   CREATE_SNIPPET_PATCH: 'gl.createSnippetPatch',
   APPLY_SNIPPET_PATCH: 'gl.applySnippetPatch',
   OPEN_MR_FILE: 'gl.openMrFile',
+  COPY_PATH_TO_CLIPBOARD: 'gl.copyPathToClipboard',
   OPEN_CHANGED_FILE_DIFF: 'gl.openChangedFileDiff',
   OPEN_MR_DISCUSSION_DIFF: 'gl.openMrDiscussionDiff',
   TOGGLE_MR_DISCUSSIONS_GROUPING: 'gl.toggleMrDiscussionsGrouping',
