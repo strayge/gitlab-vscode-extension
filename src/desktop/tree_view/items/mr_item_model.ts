@@ -254,7 +254,7 @@ export class MrItemModel extends ItemModel {
         });
       }
 
-      const discussionStateFn: DiscussionStateFn = uri =>
+          const discussionStateFn: DiscussionStateFn = uri =>
         this.#discussionStatesByPath?.get(normalizeDiscussionPath(uri.path)) ??
         DISCUSSION_STATE_NONE;
 
@@ -269,6 +269,7 @@ export class MrItemModel extends ItemModel {
             discussionStateFn,
             shownInList,
             reviewedFilesState?.files[createReviewedFileId(diff)]?.reviewed ?? false,
+            this.projectInRepository,
           ),
         }));
 

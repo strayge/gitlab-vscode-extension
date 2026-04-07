@@ -16,6 +16,7 @@ import {
   REVIEWED_QUERY_KEY,
   type DiscussionState,
 } from '../../constants';
+import { ProjectInRepository } from '../../gitlab/new_project';
 import type { ChangedFolderItem } from './changed_folder_item';
 
 export type DiscussionStateFn = (reviewUri: vscode.Uri) => DiscussionState;
@@ -93,6 +94,8 @@ export class ChangedFileItem extends vscode.TreeItem {
 
   readonly repositoryPath: string;
 
+  readonly projectInRepository?: ProjectInRepository;
+
   headFileUri: vscode.Uri;
 
   baseFileUri: vscode.Uri;
@@ -105,12 +108,14 @@ export class ChangedFileItem extends vscode.TreeItem {
     discussionStateFor: DiscussionStateFn,
     shownInList = true,
     reviewed = false,
+    projectInRepository?: ProjectInRepository,
   ) {
     super(vscode.Uri.file(file.new_path));
     this.mr = mr;
     this.mrVersion = mrVersion;
     this.file = file;
     this.repositoryPath = repositoryPath;
+    this.projectInRepository = projectInRepository;
     if (shownInList) {
       // we don't need the folder information if the item is in tree view
       this.description = path.dirname(`/${file.new_path}`).split('/').slice(1).join('/');

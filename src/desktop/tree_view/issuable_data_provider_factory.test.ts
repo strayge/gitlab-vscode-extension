@@ -3,6 +3,7 @@ import { ExtensionState } from '../extension_state';
 import { RepositoryClient } from '../../common/language_server/repository_client';
 import { getLocalFeatureFlagService } from '../../common/feature_flags/local_feature_flag_service';
 import { AccountService } from '../accounts/account_service';
+import { ReviewedFilesService } from '../review/reviewed_files';
 import { IssuableDataProviderFactory } from './issuable_data_provider_factory';
 import { IssuableDataProvider } from './issuable_data_provider';
 import { LSIssuableDataProvider } from './ls_issuable_data_provider';
@@ -15,11 +16,13 @@ describe('IssuableDataProviderFactory', () => {
   let mockExtensionState: ExtensionState;
   let mockRepositoryClient: RepositoryClient;
   let mockAccountService: AccountService;
+  let mockReviewedFilesService: ReviewedFilesService;
 
   beforeEach(() => {
     mockExtensionState = createFakePartial<ExtensionState>({});
     mockRepositoryClient = createFakePartial<RepositoryClient>({});
     mockAccountService = createFakePartial<AccountService>({});
+    mockReviewedFilesService = createFakePartial<ReviewedFilesService>({});
 
     jest.clearAllMocks();
   });
@@ -33,6 +36,7 @@ describe('IssuableDataProviderFactory', () => {
       const result = IssuableDataProviderFactory.create(
         mockExtensionState,
         mockAccountService,
+        mockReviewedFilesService,
         mockRepositoryClient,
       );
 
@@ -40,6 +44,7 @@ describe('IssuableDataProviderFactory', () => {
         mockExtensionState,
         mockAccountService,
         mockRepositoryClient,
+        mockReviewedFilesService,
       );
       expect(IssuableDataProvider).not.toHaveBeenCalled();
       expect(result).toBeInstanceOf(LSIssuableDataProvider);
@@ -52,10 +57,11 @@ describe('IssuableDataProviderFactory', () => {
       const result = IssuableDataProviderFactory.create(
         mockExtensionState,
         mockAccountService,
+        mockReviewedFilesService,
         mockRepositoryClient,
       );
 
-      expect(IssuableDataProvider).toHaveBeenCalledWith(mockExtensionState);
+      expect(IssuableDataProvider).toHaveBeenCalledWith(mockExtensionState, mockReviewedFilesService);
       expect(LSIssuableDataProvider).not.toHaveBeenCalled();
       expect(result).toBeInstanceOf(IssuableDataProvider);
     });
@@ -65,9 +71,13 @@ describe('IssuableDataProviderFactory', () => {
         isEnabled: jest.fn().mockReturnValue(true),
       });
 
-      const result = IssuableDataProviderFactory.create(mockExtensionState, mockAccountService);
+      const result = IssuableDataProviderFactory.create(
+        mockExtensionState,
+        mockAccountService,
+        mockReviewedFilesService,
+      );
 
-      expect(IssuableDataProvider).toHaveBeenCalledWith(mockExtensionState);
+      expect(IssuableDataProvider).toHaveBeenCalledWith(mockExtensionState, mockReviewedFilesService);
       expect(LSIssuableDataProvider).not.toHaveBeenCalled();
       expect(result).toBeInstanceOf(IssuableDataProvider);
     });
@@ -77,9 +87,13 @@ describe('IssuableDataProviderFactory', () => {
         isEnabled: jest.fn().mockReturnValue(false),
       });
 
-      const result = IssuableDataProviderFactory.create(mockExtensionState, mockAccountService);
+      const result = IssuableDataProviderFactory.create(
+        mockExtensionState,
+        mockAccountService,
+        mockReviewedFilesService,
+      );
 
-      expect(IssuableDataProvider).toHaveBeenCalledWith(mockExtensionState);
+      expect(IssuableDataProvider).toHaveBeenCalledWith(mockExtensionState, mockReviewedFilesService);
       expect(LSIssuableDataProvider).not.toHaveBeenCalled();
       expect(result).toBeInstanceOf(IssuableDataProvider);
     });

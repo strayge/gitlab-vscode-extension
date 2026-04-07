@@ -7,12 +7,14 @@ import { gitExtensionWrapper } from '../git/git_extension_wrapper';
 import { AccountService } from '../accounts/account_service';
 import { mrApprovalsService } from '../gitlab/mr_approvals_service';
 import { mrDiscussionSummaryService } from '../gitlab/mr_discussion_summary_service';
+import { ReviewedFilesService } from '../review/reviewed_files';
 import { onSidebarViewStateChange } from './sidebar_view_state';
 import { ItemModel } from './items/item_model';
 import { RepositoryStateTranslator } from './repository_state_translator';
 import { ProjectItemModel } from './items/project_item_model';
 import { MultipleProjectsItem } from './items/multiple_projects_item';
 import { NoProjectItem } from './items/no_project_item';
+import { applyReviewedFileCheckboxStateChange } from './reviewed_file_checkbox_state';
 
 /**
  * Language Server-powered IssuableDataProvider that uses the translator
@@ -23,7 +25,7 @@ import { NoProjectItem } from './items/no_project_item';
  * through translation and allow gradual migration to LS-provided repo data
  */
 export class LSIssuableDataProvider implements TreeDataProvider<ItemModel | TreeItem> {
-  #eventEmitter = new EventEmitter<void>();
+  #eventEmitter = new EventEmitter<ItemModel | TreeItem | undefined>();
 
   #children: ItemModel[] = [];
 
@@ -35,15 +37,19 @@ export class LSIssuableDataProvider implements TreeDataProvider<ItemModel | Tree
 
   #subscriptions: Disposable[] = [];
 
+  #reviewedFilesService?: ReviewedFilesService;
+
   onDidChangeTreeData = this.#eventEmitter.event;
 
   constructor(
     extensionState: ExtensionState,
     accountService: AccountService,
     repositoryClient: RepositoryClient,
+    reviewedFilesService?: ReviewedFilesService,
   ) {
     this.#extensionState = extensionState;
     this.#repositoryClient = repositoryClient;
+    this.#reviewedFilesService = reviewedFilesService;
     this.#translator = new RepositoryStateTranslator(
       gitExtensionWrapper,
       accountService,
@@ -77,7 +83,12 @@ export class LSIssuableDataProvider implements TreeDataProvider<ItemModel | Tree
                 this.#translator.translateToProjectInRepository(repositoryState);
               if (projectInRepository) {
                 const shouldExpandItem = repositoryStates.length === 1;
-                return new ProjectItemModel(projectInRepository, customQueries, shouldExpandItem);
+                return new ProjectItemModel(
+                  projectInRepository,
+                  customQueries,
+                  shouldExpandItem,
+                  this.#reviewedFilesService,
+                );
               }
               log.warn('Could not translate repository state to ProjectInRepository');
               return null;
@@ -129,7 +140,27 @@ export class LSIssuableDataProvider implements TreeDataProvider<ItemModel | Tree
   refresh(): void {
     mrApprovalsService.clear();
     mrDiscussionSummaryService.clear();
-    this.#eventEmitter.fire();
+    this.#eventEmitter.fire(undefined);
+  }
+
+  async onDidChangeCheckboxState(
+    e: import('vscode').TreeCheckboxChangeEvent<ItemModel | TreeItem>,
+  ): Promise<void> {
+    if (!this.#reviewedFilesService) return;
+
+    await applyReviewedFileCheckboxStateChange(
+      e,
+      item => this.#eventEmitter.fire(item),
+      async (item, reviewed) => {
+        if (!item.projectInRepository) return;
+        await this.#reviewedFilesService?.setReviewed(
+          item.projectInRepository,
+          item.mr,
+          item.file,
+          reviewed,
+        );
+      },
+    );
   }
 
   dispose(): void {

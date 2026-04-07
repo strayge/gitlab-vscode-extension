@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import { CustomQuery } from '../../../common/gitlab/custom_query';
 import { ProjectInRepository } from '../../gitlab/new_project';
+import { ReviewedFilesService } from '../../review/reviewed_files';
 import { CustomQueryItemModel } from './custom_query_item_model';
 import { ItemModel } from './item_model';
 
@@ -11,15 +12,19 @@ export class ProjectItemModel extends ItemModel {
 
   #startExpanded: boolean;
 
+  #reviewedFilesService?: ReviewedFilesService;
+
   constructor(
     projectInRepository: ProjectInRepository,
     customQueries: CustomQuery[],
     startExpanded = false,
+    reviewedFilesService?: ReviewedFilesService,
   ) {
     super();
     this.projectInRepository = projectInRepository;
     this.#customQueries = customQueries;
     this.#startExpanded = startExpanded;
+    this.#reviewedFilesService = reviewedFilesService;
   }
 
   getTreeItem(): vscode.TreeItem {
@@ -41,7 +46,7 @@ export class ProjectItemModel extends ItemModel {
 
   async getChildren(): Promise<ItemModel[]> {
     const children = this.#customQueries.map(
-      q => new CustomQueryItemModel(q, this.projectInRepository),
+      q => new CustomQueryItemModel(q, this.projectInRepository, this.#reviewedFilesService),
     );
     this.setDisposableChildren(children);
     return children;

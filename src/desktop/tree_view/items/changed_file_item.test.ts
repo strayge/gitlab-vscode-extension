@@ -167,6 +167,7 @@ describe('ChangedFileItem', () => {
       expect(item.resourceUri?.query).toMatch(`${REVIEWED_QUERY_KEY}=false`);
       expect(item.checkboxState).toBe(0);
     });
+
   });
 
   describe('intialization', () => {

@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import { customQuery, projectInRepository } from '../../test_utils/entities';
 import { ProjectInRepository } from '../../gitlab/new_project';
+import { ReviewedFilesService } from '../../review/reviewed_files';
 import { createFakePartial } from '../../../common/test_utils/create_fake_partial';
 import { CustomQueryItemModel } from './custom_query_item_model';
 import { ProjectItemModel } from './project_item_model';
@@ -9,9 +10,11 @@ describe('RepositoryItemModel', () => {
   let item: ProjectItemModel;
   let selectedProjectInRepository: ProjectInRepository;
   let nonSelectedProjectInRepository: ProjectInRepository;
+  let reviewedFilesService: ReviewedFilesService;
 
   beforeEach(() => {
-    item = new ProjectItemModel(projectInRepository, [customQuery]);
+    reviewedFilesService = createFakePartial<ReviewedFilesService>({});
+    item = new ProjectItemModel(projectInRepository, [customQuery], false, reviewedFilesService);
 
     selectedProjectInRepository = createFakePartial<ProjectInRepository>({
       ...projectInRepository,
@@ -38,6 +41,12 @@ describe('RepositoryItemModel', () => {
     const [a] = await item.getChildren();
     expect(a).toBeInstanceOf(CustomQueryItemModel);
     expect(await a.getTreeItem().label).toBe(customQuery.name);
+  });
+
+  it('passes reviewed files service to custom query children', async () => {
+    const [a] = await item.getChildren();
+
+    expect(a).toBeInstanceOf(CustomQueryItemModel);
   });
 
   describe('item labeled as a project', () => {

@@ -5,6 +5,9 @@ import { ItemModel } from './items/item_model';
 export interface RefreshableTreeDataProvider
   extends vscode.TreeDataProvider<ItemModel | vscode.TreeItem> {
   refresh(): void;
+  onDidChangeCheckboxState?(
+    e: vscode.TreeCheckboxChangeEvent<ItemModel | vscode.TreeItem>,
+  ): Promise<void>;
 }
 
 let issuableDataProvider: RefreshableTreeDataProvider | undefined;

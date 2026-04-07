@@ -17,6 +17,11 @@ import { CustomQueryType } from '../../common/gitlab/custom_query_type';
 import { AccountService } from '../accounts/account_service';
 import { GitRepository } from '../git/new_git';
 import { ProjectInRepository } from '../gitlab/new_project';
+import { ReviewedFilesService } from '../review/reviewed_files';
+import { DISCUSSION_STATE_NONE } from '../constants';
+import { ChangedFileItem } from './items/changed_file_item';
+import { InMemoryMemento } from '../../../test/integration/test_infrastructure/in_memory_memento';
+import { mr, mrVersion, projectInRepository } from '../test_utils/entities';
 import { LSIssuableDataProvider } from './ls_issuable_data_provider';
 import { ProjectItemModel } from './items/project_item_model';
 import { MultipleProjectsItem } from './items/multiple_projects_item';
@@ -40,6 +45,7 @@ describe('LSIssuableDataProvider', () => {
   let mockAccountService: AccountService;
   let mockCustomQueries: CustomQuery[];
   let mockTranslator: RepositoryStateTranslator;
+  let reviewedFilesService: ReviewedFilesService;
 
   const mockSingleProjectRepository = createFakePartial<SingleProjectRepository>({
     type: 'single',
@@ -95,6 +101,7 @@ describe('LSIssuableDataProvider', () => {
     });
 
     mockAccountService = createFakePartial<AccountService>({});
+    reviewedFilesService = new ReviewedFilesService(new InMemoryMemento());
 
     mockTranslator = createFakePartial<RepositoryStateTranslator>({
       translateToProjectInRepository: jest.fn(),
@@ -114,6 +121,7 @@ describe('LSIssuableDataProvider', () => {
       mockExtensionState,
       mockAccountService,
       mockRepositoryClient,
+      reviewedFilesService,
     );
   });
 
@@ -136,6 +144,27 @@ describe('LSIssuableDataProvider', () => {
 
     it('should setup repositories change callback', () => {
       expect(mockTranslator.onRepositoriesChanged).toHaveBeenCalledWith(expect.any(Function));
+    });
+
+    it('persists checkbox changes for MR list changed files', async () => {
+      const changedItem = new ChangedFileItem(
+        mr,
+        mrVersion,
+        mrVersion.diffs[0],
+        projectInRepository.pointer.repository.rootFsPath,
+        () => DISCUSSION_STATE_NONE,
+        true,
+        false,
+        projectInRepository,
+      );
+
+      await provider.onDidChangeCheckboxState({
+        items: [[changedItem, vscode.TreeItemCheckboxState.Checked]],
+      } as never);
+
+      expect(
+        reviewedFilesService.getReviewedState(projectInRepository, mr, mrVersion.diffs[0])?.reviewed,
+      ).toBe(true);
     });
   });
 

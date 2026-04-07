@@ -15,8 +15,6 @@ import { avatarCacheService } from '../gitlab/avatar_cache';
 import { mrApprovalsService } from '../gitlab/mr_approvals_service';
 import { mrDiscussionSummaryService } from '../gitlab/mr_discussion_summary_service';
 import { ReviewedFilesService } from '../review/reviewed_files';
-import { ChangedFileItem } from './items/changed_file_item';
-import { ChangedFolderItem } from './items/changed_folder_item';
 import { ErrorItem } from './items/error_item';
 import { ItemModel } from './items/item_model';
 import { MrItemModel } from './items/mr_item_model';
@@ -24,6 +22,7 @@ import { IssueItem } from './items/issue_item';
 import { PipelineRootItemModel } from './items/pipeline_root_item_model';
 import { SecurityResultsItemModel } from './items/security/security_results_item_model';
 import { SecurityResultsType } from './items/security/constants';
+import { applyReviewedFileCheckboxStateChange } from './reviewed_file_checkbox_state';
 import { onSidebarViewStateChange } from './sidebar_view_state';
 
 export class CurrentBranchDataProvider
@@ -224,55 +223,11 @@ export class CurrentBranchDataProvider
     if (!this.#reviewedFilesService || this.#state.type !== 'branch') return;
     const { projectInRepository } = this.#state;
     const reviewedFilesService = this.#reviewedFilesService;
-    const updates = new Map<ChangedFileItem, vscode.TreeItemCheckboxState>();
-    const itemsToRefresh = new Set<vscode.TreeItem>();
-    const allAncestorFolders = new Set<ChangedFolderItem>();
-
-    const refreshAncestors = (fileItem: ChangedFileItem) => {
-      fileItem.getParentFolders().forEach(parent => {
-        allAncestorFolders.add(parent);
-      });
-    };
-
-    e.items.forEach(([item, checkboxState]) => {
-      if (item instanceof ChangedFileItem) {
-        item.setReviewed(checkboxState === vscode.TreeItemCheckboxState.Checked);
-        updates.set(item, checkboxState);
-        itemsToRefresh.add(item);
-        refreshAncestors(item);
-        return;
-      }
-
-      if (item instanceof ChangedFolderItem) {
-        item.getDescendantFileItems().forEach(fileItem => {
-          fileItem.setReviewed(checkboxState === vscode.TreeItemCheckboxState.Checked);
-          updates.set(fileItem, checkboxState);
-          itemsToRefresh.add(fileItem);
-          refreshAncestors(fileItem);
-        });
-        allAncestorFolders.add(item);
-      }
-    });
-
-    [...allAncestorFolders]
-      .sort((left, right) => left.getParentFolders().length - right.getParentFolders().length)
-      .reverse()
-      .forEach(folder => {
-        folder.refreshCheckboxState();
-        itemsToRefresh.add(folder);
-      });
-
-    itemsToRefresh.forEach(item => this.#eventEmitter.fire(item));
-
-    await Promise.all(
-      [...updates.entries()].map(([item, checkboxState]) =>
-        reviewedFilesService.setReviewed(
-          projectInRepository,
-          item.mr,
-          item.file,
-          checkboxState === vscode.TreeItemCheckboxState.Checked,
-        ),
-      ),
+    await applyReviewedFileCheckboxStateChange(
+      e,
+      (item: vscode.TreeItem) => this.#eventEmitter.fire(item),
+      (item, reviewed: boolean) =>
+        reviewedFilesService.setReviewed(projectInRepository, item.mr, item.file, reviewed),
     );
   }
 

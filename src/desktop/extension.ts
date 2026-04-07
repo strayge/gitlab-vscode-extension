@@ -639,11 +639,20 @@ export const activate = async (context: vscode.ExtensionContext) => {
   const issuableDataProvider = IssuableDataProviderFactory.create(
     extensionState,
     accountService,
+    reviewedFilesService,
     repositoryClient,
   );
   setIssuableDataProvider(issuableDataProvider);
   setMrDiscussionsDataProvider(mrDiscussionsDataProvider);
-  vscode.window.registerTreeDataProvider('issuesAndMrs', issuableDataProvider);
+  const issuesAndMrsTreeView = vscode.window.createTreeView('issuesAndMrs', {
+    treeDataProvider: issuableDataProvider,
+    manageCheckboxStateManually: true,
+  });
+  issuesAndMrsTreeView.onDidChangeCheckboxState(e => {
+    if (!issuableDataProvider.onDidChangeCheckboxState) return;
+    doNotAwait(issuableDataProvider.onDidChangeCheckboxState(e));
+  });
+  context.subscriptions.push(issuesAndMrsTreeView);
 
   const glVersionProvider = new GitLabInstanceVersionProvider(
     dependencyContainer.gitLabPlatformManager,

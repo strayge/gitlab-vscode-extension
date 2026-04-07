@@ -7,6 +7,7 @@ import { getGitLabService } from '../../gitlab/get_gitlab_service';
 import { mrApprovalsService } from '../../gitlab/mr_approvals_service';
 import { mrDiscussionSummaryService } from '../../gitlab/mr_discussion_summary_service';
 import { ProjectInRepository } from '../../gitlab/new_project';
+import { ReviewedFilesService } from '../../review/reviewed_files';
 import { ErrorItem } from './error_item';
 import { ExternalUrlItem } from './external_url_item';
 import { ItemModel } from './item_model';
@@ -44,10 +45,17 @@ export class CustomQueryItemModel extends ItemModel {
 
   #customQuery: CustomQuery;
 
-  constructor(customQuery: CustomQuery, projectInRepository: ProjectInRepository) {
+  #reviewedFilesService?: ReviewedFilesService;
+
+  constructor(
+    customQuery: CustomQuery,
+    projectInRepository: ProjectInRepository,
+    reviewedFilesService?: ReviewedFilesService,
+  ) {
     super();
     this.#projectInRepository = projectInRepository;
     this.#customQuery = customQuery;
+    this.#reviewedFilesService = reviewedFilesService;
   }
 
   getTreeItem(): vscode.TreeItem {
@@ -82,7 +90,7 @@ export class CustomQueryItemModel extends ItemModel {
           new MrItemModel(
             mr,
             this.#projectInRepository,
-            undefined,
+            this.#reviewedFilesService,
             approvalSummaries.get(mr.id),
             discussionSummaries.get(mr.id),
             avatarUris.get(mr.id),
