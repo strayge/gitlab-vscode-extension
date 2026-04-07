@@ -145,6 +145,8 @@ const createGitLabCommentThread = (
 export class MrItemModel extends ItemModel {
   #discussionStatesByPath?: Map<string, DiscussionState>;
 
+  #children?: vscode.TreeItem[];
+
   readonly #avatarUri?: vscode.Uri;
 
   readonly mr: RestMr;
@@ -219,8 +221,13 @@ export class MrItemModel extends ItemModel {
   }
 
   async getChildren(): Promise<vscode.TreeItem[]> {
+    if (this.#children) {
+      return this.#children;
+    }
+
     try {
       const { mrVersion } = await mrCache.reloadMr(this.mr, this.projectInRepository);
+      const treeIdPrefix = `mr-changes:${this.projectInRepository.pointer.repository.rootFsPath}:${this.mr.project_id}:${this.mr.id}`;
       const reviewedFilesState = this.#reviewedFilesService
         ? await this.#reviewedFilesService.syncWithDiffs(
             this.projectInRepository,
@@ -270,6 +277,8 @@ export class MrItemModel extends ItemModel {
             shownInList,
             reviewedFilesState?.files[createReviewedFileId(diff)]?.reviewed ?? false,
             this.projectInRepository,
+            treeIdPrefix,
+            this,
           ),
         }));
 
@@ -278,11 +287,17 @@ export class MrItemModel extends ItemModel {
           ? new ChangedFolderItem('', createChangedFiles(false)).getChildren()
           : createChangedFiles(true).map(file => file.item);
 
-      return [this.#overviewItem, ...changedFiles];
+      this.#children = [this.#overviewItem, ...changedFiles];
+      return this.#children;
     } catch (e) {
       handleError(new UserFriendlyError('Failed to fetch details of the MR', e));
       return [this.#overviewItem];
     }
+  }
+
+  invalidateChildren(): void {
+    this.#children = undefined;
+    this.#discussionStatesByPath = undefined;
   }
 
   async #addAllCommentsToVsCode(

@@ -73,4 +73,5 @@ describe('Issuable Data Provider', () => {
       reviewedFilesService.getReviewedState(projectInRepository, mr, mrVersion.diffs[0])?.reviewed,
     ).toBe(true);
   });
+
 });

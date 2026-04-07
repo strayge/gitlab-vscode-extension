@@ -18,6 +18,8 @@ export class IssuableDataProvider implements vscode.TreeDataProvider<ItemModel |
 
   #children: ItemModel[] = [];
 
+  #checkboxUpdateQueue: Promise<void> = Promise.resolve();
+
   #extensionState: ExtensionState;
 
   #reviewedFilesService?: ReviewedFilesService;
@@ -69,6 +71,11 @@ export class IssuableDataProvider implements vscode.TreeDataProvider<ItemModel |
   }
 
   refresh(): void {
+    this.#children.forEach(project => {
+      if (project instanceof ProjectItemModel) {
+        project.invalidateChildren();
+      }
+    });
     mrApprovalsService.clear();
     mrDiscussionSummaryService.clear();
     this.#eventEmitter.fire(undefined);
@@ -79,18 +86,22 @@ export class IssuableDataProvider implements vscode.TreeDataProvider<ItemModel |
   ): Promise<void> {
     if (!this.#reviewedFilesService) return;
 
-    await applyReviewedFileCheckboxStateChange(
-      e,
-      item => this.#eventEmitter.fire(item),
-      async (item, reviewed) => {
-        if (!item.projectInRepository) return;
-        await this.#reviewedFilesService?.setReviewed(
-          item.projectInRepository,
-          item.mr,
-          item.file,
-          reviewed,
-        );
-      },
-    );
+    this.#checkboxUpdateQueue = this.#checkboxUpdateQueue.then(async () => {
+      await applyReviewedFileCheckboxStateChange(
+        e,
+        item => this.#eventEmitter.fire(item),
+        async (item, reviewed) => {
+          if (!item.projectInRepository) return;
+          await this.#reviewedFilesService?.setReviewed(
+            item.projectInRepository,
+            item.mr,
+            item.file,
+            reviewed,
+          );
+        },
+      );
+    });
+
+    await this.#checkboxUpdateQueue;
   }
 }

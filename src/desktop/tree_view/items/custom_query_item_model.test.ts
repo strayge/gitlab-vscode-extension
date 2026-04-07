@@ -125,5 +125,6 @@ describe('CustomQueryItem', () => {
       expect(changedItem).toBeInstanceOf(ChangedFileItem);
       expect(changedFileItem.resourceUri?.query).toMatch(`${REVIEWED_QUERY_KEY}=true`);
     });
+
   });
 });

@@ -22,8 +22,16 @@ const relativePath = (parentFolderName: string) => (p: FolderTreeItem) => ({
   path: p.path.substr(parentFolderName.length + 1),
 });
 const isRoot = (folderName: string) => folderName === '';
+const createFolderId = (folderPath: string, allFilesInFolder: FolderTreeItem[]) => {
+  const firstFile = allFilesInFolder[0]?.item;
+  if (!firstFile) return `changed-folder:${folderPath}`;
+
+  return `changed-folder:${firstFile.repositoryPath}:${firstFile.mr.project_id}:${firstFile.mr.id}:${folderPath}`;
+};
 
 export class ChangedFolderItem extends TreeItem {
+  #children?: TreeItem[];
+
   #subfolderNames: string[];
 
   #subfolders: FolderTreeItem[];
@@ -36,6 +44,8 @@ export class ChangedFolderItem extends TreeItem {
 
   readonly parentFolder?: ChangedFolderItem;
 
+  readonly #isSyntheticRoot: boolean;
+
   constructor(
     folderName: string,
     allFilesInFolder: FolderTreeItem[],
@@ -44,7 +54,9 @@ export class ChangedFolderItem extends TreeItem {
   ) {
     super(folderName, TreeItemCollapsibleState.Expanded);
     this.#folderPath = folderPath;
+    this.#isSyntheticRoot = folderName === '' && folderPath === '';
     this.parentFolder = parentFolder;
+    this.id = createFolderId(folderPath, allFilesInFolder);
     this.iconPath = ThemeIcon.Folder;
     this.contextValue = 'changed-folder-item';
     this.#allFilesInFolder = allFilesInFolder;
@@ -72,18 +84,22 @@ export class ChangedFolderItem extends TreeItem {
   }
 
   getChildren(): TreeItem[] {
-    return [
-      ...this.#subfolderNames.map(
-        name =>
-          new ChangedFolderItem(
-            name,
-            this.#subfolders.filter(isInFolder(name)).map(relativePath(name)),
-            path.join(this.#folderPath, name),
-            this,
-          ),
-      ),
-      ...this.#files.map(file => file.item),
-    ];
+    if (!this.#children) {
+      this.#children = [
+        ...this.#subfolderNames.map(
+          name =>
+            new ChangedFolderItem(
+              name,
+              this.#subfolders.filter(isInFolder(name)).map(relativePath(name)),
+              path.join(this.#folderPath, name),
+              this,
+            ),
+        ),
+        ...this.#files.map(file => file.item),
+      ];
+    }
+
+    return this.#children;
   }
 
   refreshCheckboxState() {
@@ -111,5 +127,9 @@ export class ChangedFolderItem extends TreeItem {
     }
 
     return parents;
+  }
+
+  get isSyntheticRoot(): boolean {
+    return this.#isSyntheticRoot;
   }
 }

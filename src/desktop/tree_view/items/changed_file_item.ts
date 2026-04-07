@@ -17,7 +17,9 @@ import {
   type DiscussionState,
 } from '../../constants';
 import { ProjectInRepository } from '../../gitlab/new_project';
+import { createReviewedFileId } from '../../review/reviewed_files';
 import type { ChangedFolderItem } from './changed_folder_item';
+import type { ItemModel } from './item_model';
 
 export type DiscussionStateFn = (reviewUri: vscode.Uri) => DiscussionState;
 
@@ -83,8 +85,18 @@ const getBaseAndHeadUri = (
   return { baseFileUri, headFileUri };
 };
 
+const changedFileTreeItemId = (
+  mr: RestMr,
+  repositoryPath: string,
+  file: Pick<RestDiffFile, 'old_path' | 'new_path'>,
+  treeIdPrefix?: string,
+): string =>
+  `${treeIdPrefix ?? `changed-file:${repositoryPath}:${mr.project_id}:${mr.id}`}:file:${createReviewedFileId(file)}`;
+
 export class ChangedFileItem extends vscode.TreeItem {
   #parentFolder?: ChangedFolderItem;
+
+  readonly #refreshTarget?: ItemModel | vscode.TreeItem;
 
   readonly mr: RestMr;
 
@@ -109,17 +121,21 @@ export class ChangedFileItem extends vscode.TreeItem {
     shownInList = true,
     reviewed = false,
     projectInRepository?: ProjectInRepository,
+    treeIdPrefix?: string,
+    refreshTarget?: ItemModel | vscode.TreeItem,
   ) {
     super(vscode.Uri.file(file.new_path));
     this.mr = mr;
     this.mrVersion = mrVersion;
     this.file = file;
     this.repositoryPath = repositoryPath;
+    this.#refreshTarget = refreshTarget;
     this.projectInRepository = projectInRepository;
     if (shownInList) {
       // we don't need the folder information if the item is in tree view
       this.description = path.dirname(`/${file.new_path}`).split('/').slice(1).join('/');
     }
+    this.id = changedFileTreeItemId(mr, repositoryPath, file, treeIdPrefix);
     this.contextValue = 'changed-file-item';
     this.setReviewed(reviewed);
     const uris = getBaseAndHeadUri(mr, mrVersion, file, repositoryPath);
@@ -166,6 +182,10 @@ export class ChangedFileItem extends vscode.TreeItem {
     }
 
     return parents;
+  }
+
+  getRefreshTarget(): ItemModel | vscode.TreeItem | undefined {
+    return this.#refreshTarget;
   }
 
   setReviewed(reviewed: boolean) {

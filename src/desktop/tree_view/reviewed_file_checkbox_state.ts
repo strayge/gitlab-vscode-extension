@@ -9,17 +9,23 @@ type PersistReviewedState = (item: ChangedFileItem, reviewed: boolean) => Promis
 
 export const applyReviewedFileCheckboxStateChange = async (
   e: vscode.TreeCheckboxChangeEvent<TreeElement>,
-  refreshItem: (item: vscode.TreeItem) => void,
+  refreshItem: (item: TreeElement) => void,
   persistReviewedState: PersistReviewedState,
 ): Promise<void> => {
   const updates = new Map<ChangedFileItem, vscode.TreeItemCheckboxState>();
-  const itemsToRefresh = new Set<vscode.TreeItem>();
+  const itemsToRefresh = new Set<TreeElement>();
   const allAncestorFolders = new Set<ChangedFolderItem>();
+  const subtreeRefreshTargets = new Set<TreeElement>();
 
   const refreshAncestors = (fileItem: ChangedFileItem) => {
-    fileItem.getParentFolders().forEach(parent => {
+    const parentFolders = fileItem.getParentFolders();
+    parentFolders.forEach(parent => {
       allAncestorFolders.add(parent);
     });
+    const subtreeRefreshTarget = fileItem.getRefreshTarget();
+    if (subtreeRefreshTarget) {
+      subtreeRefreshTargets.add(subtreeRefreshTarget);
+    }
   };
 
   e.items.forEach(([item, checkboxState]) => {
@@ -47,10 +53,15 @@ export const applyReviewedFileCheckboxStateChange = async (
     .reverse()
     .forEach(folder => {
       folder.refreshCheckboxState();
-      itemsToRefresh.add(folder);
     });
 
-  itemsToRefresh.forEach(item => refreshItem(item));
+  subtreeRefreshTargets.forEach(target => {
+    itemsToRefresh.add(target);
+  });
+
+  itemsToRefresh.forEach(item => {
+    refreshItem(item);
+  });
 
   await Promise.all(
     [...updates.entries()].map(([item, checkboxState]) =>

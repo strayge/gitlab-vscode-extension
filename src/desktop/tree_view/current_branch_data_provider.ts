@@ -44,6 +44,8 @@ export class CurrentBranchDataProvider
 
   #reviewedFilesService?: ReviewedFilesService;
 
+  #checkboxUpdateQueue: Promise<void> = Promise.resolve();
+
   #forceRecreateMrItem = false;
 
   constructor(reviewedFilesService?: ReviewedFilesService) {
@@ -72,6 +74,7 @@ export class CurrentBranchDataProvider
   }
 
   disposeMrItem() {
+    this.#mrState?.item.invalidateChildren();
     this.#mrState?.item.dispose();
     this.#mrState = undefined;
   }
@@ -209,6 +212,9 @@ export class CurrentBranchDataProvider
     if (state.type === 'branch' && state.mr) {
       mrApprovalsService.invalidateMr(state.projectInRepository, state.mr);
       mrDiscussionSummaryService.invalidateMr(state.projectInRepository, state.mr);
+      if (this.#mrState?.mr.id === state.mr.id) {
+        this.#mrState.item.invalidateChildren();
+      }
       if (this.#state.type === 'branch' && this.#state.mr?.id === state.mr.id && state === this.#state) {
         this.#forceRecreateMrItem = true;
       }
@@ -223,12 +229,16 @@ export class CurrentBranchDataProvider
     if (!this.#reviewedFilesService || this.#state.type !== 'branch') return;
     const { projectInRepository } = this.#state;
     const reviewedFilesService = this.#reviewedFilesService;
-    await applyReviewedFileCheckboxStateChange(
-      e,
-      (item: vscode.TreeItem) => this.#eventEmitter.fire(item),
-      (item, reviewed: boolean) =>
-        reviewedFilesService.setReviewed(projectInRepository, item.mr, item.file, reviewed),
-    );
+    this.#checkboxUpdateQueue = this.#checkboxUpdateQueue.then(async () => {
+      await applyReviewedFileCheckboxStateChange(
+        e,
+        item => this.#eventEmitter.fire(item),
+        (item, reviewed: boolean) =>
+          reviewedFilesService.setReviewed(projectInRepository, item.mr, item.file, reviewed),
+      );
+    });
+
+    await this.#checkboxUpdateQueue;
   }
 
   async withMarkedAsBusy<T>(

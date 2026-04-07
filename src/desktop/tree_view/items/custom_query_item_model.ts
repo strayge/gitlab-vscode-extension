@@ -47,6 +47,8 @@ export class CustomQueryItemModel extends ItemModel {
 
   #reviewedFilesService?: ReviewedFilesService;
 
+  #children?: vscode.TreeItem[] | ItemModel[];
+
   constructor(
     customQuery: CustomQuery,
     projectInRepository: ProjectInRepository,
@@ -121,11 +123,24 @@ export class CustomQueryItemModel extends ItemModel {
   }
 
   async getChildren(): Promise<vscode.TreeItem[] | ItemModel[]> {
+    if (this.#children) {
+      return this.#children;
+    }
+
     try {
-      return await this.#getProjectIssues();
+      this.#children = await this.#getProjectIssues();
+      return this.#children;
     } catch (e) {
       handleError(e);
       return [new ErrorItem()];
     }
+  }
+
+  invalidateChildren(): void {
+    const children = this.#children;
+    this.#children = undefined;
+    children
+      ?.filter((child): child is MrItemModel => child instanceof MrItemModel)
+      .forEach(child => child.invalidateChildren());
   }
 }

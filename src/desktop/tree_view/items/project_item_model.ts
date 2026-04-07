@@ -8,6 +8,8 @@ import { ItemModel } from './item_model';
 export class ProjectItemModel extends ItemModel {
   readonly projectInRepository: ProjectInRepository;
 
+  #children?: ItemModel[];
+
   #customQueries: CustomQuery[];
 
   #startExpanded: boolean;
@@ -45,10 +47,22 @@ export class ProjectItemModel extends ItemModel {
   }
 
   async getChildren(): Promise<ItemModel[]> {
-    const children = this.#customQueries.map(
-      q => new CustomQueryItemModel(q, this.projectInRepository, this.#reviewedFilesService),
-    );
-    this.setDisposableChildren(children);
-    return children;
+    if (!this.#children) {
+      this.#children = this.#customQueries.map(
+        q => new CustomQueryItemModel(q, this.projectInRepository, this.#reviewedFilesService),
+      );
+      this.setDisposableChildren(this.#children);
+    }
+
+    return this.#children;
+  }
+
+  invalidateChildren(): void {
+    this.#children?.forEach(child => {
+      if (child instanceof CustomQueryItemModel) {
+        child.invalidateChildren();
+      }
+    });
+    this.#children = undefined;
   }
 }
