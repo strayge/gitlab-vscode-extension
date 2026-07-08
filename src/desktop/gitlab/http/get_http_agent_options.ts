@@ -13,7 +13,10 @@ export interface GitLabHttpAgentOptions {
 }
 
 export const getHttpAgentOptions = (): GitLabHttpAgentOptions => {
-  const result: GitLabHttpAgentOptions = { keepAlive: true };
+  // TODO: Re-enable once VS Code ships Node 24.18.0+
+  // keepAlive is disabled to work around a Node.js regression shipped in VS Code 1.128.0 (Node 24.17.0 / Electron 42.5.0).
+  // See https://github.com/nodejs/node/issues/63989 and https://github.com/node-fetch/node-fetch/issues/1767
+  const result: GitLabHttpAgentOptions = { keepAlive: false };
   // FIXME: if you are touching this configuration statement, move the configuration to extension_configuration.ts
   const { ignoreCertificateErrors, ca, cert, certKey } =
     vscode.workspace.getConfiguration('gitlab');

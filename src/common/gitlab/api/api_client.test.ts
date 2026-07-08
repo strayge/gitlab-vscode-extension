@@ -72,7 +72,8 @@ describe('DefaultApiClient', () => {
           agent: TEST_AGENT,
           headers: {
             Authorization: 'test 123456',
-            Connection: 'keep-alive',
+            // TODO: Re-enable once VS Code ships Node 24.18.0+
+            // Connection: 'keep-alive',
             'User-Agent': 'test',
             'X-Test': '123',
           },
@@ -101,7 +102,8 @@ describe('DefaultApiClient', () => {
           body: JSON.stringify(body),
           headers: {
             Authorization: 'test 123456',
-            Connection: 'keep-alive',
+            // TODO: Re-enable once VS Code ships Node 24.18.0+
+            // Connection: 'keep-alive',
             'Content-Type': 'application/json',
             'User-Agent': 'test',
             'X-Test': '123',
@@ -161,7 +163,8 @@ describe('DefaultApiClient', () => {
           }),
           headers: {
             Authorization: 'test 123456',
-            Connection: 'keep-alive',
+            // TODO: Re-enable once VS Code ships Node 24.18.0+
+            // Connection: 'keep-alive',
             'Content-Type': 'application/json',
             'User-Agent': 'test',
           },
@@ -182,7 +185,8 @@ describe('DefaultApiClient', () => {
         expect(connectToCable).toHaveBeenCalledWith(TEST_INSTANCE_URL, {
           headers: {
             Authorization: 'test 123456',
-            Connection: 'keep-alive',
+            // TODO: Re-enable once VS Code ships Node 24.18.0+
+            // Connection: 'keep-alive',
             'User-Agent': 'test',
             Origin: TEST_INSTANCE_URL,
           },
@@ -243,7 +247,8 @@ describe('DefaultApiClient', () => {
 
       expect(fetch).toHaveBeenCalledWith(`${TEST_INSTANCE_URL}/api/v4/test?param=123&foo=bar`, {
         headers: {
-          Connection: 'keep-alive',
+          // TODO: Re-enable once VS Code ships Node 24.18.0+
+          // Connection: 'keep-alive',
           'User-Agent': 'test',
           'X-Test': '123',
         },

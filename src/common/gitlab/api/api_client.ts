@@ -182,7 +182,10 @@ export class DefaultApiClient implements ApiClient {
         // Setting this header normally isn't necessary if the HTTP agent has
         // keepAlive: true set, but due to https://github.com/microsoft/vscode/issues/173861
         // something is clobbering this header no matter how `http.proxySupport` is set.
-        Connection: 'keep-alive',
+        // TODO: Re-enable once VS Code ships Node 24.18.0+
+        // keepAlive is disabled to work around a Node.js regression shipped in VS Code 1.128.0 (Node 24.17.0 / Electron 42.5.0).
+        // See https://github.com/nodejs/node/issues/63989 and https://github.com/node-fetch/node-fetch/issues/1767
+        // Connection: 'keep-alive',
         ...authorizationHeaders,
         ...this.#headers,
       },
